@@ -1,0 +1,820 @@
+<%- include('../partials/student_header') %>
+
+<!-- KaTeX for LaTeX rendering -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<!-- Marked.js for Markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+    .ai-chat-container {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 120px);
+        max-height: 800px;
+        background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 50%, #fff1f2 100%);
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid rgba(99, 102, 241, 0.15);
+        box-shadow: 0 20px 60px -15px rgba(99, 102, 241, 0.15), 0 8px 24px -8px rgba(0,0,0,0.08);
+    }
+
+    /* Chat Header */
+    .ai-chat-header {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+        padding: 20px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+    .ai-chat-header::before {
+        content: '';
+        position: absolute;
+        top: -40px; right: -40px;
+        width: 160px; height: 160px;
+        background: radial-gradient(circle, rgba(99,102,241,0.4) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .ai-chat-header::after {
+        content: '';
+        position: absolute;
+        bottom: -50px; left: -30px;
+        width: 140px; height: 140px;
+        background: radial-gradient(circle, rgba(236,72,153,0.25) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .ai-avatar-wrapper {
+        position: relative;
+        z-index: 2;
+    }
+    .ai-avatar {
+        width: 52px; height: 52px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        color: white;
+        box-shadow: 0 8px 20px -4px rgba(99,102,241,0.5);
+        border: 2px solid rgba(255,255,255,0.2);
+    }
+    .ai-status-dot {
+        position: absolute;
+        bottom: 2px; right: 2px;
+        width: 14px; height: 14px;
+        background: #22c55e;
+        border-radius: 50%;
+        border: 2.5px solid #1e1b4b;
+        animation: pulse-green 2s infinite;
+    }
+    @keyframes pulse-green {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.5); }
+        50% { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+    }
+
+    .ai-header-info {
+        flex: 1;
+        z-index: 2;
+    }
+    .ai-header-info h5 {
+        color: white;
+        font-weight: 800;
+        margin: 0;
+        font-size: 1.15rem;
+    }
+    .ai-header-info small {
+        color: rgba(255,255,255,0.7);
+        font-size: 0.8rem;
+    }
+
+    .ai-header-badge {
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        z-index: 2;
+        backdrop-filter: blur(8px);
+    }
+
+    /* Messages Area */
+    .ai-chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        scroll-behavior: smooth;
+    }
+    .ai-chat-messages::-webkit-scrollbar {
+        width: 5px;
+    }
+    .ai-chat-messages::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .ai-chat-messages::-webkit-scrollbar-thumb {
+        background: rgba(99,102,241,0.2);
+        border-radius: 10px;
+    }
+
+    /* Message Bubbles */
+    .msg-row {
+        display: flex;
+        gap: 10px;
+        max-width: 85%;
+        animation: fadeSlideIn 0.35s ease;
+    }
+    .msg-row.user {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+    }
+    .msg-row.ai {
+        align-self: flex-start;
+    }
+
+    @keyframes fadeSlideIn {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-avatar-sm {
+        width: 36px; height: 36px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+    .msg-avatar-sm.ai-icon {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        box-shadow: 0 4px 12px -2px rgba(99,102,241,0.4);
+    }
+    .msg-avatar-sm.user-icon {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        box-shadow: 0 4px 12px -2px rgba(59,130,246,0.4);
+    }
+
+    .msg-bubble {
+        padding: 14px 18px;
+        border-radius: 18px;
+        font-size: 0.92rem;
+        line-height: 1.75;
+        position: relative;
+    }
+    .msg-bubble.ai-bubble {
+        background: white;
+        color: #1e293b;
+        border: 1px solid rgba(99,102,241,0.1);
+        border-top-right-radius: 6px;
+        box-shadow: 0 4px 16px -4px rgba(0,0,0,0.06);
+    }
+    .msg-bubble.user-bubble {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        border-top-left-radius: 6px;
+        box-shadow: 0 4px 16px -4px rgba(59,130,246,0.4);
+    }
+
+    .msg-bubble.ai-bubble p { margin-bottom: 8px; }
+    .msg-bubble.ai-bubble p:last-child { margin-bottom: 0; }
+    .msg-bubble.ai-bubble h1, .msg-bubble.ai-bubble h2, .msg-bubble.ai-bubble h3, 
+    .msg-bubble.ai-bubble h4, .msg-bubble.ai-bubble h5 {
+        font-weight: 700;
+        margin-top: 12px;
+        margin-bottom: 6px;
+        color: #312e81;
+    }
+    .msg-bubble.ai-bubble strong {
+        color: #4338ca;
+    }
+    .msg-bubble.ai-bubble ul, .msg-bubble.ai-bubble ol {
+        padding-right: 18px;
+        margin-bottom: 8px;
+    }
+    .msg-bubble.ai-bubble code {
+        background: rgba(99,102,241,0.08);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 0.85em;
+        color: #6d28d9;
+    }
+    .msg-bubble.ai-bubble pre {
+        background: #1e293b;
+        color: #e2e8f0;
+        padding: 14px;
+        border-radius: 12px;
+        overflow-x: auto;
+        margin: 8px 0;
+    }
+
+    .msg-time {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        margin-top: 4px;
+        text-align: left;
+    }
+    .msg-row.user .msg-time {
+        text-align: right;
+    }
+
+    /* KaTeX & Math Formulas: Force Strict LTR Orientation in RTL Layout */
+    .katex, .katex-html {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        text-align: left !important;
+        font-size: 1.08em !important;
+    }
+    .katex-display {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        margin: 1rem auto !important;
+        padding: 10px 16px !important;
+        background: rgba(99, 102, 241, 0.05) !important;
+        border: 1px solid rgba(99, 102, 241, 0.15) !important;
+        border-radius: 12px !important;
+        overflow-x: auto !important;
+        max-width: 100% !important;
+    }
+
+    /* Typing Indicator */
+    .typing-indicator {
+        display: none;
+        align-self: flex-start;
+    }
+    .typing-indicator.active {
+        display: flex;
+    }
+    .typing-dots {
+        display: flex;
+        gap: 5px;
+        padding: 14px 20px;
+        background: white;
+        border-radius: 18px;
+        border-top-right-radius: 6px;
+        border: 1px solid rgba(99,102,241,0.1);
+        box-shadow: 0 4px 16px -4px rgba(0,0,0,0.06);
+    }
+    .typing-dots span {
+        width: 8px; height: 8px;
+        background: #6366f1;
+        border-radius: 50%;
+        animation: typingBounce 1.4s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+        0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+        30% { transform: translateY(-8px); opacity: 1; }
+    }
+
+    /* Quick Suggestions */
+    .ai-suggestions {
+        padding: 12px 24px;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        background: rgba(255,255,255,0.6);
+        border-top: 1px solid rgba(99,102,241,0.08);
+    }
+    .ai-suggestions::-webkit-scrollbar { height: 0; }
+
+    .suggestion-chip {
+        white-space: nowrap;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: 1.5px solid rgba(99,102,241,0.2);
+        background: white;
+        color: #4338ca;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        flex-shrink: 0;
+    }
+    .suggestion-chip:hover {
+        background: #6366f1;
+        color: white;
+        border-color: #6366f1;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px -4px rgba(99,102,241,0.4);
+    }
+
+    /* Input Area */
+    .ai-chat-input-area {
+        padding: 16px 24px;
+        background: white;
+        border-top: 1px solid rgba(99,102,241,0.1);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+    .ai-chat-input {
+        flex: 1;
+        border: 2px solid rgba(99,102,241,0.15);
+        border-radius: 16px;
+        padding: 12px 18px;
+        font-size: 0.92rem;
+        font-family: 'Cairo', sans-serif;
+        outline: none;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        background: #f8faff;
+        resize: none;
+        max-height: 120px;
+        min-height: 48px;
+    }
+    .ai-chat-input:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+        background: white;
+    }
+    .ai-chat-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .ai-mic-btn {
+        width: 50px; height: 50px;
+        border-radius: 16px;
+        background: #f1f5f9;
+        border: 2px solid rgba(99,102,241,0.2);
+        color: #4338ca;
+        font-size: 1.25rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s ease;
+        flex-shrink: 0;
+    }
+    .ai-mic-btn:hover {
+        background: #e0e7ff;
+        border-color: #6366f1;
+        transform: scale(1.05);
+    }
+    .ai-mic-btn.recording {
+        background: #fee2e2;
+        border-color: #ef4444;
+        color: #dc2626;
+        animation: micPulse 1.2s infinite ease-in-out;
+    }
+    @keyframes micPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+        50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+
+    .ai-send-btn {
+        width: 50px; height: 50px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px -4px rgba(99,102,241,0.5);
+        flex-shrink: 0;
+    }
+    .ai-send-btn:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 28px -4px rgba(99,102,241,0.6);
+    }
+    .ai-send-btn:active {
+        transform: scale(0.95);
+    }
+    .ai-send-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Welcome Message */
+    .welcome-card {
+        background: linear-gradient(135deg, rgba(99,102,241,0.05), rgba(139,92,246,0.05));
+        border: 1px dashed rgba(99,102,241,0.25);
+        border-radius: 20px;
+        padding: 28px;
+        text-align: center;
+        margin: auto;
+        max-width: 500px;
+    }
+    .welcome-card .welcome-emoji {
+        font-size: 3.5rem;
+        margin-bottom: 12px;
+        display: block;
+        animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    .welcome-card h4 {
+        font-weight: 800;
+        color: #312e81;
+        margin-bottom: 8px;
+    }
+    .welcome-card p {
+        color: #64748b;
+        font-size: 0.88rem;
+        margin-bottom: 0;
+    }
+
+    /* Clear Chat Button */
+    .clear-chat-btn {
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 12px;
+        font-size: 0.78rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        z-index: 2;
+    }
+    .clear-chat-btn:hover {
+        background: rgba(239,68,68,0.3);
+        border-color: rgba(239,68,68,0.5);
+    }
+
+    /* Dark Mode */
+    [data-theme="dark"] .ai-chat-container {
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #1a1025 100%);
+        border-color: rgba(99,102,241,0.2);
+    }
+    [data-theme="dark"] .msg-bubble.ai-bubble {
+        background: #1e293b;
+        color: #e2e8f0;
+        border-color: rgba(99,102,241,0.15);
+    }
+    [data-theme="dark"] .msg-bubble.ai-bubble h1, [data-theme="dark"] .msg-bubble.ai-bubble h2,
+    [data-theme="dark"] .msg-bubble.ai-bubble h3, [data-theme="dark"] .msg-bubble.ai-bubble h4 {
+        color: #a5b4fc;
+    }
+    [data-theme="dark"] .msg-bubble.ai-bubble strong { color: #a5b4fc; }
+    [data-theme="dark"] .msg-bubble.ai-bubble code { background: rgba(99,102,241,0.15); color: #c4b5fd; }
+    [data-theme="dark"] .typing-dots { background: #1e293b; border-color: rgba(99,102,241,0.15); }
+    [data-theme="dark"] .ai-suggestions { background: rgba(15,23,42,0.6); border-color: rgba(99,102,241,0.1); }
+    [data-theme="dark"] .suggestion-chip { background: #1e293b; color: #a5b4fc; border-color: rgba(99,102,241,0.25); }
+    [data-theme="dark"] .suggestion-chip:hover { background: #6366f1; color: white; }
+    [data-theme="dark"] .ai-chat-input-area { background: #0f172a; border-color: rgba(99,102,241,0.15); }
+    [data-theme="dark"] .ai-chat-input { background: #1e293b; color: #e2e8f0; border-color: rgba(99,102,241,0.2); }
+    [data-theme="dark"] .ai-chat-input:focus { background: #1e293b; }
+    [data-theme="dark"] .welcome-card { background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.08)); border-color: rgba(99,102,241,0.3); }
+    [data-theme="dark"] .welcome-card h4 { color: #a5b4fc; }
+    [data-theme="dark"] .welcome-card p { color: #94a3b8; }
+    [data-theme="dark"] .msg-time { color: #64748b; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .ai-chat-container { height: calc(100vh - 80px); border-radius: 16px; }
+        .ai-chat-header { padding: 14px 18px; }
+        .ai-avatar { width: 42px; height: 42px; font-size: 1.3rem; border-radius: 12px; }
+        .ai-header-info h5 { font-size: 1rem; }
+        .ai-header-badge { display: none; }
+        .ai-chat-messages { padding: 16px; gap: 12px; }
+        .msg-row { max-width: 92%; }
+        .ai-suggestions { padding: 8px 16px; }
+        .ai-chat-input-area { padding: 12px 16px; }
+    }
+</style>
+
+<% if (typeof aiEnabled !== 'undefined' && !aiEnabled) { %>
+<!-- Disabled State -->
+<div class="d-flex align-items-center justify-content-center" style="min-height: 60vh;" dir="rtl">
+    <div class="text-center p-5">
+        <div style="font-size: 5rem; margin-bottom: 1rem; opacity: 0.3;">🤖</div>
+        <div class="card border-0 shadow-sm rounded-4 p-5" style="max-width: 500px; background: linear-gradient(135deg, rgba(99,102,241,0.05), rgba(139,92,246,0.05)); border: 2px dashed rgba(99,102,241,0.2) !important;">
+            <h3 class="fw-bold mb-3" style="color: #312e81;">
+                <i class="bi bi-pause-circle me-2"></i> الأستاذ الذكي معطّل حالياً
+            </h3>
+            <p class="text-muted mb-4">قام مدير المنصة بتعطيل خدمة الأستاذ الذكي مؤقتاً. يرجى المحاولة لاحقاً أو التواصل مع الإدارة.</p>
+            <a href="/student" class="btn btn-primary rounded-pill px-4 fw-bold">
+                <i class="bi bi-arrow-right me-2"></i> العودة إلى لوحة التحكم
+            </a>
+        </div>
+    </div>
+</div>
+<% } else { %>
+
+<div class="ai-chat-container" dir="rtl">
+    <!-- Header -->
+    <div class="ai-chat-header">
+        <div class="d-flex align-items-center gap-3" style="z-index: 2;">
+            <div class="ai-avatar-wrapper">
+                <div class="ai-avatar">🧑‍🏫</div>
+                <div class="ai-status-dot"></div>
+            </div>
+            <div class="ai-header-info">
+                <h5><i class="bi bi-stars me-1 text-warning"></i> الأستاذ الذكي</h5>
+                <small>مساعدك الشخصي في الرياضيات • متصل الآن</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2" style="z-index: 2;">
+            <span class="ai-header-badge">
+                <i class="bi bi-cpu me-1"></i> Gemini AI
+            </span>
+            <button class="clear-chat-btn" onclick="clearChat()" title="مسح المحادثة">
+                <i class="bi bi-trash3 me-1"></i> مسح
+            </button>
+        </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div class="ai-chat-messages" id="chatMessages">
+        <!-- Welcome Card -->
+        <div class="welcome-card" id="welcomeCard">
+            <span class="welcome-emoji">🧑‍🏫</span>
+            <h4>مرحباً <%= typeof studentUser !== 'undefined' ? studentUser.name : 'طالب' %>! 👋</h4>
+            <p>أنا الأستاذ الذكي، مساعدك الشخصي في مادة <strong>الرياضيات (Mathematics)</strong>.</p>
+            <div class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-3 py-1.5 mt-2 fw-bold text-wrap" style="font-size: 0.78rem; color: #dc2626 !important;">
+                <i class="bi bi-shield-lock-fill me-1" style="color: #dc2626 !important;"></i> مبرمج ومخصص حصرياً لمادة الرياضيات فقط 📐
+            </div>
+            <p class="mt-2" style="color: #6366f1; font-weight: 600;">اسألني أي سؤال حول دروس أو تمارين الرياضيات وسأساعدك خطوة بخطوة! ⬇️</p>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator msg-row ai" id="typingIndicator">
+            <div class="msg-avatar-sm ai-icon"><i class="bi bi-robot"></i></div>
+            <div class="typing-dots">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Suggestions -->
+    <div class="ai-suggestions" id="suggestionsBar">
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">📈 كيف أدرس اتجاه تغير دالة عددية؟</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">🔢 اشرح لي البرهان بالتراجع خطوة بخطوة</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">📐 ما هي مبرهنة القيم المتوسطة؟</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">🎲 كيف أحسب الأمل الرياضياتي والتباين؟</button>
+        <button class="suggestion-chip" onclick="sendSuggestion(this)">💡 اعطني تمريناً في الدوال الأسية واللوغاريتمية</button>
+    </div>
+
+    <!-- Input Area -->
+    <div class="ai-chat-input-area">
+        <textarea class="ai-chat-input" id="chatInput" placeholder="اكتب سؤالك أو انقر على الميكروفون للتحدث... مثلاً: كيف أحسب التسارع وشعاع السرعة؟" rows="1" 
+                  onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
+        <button class="ai-mic-btn" id="micBtn" type="button" onclick="toggleVoiceInput()" title="التحدث صوتياً (إملاء صوتي)">
+            <i class="bi bi-mic-fill" id="micIcon"></i>
+        </button>
+        <button class="ai-send-btn" id="sendBtn" onclick="sendMessage()" title="إرسال">
+            <i class="bi bi-send-fill"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    const STUDENT_LEVEL = '<%= typeof studentUser !== "undefined" && studentUser.level ? studentUser.level : "" %>';
+    const STUDENT_NAME = '<%= typeof studentUser !== "undefined" ? studentUser.name : "طالب" %>';
+    let chatHistory = [];
+
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const welcomeCard = document.getElementById('welcomeCard');
+    const suggestionsBar = document.getElementById('suggestionsBar');
+
+    // Auto-resize textarea
+    chatInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+
+    function getTimeString() {
+        return new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function renderMarkdownWithLatex(text) {
+        // First render Markdown
+        let html = marked.parse(text);
+        return html;
+    }
+
+    function applyKatex(element) {
+        renderMathInElement(element, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false},
+                {left: '\\[', right: '\\]', display: true},
+                {left: '\\(', right: '\\)', display: false}
+            ],
+            throwOnError: false
+        });
+    }
+
+    function addMessage(role, content) {
+        // Hide welcome card on first message
+        if (welcomeCard) welcomeCard.style.display = 'none';
+
+        const row = document.createElement('div');
+        row.className = `msg-row ${role}`;
+
+        const avatar = document.createElement('div');
+        if (role === 'ai') {
+            avatar.className = 'msg-avatar-sm ai-icon';
+            avatar.innerHTML = '<i class="bi bi-robot"></i>';
+        } else {
+            avatar.className = 'msg-avatar-sm user-icon';
+            avatar.innerHTML = '<i class="bi bi-person-fill"></i>';
+        }
+
+        const bubbleWrap = document.createElement('div');
+        const bubble = document.createElement('div');
+        bubble.className = `msg-bubble ${role === 'ai' ? 'ai-bubble' : 'user-bubble'}`;
+
+        if (role === 'ai') {
+            bubble.innerHTML = renderMarkdownWithLatex(content);
+            setTimeout(() => applyKatex(bubble), 50);
+        } else {
+            bubble.textContent = content;
+        }
+
+        const time = document.createElement('div');
+        time.className = 'msg-time';
+        time.textContent = getTimeString();
+
+        bubbleWrap.appendChild(bubble);
+        bubbleWrap.appendChild(time);
+
+        row.appendChild(avatar);
+        row.appendChild(bubbleWrap);
+
+        // Insert before typing indicator
+        chatMessages.insertBefore(row, typingIndicator);
+        scrollToBottom();
+    }
+
+    function showTyping() {
+        typingIndicator.classList.add('active');
+        scrollToBottom();
+    }
+
+    function hideTyping() {
+        typingIndicator.classList.remove('active');
+    }
+
+    async function sendMessage() {
+        const question = chatInput.value.trim();
+        if (!question) return;
+
+        // Add user message
+        addMessage('user', question);
+        chatHistory.push({ role: 'user', content: question });
+        
+        chatInput.value = '';
+        chatInput.style.height = 'auto';
+        sendBtn.disabled = true;
+
+        // Hide suggestions after first message
+        if (suggestionsBar) suggestionsBar.style.display = 'none';
+
+        // Show typing
+        showTyping();
+
+        try {
+            const response = await fetch('/api/ai/student-chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    question: question,
+                    history: chatHistory,
+                    studentLevel: STUDENT_LEVEL,
+                    studentName: STUDENT_NAME
+                })
+            });
+
+            const data = await response.json();
+            hideTyping();
+
+            if (data.success && data.reply) {
+                addMessage('ai', data.reply);
+                chatHistory.push({ role: 'ai', content: data.reply });
+            } else {
+                addMessage('ai', data.reply || 'عذراً، حدث خطأ. يرجى المحاولة مرة أخرى. 🔄');
+            }
+        } catch (error) {
+            hideTyping();
+            addMessage('ai', 'عذراً، لم أتمكن من الاتصال بالخادم. تأكد من اتصالك بالإنترنت وأعد المحاولة. 🌐');
+            console.error('Chat error:', error);
+        }
+
+        sendBtn.disabled = false;
+        chatInput.focus();
+    }
+
+    function sendSuggestion(btn) {
+        chatInput.value = btn.textContent.trim();
+        sendMessage();
+    }
+
+    function clearChat() {
+        chatHistory = [];
+        // Remove all messages except welcome and typing indicator
+        const messages = chatMessages.querySelectorAll('.msg-row:not(.typing-indicator)');
+        messages.forEach(m => m.remove());
+        // Show welcome card again
+        if (welcomeCard) welcomeCard.style.display = '';
+        if (suggestionsBar) suggestionsBar.style.display = '';
+    }
+
+    // Voice Input Feature (SpeechRecognition - Web Speech API)
+    const micBtn = document.getElementById('micBtn');
+    const micIcon = document.getElementById('micIcon');
+    let recognition = null;
+    let isRecording = false;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'ar-DZ'; // Arabe algérien, fallback vers ar-SA
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = function() {
+            isRecording = true;
+            micBtn.classList.add('recording');
+            micIcon.className = 'bi bi-stop-fill';
+            chatInput.placeholder = 'جاري الاستماع إليك الآن... تحدث بوضوح 🎙️';
+        };
+
+        recognition.onresult = function(event) {
+            let transcript = '';
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                transcript += event.results[i][0].transcript;
+            }
+            if (transcript.trim()) {
+                chatInput.value = transcript;
+                chatInput.style.height = 'auto';
+                chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+            }
+        };
+
+        recognition.onerror = function(event) {
+            console.warn('Voice input notice:', event.error);
+            stopVoiceInput();
+        };
+
+        recognition.onend = function() {
+            stopVoiceInput();
+        };
+    } else {
+        // Hide mic button if browser does not support SpeechRecognition
+        if (micBtn) {
+            micBtn.style.display = 'none';
+        }
+    }
+
+    function toggleVoiceInput() {
+        if (!recognition) {
+            alert('متصفحك لا يدعم خاصية التعرف الصوتي المباشر. يُرجى استخدام متصفح Chrome أو Edge حديث.');
+            return;
+        }
+        if (isRecording) {
+            recognition.stop();
+        } else {
+            try {
+                recognition.start();
+            } catch (e) {
+                recognition.stop();
+            }
+        }
+    }
+
+    function stopVoiceInput() {
+        isRecording = false;
+        if (micBtn) micBtn.classList.remove('recording');
+        if (micIcon) micIcon.className = 'bi bi-mic-fill';
+        chatInput.placeholder = 'اكتب سؤالك أو انقر على الميكروفون للتحدث... مثلاً: كيف أحسب التسارع وشعاع السرعة؟';
+        chatInput.focus();
+    }
+
+    // Focus input on load
+    chatInput.focus();
+</script>
+
+<% } %>
+
+<%- include('../partials/student_footer') %>

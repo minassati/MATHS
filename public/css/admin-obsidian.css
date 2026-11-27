@@ -1,0 +1,410 @@
+/**
+ * MATHS-BOULAKROUNE - Obsidian Editorial Theme
+ * Luxury Minimalism & High Density (Inspired by Linear / Vercel / Stripe)
+ * Character: Matte Obsidian, Ultra-Fine Borders, Monochromatic Depth & Electric Amethyst Accent
+ */
+
+:root {
+    --obsidian-font: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    
+    /* Light Theme (Studio Editorial) */
+    --obsidian-bg: #f8fafc;
+    --obsidian-surface: #ffffff;
+    --obsidian-surface-hover: #f1f5f9;
+    --obsidian-border: #e2e8f0;
+    --obsidian-border-subtle: #edf2f7;
+    
+    --obsidian-text-primary: #0f172a;
+    --obsidian-text-secondary: #475569;
+    --obsidian-text-muted: #94a3b8;
+    
+    --obsidian-accent: #6366f1; /* Electric Indigo */
+    --obsidian-accent-hover: #4f46e5;
+    --obsidian-accent-subtle: rgba(99, 102, 241, 0.08);
+
+    --obsidian-emerald: #10b981;
+    --obsidian-emerald-subtle: rgba(16, 185, 129, 0.08);
+    --obsidian-rose: #f43f5e;
+    
+    --obsidian-sidebar-bg: #ffffff;
+    --obsidian-sidebar-border: #e2e8f0;
+    --obsidian-sidebar-width: 250px;
+    
+    --obsidian-radius: 12px;
+    --obsidian-radius-sm: 8px;
+    --obsidian-radius-pill: 9999px;
+    
+    --obsidian-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --obsidian-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] {
+    /* Dark Theme (Pure Obsidian Luxury) */
+    --obsidian-bg: #090a0f;
+    --obsidian-surface: #11131a;
+    --obsidian-surface-hover: #171b26;
+    --obsidian-border: rgba(255, 255, 255, 0.08);
+    --obsidian-border-subtle: rgba(255, 255, 255, 0.04);
+    
+    --obsidian-text-primary: #f8fafc;
+    --obsidian-text-secondary: #94a3b8;
+    --obsidian-text-muted: #64748b;
+    
+    --obsidian-accent: #818cf8; /* Electric Indigo Neon */
+    --obsidian-accent-hover: #6366f1;
+    --obsidian-accent-subtle: rgba(129, 140, 248, 0.12);
+
+    --obsidian-emerald: #34d399;
+    --obsidian-emerald-subtle: rgba(52, 211, 153, 0.12);
+    --obsidian-rose: #fb7185;
+    
+    --obsidian-sidebar-bg: #0c0e14;
+    --obsidian-sidebar-border: rgba(255, 255, 255, 0.07);
+    
+    --obsidian-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --obsidian-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+   GLOBAL OVERRIDES (STRIP TACKY STYLES)
+   ========================================================================== */
+body.admin-body {
+    background-color: var(--obsidian-bg) !important;
+    color: var(--obsidian-text-primary) !important;
+    font-family: var(--obsidian-font) !important;
+    letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   SIDEBAR: OBSIDIAN COMMAND RAIL
+   ========================================================================== */
+aside.admin-sidebar {
+    background: var(--obsidian-sidebar-bg) !important;
+    border-left: 1px solid var(--obsidian-sidebar-border) !important;
+    width: var(--obsidian-sidebar-width) !important;
+    min-width: var(--obsidian-sidebar-width) !important;
+    box-shadow: none !important;
+    padding: 1.25rem 0.9rem !important;
+}
+
+.sidebar-brand {
+    border-bottom: 1px solid var(--obsidian-sidebar-border) !important;
+    padding-bottom: 1.25rem !important;
+    margin-bottom: 1.25rem !important;
+}
+
+.obsidian-brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--obsidian-radius-sm);
+    background: var(--obsidian-text-primary);
+    color: var(--obsidian-bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="dark"] .obsidian-brand-icon {
+    background: #ffffff;
+    color: #090a0f;
+}
+
+.obsidian-brand-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--obsidian-text-primary);
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.obsidian-brand-meta {
+    font-size: 0.72rem;
+    color: var(--obsidian-text-muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+}
+
+.obsidian-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--obsidian-emerald);
+}
+
+/* Category Labels: Editorial Monospace Minimal */
+.sidebar-editorial-label {
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    color: var(--obsidian-text-muted) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.8px !important;
+    padding: 0.85rem 0.65rem 0.35rem 0.65rem !important;
+    margin-top: 0.65rem !important;
+    border-top: 1px solid var(--obsidian-border-subtle) !important;
+}
+
+.sidebar-editorial-label:first-of-type {
+    border-top: none !important;
+    margin-top: 0 !important;
+}
+
+/* Navigation Items: Monochrome Clean */
+.admin-sidebar .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.65rem !important;
+    padding: 0.55rem 0.75rem !important;
+    border-radius: var(--obsidian-radius-sm) !important;
+    color: var(--obsidian-text-secondary) !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    transition: all 0.18s ease !important;
+    transform: none !important;
+}
+
+.admin-sidebar .nav-link i {
+    font-size: 1rem !important;
+    color: var(--obsidian-text-muted) !important;
+    transition: color 0.18s ease !important;
+    transform: none !important;
+}
+
+.admin-sidebar .nav-link:hover {
+    color: var(--obsidian-text-primary) !important;
+    background: var(--obsidian-surface-hover) !important;
+    transform: none !important;
+}
+
+.admin-sidebar .nav-link:hover i {
+    color: var(--obsidian-text-primary) !important;
+    transform: none !important;
+}
+
+/* Active State: Clean Editorial Pill with Amethyst Accent */
+.admin-sidebar .nav-link.active-blue,
+.admin-sidebar .nav-link.active-green,
+.admin-sidebar .nav-link.active-indigo,
+.admin-sidebar .nav-link.active-purple,
+.admin-sidebar .nav-link.active-amber,
+.admin-sidebar .nav-link.active-rose,
+.admin-sidebar .nav-link.active-cyan {
+    color: var(--obsidian-text-primary) !important;
+    background: var(--obsidian-accent-subtle) !important;
+    border: 1px solid rgba(99, 102, 241, 0.25) !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+
+.admin-sidebar .nav-link.active-blue i,
+.admin-sidebar .nav-link.active-green i,
+.admin-sidebar .nav-link.active-indigo i,
+.admin-sidebar .nav-link.active-purple i,
+.admin-sidebar .nav-link.active-amber i,
+.admin-sidebar .nav-link.active-rose i,
+.admin-sidebar .nav-link.active-cyan i {
+    color: var(--obsidian-accent) !important;
+}
+
+/* ==========================================================================
+   DASHBOARD: LUXURY HIGH-DENSITY COCKPIT
+   ========================================================================== */
+.obsidian-hero-header {
+    background: var(--obsidian-surface) !important;
+    border: 1px solid var(--obsidian-border) !important;
+    border-radius: var(--obsidian-radius) !important;
+    padding: 1.5rem 1.75rem !important;
+    margin-bottom: 1.5rem !important;
+    box-shadow: var(--obsidian-shadow) !important;
+}
+
+.obsidian-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem !important;
+    border-radius: var(--obsidian-radius-sm) !important;
+    font-size: 0.83rem !important;
+    font-weight: 700 !important;
+    border: 1px solid var(--obsidian-border) !important;
+    background: var(--obsidian-surface) !important;
+    color: var(--obsidian-text-primary) !important;
+    transition: all 0.18s ease !important;
+}
+
+.obsidian-action-btn:hover {
+    background: var(--obsidian-surface-hover) !important;
+    border-color: var(--obsidian-text-muted) !important;
+    color: var(--obsidian-text-primary) !important;
+    transform: none !important;
+}
+
+.obsidian-action-btn-primary {
+    background: var(--obsidian-text-primary) !important;
+    color: var(--obsidian-bg) !important;
+    border: 1px solid var(--obsidian-text-primary) !important;
+}
+
+[data-theme="dark"] .obsidian-action-btn-primary {
+    background: #f8fafc !important;
+    color: #090a0f !important;
+}
+
+.obsidian-action-btn-primary:hover {
+    opacity: 0.9;
+}
+
+/* KPI Cards: High Density Editorial */
+.obsidian-kpi-card {
+    background: var(--obsidian-surface) !important;
+    border: 1px solid var(--obsidian-border) !important;
+    border-radius: var(--obsidian-radius) !important;
+    padding: 1.25rem 1.4rem !important;
+    box-shadow: var(--obsidian-shadow) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.obsidian-kpi-card:hover {
+    border-color: var(--obsidian-text-muted) !important;
+    box-shadow: var(--obsidian-shadow-hover) !important;
+    transform: none !important;
+}
+
+.obsidian-kpi-label {
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--obsidian-text-muted) !important;
+    margin-bottom: 0.5rem !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.obsidian-kpi-value {
+    font-size: 2.1rem !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    letter-spacing: -0.03em !important;
+    color: var(--obsidian-text-primary) !important;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.75rem;
+}
+
+.obsidian-kpi-footer {
+    font-size: 0.75rem !important;
+    color: var(--obsidian-text-secondary) !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--obsidian-border-subtle);
+}
+
+/* Surface Cards & Panels */
+.obsidian-panel {
+    background: var(--obsidian-surface) !important;
+    border: 1px solid var(--obsidian-border) !important;
+    border-radius: var(--obsidian-radius) !important;
+    box-shadow: var(--obsidian-shadow) !important;
+}
+
+.obsidian-panel-header {
+    padding: 1.15rem 1.4rem !important;
+    border-bottom: 1px solid var(--obsidian-border) !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Activity Tabs: Clean Linear/Vercel Underline */
+#adminActivityTabs {
+    border-bottom: 1px solid var(--obsidian-border) !important;
+    padding: 0 !important;
+    background: transparent !important;
+    gap: 1.5rem !important;
+}
+
+#adminActivityTabs .nav-link {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    padding: 0.75rem 0.25rem !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    color: var(--obsidian-text-muted) !important;
+    transition: all 0.18s ease !important;
+}
+
+#adminActivityTabs .nav-link:hover {
+    color: var(--obsidian-text-primary) !important;
+}
+
+#adminActivityTabs .nav-link.active {
+    color: var(--obsidian-text-primary) !important;
+    border-bottom-color: var(--obsidian-accent) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* High Density Tables */
+.obsidian-table {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.obsidian-table th {
+    background: var(--obsidian-surface) !important;
+    color: var(--obsidian-text-muted) !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.75rem 1rem !important;
+    border-bottom: 1px solid var(--obsidian-border) !important;
+}
+
+.obsidian-table td {
+    padding: 0.85rem 1rem !important;
+    border-bottom: 1px solid var(--obsidian-border-subtle) !important;
+    color: var(--obsidian-text-primary) !important;
+    font-size: 0.85rem !important;
+    vertical-align: middle;
+}
+
+.obsidian-table tr:hover td {
+    background: var(--obsidian-surface-hover) !important;
+}
+
+/* Clean Shortcut Buttons */
+.obsidian-shortcut-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-radius: var(--obsidian-radius-sm);
+    border: 1px solid var(--obsidian-border);
+    background: var(--obsidian-surface);
+    color: var(--obsidian-text-primary);
+    text-decoration: none !important;
+    font-size: 0.85rem;
+    font-weight: 700;
+    transition: all 0.18s ease;
+}
+
+.obsidian-shortcut-item:hover {
+    background: var(--obsidian-surface-hover);
+    border-color: var(--obsidian-text-muted);
+    color: var(--obsidian-text-primary);
+}

@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | فضاء الأساتذة المميز</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- KaTeX Math & Science Formula Rendering Engine -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        :root {
+            --brand-primary: #1e3a8a;
+            --brand-accent: #2563eb;
+            --brand-gradient: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            --ai-gradient: linear-gradient(135deg, #4338ca 0%, #7c3aed 50%, #db2777 100%);
+            --gold-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            --emerald-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            --rose-gradient: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+            
+            --bg-page: #f1f5f9;
+            --card-bg: #ffffff;
+            --border-color: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(203, 213, 225, 0.6);
+            --shadow-float: 0 20px 40px -10px rgba(15, 23, 42, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', 'Tajawal', sans-serif; }
+        body { background-color: var(--bg-page); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+        .katex, .katex-html {
+            direction: ltr !important;
+            text-align: left !important;
+            unicode-bidi: isolate !important;
+            display: inline-block !important;
+            vertical-align: middle !important;
+            font-size: 1.05em !important;
+            padding: 0 2px;
+        }
+        .katex-display {
+            direction: ltr !important;
+            text-align: center !important;
+            unicode-bidi: isolate !important;
+            margin: 14px auto !important;
+            display: block !important;
+            padding: 8px 12px !important;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .topbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        .back-link:hover { background: #e2e8f0; color: #0f172a; }
+
+        .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 60px; }
+
+        .hero-generator {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #1e293b 100%);
+            border-radius: var(--radius-xl);
+            padding: 28px 32px;
+            color: #ffffff;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-float);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .hero-generator::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #fde047;
+            margin-bottom: 12px;
+        }
+
+        /* Workspace Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 1150px) {
+            .workspace-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Configuration Panel */
+        .config-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            position: sticky;
+            top: 75px;
+            max-height: calc(100vh - 90px);
+            overflow-y: auto;
+        }
+        .config-card::-webkit-scrollbar { width: 6px; }
+        .config-card::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .section-header-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        .section-header-title {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 800;
+            font-size: 0.86rem;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        .form-select, .form-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-color);
+            background: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+        .form-select:focus, .form-input:focus {
+            border-color: var(--brand-accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Subtopics Tags */
+        .subtopics-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+            padding: 8px;
+            background: #f8fafc;
+            border-radius: var(--radius-md);
+            border: 1px dashed #cbd5e1;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .subtopic-pill {
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 50px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .subtopic-pill:hover { border-color: var(--brand-accent); color: var(--brand-accent); }
+        .subtopic-pill.active {
+            background: #eff6ff;
+            color: #1e40af;
+            border-color: #3b82f6;
+            font-weight: 800;
+        }
+
+        /* Difficulty Pills */
+        .difficulty-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+        }
+        .diff-btn {
+            padding: 7px 4px;
+            text-align: center;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border-color);
+            background: #f8fafc;
+            color: var(--text-main);
+            font-size: 0.80rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .diff-btn.active.diff-easy { background: #f0fdf4; border-color: #16a34a; color: #15803d; }
+        .diff-btn.active.diff-std { background: #eff6ff; border-color: #2563eb; color: #1e40af; }
+        .diff-btn.active.diff-hard { background: #faf5ff; border-color: #9333ea; color: #7e22ce; }
+
+        /* Actions CTA */
+        .btn-magic-generate {
+            width: 100%;
+            background: var(--brand-gradient);
+            color: #ffffff;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px -4px rgba(37, 99, 235, 0.45);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-top: 14px;
+        }
+        .btn-magic-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -4px rgba(37, 99, 235, 0.6);
+        }
+        .btn-magic-generate:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Preview Desk */
+        .preview-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .preview-toolbar {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 12px 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .view-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .view-tab-btn {
+            padding: 7px 16px;
+            border-radius: 50px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            border: 1.5px solid transparent;
+            background: #f1f5f9;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .view-tab-btn.active {
+            background: var(--brand-primary);
+            color: #ffffff;
+        }
+
+        .action-tools {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tool-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+        .tool-btn.btn-active-toggle {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            color: #1e40af;
+        }
+        .tool-btn.btn-print-primary {
+            background: var(--brand-primary);
+            color: #ffffff;
+            border-color: var(--brand-primary);
+        }
+        .tool-btn.btn-print-primary:hover {
+            background: var(--brand-accent);
+        }
+
+        /* Live Score Badge */
+        .score-counter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 50px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            font-size: 0.82rem;
+            font-weight: 900;
+        }
+
+        /* Generation Progress Bar */
+        .gen-progress-wrap {
+            display: none;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            margin-top: 12px;
+            box-shadow: var(--shadow-card);
+        }
+        .gen-progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 50px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .gen-progress-fill {
+            height: 100%;
+            width: 15%;
+            background: var(--brand-gradient);
+            border-radius: 50px;
+            transition: width 0.4s ease;
+        }
+        .gen-status-text {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--brand-accent);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Paper Simulation Desk (A4 Format) */
+        .paper-desk {
+            background: #cbd5e1;
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            justify-content: center;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        .a4-page {
+            background: #ffffff;
+            width: 100%;
+            max-width: 820px;
+            min-height: 1120px;
+            padding: 38px 42px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+            border-radius: 4px;
+            position: relative;
+            color: #000000;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: box-shadow 0.2s ease;
+        }
+        .a4-page.editing-mode {
+            box-shadow: 0 0 0 4px #3b82f6, 0 10px 30px rgba(37, 99, 235, 0.3);
+            outline: none;
+        }
+
+        /* Algerian Official Exam Header */
+        .exam-official-header {
+            border: 2px solid #000000;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+            border-radius: 4px;
+            text-align: center;
+            background: #ffffff;
+        }
+        .header-republic { font-weight: 800; font-size: 0.95rem; margin-bottom: 2px; }
+        .header-ministry { font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; }
+        .header-meta-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 4px;
+            margin-bottom: 6px;
+        }
+        .header-exam-title {
+            font-size: 1.15rem;
+            font-weight: 900;
+            margin: 6px 0;
+            text-decoration: underline;
+            letter-spacing: 0.5px;
+        }
+        .header-details-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 800;
+            border-top: 1px dashed #94a3b8;
+            padding-top: 4px;
+        }
+
+        /* Exercises Styling */
+        .exercise-card {
+            margin-bottom: 22px;
+            border-bottom: 1.5px dashed #64748b;
+            padding-bottom: 16px;
+        }
+        .exercise-card:last-child { border-bottom: none; }
+        .exercise-header-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 900;
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border-right: 4px solid #1e3a8a;
+        }
+        .exercise-score-badge {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+        .exercise-text {
+            font-size: 0.95rem;
+            text-align: justify;
+            margin-bottom: 12px;
+            line-height: 1.8;
+        }
+        .question-tree { padding-right: 12px; }
+        .question-row {
+            margin-bottom: 8px;
+            font-size: 0.93rem;
+            line-height: 1.7;
+        }
+        .q-point {
+            font-weight: 800;
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-right: 6px;
+        }
+        .formula-box {
+            margin: 8px 0;
+            text-align: center;
+            direction: ltr;
+        }
+
+        /* SVG Scientific Diagrams */
+        .physics-diagram-wrap {
+            margin: 12px auto;
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            max-width: 100%;
+        }
+        .physics-diagram-wrap svg {
+            max-width: 100%;
+            height: auto;
+        }
+        .diagram-caption {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        /* Solution Styling */
+        .solution-wrapper { font-size: 0.95rem; }
+        .solution-title-bar {
+            background: #1e3a8a;
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: 900;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .sol-step-box {
+            margin-bottom: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px 16px;
+        }
+
+        .exam-page-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 800;
+            border-top: 1px solid #000000;
+            padding-top: 6px;
+            margin-top: 20px;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .toggle-label { font-size: 0.82rem; font-weight: 700; color: #475569; }
+
+        /* Floating toast */
+        #genToast {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+            z-index: 9999;
+            border: 1px solid #3b82f6;
+            transition: all 0.3s ease;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            body { background: #ffffff !important; color: #000000 !important; }
+            .no-print, .topbar, .hero-generator, .config-card, .preview-toolbar, #genToast {
+                display: none !important;
+            }
+            .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .workspace-grid { display: block !important; }
+            .preview-container { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .paper-desk { background: transparent !important; padding: 0 !important; box-shadow: none !important; }
+            .a4-page {
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                padding: 1.5cm 1.5cm 1.5cm 1.5cm !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Topbar -->
+    <div class="topbar no-print">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <a href="/profs/dashboard" class="back-link">
+                <i class="fa-solid fa-arrow-right"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="/profs/schematics" class="back-link" style="color: #2563eb; background: #eff6ff;">
+                <i class="fa-solid fa-diagram-project"></i>
+                <span>المخططات العلمية</span>
+            </a>
+            <a href="/profs/lab-calculator" class="back-link" style="color: #059669; background: #ecfdf5;">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>حاسبة المخبر</span>
+            </a>
+            <a href="/profs/progression" class="back-link" style="color: #d97706; background: #fffbeb;">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>التدرج السنوي</span>
+            </a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 0.88rem; font-weight: 800; color: #475569;">
+                <i class="fa-solid fa-user-tie" style="color: #2563eb; margin-left: 6px;"></i> الأستاذ: <strong><%= teacher ? teacher.name : 'الأستاذ' %></strong>
+            </span>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <!-- Hero Banner -->
+        <div class="hero-generator no-print">
+            <div class="hero-badge">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> محرك الذكاء البيداغوجي والفيزيائي الفائق 2026
+            </div>
+            <h2 style="font-weight: 900; font-size: 2rem; margin-bottom: 8px;">
+                إنشاء وتخصيص مواضيع الفروض والاختبارات النموذجية بدقة واحترافية مطلقة
+            </h2>
+            <p style="color: #cbd5e1; font-size: 0.98rem; max-width: 900px; line-height: 1.6;">
+                بنك أسئلة وتمارين فيزيائية متوافقة 100% مع المنهاج والتدرجات السنوية الرسمية لوزارة التربية الوطنية (1AS, 2AS, 3AS BAC) مع الصياغة الرياضية الدقيقة (LaTeX)، الرسوم البيانية المخبرية، وسلالم التنقيط المعيارية القابلة للتعديل المباشر والتصدير لـ Word و PDF.
+            </p>
+        </div>
+
+        <!-- Grid Workspace -->
+        <div class="workspace-grid">
+            
+            <!-- 1. Left Controls Panel -->
+            <div class="config-card no-print">
+                <div class="section-header-box">
+                    <div class="section-header-title">
+                        <i class="fa-solid fa-sliders" style="color: #2563eb;"></i>
+                        <span>استوديو إعداد الموضوع</span>
+                    </div>
+                    <button type="button" class="tool-btn" style="padding: 4px 10px; font-size: 0.75rem;" onclick="resetFormToDefaults()">
+                        <i class="fa-solid fa-rotate-left"></i> افتراضي
+                    </button>
+                </div>
+
+                    <form id="generatorForm" onsubmit="generateExamAction(event)">
+                        
+                        <!-- Engine Selector -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span><i class="fa-solid fa-brain text-primary me-1"></i> وضع التوليد المعتمد</span>
+                            </label>
+                            <select id="modeSelect" class="form-select">
+                                <option value="ai" selected>🤖 محرك الذكاء الاصطناعي الفائق (Gemini AI)</option>
+                                <option value="template">⚡ بنك المذكرات والتمارين الفورية (0.1 ثانية)</option>
+                            </select>
+                        </div>
+
+                        <!-- Level Selector -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span><i class="fa-solid fa-graduation-cap text-primary me-1"></i> الطور التعليمي</span>
+                            </label>
+                            <select id="levelSelect" class="form-select" onchange="onLevelChange()">
+                                <option value="3AS" selected>3AS - السنة الثالثة ثانوي (بكالوريا)</option>
+                                <option value="2AS">2AS - السنة الثانية ثانوي (ع ت / ر / ت ر)</option>
+                                <option value="1AS">1AS - السنة الأولى ثانوي (ج م ع ت)</option>
+                            </select>
+                        </div>
+
+                        <!-- Unit Selector -->
+                        <div class="form-group">
+                            <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+                                <span><i class="fa-solid fa-atom text-primary me-1"></i> الوحدة التعليمية المقررة</span>
+                                <span id="variantCountBadge" style="display: none; align-items: center; gap: 5px; background: linear-gradient(135deg,#059669,#10b981); color: #fff; font-size: 0.72rem; font-weight: 700; border-radius: 20px; padding: 2px 8px; letter-spacing: 0.3px;"></span>
+                            </label>
+                            <select id="unitSelect" class="form-select" onchange="onUnitChange()">
+                                <!-- Dynamically loaded via JS -->
+                            </select>
+                        </div>
+
+                        <!-- Sub-topics Multi-select -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span><i class="fa-solid fa-tags text-primary me-1"></i> المحاور والمفاهيم المستهدفة</span>
+                                <span style="font-size: 0.72rem; color: var(--brand-accent); cursor: pointer;" onclick="selectAllSubtopics()">تحديد الكل</span>
+                            </label>
+                            <div class="subtopics-wrap" id="subtopicsContainer">
+                                <!-- Populated dynamically based on unit -->
+                            </div>
+                        </div>
+
+                        <!-- Difficulty Level -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span><i class="fa-solid fa-gauge-high text-primary me-1"></i> درجة الصعوبة البيداغوجية</span>
+                            </label>
+                            <div class="difficulty-group">
+                                <button type="button" class="diff-btn diff-easy" onclick="setDifficulty('easy', this)">🟢 سهل ومباشر</button>
+                                <button type="button" class="diff-btn diff-std active" onclick="setDifficulty('standard', this)">🔵 قياسي وزاري</button>
+                                <button type="button" class="diff-btn diff-hard" onclick="setDifficulty('hard', this)">🟣 متقدم ونموذجي</button>
+                            </div>
+                            <input type="hidden" id="difficultyInput" value="standard">
+                        </div>
+
+                        <!-- Exam Type -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span><i class="fa-solid fa-file-signature text-primary me-1"></i> نوع وهيكلة الإثبات</span>
+                            </label>
+                            <select id="typeSelect" class="form-select">
+                                <option value="devoir_1">فرض محروس رقم 01 (ساعة واحدة - تمرينين)</option>
+                                <option value="devoir_2">فرض محروس رقم 02 (ساعة واحدة)</option>
+                                <option value="exam" selected>اختبار الفصل الشامل (ساعتان / 3 ساعات - 3 تمارين)</option>
+                                <option value="bac_blanc">موضوع بكالوريا تجريبي (الموضوع 01 والموضوع 02)</option>
+                                <option value="situation">وضعية إدماجية / مسألة فيزيائية شاملة (20 ن)</option>
+                                <option value="serie">سلسلة تدريبية معمقة مع الحلول</option>
+                            </select>
+                        </div>
+
+                        <!-- Stream / Speciality -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span><i class="fa-solid fa-layer-group text-primary me-1"></i> الشعبة المستهدفة</span>
+                            </label>
+                            <select id="streamSelect" class="form-select">
+                                <option value="علوم تجريبية" selected>علوم تجريبية (المعامل: 06)</option>
+                                <option value="رياضيات">رياضيات (المعامل: 07)</option>
+                                <option value="تقني رياضي">تقني رياضي (المعامل: 06)</option>
+                                <option value="جذع مشترك علوم وتكنولوجيا">جذع مشترك علوم وتكنولوجيا - 1 ج م ع ت (المعامل: 04)</option>
+                                <option value="جذع مشترك آداب">جذع مشترك آداب - 1 ج م آ (المعامل: 02)</option>
+                                <option value="آداب وفلسفة / لغات">آداب وفلسفة ولغات أجنبية (المعامل: 02)</option>
+                            </select>
+                        </div>
+
+                        <!-- Custom Header Meta -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span><i class="fa-solid fa-school text-primary me-1"></i> اسم الثانوية / المؤسسة</span>
+                            </label>
+                            <input type="text" id="schoolName" class="form-input" value="ثانوية الامتياز النموذجية" placeholder="مثال: ثانوية العقيد لطفي">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span><i class="fa-solid fa-user-pen text-primary me-1"></i> اسم الأستاذ المعد للموضوع</span>
+                            </label>
+                            <input type="text" id="teacherCustomName" class="form-input" value="الأستاذ قابوش صابر">
+                        </div>
+
+                        <!-- Custom Prompt Notes -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span><i class="fa-solid fa-comment-dots text-primary me-1"></i> ملاحظات أو أسئلة خاصة (اختياري)</span>
+                            </label>
+                            <textarea id="customPrompt" class="form-input" style="height: 65px; resize: vertical;" placeholder="مثال: التركيز على برهان عبارة ثابت الزمن τ والتحليل البعدي..."></textarea>
+                        </div>
+
+                        <!-- Options Toggles -->
+                        <div style="margin-top: 10px; margin-bottom: 16px;">
+                            <div class="toggle-row">
+                                <span class="toggle-label"><i class="fa-solid fa-chart-line text-info"></i> تضمين منحنيات ورسومات تخطيطية</span>
+                                <input type="checkbox" id="toggleGraphs" class="switch-input" checked onchange="toggleGraphsDisplay()">
+                            </div>
+                            <div class="toggle-row">
+                                <span class="toggle-label"><i class="fa-solid fa-stamp text-success"></i> تضمين تذييل تشجيعي رسمي</span>
+                                <input type="checkbox" id="toggleFooter" class="switch-input" checked onchange="toggleFooterDisplay()">
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="btnGenCta" class="btn-magic-generate">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>توليد ومعالجة الموضوع الآن</span>
+                        </button>
+                    </form>
+
+                <!-- Shared Generation Progress Wrap -->
+                <div class="gen-progress-wrap" id="genProgressBox">
+                    <div class="gen-progress-bar-bg">
+                        <div class="gen-progress-fill" id="genProgressFill"></div>
+                    </div>
+                    <div class="gen-status-text" id="genStatusText">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i> جاري توليد وصياغة الموضوع بالذكاء الاصطناعي...
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 2. Right Preview & Export Desk -->
+            <div class="preview-container">
+                
+                <!-- Toolbar -->
+                <div class="preview-toolbar no-print">
+                    <div class="view-tabs">
+                        <button type="button" class="view-tab-btn active" id="btnTabSubject" onclick="switchView('subject')">
+                            <i class="fa-solid fa-file-lines"></i> نص الموضوع
+                        </button>
+                        <button type="button" class="view-tab-btn" id="btnTabSolution" onclick="switchView('solution')">
+                            <i class="fa-solid fa-clipboard-check"></i> عناصر الإجابة والتنقيط
+                        </button>
+                    </div>
+
+                    <div class="score-counter-badge" id="scoreCounterBadge">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>مجموع النقاط: <strong id="totalPointsDisplay">20.00 / 20</strong></span>
+                    </div>
+
+                    <div class="action-tools">
+                        <button type="button" class="tool-btn" style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #93c5fd; color: #1e40af;" onclick="openSvgStudioModal()" title="إدراج مخطط أو منحنى بياني SVG">
+                            <i class="fa-solid fa-shapes text-primary"></i> <span>مكتبة الرسوم (SVG)</span>
+                        </button>
+                        <button type="button" class="tool-btn" id="btnEditDirect" onclick="toggleDirectEdit()" title="تعديل مباشر على نص الموضوع">
+                            <i class="fa-solid fa-pen-to-square text-warning"></i> <span id="btnEditText">تعديل مباشر</span>
+                        </button>
+                        <button type="button" class="tool-btn" id="btnAltVariant" onclick="regenerateVariant()" title="توليد نموذج بديل بأفكار ومعطيات جديدة">
+                            <i class="fa-solid fa-shuffle text-primary"></i> <span>نموذج بديل</span>
+                        </button>
+                        <button type="button" class="tool-btn" onclick="copyDocumentText()" title="نسخ المحتوى">
+                            <i class="fa-solid fa-copy"></i> <span>نسخ</span>
+                        </button>
+                        <button type="button" class="tool-btn" onclick="downloadWordDoc('full')" title="تصدير كملف Word كامل مع عناصر الإجابة">
+                            <i class="fa-solid fa-file-word" style="color: #2563eb;"></i> <span>Word كامل</span>
+                        </button>
+                        <button type="button" class="tool-btn" onclick="downloadWordDoc('subject')" title="تصدير نص الموضوع فقط كملف Word">
+                            <i class="fa-solid fa-file-word" style="color: #0284c7;"></i> <span>Word (الموضوع)</span>
+                        </button>
+                        <button type="button" class="tool-btn btn-print-primary" onclick="printExamPDF()">
+                            <i class="fa-solid fa-print"></i> <span>طباعة / حفظ PDF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Simulation Desk -->
+                <div class="paper-desk" id="paperDesk">
+                    <div class="a4-page" id="examPaperSheet">
+                        
+                        <div>
+                            <!-- Algerian Official Header -->
+                            <div class="exam-official-header" id="officialHeader">
+                                <div class="header-republic">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+                                <div class="header-ministry">وزارة التربية الوطنية</div>
+                                
+                                <div class="header-meta-row">
+                                    <span id="dispSchool">مديرية التربية لولاية الجزائر - ثانوية الامتياز النموذجية</span>
+                                    <span>الموسم الدراسي: 2026 / 2027</span>
+                                </div>
+                                
+                                <div class="header-exam-title" id="dispTitle">
+                                    اختبار الفصل الأول في مادة العلوم الفيزيائية
+                                </div>
+                                
+                                <div class="header-details-row">
+                                    <span>الشعبة: <strong id="dispStream">علوم تجريبية</strong></span>
+                                    <span>المستوى: <strong id="dispLevel">3 ثانوي</strong></span>
+                                    <span>المدة: <strong id="dispDuration">02 ساعة</strong></span>
+                                    <span>الأستاذ: <strong id="dispTeacher">الأستاذ قابوش صابر</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Subject Body Container -->
+                            <div id="viewSubjectBody">
+                                <!-- Populated with structured physics exercises -->
+                            </div>
+
+                            <!-- Solution Body Container (Hidden by default) -->
+                            <div id="viewSolutionBody" style="display: none;">
+                                <!-- Populated with model solution -->
+                            </div>
+                        </div>
+
+                        <!-- Page Footer -->
+                        <div class="exam-page-footer" id="examPageFooter">
+                            <span>الصفحة 1 من 1</span>
+                            <span style="font-style: italic;">« إن سر النجاح هو الثبات على الهدف والعمل الدؤوب » — بالتوفيق للجميع</span>
+                            <span>الأستاذ: قابوش صابر</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="genToast"></div>
+
+    <!-- Banque d'Épreuves Certifiées (doit être chargée avant le script principal) -->
+    <script src="/js/exam-database.js"></script>
+
+    <script>
+        // Full Algerian Secondary Physics Syllabus & Subtopics Map
+        const curriculumUnits = {
+            '3AS': [
+                { 
+                    id: '3as_u1', 
+                    name: 'الوحدة 01: المتابعة الزمنية لتحول كيميائي في وسط مائي',
+                    subtopics: ['المعايرة اللونية', 'قياس الناقلية النوعية σ', 'قياس ضغط وحجم الغاز', 'زمن نصف التفاعل t½', 'السرعات الحركية', 'العوامل الحركية والتصادمات']
+                },
+                { 
+                    id: '3as_u2', 
+                    name: 'الوحدة 02: التحولات النووية (النشاط الإشعاعي والانشطار والاندماج)',
+                    subtopics: ['قانون التناقص الإشعاعي', 'مخطط سغري (N, Z)', 'طاقة الربط للنواة El', 'الانشطار والاندماج النووي', 'الحصيلة الطاقوية والمردود', 'التأريخ الإشعاعي']
+                },
+                { 
+                    id: '3as_u3', 
+                    name: 'الوحدة 03: الظواهر الكهربائية (ثنائي القطب RC و RL والاهتزازات)',
+                    subtopics: ['شحن وتفريغ مكثفة RC', 'إقامة وانقطاع التيار في وشيعة RL', 'المعادلات التفاضلية وثابت الزمن τ', 'الطاقة المخزنة', 'الاهتزازات الكهربائية RLC', 'راسم الاهتزاز المهبطي']
+                },
+                { 
+                    id: '3as_u4', 
+                    name: 'الوحدة 04: تطور جملة كيميائية نحو حالة التوازن (الأحماض والأسس)',
+                    subtopics: ['مفهوم pH ونسبة التقدم النهائي τf', 'ثابت الحموضة Ka و pKa', 'المعايرة الـ pH-مترية', 'مجالات التغلب والكواشف', 'المحاليل المنظمة']
+                },
+                { 
+                    id: '3as_u5', 
+                    name: 'الوحدة 05: تطور جملة ميكانيكية (قوانين نيوتن وحركة الكواكب والقذائف)',
+                    subtopics: ['قوانين نيوتن الثلاثة', 'حركة الكواكب والأقمار الاصطناعية (كبلر)', 'السقوط الشاقولي الحقيقي والحر', 'حركة القذائف في حقل الجاذبية', 'حركة الأجسام على المستوي المائل والأفقي']
+                },
+                { 
+                    id: '3as_u6', 
+                    name: 'الوحدة 06: مراقبة تطور جملة كيميائية (الأسترة وإماهة الإستر)',
+                    subtopics: ['تفاعل الأسترة وخصائصه', 'مردود تفاعل الأسترة', 'العوامل المؤثرة على المردود', 'مراقبة التفاعل بالوساطة وإزالة أحد النواتج', 'تصبن الإستر']
+                }
+            ],
+            '2AS': [
+                { 
+                    id: '2as_u1', 
+                    name: 'الوحدة 01: مقاربة كيفية لطاقة جملة وانحفاظها',
+                    subtopics: ['أشكال وأنماط تحويل الطاقة', 'الحصيلة الطاقوية للجملة', 'معادلة انحفاظ الطاقة', 'الاستطاعة والمردود الطاقوي']
+                },
+                { 
+                    id: '2as_u2', 
+                    name: 'الوحدة 02: العمل والطاقة الحركية الانسحابية',
+                    subtopics: ['عمل قوة ثابتة W(F)', 'عبارة الطاقة الحركية Ec', 'مبدأ انحفاظ الطاقة الحركية', 'تطبيقات الحركة على المستويات']
+                },
+                { 
+                    id: '2as_u3', 
+                    name: 'الوحدة 03: العمل والطاقة الكامنة الثقالية والمرونية',
+                    subtopics: ['عبارة الطاقة الكامنة الثقالية Epp', 'الطاقة الكامنة المرونية Epe للنابض', 'الطاقة الميكانيكية Em وانحفاظها', 'قوة الاحتكاك والضياع الطاقوي']
+                },
+                { 
+                    id: '2as_u4', 
+                    name: 'الوحدة 04: الطاقة الداخلية والمكافئ الحراري',
+                    subtopics: ['التحويل الحراري Q والسعة الحرارية', 'المسعر الحراري والتوازن', 'التغيرات الفيزيائية وحرارة التحول L']
+                },
+                { 
+                    id: '2as_u5', 
+                    name: 'الوحدة 05: قياس الناقلية للمحاليل الشاردية',
+                    subtopics: ['الناقلية G والناقلية النوعية σ', 'قانون كولروش λ', 'خلية قياس الناقلية k', 'المنحنيات البيانية للناقلية']
+                },
+                { 
+                    id: '2as_u6', 
+                    name: 'الوحدة 06: المعايرة المباشرة للأكسدة والإرجاع والأحماض والأسس',
+                    subtopics: ['المعايرة اللونية المباشرة', 'نقطة التكافؤ وحساب التراكيز', 'البروتوكول التجريبي والأدوات']
+                }
+            ],
+            '1AS': [
+                { 
+                    id: '1as_u1', 
+                    name: 'الوحدة 01: بنية وهندسة بعض الأفراد الكيميائية (الذرة، الجدول الدوري، لويس)',
+                    subtopics: ['بنية الذرة والأنوية والجسيمات', 'التوزيع الإلكتروني والقاعدة الثمانية والثنائية', 'الجدول الدوري للعناصر وتصنيفها', 'تمثيل لويس وجيليسبي وهندسة الجزيئات', 'الروابط التكافؤية والاستقطاب']
+                },
+                { 
+                    id: '1as_u2', 
+                    name: 'الوحدة 02: القوة والحركات المستقيمة ومبدأ العطالة لنيوتن',
+                    subtopics: ['السرعة اللحظية v وتغير السرعة Δv', 'مبدأ العطالة والقوى المؤثرة', 'الحركة المستقيمة المنتظمة والمتسارعة والمتباطئة', 'تسجيلات الحركة على المناضد الهوائية']
+                },
+                { 
+                    id: '1as_u3', 
+                    name: 'الوحدة 03: القوة والحركات المنحنية والدائرية المنتظمة',
+                    subtopics: ['خصائص شعاع السرعة وشعاع القوة في الحركة المنحنية', 'القوة الجاذبة المركزية في الحركة الدائرية', 'حساب السرعات اللحظية وتمثيل الأشعة', 'تطبيقات الأقمار الاصطناعية وحركة الكواكب']
+                },
+                { 
+                    id: '1as_u4', 
+                    name: 'الوحدة 04: الفعلين المتبادلين والجاذبية الكونية والثقل',
+                    subtopics: ['قانون الجذب العام لنيوتن بين كتلتين', 'حساب الثقل وحقل الجاذبية الأرضية g', 'الفعلين المتبادلين المتلامسين والبعديين', 'تأثير الارتفاع وخط العرض على الجاذبية']
+                },
+                { 
+                    id: '1as_u5', 
+                    name: 'الوحدة 05: المقاربة الكمية لتفاعل كيميائي (المول وجدول التقدم)',
+                    subtopics: ['مفهوم المول والكتلة المولية M', 'كمية المادة n والتركيز المولي C والكتلي C_m', 'جدول التقدم وتحديد المتفاعل المحد', 'حصيلة المادة في الحالة النهائية والتمديد']
+                },
+                { 
+                    id: '1as_u6', 
+                    name: 'الوحدة 06: الضوء والرؤية، انكسار الضوء وقوانين ديكارت والموشور',
+                    subtopics: ['قانونا ديكارت للانكسار والانعكاس', 'قرينة الانكسار n للأوساط الشفافة', 'الانعكاس الكلي والزاوية الحدية والألياف البصرية', 'تبديد الضوء بواسطة الموشور والألوان الطيفية']
+                },
+                { 
+                    id: '1as_u7_lettres', 
+                    name: 'جذع مشترك آداب: من المجهري إلى العياني وتحولات المادة والبيئة',
+                    subtopics: ['الأنواع الكيميائية في الحياة اليومية', 'التحولات الفيزيائية والكيميائية', 'الطاقات المتجددة والمحافظة على البيئة', 'الضوء ورؤية الأجسام وتشكل الصور']
+                }
+            ]
+        };
+
+        // Helper to access the certified exam database (loaded via /js/exam-database.js)
+        function getExamDatabase() {
+            return window.examDatabase || {};
+        }
+
+        let currentVariantIndex = 0;
+        let isDirectEditingActive = false;
+
+        const clientSvgLibrary = {
+            'rc_circuit': `<div class="physics-diagram-wrap"><svg width="420" height="200" viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;"><rect width="420" height="200" fill="#f8fafc" rx="8" stroke="#cbd5e1" stroke-width="1.5"/><path d="M 60 100 L 60 45 L 360 45 L 360 160 L 60 160 L 60 100" fill="none" stroke="#1e293b" stroke-width="2.5"/><circle cx="60" cy="100" r="18" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/><text x="60" y="105" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">E</text><text x="35" y="85" font-size="14" font-weight="bold" fill="#dc2626">+</text><text x="35" y="122" font-size="16" font-weight="bold" fill="#1e3a8a">-</text><circle cx="160" cy="45" r="3" fill="#0f172a"/><circle cx="195" cy="45" r="3" fill="#0f172a"/><line x1="160" y1="45" x2="190" y2="33" stroke="#dc2626" stroke-width="2.8"/><text x="175" y="24" font-size="13" font-weight="bold" fill="#0f172a">K</text><rect x="235" y="33" width="55" height="24" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2" rx="3"/><text x="262" y="50" font-size="13" font-weight="bold" fill="#1e3a8a" text-anchor="middle">R</text><line x1="360" y1="85" x2="360" y2="94" stroke="#1e293b" stroke-width="2.5"/><line x1="344" y1="94" x2="376" y2="94" stroke="#1e3a8a" stroke-width="3.2"/><line x1="344" y1="102" x2="376" y2="102" stroke="#1e3a8a" stroke-width="3.2"/><line x1="360" y1="102" x2="360" y2="112" stroke="#1e293b" stroke-width="2.5"/><text x="388" y="103" font-size="14" font-weight="bold" fill="#1e3a8a">C</text><text x="210" y="185" font-size="11" font-weight="bold" fill="#475569" text-anchor="middle">الدارة الكهربائية لدراسة شحن المكثفة</text></svg><div class="diagram-caption">الشكل: الدارة الكهربائية لثنائي القطب RC</div></div>`,
+            'rc_curve': `<div class="physics-diagram-wrap"><svg width="440" height="220" viewBox="0 0 440 220" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;"><rect width="440" height="220" fill="#ffffff" rx="8" stroke="#cbd5e1" stroke-width="1.5"/><line x1="50" y1="180" x2="415" y2="180" stroke="#0f172a" stroke-width="2"/><text x="405" y="200" font-size="12" font-weight="bold" fill="#0f172a">t (ms)</text><line x1="50" y1="180" x2="50" y2="15" stroke="#0f172a" stroke-width="2"/><text x="15" y="20" font-size="12" font-weight="bold" fill="#0f172a">u_C (V)</text><line x1="50" y1="55" x2="400" y2="55" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="6,4"/><text x="25" y="59" font-size="12" font-weight="bold" fill="#dc2626">E</text><path d="M 50 180 Q 90 95, 140 76 T 240 57 T 390 55" fill="none" stroke="#1e3a8a" stroke-width="3"/><line x1="50" y1="180" x2="140" y2="55" stroke="#059669" stroke-width="1.8" stroke-dasharray="4,4"/><line x1="140" y1="55" x2="140" y2="180" stroke="#059669" stroke-width="1.5" stroke-dasharray="3,3"/><circle cx="140" cy="55" r="4" fill="#059669"/><circle cx="140" cy="180" r="3" fill="#059669"/><text x="140" y="196" font-size="12" font-weight="bold" fill="#059669" text-anchor="middle">τ</text></svg><div class="diagram-caption">الشكل: البيان التجريبي لتغيرات التوتر uC = f(t) والمماس عند t=0</div></div>`,
+            'rl_circuit': `<div class="physics-diagram-wrap"><svg width="420" height="190" viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;"><rect width="420" height="190" fill="#f8fafc" rx="8" stroke="#cbd5e1" stroke-width="1.5"/><path d="M 60 95 L 60 40 L 360 40 L 360 155 L 60 155 L 60 95" fill="none" stroke="#1e293b" stroke-width="2.5"/><circle cx="60" cy="95" r="18" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/><text x="60" y="100" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">E</text><path d="M 180 40 C 185 24, 195 24, 200 40 C 205 24, 215 24, 220 40 C 225 24, 235 24, 240 40 C 245 24, 255 24, 260 40" fill="none" stroke="#1e3a8a" stroke-width="3"/><text x="220" y="14" font-size="12" font-weight="bold" fill="#1e3a8a" text-anchor="middle">وشيعة (L, r)</text><rect x="338" y="75" width="44" height="40" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2" rx="3"/><text x="360" y="100" font-size="13" font-weight="bold" fill="#1e3a8a" text-anchor="middle">R</text></svg><div class="diagram-caption">الشكل: الدارة الكهربائية لدراسة ثنائي القطب RL</div></div>`,
+            'projectile': `<div class="physics-diagram-wrap"><svg width="440" height="220" viewBox="0 0 440 220" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;"><rect width="440" height="220" fill="#f8fafc" rx="8" stroke="#cbd5e1" stroke-width="1.5"/><line x1="40" y1="175" x2="410" y2="175" stroke="#475569" stroke-width="2"/><line x1="50" y1="175" x2="410" y2="175" stroke="#0f172a" stroke-width="2"/><text x="405" y="195" font-size="12" font-weight="bold" fill="#0f172a">x (m)</text><line x1="50" y1="175" x2="50" y2="15" stroke="#0f172a" stroke-width="2"/><text x="25" y="20" font-size="12" font-weight="bold" fill="#0f172a">y (m)</text><circle cx="50" cy="135" r="4.5" fill="#dc2626"/><text x="22" y="139" font-size="11" font-weight="bold" fill="#dc2626">h</text><line x1="50" y1="135" x2="110" y2="80" stroke="#dc2626" stroke-width="2.8"/><text x="105" y="70" font-size="13" font-weight="bold" fill="#dc2626">v⃗₀</text><path d="M 50 135 Q 170 15, 360 175" fill="none" stroke="#1e3a8a" stroke-width="3"/><circle cx="170" cy="55" r="4" fill="#047857"/><text x="170" y="44" font-size="12" font-weight="bold" fill="#047857" text-anchor="middle">الذروة (S)</text><circle cx="360" cy="175" r="4.5" fill="#b91c1c"/><text x="360" y="195" font-size="12" font-weight="bold" fill="#b91c1c" text-anchor="middle">المدى (P)</text></svg><div class="diagram-caption">الشكل: مسار حركة القذيفة في حقل الجاذبية وتحديد الذروة والمدى</div></div>`,
+            'titration_setup': `<div class="physics-diagram-wrap"><svg width="380" height="230" viewBox="0 0 380 230" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;"><rect width="380" height="230" fill="#f8fafc" rx="8" stroke="#cbd5e1" stroke-width="1.5"/><line x1="50" y1="210" x2="50" y2="25" stroke="#475569" stroke-width="5"/><rect x="110" y="25" width="16" height="100" fill="#f1f5f9" stroke="#0284c7" stroke-width="1.8" rx="2"/><rect x="111" y="50" width="14" height="74" fill="#bae6fd" opacity="0.7"/><text x="210" y="50" font-size="11" font-weight="bold" fill="#0369a1">① سحاحة مدرجة</text><path d="M 95 140 L 95 185 Q 95 190 100 190 L 155 190 Q 160 190 160 185 L 160 140" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/><path d="M 96 155 L 96 185 Q 96 189 100 189 L 155 189 Q 159 189 159 185 L 159 155 Z" fill="#fed7aa" opacity="0.6"/><text x="210" y="160" font-size="11" font-weight="bold" fill="#c2410c">② بيشر به المحلول</text><rect x="210" y="85" width="60" height="35" fill="#1e293b" rx="4"/><text x="240" y="106" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">pH = 7.00</text><text x="275" y="106" font-size="11" font-weight="bold" fill="#047857">③ جهاز pH-متر</text><rect x="85" y="190" width="85" height="15" fill="#64748b" rx="3"/><text x="210" y="202" font-size="11" font-weight="bold" fill="#475569">④ مخلاط مغناطيسي</text></svg><div class="diagram-caption">الشكل: التركيب التجريبي للمعايرة الـ pH-مترية</div></div>`,
+            'ph_curve': `<div class="physics-diagram-wrap"><svg width="440" height="230" viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;"><rect width="440" height="230" fill="#ffffff" rx="8" stroke="#cbd5e1" stroke-width="1.5"/><line x1="45" y1="190" x2="420" y2="190" stroke="#0f172a" stroke-width="2"/><text x="400" y="210" font-size="12" font-weight="bold" fill="#0f172a">V_b (mL)</text><line x1="45" y1="190" x2="45" y2="10" stroke="#0f172a" stroke-width="2"/><text x="15" y="15" font-size="12" font-weight="bold" fill="#0f172a">pH</text><path d="M 45 155 C 130 145, 190 135, 210 105 C 220 65, 240 45, 390 40" fill="none" stroke="#1e3a8a" stroke-width="3"/><line x1="130" y1="165" x2="260" y2="110" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="160" y1="90" x2="290" y2="35" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="145" y1="127" x2="275" y2="72" stroke="#dc2626" stroke-width="1.8"/><circle cx="215" cy="90" r="4.5" fill="#dc2626"/><text x="225" y="87" font-size="12" font-weight="bold" fill="#dc2626">نقطة التكافؤ E</text><line x1="215" y1="90" x2="215" y2="190" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3,3"/><text x="215" y="206" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">V_bE</text></svg><div class="diagram-caption">الشكل: منحنى المعايرة pH = f(Vb) وطريقة المماسات المتوازية</div></div>`,
+            'nuclear_curve': `<div class="physics-diagram-wrap"><svg width="440" height="220" viewBox="0 0 440 220" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;"><rect width="440" height="220" fill="#ffffff" rx="8" stroke="#cbd5e1" stroke-width="1.5"/><line x1="50" y1="180" x2="415" y2="180" stroke="#0f172a" stroke-width="2"/><text x="400" y="200" font-size="12" font-weight="bold" fill="#0f172a">t (ans)</text><line x1="50" y1="180" x2="50" y2="10" stroke="#0f172a" stroke-width="2"/><text x="15" y="18" font-size="12" font-weight="bold" fill="#0f172a">N(t)</text><circle cx="50" cy="40" r="4" fill="#dc2626"/><text x="25" y="44" font-size="12" font-weight="bold" fill="#dc2626">N₀</text><path d="M 50 40 Q 110 110, 160 140 T 270 173 T 390 179" fill="none" stroke="#1e3a8a" stroke-width="3"/><line x1="50" y1="110" x2="145" y2="110" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3,3"/><text x="15" y="114" font-size="11" font-weight="bold" fill="#dc2626">N₀ / 2</text><circle cx="145" cy="110" r="4" fill="#dc2626"/><line x1="145" y1="110" x2="145" y2="180" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3,3"/><text x="145" y="196" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">t₁/₂</text></svg><div class="diagram-caption">الشكل: قانون التناقص الإشعاعي N(t) وتحديد زمن نصف العمر t1/2</div></div>`
+        };
+
+        function getDiagramForUnit(unitId) {
+            const map = {
+                '3as_u1': 'titration_setup',
+                '3as_u2': 'projectile',
+                '3as_u3': 'rc_circuit',
+                '3as_u4': 'ph_curve',
+                '3as_u5': 'nuclear_curve',
+                '2as_u1': 'projectile',
+                '2as_u2': 'rc_circuit',
+                '2as_u3': 'ph_curve',
+                '1as_u1': 'ph_curve',
+                '1as_u2': 'projectile',
+                '1as_u3': 'rc_circuit'
+            };
+            return map[unitId] || 'rc_circuit';
+        }
+
+        function injectDiagramIfRequested(html, unitId) {
+            const includeGraph = document.getElementById('toggleGraphs') ? document.getElementById('toggleGraphs').checked : true;
+            if (!html) return '';
+            if (includeGraph) {
+                if (!html.includes('physics-diagram-wrap') && !html.includes('<svg')) {
+                    const diagKey = getDiagramForUnit(unitId);
+                    const svgHtml = clientSvgLibrary[diagKey];
+                    if (svgHtml) {
+                        if (html.includes('class="question-tree"')) {
+                            html = html.replace('<div class="question-tree">', `${svgHtml}\n<div class="question-tree">`);
+                        } else {
+                            html += `\n${svgHtml}`;
+                        }
+                    }
+                }
+            } else {
+                html = html.replace(/<div class="physics-diagram-wrap"[\s\S]*?<\/svg><div class="diagram-caption">.*?<\/div><\/div>/g, '');
+            }
+            return html;
+        }
+
+        function toggleGraphsDisplay() {
+            const show = document.getElementById('toggleGraphs').checked;
+            const viewSubject = document.getElementById('viewSubjectBody');
+            if (!viewSubject) return;
+
+            const diagrams = viewSubject.querySelectorAll('.physics-diagram-wrap');
+            if (show) {
+                if (diagrams.length > 0) {
+                    diagrams.forEach(el => el.style.display = 'block');
+                } else {
+                    const unitSelect = document.getElementById('unitSelect');
+                    const unitId = unitSelect ? unitSelect.value : '3as_u1';
+                    const diagKey = getDiagramForUnit(unitId);
+                    const svgHtml = clientSvgLibrary[diagKey];
+                    if (svgHtml) {
+                        if (viewSubject.innerHTML.includes('class="question-tree"')) {
+                            viewSubject.innerHTML = viewSubject.innerHTML.replace('<div class="question-tree">', `${svgHtml}\n<div class="question-tree">`);
+                        } else {
+                            viewSubject.innerHTML += `\n${svgHtml}`;
+                        }
+                        renderMathInPage();
+                    }
+                }
+                showToastNotification('📈 تم إظهار وتضمين المنحنيات والمخططات البيانية!');
+            } else {
+                diagrams.forEach(el => el.style.display = 'none');
+                showToastNotification('🚫 تم إخفاء الرسوم والمخططات البيانية.');
+            }
+        }
+
+        function onLevelChange() {
+            const levelSelect = document.getElementById('levelSelect');
+            const unitSelect = document.getElementById('unitSelect');
+            if (!levelSelect || !unitSelect) return;
+
+            const level = levelSelect.value;
+            unitSelect.innerHTML = '';
+
+            const units = curriculumUnits[level] || curriculumUnits['3AS'] || [];
+            units.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = u.name;
+                unitSelect.appendChild(opt);
+            });
+
+            onUnitChange();
+        }
+
+        function onUnitChange() {
+            const levelSelect = document.getElementById('levelSelect');
+            const unitSelect = document.getElementById('unitSelect');
+            const container = document.getElementById('subtopicsContainer');
+            if (!levelSelect || !unitSelect || !container) return;
+
+            const level = levelSelect.value;
+            const unitId = unitSelect.value;
+            container.innerHTML = '';
+
+            const units = curriculumUnits[level] || [];
+            const activeUnit = units.find(u => u.id === unitId);
+
+            if (activeUnit && activeUnit.subtopics) {
+                activeUnit.subtopics.forEach(st => {
+                    const span = document.createElement('span');
+                    span.className = 'subtopic-pill active';
+                    span.textContent = st;
+                    span.onclick = function() {
+                        this.classList.toggle('active');
+                    };
+                    container.appendChild(span);
+                });
+            }
+
+            // Update local variant counter badge
+            const db = getExamDatabase();
+            const localVariants = db[unitId] || [];
+            const count = Array.isArray(localVariants) ? localVariants.length : 0;
+            const badge = document.getElementById('variantCountBadge');
+            if (badge) {
+                if (count > 0) {
+                    badge.innerHTML = `<i class="fa-solid fa-database" style="font-size:0.68rem;"></i> ${count} نموذج محلي`;
+                    badge.style.background = 'linear-gradient(135deg,#059669,#10b981)';
+                    badge.style.display = 'inline-flex';
+                } else {
+                    badge.innerHTML = '<i class="fa-solid fa-robot" style="font-size:0.68rem;"></i> توليد ذكي فقط';
+                    badge.style.background = 'linear-gradient(135deg,#4338ca,#7c3aed)';
+                    badge.style.display = 'inline-flex';
+                }
+            }
+
+            // Reset variant cycling on unit change
+            currentVariantIndex = 0;
+        }
+
+        // --- Immediate initialization ---
+        function initGenerator() {
+            try {
+                onLevelChange();
+                const viewSubject = document.getElementById('viewSubjectBody');
+                if (viewSubject && (!viewSubject.innerHTML || viewSubject.innerHTML.trim() === '')) {
+                    const db = getExamDatabase();
+                    const initialUnit = '3as_u1';
+                    const variants = db[initialUnit] || [];
+                    if (variants.length > 0) {
+                        const examResult = variants[0];
+                        const dispTitle = document.getElementById('dispTitle');
+                        if (dispTitle) dispTitle.textContent = examResult.title || 'اختبار في مادة العلوم الفيزيائية';
+                        const dispDuration = document.getElementById('dispDuration');
+                        if (dispDuration) dispDuration.textContent = examResult.duration || '02 ساعة';
+                        const processedSubjectHtml = injectDiagramIfRequested(examResult.subjectHtml || '', initialUnit);
+                        viewSubject.innerHTML = processedSubjectHtml;
+                        const viewSolution = document.getElementById('viewSolutionBody');
+                        if (viewSolution) viewSolution.innerHTML = examResult.solutionHtml || '';
+                        window.currentExamData = {
+                            title: examResult.title || 'اختبار في مادة العلوم الفيزيائية',
+                            duration: examResult.duration || '02 ساعة',
+                            level: '3 ثانوي بكالوريا',
+                            stream: 'علوم تجريبية',
+                            school: 'ثانوية الامتياز النموذجية',
+                            teacher: 'الأستاذ قابوش صابر',
+                            subjectHtml: processedSubjectHtml,
+                            solutionHtml: examResult.solutionHtml || ''
+                        };
+                    }
+                }
+                renderMathInPage();
+                calculatePointsSum();
+            } catch (err) {
+                console.error("Generator initialization error:", err);
+            }
+        }
+
+        // Run immediately since script is at the bottom of the body
+        initGenerator();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initGenerator);
+        }
+        window.addEventListener('load', initGenerator);
+        function selectAllSubtopics() {
+            document.querySelectorAll('.subtopic-pill').forEach(p => p.classList.add('active'));
+        }
+
+        function setDifficulty(diff, btn) {
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('difficultyInput').value = diff;
+        }
+
+        function renderMathInPage() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.getElementById('examPaperSheet'), {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function calculatePointsSum() {
+            const pointSpans = document.querySelectorAll('#examPaperSheet .q-point');
+            let sum = 0;
+            pointSpans.forEach(span => {
+                const match = span.textContent.match(/([0-9]+(?:\.[0-9]+)?)/);
+                if (match) sum += parseFloat(match[1]);
+            });
+            const disp = document.getElementById('totalPointsDisplay');
+            if (disp) {
+                disp.textContent = sum > 0 ? `${sum.toFixed(2)} / 20` : '20.00 / 20';
+            }
+        }
+
+        function toggleDirectEdit() {
+            const sheet = document.getElementById('examPaperSheet');
+            const btn = document.getElementById('btnEditDirect');
+            const btnText = document.getElementById('btnEditText');
+            isDirectEditingActive = !isDirectEditingActive;
+
+            if (isDirectEditingActive) {
+                sheet.contentEditable = "true";
+                sheet.classList.add('editing-mode');
+                btn.classList.add('btn-active-toggle');
+                btnText.textContent = 'حفظ التعديل';
+                showToastNotification('✏️ تم تفعيل التعديل المباشر! انقر على أي نص أو نقطة للتعديل بحرية.');
+            } else {
+                sheet.contentEditable = "false";
+                sheet.classList.remove('editing-mode');
+                btn.classList.remove('btn-active-toggle');
+                btnText.textContent = 'تعديل مباشر';
+                renderMathInPage();
+                calculatePointsSum();
+                showToastNotification('💾 تم حفظ التعديلات المباشرة بنجاح.');
+            }
+        }
+
+        function regenerateVariant() {
+            currentVariantIndex++;
+            generateExamAction(null, true);
+        }
+
+        async function generateExamAction(e, isAlternative = false) {
+            if (e && e.preventDefault) e.preventDefault();
+
+            const btn = document.getElementById('btnGenCta');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التوليد والتحليل...';
+            }
+
+            const progressBox = document.getElementById('genProgressBox');
+            const progressFill = document.getElementById('genProgressFill');
+            if (progressBox) progressBox.style.display = 'block';
+
+            let step = 20;
+            if (progressFill) progressFill.style.width = '20%';
+            const progTimer = setInterval(() => {
+                step = Math.min(step + 15, 90);
+                if (progressFill) progressFill.style.width = step + '%';
+            }, 200);
+
+            const mode = document.getElementById('modeSelect') ? document.getElementById('modeSelect').value : 'ai';
+            const level = document.getElementById('levelSelect') ? document.getElementById('levelSelect').value : '3AS';
+            const unitSelect = document.getElementById('unitSelect');
+            const unit = (unitSelect && unitSelect.value) ? unitSelect.value : '3as_u1';
+            const unitName = (unitSelect && unitSelect.selectedIndex >= 0 && unitSelect.options[unitSelect.selectedIndex]) ? unitSelect.options[unitSelect.selectedIndex].textContent : '';
+            const type = document.getElementById('typeSelect') ? document.getElementById('typeSelect').value : 'اختبار الفصل الأول';
+            const stream = document.getElementById('streamSelect') ? document.getElementById('streamSelect').value : 'علوم تجريبية';
+            const school = (document.getElementById('schoolName') && document.getElementById('schoolName').value.trim()) || 'ثانوية الامتياز النموذجية';
+            const teacher = (document.getElementById('teacherCustomName') && document.getElementById('teacherCustomName').value.trim()) || 'الأستاذ قابوش صابر';
+            const customPrompt = document.getElementById('customPrompt') ? document.getElementById('customPrompt').value.trim() : '';
+            const difficulty = (document.getElementById('difficultyInput') && document.getElementById('difficultyInput').value) || 'standard';
+            const includeGraph = document.getElementById('toggleGraphs') ? document.getElementById('toggleGraphs').checked : true;
+
+            const activeSubtopics = [];
+            document.querySelectorAll('#subtopicsContainer .subtopic-pill.active').forEach(p => activeSubtopics.push(p.textContent.trim()));
+
+            // Update Meta Headers
+            const dispSchool = document.getElementById('dispSchool');
+            if (dispSchool) dispSchool.textContent = 'مديرية التربية - ' + school;
+            const dispTeacher = document.getElementById('dispTeacher');
+            if (dispTeacher) dispTeacher.textContent = teacher;
+            const dispStream = document.getElementById('dispStream');
+            if (dispStream) dispStream.textContent = stream;
+            
+            const levelNames = { '3AS': '3 ثانوي بكالوريا', '2AS': '2 ثانوي', '1AS': '1 ثانوي' };
+            const dispLevelText = levelNames[level] || level;
+            const dispLevel = document.getElementById('dispLevel');
+            if (dispLevel) dispLevel.textContent = dispLevelText;
+
+            let examResult = null;
+            let isAiGenerated = false;
+
+            // Attempt AI if mode is 'ai' with 4-second timeout
+            if (mode === 'ai') {
+                try {
+                    const altInstruction = isAlternative ? `(طلب نموذج بديل مختلف رقم ${currentVariantIndex + 1})` : '';
+                    const fullCustomPrompt = customPrompt ? `${customPrompt} ${altInstruction}` : altInstruction;
+
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+                    const res = await fetch('/profs/api/generate-exam', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        signal: controller.signal,
+                        body: JSON.stringify({
+                            level, unit, unitName, type, stream, schoolName: school, teacherName: teacher, 
+                            customPrompt: fullCustomPrompt, difficulty, includeGraph, subTopics: activeSubtopics, mode: 'ai'
+                        })
+                    });
+                    clearTimeout(timeoutId);
+                    const resData = await res.json();
+                    if (resData && resData.success && resData.isAi && resData.data && resData.data.subjectHtml) {
+                        examResult = resData.data;
+                        isAiGenerated = true;
+                    }
+                } catch (err) {
+                    console.warn('AI fetch error or timed out, loading certified subject bank:', err.message);
+                }
+            }
+
+            // Fallback to high-precision local certified syllabus bank
+            if (!examResult) {
+                const db = getExamDatabase();
+                const variants = db[unit] || db['3as_u1'] || [];
+                const variantList = Array.isArray(variants) && variants.length > 0 ? variants : [];
+                if (variantList.length > 0) {
+                    const activeIndex = currentVariantIndex % variantList.length;
+                    examResult = variantList[activeIndex];
+                }
+            }
+
+            clearInterval(progTimer);
+            if (progressFill) progressFill.style.width = '100%';
+            if (progressBox) {
+                setTimeout(() => { progressBox.style.display = 'none'; }, 200);
+            }
+
+            if (examResult) {
+                const title = examResult.title || 'اختبار في مادة العلوم الفيزيائية';
+                const duration = examResult.duration || '02 ساعة';
+
+                const dispTitle = document.getElementById('dispTitle');
+                if (dispTitle) dispTitle.textContent = title;
+                const dispDuration = document.getElementById('dispDuration');
+                if (dispDuration) dispDuration.textContent = duration;
+
+                const processedSubjectHtml = injectDiagramIfRequested(examResult.subjectHtml || '', unit);
+                const viewSubject = document.getElementById('viewSubjectBody');
+                if (viewSubject) viewSubject.innerHTML = processedSubjectHtml;
+                const viewSolution = document.getElementById('viewSolutionBody');
+                if (viewSolution) viewSolution.innerHTML = examResult.solutionHtml || '';
+
+                window.currentExamData = {
+                    title: title,
+                    duration: duration,
+                    level: dispLevelText,
+                    stream: stream,
+                    school: school,
+                    teacher: teacher,
+                    subjectHtml: processedSubjectHtml,
+                    solutionHtml: examResult.solutionHtml || ''
+                };
+
+                renderMathInPage();
+                calculatePointsSum();
+
+                const toastMsg = isAiGenerated 
+                    ? '✨ تم توليد موضوع ذكي متجدد بالذكاء الاصطناعي بنجاح!' 
+                    : `✨ تم إدراج ${examResult.variantName || 'النموذج البيداغوجي المعتمد'} بنجاح!`;
+                showToastNotification(toastMsg);
+            } else {
+                showToastNotification('⚠️ تعذر تحميل الموضوع. يرجى اختيار وحدة تعليمية أخرى.');
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>توليد ومعالجة الموضوع الآن</span>';
+            }
+        }
+
+        function switchView(view) {
+            const btnSub = document.getElementById('btnTabSubject');
+            const btnSol = document.getElementById('btnTabSolution');
+            const viewSub = document.getElementById('viewSubjectBody');
+            const viewSol = document.getElementById('viewSolutionBody');
+
+            if (view === 'subject') {
+                btnSub.classList.add('active');
+                btnSol.classList.remove('active');
+                viewSub.style.display = 'block';
+                viewSol.style.display = 'none';
+            } else {
+                btnSub.classList.remove('active');
+                btnSol.classList.add('active');
+                viewSub.style.display = 'none';
+                viewSol.style.display = 'block';
+            }
+            renderMathInPage();
+        }
+
+        function toggleFooterDisplay() {
+            const show = document.getElementById('toggleFooter').checked;
+            document.getElementById('examPageFooter').style.display = show ? 'flex' : 'none';
+        }
+
+        function copyDocumentText() {
+            const text = document.getElementById('examPaperSheet').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToastNotification('✅ تم نسخ محتوى الموضوع والأسئلة بنجاح إلى الحافظة!');
+            });
+        }
+
+        function showToastNotification(msg) {
+            const t = document.getElementById('genToast');
+            if (t) {
+                t.innerHTML = `<i class="fa-solid fa-circle-check" style="color: #10b981; margin-left: 8px;"></i> ${msg}`;
+                t.style.display = 'block';
+                t.style.opacity = '1';
+                setTimeout(() => {
+                    t.style.opacity = '0';
+                    setTimeout(() => { t.style.display = 'none'; }, 300);
+                }, 3000);
+            }
+        }
+
+        // High-Fidelity LaTeX to Word & MSO Converter
+        function cleanLatexForWord(html) {
+            if (!html) return '';
+            let str = html;
+
+            str = str.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
+                return '<div style="text-align: center; direction: ltr; margin: 10pt auto; padding: 6pt 12pt; background-color: #f8fafc; border: 1pt solid #cbd5e1; font-family: \'Cambria Math\', \'Times New Roman\', serif; font-size: 12pt; font-weight: bold; color: #0f172a;"><span dir="ltr" style="font-family: \'Cambria Math\', \'Times New Roman\', serif; unicode-bidi: embed;">' + formatMathFormulaForWord(formula) + '</span></div>';
+            });
+
+            str = str.replace(/\$([^\$\n\r]+?)\$/g, (match, formula) => {
+                return '<span dir="ltr" style="font-family: \'Cambria Math\', \'Times New Roman\', \'Arial\', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">' + formatMathFormulaForWord(formula) + '</span>';
+            });
+
+            return str;
+        }
+
+        function formatMathFormulaForWord(f) {
+            let s = f.trim();
+
+            s = s.replace(/\\longrightarrow|\\rightarrow|\\to/g, ' ⟶ ');
+            s = s.replace(/\\rightleftharpoons/g, ' ⇌ ');
+            s = s.replace(/\\cdot|\\times/g, ' · ');
+            s = s.replace(/\\pm/g, ' ± ');
+            s = s.replace(/\\approx/g, ' ≈ ');
+            s = s.replace(/\\neq/g, ' ≠ ');
+            s = s.replace(/\\le|\\leq/g, ' ≤ ');
+            s = s.replace(/\\ge|\\geq/g, ' ≥ ');
+            s = s.replace(/\\infty/g, '∞');
+
+            s = s.replace(/\\Delta/g, 'Δ');
+            s = s.replace(/\\sigma/g, 'σ');
+            s = s.replace(/\\lambda/g, 'λ');
+            s = s.replace(/\\tau/g, 'τ');
+            s = s.replace(/\\alpha/g, 'α');
+            s = s.replace(/\\beta/g, 'β');
+            s = s.replace(/\\gamma/g, 'γ');
+            s = s.replace(/\\theta/g, 'θ');
+            s = s.replace(/\\omega/g, 'ω');
+            s = s.replace(/\\Omega/g, 'Ω');
+            s = s.replace(/\\pi/g, 'π');
+            s = s.replace(/\\mu/g, 'μ');
+
+            s = s.replace(/\\text\{([^}]+)\}/g, '$1');
+            s = s.replace(/\\mathrm\{([^}]+)\}/g, '$1');
+            s = s.replace(/\\sum/g, '∑');
+            s = s.replace(/\\vec\{([^}]+)\}/g, '$1⃗');
+            s = s.replace(/\\ln/g, 'ln');
+            s = s.replace(/\\log/g, 'log');
+            s = s.replace(/\\sin/g, 'sin');
+            s = s.replace(/\\cos/g, 'cos');
+            s = s.replace(/\\min/g, 'min');
+            s = s.replace(/\\max/g, 'max');
+            s = s.replace(/\\circ/g, '°');
+
+            s = s.replace(/\\sqrt\{([^}]+)\}/g, '√($1)');
+            s = s.replace(/\\frac\{1\}\{2\}/g, '½');
+            s = s.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1 / $2)');
+
+            s = s.replace(/\^\{([^}]+)\}_\{([^}]+)\}/g, '<sup>$1</sup><sub>$2</sub>');
+            s = s.replace(/_\{([^}]+)\}\^\{([^}]+)\}/g, '<sub>$1</sub><sup>$2</sup>');
+            s = s.replace(/\^([0-9\+\-]+)_([0-9\+\-]+)/g, '<sup>$1</sup><sub>$2</sub>');
+
+            s = s.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+            s = s.replace(/\^([0-9a-zA-Z\+\-]+)/g, '<sup>$1</sup>');
+            s = s.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+            s = s.replace(/_([0-9a-zA-Z\+\-]+)/g, '<sub>$1</sub>');
+
+            s = s.replace(/\s+/g, ' ');
+            return s;
+        }
+
+        function downloadWordDoc(mode = 'full') {
+            const data = window.currentExamData;
+            if (!data || !data.subjectHtml) {
+                alert('يرجى توليد ومعالجة الموضوع أولاً قبل التصدير.');
+                return;
+            }
+
+            const cleanSubject = cleanLatexForWord(data.subjectHtml);
+            const cleanSolution = cleanLatexForWord(data.solutionHtml);
+
+            const headerHtml = `
+            <table class="exam-header" style="width:100%; border:2pt solid #000000; border-collapse:collapse; margin-bottom:14pt; text-align:center;">
+                <tr>
+                    <td colspan="4" style="border-bottom:none; padding:4pt; font-size:12.5pt; font-weight:bold; color:#0f172a; text-align:center;">الجمهورية الجزائرية الديمقراطية الشعبية</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="border-top:none; border-bottom:1.5pt solid #000000; padding:2pt 4pt; font-size:11pt; font-weight:bold; color:#334155; text-align:center;">وزارة التربية الوطنية</td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="text-align:right; border-right:none; border-bottom:1pt solid #cbd5e1; padding:4pt 8pt; font-size:10pt; font-weight:bold;">مديرية التربية - ${data.school}</td>
+                    <td colspan="2" style="text-align:left; border-left:none; border-bottom:1pt solid #cbd5e1; padding:4pt 8pt; font-size:10pt; font-weight:bold;">الموسم الدراسي: 2026 / 2027</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#f1f5f9; padding:8pt; font-size:13pt; font-weight:bold; text-align:center; text-decoration:underline;">${data.title}</td>
+                </tr>
+                <tr>
+                    <td style="width:25%; border:1pt solid #94a3b8; padding:4pt; text-align:center; font-size:10pt;">الشعبة: <strong>${data.stream}</strong></td>
+                    <td style="width:25%; border:1pt solid #94a3b8; padding:4pt; text-align:center; font-size:10pt;">المستوى: <strong>${data.level}</strong></td>
+                    <td style="width:25%; border:1pt solid #94a3b8; padding:4pt; text-align:center; font-size:10pt;">المدة: <strong>${data.duration}</strong></td>
+                    <td style="width:25%; border:1pt solid #94a3b8; padding:4pt; text-align:center; font-size:10pt;">الأستاذ: <strong>${data.teacher}</strong></td>
+                </tr>
+            </table>`;
+
+            const footerHtml = `
+            <table style="width:100%; border-top:1.5pt solid #000000; margin-top:18pt; padding-top:4pt; font-size:9.5pt; font-weight:bold;">
+                <tr>
+                    <td style="text-align:right; width:30%;">الصفحة 1 من 1</td>
+                    <td style="text-align:center; width:40%; font-style:italic;">« إن سر النجاح هو الثبات على الهدف والعمل الدؤوب » — بالتوفيق للجميع</td>
+                    <td style="text-align:left; width:30%;">الأستاذ: ${data.teacher}</td>
+                </tr>
+            </table>`;
+
+            let bodyContent = '';
+
+            if (mode === 'subject') {
+                bodyContent = headerHtml + cleanSubject + footerHtml;
+            } else if (mode === 'solution') {
+                const solTitle = `<div style="text-align:center; background-color:#1e3a8a; color:#ffffff; padding:8pt; font-size:13pt; font-weight:bold; margin-bottom:14pt; border-radius:4pt;">📋 عناصر الإجابة النموذجية وسلم التنقيط الرسمي (20 / 20)</div>`;
+                bodyContent = headerHtml + solTitle + cleanSolution + footerHtml;
+            } else {
+                const solTitle = `<div style="text-align:center; background-color:#1e3a8a; color:#ffffff; padding:8pt; font-size:13pt; font-weight:bold; margin-bottom:14pt; border-radius:4pt;">📋 عناصر الإجابة النموذجية وسلم التنقيط الرسمي (20 / 20)</div>`;
+                bodyContent = headerHtml + cleanSubject + footerHtml 
+                            + '<br clear="all" style="page-break-before:always; mso-break-type:section-break" />'
+                            + headerHtml + solTitle + cleanSolution + footerHtml;
+            }
+
+            const fullWordHtml = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office'
+                  xmlns:w='urn:schemas-microsoft-com:office:word'
+                  xmlns='http://www.w3.org/TR/REC-html40'>
+            <head>
+            <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+            <meta name="ProgId" content="Word.Document">
+            <meta name="Generator" content="Microsoft Word 15">
+            <meta name="Originator" content="Microsoft Word 15">
+            <title>${data.title}</title>
+            <style>
+              @page {
+                size: 21cm 29.7cm;
+                margin: 1.5cm 1.5cm 1.5cm 1.5cm;
+                mso-header-margin: 35.4pt;
+                mso-footer-margin: 35.4pt;
+              }
+              body {
+                font-family: 'Arial', 'Traditional Arabic', 'Cairo', sans-serif;
+                direction: rtl;
+                text-align: right;
+                font-size: 11.5pt;
+                line-height: 1.6;
+                color: #000000;
+                background: #ffffff;
+              }
+              .exercise-card {
+                margin-bottom: 16pt;
+                border-bottom: 1.5pt dashed #475569;
+                padding-bottom: 12pt;
+              }
+              .exercise-header-line {
+                background-color: #f1f5f9;
+                border-right: 5pt solid #1e3a8a;
+                padding: 4pt 8pt;
+                font-weight: bold;
+                font-size: 12pt;
+                margin-bottom: 8pt;
+              }
+              .exercise-score-badge {
+                float: left;
+                background-color: #0f172a;
+                color: #ffffff;
+                padding: 2pt 6pt;
+                font-size: 9.5pt;
+                font-weight: bold;
+              }
+              .exercise-text {
+                font-size: 11pt;
+                line-height: 1.7;
+                margin-bottom: 10pt;
+                text-align: justify;
+              }
+              .question-tree {
+                padding-right: 10pt;
+              }
+              .question-row {
+                margin-bottom: 6pt;
+                font-size: 11pt;
+                line-height: 1.6;
+              }
+              .q-point {
+                color: #dc2626;
+                font-weight: bold;
+                font-size: 10pt;
+                margin-right: 4pt;
+              }
+              .sol-step-box {
+                background-color: #f8fafc;
+                border: 1pt solid #e2e8f0;
+                padding: 8pt 12pt;
+                margin-bottom: 12pt;
+              }
+            </style>
+            </head>
+            <body lang="AR-DZ" dir="RTL">
+            ${bodyContent}
+            </body>
+            </html>`;
+
+            const blob = new Blob(['\ufeff' + fullWordHtml], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const downloadAnchor = document.createElement("a");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.href = url;
+            
+            const fileNameSuffix = mode === 'subject' ? 'sujet' : (mode === 'solution' ? 'corrige' : 'complet');
+            downloadAnchor.download = `epreuve_physique_${(data.level || '3AS').replace(/[^a-zA-Z0-9]/g, '_')}_${fileNameSuffix}.doc`;
+            downloadAnchor.click();
+            document.body.removeChild(downloadAnchor);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        window.addEventListener('beforeprint', () => {
+            window._prevDocTitle = document.title;
+            document.title = ' ';
+        });
+        window.addEventListener('afterprint', () => {
+            if (window._prevDocTitle) {
+                document.title = window._prevDocTitle;
+            }
+        });
+
+        function printExamPDF() {
+            if (isDirectEditingActive) {
+                toggleDirectEdit();
+            }
+            const sheet = document.getElementById('examPaperSheet');
+            if (!sheet) {
+                window.print();
+                return;
+            }
+            const title = document.getElementById('dispExamTitle')?.textContent?.trim() || 'موضوع امتحان رياضيات';
+            
+            let printIframe = document.getElementById('teacherPrintIsolatedIframe');
+            if (!printIframe) {
+                printIframe = document.createElement('iframe');
+                printIframe.id = 'teacherPrintIsolatedIframe';
+                printIframe.style.position = 'fixed';
+                printIframe.style.top = '-99999px';
+                printIframe.style.left = '-99999px';
+                printIframe.style.width = '210mm';
+                printIframe.style.height = '297mm';
+                printIframe.style.border = 'none';
+                printIframe.style.zIndex = '-9999';
+                document.body.appendChild(printIframe);
+            } else {
+                printIframe.style.top = '-99999px';
+                printIframe.style.left = '-99999px';
+                printIframe.style.width = '210mm';
+                printIframe.style.height = '297mm';
+            }
+
+            const doc = printIframe.contentWindow.document;
+            doc.open();
+            doc.write(`
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title> </title>
+                    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+                    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+                    <style>
+                        @page { size: A4 portrait; margin: 0 !important; }
+                        @media print {
+                            @page { size: A4 portrait; margin: 0 !important; }
+                        }
+                        * { box-sizing: border-box !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                        html, body {
+                            margin: 0 !important;
+                            padding: 10mm 12mm 10mm 12mm !important;
+                            font-family: 'Cairo', 'Amiri', sans-serif;
+                            direction: rtl;
+                            text-align: right;
+                            background: #ffffff !important;
+                            color: #000000 !important;
+                            line-height: 1.6;
+                            font-size: 10.5pt;
+                            width: 100% !important;
+                            height: auto !important;
+                            min-height: 0 !important;
+                            overflow: visible !important;
+                        }
+                        body > *:first-child,
+                        .exam-official-header {
+                            margin-top: 0 !important;
+                            break-before: avoid !important;
+                            page-break-before: avoid !important;
+                        }
+                        .no-print, button, .action-btn, .tool-btn { display: none !important; }
+                        .exam-official-header { border: 2px solid #000000; padding: 8px 12px; margin-bottom: 12px; text-align: center; break-after: avoid; page-break-after: avoid; }
+                        .header-republic { font-weight: 800; font-size: 0.95rem; margin-bottom: 2px; }
+                        .header-ministry { font-weight: 700; font-size: 0.88rem; margin-bottom: 5px; }
+                        .header-meta-row { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 3px 0; margin: 3px 0; }
+                        .header-exam-title { font-size: 1.12rem; font-weight: 900; margin: 3px 0; text-decoration: underline; }
+                        .header-details-row { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 800; border-top: 1px dashed #94a3b8; padding-top: 3px; }
+                        .exercise-card { margin-bottom: 14px; border-bottom: 1.5px dashed #64748b; padding-bottom: 10px; break-inside: avoid; page-break-inside: avoid; }
+                        .exercise-header-line { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 0.98rem; margin-bottom: 6px; background: #f1f5f9 !important; padding: 4px 10px; border-radius: 4px; border-right: 4px solid #1e3a8a; }
+                        .exercise-score-badge { background: #0f172a !important; color: #ffffff !important; padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 800; }
+                        .exercise-text { font-size: 0.95rem; text-align: justify; margin-bottom: 8px; line-height: 1.7; }
+                        .question-tree { padding-right: 12px; }
+                        .question-row { margin-bottom: 7px; font-size: 0.93rem; line-height: 1.65; }
+                        .q-point { font-weight: 800; color: #dc2626; font-size: 0.85rem; margin-right: 6px; }
+                        .physics-diagram-wrap { margin: 10px auto; text-align: center; max-width: 100%; break-inside: avoid; page-break-inside: avoid; }
+                        .physics-diagram-wrap svg { max-width: 100%; height: auto; }
+                        .diagram-caption { font-size: 0.78rem; color: #64748b; font-weight: 800; margin-top: 4px; }
+                        .solution-wrapper { font-size: 0.95rem; color: #000000; }
+                        .solution-title-bar { background: #1e3a8a !important; color: #ffffff !important; padding: 8px 12px; border-radius: 4px; font-weight: 900; display: flex; justify-content: space-between; margin-bottom: 12px; break-after: avoid; page-break-after: avoid; }
+                        .sol-step-box { margin-bottom: 14px; background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; break-inside: avoid; page-break-inside: avoid; }
+                        .exam-page-footer { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 800; border-top: 1px solid #000000; padding-top: 6px; margin-top: 18px; break-inside: avoid; page-break-inside: avoid; }
+                        .katex, .katex-html { direction: ltr !important; unicode-bidi: isolate !important; }
+                    </style>
+                </head>
+                <body>
+                    ${sheet.innerHTML}
+                    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"><\/script>
+                    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"><\/script>
+                    <script>
+                        if (window.renderMathInElement) {
+                            renderMathInElement(document.body, {
+                                delimiters: [
+                                    { left: "$$", right: "$$", display: true },
+                                    { left: "\\[", right: "\\]", display: true },
+                                    { left: "$", right: "$", display: false },
+                                    { left: "\\(", right: "\\)", display: false }
+                                ],
+                                throwOnError: false
+                            });
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `);
+            doc.close();
+
+            setTimeout(() => {
+                try {
+                    printIframe.contentWindow.focus();
+                    printIframe.contentWindow.print();
+                } catch (e) {
+                    console.warn('Print iframe error:', e);
+                }
+            }, 450);
+        }
+
+        function resetFormToDefaults() {
+            document.getElementById('generatorForm').reset();
+            onLevelChange();
+            showToastNotification('تمت استعادة الإعدادات الافتراضية.');
+        }
+
+        // ═════════════════════════════════════════════════════
+        // SVG DIAGRAM STUDIO (مكتبة الرسوم والمنحنيات البيانية)
+        // ═════════════════════════════════════════════════════
+
+        function openSvgStudioModal() {
+            const modal = document.getElementById('svgStudioModal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeSvgStudioModal() {
+            const modal = document.getElementById('svgStudioModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function insertSvgDiagram(type) {
+            const svgHtml = clientSvgLibrary[type];
+            if (!svgHtml) return;
+
+            const viewSubject = document.getElementById('viewSubjectBody');
+            if (viewSubject) {
+                // Insérer avant question-tree si possible
+                if (viewSubject.innerHTML.includes('class="question-tree"')) {
+                    viewSubject.innerHTML = viewSubject.innerHTML.replace('<div class="question-tree">', `${svgHtml}\n<div class="question-tree">`);
+                } else {
+                    viewSubject.innerHTML += `\n${svgHtml}`;
+                }
+                renderMathInPage();
+                showToastNotification('🎨 تم إدراج المخطط الفيزيائي بنجاح في ورقة الموضوع!');
+            }
+            closeSvgStudioModal();
+        }
+    </script>
+
+    <!-- Modal: SVG Diagram Studio -->
+    <div id="svgStudioModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:9999; justify-content:center; align-items:center; backdrop-filter:blur(4px);">
+        <div style="background:#ffffff; border-radius:18px; max-width:760px; width:92%; max-height:85vh; overflow-y:auto; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.25); border:1px solid #cbd5e1; direction:rtl; text-align:right;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px;">
+                <h4 style="margin:0; font-weight:800; color:#1e3a8a; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-shapes text-primary"></i> مكتبة الرسوم والمخططات الفيزيائية (SVG Studio)
+                </h4>
+                <button type="button" class="popup-close-x" title="إغلاق" onclick="closeSvgStudioModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <p style="font-size:0.9rem; color:#64748b; margin-bottom:16px;">انقر على أي مخطط لإدراجه فوراً بجودة فيكتور فائقة داخل ورقة الامتحان A4:</p>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:12px; text-align:center; cursor:pointer; background:#f8fafc; transition:all 0.2s;" onmouseover="this.style.borderColor='#2563eb'; this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';" onclick="insertSvgDiagram('rc_circuit')">
+                    <div style="font-size:1.8rem; margin-bottom:6px;">⚡</div>
+                    <div style="font-weight:700; font-size:0.92rem; color:#1e3a8a;">دارة RC لشحن مكثفة</div>
+                    <small style="color:#64748b;">مولد + قاطعة + R + C</small>
+                </div>
+
+                <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:12px; text-align:center; cursor:pointer; background:#f8fafc; transition:all 0.2s;" onmouseover="this.style.borderColor='#2563eb'; this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';" onclick="insertSvgDiagram('rc_curve')">
+                    <div style="font-size:1.8rem; margin-bottom:6px;">📈</div>
+                    <div style="font-weight:700; font-size:0.92rem; color:#1e3a8a;">بيان الشحن uC = f(t)</div>
+                    <small style="color:#64748b;">مع المماس عند t=0 و τ</small>
+                </div>
+
+                <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:12px; text-align:center; cursor:pointer; background:#f8fafc; transition:all 0.2s;" onmouseover="this.style.borderColor='#2563eb'; this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';" onclick="insertSvgDiagram('rl_circuit')">
+                    <div style="font-size:1.8rem; margin-bottom:6px;">🌀</div>
+                    <div style="font-weight:700; font-size:0.92rem; color:#1e3a8a;">دارة RL (وشيعة ومقاومة)</div>
+                    <small style="color:#64748b;">إقامة التيار وصمام الأمان</small>
+                </div>
+
+                <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:12px; text-align:center; cursor:pointer; background:#f8fafc; transition:all 0.2s;" onmouseover="this.style.borderColor='#2563eb'; this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';" onclick="insertSvgDiagram('projectile')">
+                    <div style="font-size:1.8rem; margin-bottom:6px;">🚀</div>
+                    <div style="font-weight:700; font-size:0.92rem; color:#1e3a8a;">مسار حركة قذيفة y(x)</div>
+                    <small style="color:#64748b;">السرعة v0 والذروة والمدى</small>
+                </div>
+
+                <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:12px; text-align:center; cursor:pointer; background:#f8fafc; transition:all 0.2s;" onmouseover="this.style.borderColor='#2563eb'; this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';" onclick="insertSvgDiagram('titration_setup')">
+                    <div style="font-size:1.8rem; margin-bottom:6px;">🧪</div>
+                    <div style="font-weight:700; font-size:0.92rem; color:#1e3a8a;">تركيب المعايرة التجريبي</div>
+                    <small style="color:#64748b;">سحاحة، بيشر، مخلاط، pH-متر</small>
+                </div>
+
+                <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:12px; text-align:center; cursor:pointer; background:#f8fafc; transition:all 0.2s;" onmouseover="this.style.borderColor='#2563eb'; this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';" onclick="insertSvgDiagram('ph_curve')">
+                    <div style="font-size:1.8rem; margin-bottom:6px;">📊</div>
+                    <div style="font-weight:700; font-size:0.92rem; color:#1e3a8a;">بيان المعايرة pH = f(Vb)</div>
+                    <small style="color:#64748b;">طريقة المماسات والتكافؤ E</small>
+                </div>
+
+                <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:12px; text-align:center; cursor:pointer; background:#f8fafc; transition:all 0.2s;" onmouseover="this.style.borderColor='#2563eb'; this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='#f8fafc';" onclick="insertSvgDiagram('nuclear_curve')">
+                    <div style="font-size:1.8rem; margin-bottom:6px;">⚛️</div>
+                    <div style="font-weight:700; font-size:0.92rem; color:#1e3a8a;">التناقص الإشعاعي N(t)</div>
+                    <small style="color:#64748b;">زمن نصف العمر t1/2 والمماس</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,814 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    /* Styling for attendance status selector pills */
+    .status-btn-group input[type="radio"] {
+        display: none;
+    }
+    .status-label {
+        cursor: pointer;
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        border-radius: 50px;
+        transition: all 0.2s ease;
+        border: 1.5px solid #e2e8f0;
+        background-color: #f8fafc;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        user-select: none;
+    }
+    .status-label:hover {
+        background-color: #f1f5f9;
+        transform: translateY(-1px);
+    }
+    
+    /* Active State Colors */
+    .status-btn-group input[value="present"]:checked + label,
+    .status-btn-group input[value="attended"]:checked + label {
+        background-color: #10b981 !important;
+        border-color: #10b981 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .status-btn-group input[value="absent"]:checked + label {
+        background-color: #ef4444 !important;
+        border-color: #ef4444 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    .status-btn-group input[value="late"]:checked + label {
+        background-color: #f59e0b !important;
+        border-color: #f59e0b !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+    .status-btn-group input[value="excused"]:checked + label {
+        background-color: #8b5cf6 !important;
+        border-color: #8b5cf6 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+    .status-btn-group input[value="replay"]:checked + label {
+        background-color: #3b82f6 !important;
+        border-color: #3b82f6 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-wa-direct {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-wa-direct:hover {
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 6px 15px rgba(37, 211, 102, 0.35) !important;
+    }
+    .student-row.is-absent {
+        background-color: rgba(239, 68, 68, 0.04) !important;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- Back link & Title -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <a href="/admin/attendance" class="btn btn-outline-secondary btn-sm rounded-pill px-3 mb-2">
+                <i class="bi bi-arrow-right me-1"></i> العودة لقائمة الحصص
+            </a>
+            <h3 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                <i class="bi bi-card-checklist text-primary"></i> 
+                ورقة الحضور: <span class="text-primary"><%= session.title %></span>
+            </h3>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a href="/admin/attendance/session/<%= session.id %>/projector" target="_blank" class="btn btn-dark rounded-pill px-3 fw-bold shadow-sm d-flex align-items-center gap-1.5" style="background: #1e1b4b; border-color: #4338ca;">
+                <i class="bi bi-projector-fill text-warning"></i>
+                <span>شاشة العرض (Projector)</span>
+            </a>
+            <button type="button" onclick="toggleQrScannerPanel()" class="btn btn-primary rounded-pill px-3.5 fw-bold shadow-sm d-flex align-items-center gap-1.5">
+                <i class="bi bi-qr-code-scan"></i>
+                <span id="qrScannerToggleBtnText">ماسح كود QR</span>
+            </button>
+            <a href="/admin/attendance/session/<%= session.id %>/export" class="btn btn-outline-secondary rounded-pill px-3 fw-bold shadow-sm">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> تصدير CSV
+            </a>
+            <button type="button" onclick="document.getElementById('attendanceForm').submit();" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center gap-2">
+                <i class="bi bi-cloud-arrow-up-fill"></i>
+                <span>حفظ التغييرات وإشعار الأولياء</span>
+            </button>
+        </div>
+    </div>
+
+    <% if (typeof saved !== 'undefined' && saved) { %>
+        <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> تم حفظ ورقة الحضور بنجاح وإرسال الإشعارات والتحديثات للطلاب وأولياء الأمور! 🎉
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+    <% if (typeof created !== 'undefined' && created) { %>
+        <div class="alert alert-primary alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i> تم إنشاء الحصة بنجاح! يمكنك الآن تفقد الطلاب وتحديد الحاضرين والغائبين ثم الضغط على "حفظ".
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+<%
+    const initTotal = (students && students.length) ? students.length : 0;
+    let initPresent = 0, initAbsent = 0, initLate = 0, initExcused = 0, initReplay = 0;
+    if (students && students.length > 0) {
+        students.forEach(st => {
+            const s = (st.status || 'present').toLowerCase();
+            if (s === 'absent') initAbsent++;
+            else if (s === 'late') initLate++;
+            else if (s === 'excused') initExcused++;
+            else if (s === 'replay') initReplay++;
+            else initPresent++;
+        });
+    }
+    const initAttended = initPresent + initReplay;
+    const initRate = initTotal > 0 ? Math.round((initAttended / initTotal) * 100) : 100;
+%>
+
+    <!-- Session Info Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-white" style="background: linear-gradient(135deg, #1e3a8a, #3b82f6);">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <% if (session.session_type === 'in_person') { %>
+                        <span class="badge bg-success rounded-pill px-3 py-2 fw-bold shadow-sm"><i class="bi bi-building me-1"></i> حصة حضورية 🏫</span>
+                    <% } else { %>
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold shadow-sm"><i class="bi bi-broadcast me-1"></i> بث مباشر 💻</span>
+                    <% } %>
+                    <span class="badge rounded-pill px-3 py-2 fw-bold shadow-sm" style="background: rgba(255, 255, 255, 0.22); color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.4);">
+                        <i class="bi bi-mortarboard-fill me-1"></i> المستوى: <%= session.level === '1' ? 'الأولى ثانوي' : (session.level === '2' ? 'الثانية ثانوي' : (session.level === '3' ? 'الثالثة ثانوي (بكالوريا)' : 'الكل')) %>
+                    </span>
+                    <span class="badge rounded-pill px-3 py-2 fw-bold shadow-sm" style="background: rgba(255, 255, 255, 0.22); color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.4);">
+                        <i class="bi bi-clock-fill me-1"></i> <%= session.duration_minutes %> دقيقة
+                    </span>
+                </div>
+                <h3 class="fw-bold mb-1 text-white"><%= session.title %></h3>
+                <div class="d-flex align-items-center gap-3 flex-wrap mt-2 small opacity-90 text-white">
+                    <% if (session.location_or_link) { %>
+                        <span>
+                            <i class="bi <%= session.session_type === 'in_person' ? 'bi-geo-alt-fill text-warning' : 'bi-link-45deg text-info' %> me-1"></i>
+                            <strong><%= session.session_type === 'in_person' ? 'مكان الحصة / القاعة:' : 'رابط البث:' %></strong> <%= session.location_or_link %>
+                        </span>
+                    <% } %>
+                    <% if (session.session_date) { %>
+                        <span>
+                            <i class="bi bi-calendar3 me-1"></i>
+                            <%= new Date(session.session_date).toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %>
+                        </span>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Overall Attendance Rate Gauge -->
+            <div class="bg-white rounded-4 p-3 text-center shadow-sm" style="min-width: 175px; border: 1px solid rgba(226, 232, 240, 0.9);">
+                <span class="small d-block text-muted fw-bold mb-1">نسبة الحضور الفعلية</span>
+                <div class="d-flex align-items-center justify-content-center gap-1">
+                    <span class="fs-2 fw-bold text-success lh-1" id="statRate"><%= initRate %></span>
+                    <span class="fs-5 fw-bold text-success">%</span>
+                </div>
+                <div class="progress rounded-pill mt-2 bg-light border" style="height: 7px;">
+                    <div id="statRateBar" class="progress-bar bg-success rounded-pill" role="progressbar" style="width: <%= initRate %>%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Statistics KPI Grid -->
+    <div class="row g-3 mb-4">
+        <!-- Total -->
+        <div class="col-6 col-sm-4 <%= session.session_type === 'online' ? 'col-lg-2' : 'col-lg' %>">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100" style="border-top: 4px solid #64748b !important;">
+                <div class="text-muted small fw-bold mb-1">إجمالي الطلاب</div>
+                <div class="fs-2 fw-bold text-dark lh-1" id="statTotal"><%= initTotal %></div>
+                <span class="badge bg-light text-secondary rounded-pill mt-2 small">مسجل بالحصة</span>
+            </div>
+        </div>
+
+        <!-- Present -->
+        <div class="col-6 col-sm-4 <%= session.session_type === 'online' ? 'col-lg-2' : 'col-lg' %>">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100" style="border-top: 4px solid #10b981 !important;">
+                <div class="text-success small fw-bold mb-1">حاضرون ✅</div>
+                <div class="fs-2 fw-bold text-success lh-1" id="statPresent"><%= initPresent %></div>
+                <span class="badge bg-success bg-opacity-10 text-success rounded-pill mt-2 small">حضور فعلي</span>
+            </div>
+        </div>
+
+        <!-- Absent -->
+        <div class="col-6 col-sm-4 <%= session.session_type === 'online' ? 'col-lg-2' : 'col-lg' %>">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100" style="border-top: 4px solid #ef4444 !important;">
+                <div class="text-danger small fw-bold mb-1">غائبون ❌</div>
+                <div class="fs-2 fw-bold text-danger lh-1" id="statAbsent"><%= initAbsent %></div>
+                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill mt-2 small">غياب تام</span>
+            </div>
+        </div>
+
+        <!-- Late -->
+        <div class="col-6 col-sm-4 <%= session.session_type === 'online' ? 'col-lg-2' : 'col-lg' %>">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100" style="border-top: 4px solid #f59e0b !important;">
+                <div class="text-warning small fw-bold mb-1">متأخرون ⏰</div>
+                <div class="fs-2 fw-bold text-warning lh-1" id="statLate"><%= initLate %></div>
+                <span class="badge bg-warning bg-opacity-10 text-dark rounded-pill mt-2 small">حضور متأخر</span>
+            </div>
+        </div>
+
+        <!-- Excused -->
+        <div class="col-6 col-sm-4 <%= session.session_type === 'online' ? 'col-lg-2' : 'col-lg' %>">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100" style="border-top: 4px solid #8b5cf6 !important;">
+                <div class="text-indigo small fw-bold mb-1" style="color: #8b5cf6;">مبررون 📝</div>
+                <div class="fs-2 fw-bold lh-1" style="color: #8b5cf6;" id="statExcused"><%= initExcused %></div>
+                <span class="badge bg-purple bg-opacity-10 text-purple rounded-pill mt-2 small" style="background-color: rgba(139, 92, 246, 0.1); color: #8b5cf6;">غياب مبرر</span>
+            </div>
+        </div>
+
+        <% if (session.session_type === 'online') { %>
+        <!-- Replay (Only for online) -->
+        <div class="col-6 col-sm-4 col-lg-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center h-100" style="border-top: 4px solid #3b82f6 !important;">
+                <div class="text-primary small fw-bold mb-1">مشاهدة التسجيل ▶️</div>
+                <div class="fs-2 fw-bold text-primary lh-1" id="statReplay"><%= initReplay %></div>
+                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill mt-2 small">عن بُعد</span>
+            </div>
+        </div>
+        <% } %>
+    </div>
+
+    <!-- Interactive Tools & Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <!-- Fast Bulk Actions -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="text-muted small fw-bold">إجراءات سريعة:</span>
+                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold" onclick="setAllStatus('present')">
+                    <i class="bi bi-check-all me-1"></i> تحديد الكل كـ حاضر 🟢
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold" onclick="setAllStatus('absent')">
+                    <i class="bi bi-x-circle me-1"></i> تحديد الكل كـ غائب 🔴
+                </button>
+            </div>
+
+            <!-- Search Filter -->
+            <div class="d-flex align-items-center gap-2" style="max-width: 320px; width: 100%;">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light border-0 rounded-start-pill ps-3"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="studentSearch" class="form-control bg-light border-0 rounded-end-pill" placeholder="بحث بالاسم أو الهاتف..." onkeyup="filterStudents()">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live QR Code Scanner Panel (Caméra & Douchette USB) -->
+    <div id="qrScannerPanel" class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white d-none" style="border-top: 5px solid #3b82f6 !important;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <div>
+                <h4 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-qr-code-scan text-primary"></i>
+                    <span>ماسح الحضور بالرمز QR (كاميرا + قارئ الباركود/Douchette)</span>
+                </h4>
+                <p class="text-muted small m-0 mt-1">امسح بطاقة التلميذ لتسجيل حضوره تلقائياً وتحديث ورقة الحضور بدون إعادة تحميل الصفحة</p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="form-check form-check-inline m-0">
+                    <input class="form-check-input" type="radio" name="scanTargetStatus" id="scanPresent" value="present" checked>
+                    <label class="form-check-label fw-bold small text-success" for="scanPresent">تسجيل كـ: حاضر ✅</label>
+                </div>
+                <div class="form-check form-check-inline m-0">
+                    <input class="form-check-input" type="radio" name="scanTargetStatus" id="scanLate" value="late">
+                    <label class="form-check-label fw-bold small text-warning" for="scanLate">تسجيل كـ: متأخر ⏱️</label>
+                </div>
+                <button type="button" class="btn-close ms-2" onclick="toggleQrScannerPanel()" aria-label="Close"></button>
+            </div>
+        </div>
+
+        <div class="row g-3 align-items-start">
+            <!-- Left: Camera View -->
+            <div class="col-lg-5 text-center">
+                <div id="adminQrReader" style="width: 100%; border-radius: 16px; overflow: hidden; background: #0f172a; min-height: 220px; display: flex; align-items: center; justify-content: center;">
+                    <div id="camPlaceholder" class="p-4 text-white-50 small">
+                        <i class="bi bi-camera-video fs-1 d-block mb-2 text-primary"></i>
+                        اضغط "تشغيل الكاميرا" للبدء بالمسح الضوئي المباشر
+                    </div>
+                </div>
+                <div class="d-flex justify-content-center gap-2 mt-2">
+                    <button type="button" id="startAdminCamBtn" onclick="startAdminScanner()" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold">
+                        <i class="bi bi-camera-video-fill me-1"></i> تشغيل الكاميرا
+                    </button>
+                    <button type="button" id="stopAdminCamBtn" onclick="stopAdminScanner()" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold d-none">
+                        <i class="bi bi-stop-circle me-1"></i> إيقاف الكاميرا
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Laser Douchette / Manual Input & Live Result Feedback -->
+            <div class="col-lg-7">
+                <!-- Douchette / Manual Input -->
+                <div class="p-3 rounded-4 bg-light border mb-3">
+                    <label class="fw-bold small text-dark mb-1 d-flex align-items-center gap-1.5">
+                        <i class="bi bi-upc-scan text-primary"></i>
+                        <span>المسح بقارئ الباركود USB (Douchette) أو الإدخال اليدوي:</span>
+                    </label>
+                    <div class="input-group">
+                        <input type="text" id="manualBarcodeInput" class="form-control rounded-pill-start fw-bold" placeholder="مرر رمز التلميذ هنا أو اكتب الرقم ثم Enter..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();processManualBarcodeInput();}">
+                        <button type="button" class="btn btn-dark rounded-pill-end px-3 fw-bold" onclick="processManualBarcodeInput()">
+                            <i class="bi bi-send-check me-1"></i> تأكيد
+                        </button>
+                    </div>
+                    <div class="text-muted small mt-1" style="font-size: 0.72rem;">
+                        يدعم: أجهزة المسح الضوئي USB، رقم التلميذ (#12)، أو رمز البصمة (MB-12-XXXX)
+                    </div>
+                </div>
+
+                <!-- Live Feedback Display Card -->
+                <div id="scanResultBox" class="p-3 rounded-4 border d-none">
+                    <div class="d-flex align-items-center gap-3">
+                        <div id="scanResultIcon" class="rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;"></div>
+                        <div class="flex-grow-1">
+                            <h6 id="scanResultTitle" class="fw-black mb-1"></h6>
+                            <div id="scanResultDetail" class="small"></div>
+                        </div>
+                        <div id="scanResultBadge"></div>
+                    </div>
+                    <div id="scanResultWarning" class="alert alert-warning p-2 rounded-3 mt-2 mb-0 small d-none"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Form & Table -->
+    <form id="attendanceForm" action="/admin/attendance/session/<%= session.id %>/save" method="POST">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+        <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden mb-5">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-start" id="studentsTable">
+                    <thead class="table-light">
+                        <tr class="small text-muted text-nowrap">
+                            <th class="ps-4" style="width: 250px;">التلميذ وبيانات الاتصال</th>
+                            <th style="width: 380px;">حالة الحضور</th>
+                            <th>ملاحظات الأستاذ</th>
+                            <th class="text-end pe-4" style="width: 220px;">إشعار ولي الأمر الفوري</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (students && students.length > 0) { %>
+                            <% students.forEach(st => { %>
+                                <tr class="student-row <%= st.status === 'absent' ? 'is-absent' : '' %>" data-name="<%= (st.name || '').toLowerCase() %>" data-phone="<%= (st.parent_phone || st.phone || '') %>" id="row_<%= st.id %>">
+                                    
+                                    <!-- Student Info -->
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark fs-6"><%= st.name %></div>
+                                        <div class="text-muted small text-truncate" style="max-width: 220px;"><%= st.email %></div>
+                                        <div class="d-flex align-items-center gap-2 mt-1">
+                                            <% if (st.parent_phone) { %>
+                                                <span class="badge bg-light text-dark border small" dir="ltr" title="هاتف ولي الأمر">
+                                                    <i class="bi bi-person-heart text-danger me-1"></i><%= st.parent_phone %>
+                                                </span>
+                                            <% } else if (st.phone) { %>
+                                                <span class="badge bg-light text-muted border small" dir="ltr" title="هاتف التلميذ">
+                                                    <i class="bi bi-phone me-1"></i><%= st.phone %>
+                                                </span>
+                                            <% } else { %>
+                                                <span class="badge bg-danger bg-opacity-10 text-danger small">لا يوجد هاتف</span>
+                                            <% } %>
+                                            <% if (st.level === '1') { %>
+                                                <span class="badge rounded-pill px-2.5 py-1 small fw-bold" style="background: rgba(245, 158, 11, 0.12); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3);">1AS</span>
+                                            <% } else if (st.level === '2') { %>
+                                                <span class="badge rounded-pill px-2.5 py-1 small fw-bold" style="background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3);">2AS</span>
+                                            <% } else if (st.level === '3') { %>
+                                                <span class="badge rounded-pill px-2.5 py-1 small fw-bold" style="background: rgba(99, 102, 241, 0.12); color: #4f46e5; border: 1px solid rgba(99, 102, 241, 0.3);">3AS (BAC)</span>
+                                            <% } else { %>
+                                                <span class="badge rounded-pill px-2.5 py-1 small bg-secondary bg-opacity-10 text-secondary"><%= st.level %></span>
+                                            <% } %>
+                                            <% if (st.checkInTime) { %>
+                                                <span class="badge bg-success bg-opacity-15 text-success border border-success small" id="qr_tag_<%= st.id %>">
+                                                    <i class="bi bi-qr-code me-1"></i> حاضر <%= st.checkInTime %>
+                                                </span>
+                                            <% } else { %>
+                                                <span class="badge bg-success bg-opacity-15 text-success border border-success small d-none" id="qr_tag_<%= st.id %>"></span>
+                                            <% } %>
+                                        </div>
+                                    </td>
+
+                                    <!-- Status Selector -->
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1.5 flex-wrap status-btn-group" id="group_<%= st.id %>">
+                                            <!-- Present -->
+                                            <input type="radio" name="attendance[<%= st.id %>][status]" id="status_present_<%= st.id %>" value="present" <%= (st.status === 'present' || st.status === 'attended') ? 'checked' : '' %> onchange="onStatusChange('<%= st.id %>')">
+                                            <label for="status_present_<%= st.id %>" class="status-label">
+                                                <i class="bi bi-check-circle-fill"></i> حاضر
+                                            </label>
+
+                                            <!-- Absent -->
+                                            <input type="radio" name="attendance[<%= st.id %>][status]" id="status_absent_<%= st.id %>" value="absent" <%= st.status === 'absent' ? 'checked' : '' %> onchange="onStatusChange('<%= st.id %>')">
+                                            <label for="status_absent_<%= st.id %>" class="status-label">
+                                                <i class="bi bi-x-circle-fill"></i> غائب
+                                            </label>
+
+                                            <!-- Late -->
+                                            <input type="radio" name="attendance[<%= st.id %>][status]" id="status_late_<%= st.id %>" value="late" <%= st.status === 'late' ? 'checked' : '' %> onchange="onStatusChange('<%= st.id %>')">
+                                            <label for="status_late_<%= st.id %>" class="status-label">
+                                                <i class="bi bi-clock-fill"></i> متأخر
+                                            </label>
+
+                                            <!-- Excused -->
+                                            <input type="radio" name="attendance[<%= st.id %>][status]" id="status_excused_<%= st.id %>" value="excused" <%= st.status === 'excused' ? 'checked' : '' %> onchange="onStatusChange('<%= st.id %>')">
+                                            <label for="status_excused_<%= st.id %>" class="status-label">
+                                                <i class="bi bi-file-earmark-medical-fill"></i> مبرر
+                                            </label>
+
+                                            <% if (session.session_type === 'online') { %>
+                                                <!-- Replay -->
+                                                <input type="radio" name="attendance[<%= st.id %>][status]" id="status_replay_<%= st.id %>" value="replay" <%= st.status === 'replay' ? 'checked' : '' %> onchange="onStatusChange('<%= st.id %>')">
+                                                <label for="status_replay_<%= st.id %>" class="status-label">
+                                                    <i class="bi bi-play-circle-fill"></i> تسـجيل
+                                                </label>
+                                            <% } %>
+                                        </div>
+                                    </td>
+
+                                    <!-- Remark -->
+                                    <td>
+                                        <input type="text" name="attendance[<%= st.id %>][remark]" class="form-control form-control-sm rounded-pill" value="<%= st.remark || '' %>" placeholder="ملاحظة خاصة (مثال: وصل متأخر 15 د)...">
+                                    </td>
+
+                                    <!-- WhatsApp / SMS Instant Alert Trigger -->
+                                    <td class="text-end pe-4 text-nowrap">
+                                        <% if (st.contactPhone) { %>
+                                            <div class="d-flex justify-content-end align-items-center gap-2">
+                                                <!-- WhatsApp Direct Button -->
+                                                <a href="<%= st.whatsappUrl || '#' %>" target="_blank" class="btn btn-sm btn-success rounded-pill px-3 fw-bold shadow-sm btn-wa-direct d-inline-flex align-items-center gap-1.5" id="wa_btn_<%= st.id %>" title="إرسال رسالة واتساب لولي الأمر فوراً">
+                                                    <i class="bi bi-whatsapp"></i>
+                                                    <span>واتساب</span>
+                                                </a>
+
+                                                <!-- SMS Universal Button -->
+                                                <a href="<%= st.smsUrl || '#' %>" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" id="sms_btn_<%= st.id %>" title="إرسال SMS مباشر">
+                                                    <i class="bi bi-chat-dots-fill"></i>
+                                                </a>
+                                            </div>
+                                        <% } else { %>
+                                            <span class="text-muted small">لا يوجد رقم هاتف</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">
+                                    لا يوجد أي طالب مسجل في هذا المستوى الدراسي حتى الآن.
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bottom Save Bar -->
+            <div class="card-footer bg-light py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="text-muted small">
+                    <i class="bi bi-info-circle me-1"></i> عند الضغط على حفظ، يتم تحديث قاعدة البيانات وإشعار حساب التلميذ وولي الأمر فوراً.
+                </div>
+                <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold shadow-sm d-flex align-items-center gap-2">
+                    <i class="bi bi-cloud-arrow-up-fill fs-5"></i>
+                    <span>حفظ ورقة الحضور</span>
+                </button>
+            </div>
+        </div>
+    </form>
+
+</div>
+
+<script>
+    const sessionTitle = "<%= (session.title || '').replace(/"/g, '\\"').replace(/`/g, '\\`') %>";
+    const sessionDate = "<%= session.session_date %>";
+    const sessionType = "<%= session.session_type %>";
+
+    function updateCounters() {
+        const rows = document.querySelectorAll('.student-row');
+        let present = 0, absent = 0, late = 0, excused = 0, replay = 0;
+
+        rows.forEach(r => {
+            const checked = r.querySelector('input[type="radio"]:checked');
+            if (checked) {
+                const val = checked.value;
+                if (val === 'present' || val === 'attended') present++;
+                else if (val === 'absent') absent++;
+                else if (val === 'late') late++;
+                else if (val === 'excused') excused++;
+                else if (val === 'replay') { replay++; present++; }
+            }
+        });
+
+        const el = id => document.getElementById(id);
+        if (el('statPresent')) el('statPresent').innerText = present;
+        if (el('statAbsent'))  el('statAbsent').innerText  = absent;
+        if (el('statLate'))    el('statLate').innerText    = late;
+        if (el('statExcused')) el('statExcused').innerText = excused;
+        if (el('statReplay'))  el('statReplay').innerText  = replay;
+
+        const total = rows.length;
+        const attendedTotal = present;
+        const rate = total > 0 ? Math.round((attendedTotal / total) * 100) : 100;
+        if (el('statRate')) el('statRate').innerText = rate;
+        if (el('statRateBar')) {
+            el('statRateBar').style.width = rate + '%';
+            if (rate >= 75) {
+                el('statRateBar').className = 'progress-bar bg-success rounded-pill';
+            } else if (rate >= 50) {
+                el('statRateBar').className = 'progress-bar bg-warning rounded-pill';
+            } else {
+                el('statRateBar').className = 'progress-bar bg-danger rounded-pill';
+            }
+        }
+
+        // Animate absent rows
+        rows.forEach(r => {
+            const checked = r.querySelector('input[type="radio"]:checked');
+            if (checked && checked.value === 'absent') {
+                r.classList.add('is-absent');
+            } else {
+                r.classList.remove('is-absent');
+            }
+        });
+    }
+
+    function onStatusChange(studentId) {
+        const row = document.getElementById('row_' + studentId);
+        if (!row) return;
+
+        const checked = row.querySelector('input[type="radio"]:checked');
+        if (!checked) return;
+
+        const status = checked.value;
+        if (status === 'absent') {
+            row.classList.add('is-absent');
+        } else {
+            row.classList.remove('is-absent');
+        }
+
+        updateCounters();
+    }
+
+    function setAllStatus(statusValue) {
+        const radios = document.querySelectorAll(`input[type="radio"][value="${statusValue}"]`);
+        radios.forEach(r => {
+            r.checked = true;
+            const studentId = r.name.match(/\[(\d+)\]/)[1];
+            onStatusChange(studentId);
+        });
+        updateCounters();
+    }
+
+    function filterStudents() {
+        const query = (document.getElementById('studentSearch').value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.student-row');
+
+        rows.forEach(r => {
+            const name = r.getAttribute('data-name') || '';
+            const phone = r.getAttribute('data-phone') || '';
+            if (name.includes(query) || phone.includes(query)) {
+                r.style.display = '';
+            } else {
+                r.style.display = 'none';
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateCounters();
+    });
+
+    // =========================================================================
+    // GESTION DU POINTAGE DIRECT PAR CODE QR & DOUCHETTE
+    // =========================================================================
+    const currentSessionId = "<%= session.id %>";
+    let adminHtml5QrCode = null;
+    let isAdminScanning = false;
+    let isProcessingScan = false;
+
+    function toggleQrScannerPanel() {
+        const panel = document.getElementById('qrScannerPanel');
+        const btnText = document.getElementById('qrScannerToggleBtnText');
+        if (panel.classList.contains('d-none')) {
+            panel.classList.remove('d-none');
+            btnText.innerText = 'إخفاء الماسح';
+            panel.scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => {
+                document.getElementById('manualBarcodeInput').focus();
+            }, 300);
+        } else {
+            panel.classList.add('d-none');
+            btnText.innerText = 'ماسح كود QR';
+            stopAdminScanner();
+        }
+    }
+
+    async function startAdminScanner() {
+        if (isAdminScanning) return;
+        try {
+            adminHtml5QrCode = new Html5Qrcode("adminQrReader");
+            await adminHtml5QrCode.start(
+                { facingMode: "environment" },
+                {
+                    fps: 12,
+                    qrbox: { width: 220, height: 220 }
+                },
+                (decodedText) => {
+                    if (!isProcessingScan) {
+                        onAdminQrCodeScanned(decodedText);
+                    }
+                },
+                (error) => {}
+            );
+
+            isAdminScanning = true;
+            document.getElementById('startAdminCamBtn').classList.add('d-none');
+            document.getElementById('stopAdminCamBtn').classList.remove('d-none');
+        } catch (err) {
+            console.error('Camera error:', err);
+            alert('تعذر تشغيل الكاميرا. يرجى التأكد من توصيل الكاميرا ومنح إذن المتصفح.');
+        }
+    }
+
+    async function stopAdminScanner() {
+        if (adminHtml5QrCode && isAdminScanning) {
+            try {
+                await adminHtml5QrCode.stop();
+                adminHtml5QrCode.clear();
+            } catch (e) {}
+            isAdminScanning = false;
+            document.getElementById('startAdminCamBtn').classList.remove('d-none');
+            document.getElementById('stopAdminCamBtn').classList.add('d-none');
+            const placeholder = document.getElementById('camPlaceholder');
+            if (placeholder) placeholder.style.display = 'block';
+        }
+    }
+
+    function onAdminQrCodeScanned(decodedText) {
+        if (!decodedText || isProcessingScan) return;
+        isProcessingScan = true;
+        sendAdminScan(decodedText);
+        setTimeout(() => { isProcessingScan = false; }, 1200);
+    }
+
+    function processManualBarcodeInput() {
+        const input = document.getElementById('manualBarcodeInput');
+        const val = (input.value || '').trim();
+        if (!val) return;
+        input.value = '';
+        sendAdminScan(val);
+    }
+
+    async function sendAdminScan(scannedData) {
+        const targetStatusRadio = document.querySelector('input[name="scanTargetStatus"]:checked');
+        const targetStatus = targetStatusRadio ? targetStatusRadio.value : 'present';
+
+        try {
+            const res = await fetch(`/admin/attendance/session/${currentSessionId}/scan`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    scanned_data: scannedData,
+                    status: targetStatus
+                })
+            });
+
+            const data = await res.json();
+            displayScanResult(data);
+
+            if (data.success && data.student) {
+                const stuId = data.student.id;
+                
+                // Audio Feedback
+                if (data.isAlreadyPresent) {
+                    playTone(523, 0.12, 'square'); // C5
+                } else {
+                    playSuccessBeep();
+                }
+
+                // Mettre à jour la ligne du tableau
+                const row = document.getElementById('row_' + stuId);
+                if (row) {
+                    // Sélectionner le radio button
+                    const radioId = (targetStatus === 'late') ? `status_late_${stuId}` : `status_present_${stuId}`;
+                    const radio = document.getElementById(radioId);
+                    if (radio) {
+                        radio.checked = true;
+                        onStatusChange(stuId);
+                    }
+
+                    // Mettre à jour le badge QR sur la ligne
+                    const qrTag = document.getElementById('qr_tag_' + stuId);
+                    if (qrTag) {
+                        qrTag.innerHTML = `<i class="bi bi-qr-code me-1"></i> حاضر ${data.student.check_in_time || ''}`;
+                        qrTag.classList.remove('d-none');
+                    }
+
+                    // Animation visuelle de surbrillance
+                    row.classList.add('table-success');
+                    row.style.transition = 'background-color 0.5s ease';
+                    row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                    setTimeout(() => {
+                        row.classList.remove('table-success');
+                    }, 2500);
+                }
+            } else {
+                playErrorTone();
+            }
+        } catch (err) {
+            console.error('Scan error:', err);
+            playErrorTone();
+            displayScanResult({
+                success: false,
+                message: 'حدث خطأ في الاتصال بالخادم أثناء معالجة الرمز.'
+            });
+        }
+    }
+
+    function displayScanResult(data) {
+        const box = document.getElementById('scanResultBox');
+        const icon = document.getElementById('scanResultIcon');
+        const title = document.getElementById('scanResultTitle');
+        const detail = document.getElementById('scanResultDetail');
+        const badge = document.getElementById('scanResultBadge');
+        const warning = document.getElementById('scanResultWarning');
+
+        box.classList.remove('d-none');
+
+        if (data.success && data.student) {
+            if (data.isAlreadyPresent) {
+                box.className = 'p-3 rounded-4 border border-warning bg-warning bg-opacity-10';
+                icon.className = 'rounded-circle p-2 bg-warning text-dark d-flex align-items-center justify-content-center';
+                icon.innerHTML = '<i class="bi bi-exclamation-triangle-fill fs-5"></i>';
+                title.className = 'fw-black mb-1 text-dark';
+                title.innerText = `${data.student.name} (مسجل مسبقاً)`;
+                detail.innerText = `التوقيت المسجل: ${data.student.check_in_time || ''} • رقم التلميذ: #${data.student.id}`;
+                badge.innerHTML = '<span class="badge bg-warning text-dark rounded-pill px-2.5 py-1">مكرر</span>';
+            } else {
+                box.className = 'p-3 rounded-4 border border-success bg-success bg-opacity-10';
+                icon.className = 'rounded-circle p-2 bg-success text-white d-flex align-items-center justify-content-center';
+                icon.innerHTML = '<i class="bi bi-check-lg fs-5"></i>';
+                title.className = 'fw-black mb-1 text-success';
+                title.innerText = `تم تسجيل حضور: ${data.student.name} ✅`;
+                detail.innerText = `الساعة: ${data.student.check_in_time || ''} • رقم التلميذ: #${data.student.id}`;
+                badge.innerHTML = '<span class="badge bg-success text-white rounded-pill px-2.5 py-1">حاضر الآن</span>';
+            }
+
+            if (data.levelWarning) {
+                warning.innerText = data.levelWarning;
+                warning.classList.remove('d-none');
+            } else {
+                warning.classList.add('d-none');
+            }
+        } else {
+            box.className = 'p-3 rounded-4 border border-danger bg-danger bg-opacity-10';
+            icon.className = 'rounded-circle p-2 bg-danger text-white d-flex align-items-center justify-content-center';
+            icon.innerHTML = '<i class="bi bi-x-lg fs-5"></i>';
+            title.className = 'fw-black mb-1 text-danger';
+            title.innerText = 'فشل التحقق من الرمز ❌';
+            detail.innerText = data.message || 'رمز QR غير معروف أو التلميذ غير مسجل.';
+            badge.innerHTML = '<span class="badge bg-danger text-white rounded-pill px-2.5 py-1">خطأ</span>';
+            warning.classList.add('d-none');
+        }
+    }
+
+    // Audio Feedback using Web Audio API
+    function playSuccessBeep() {
+        playTone(987.77, 0.12, 'sine'); // B5
+        setTimeout(() => playTone(1318.51, 0.18, 'sine'), 100); // E6
+    }
+
+    function playErrorTone() {
+        playTone(220, 0.25, 'sawtooth');
+    }
+
+    function playTone(freq, duration, type = 'sine') {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            gain.gain.setValueAtTime(0.25, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + duration);
+        } catch (e) {}
+    }
+</script>
+
+<script src="/js/html5-qrcode.min.js"></script>
+
+<%- include('../partials/admin_footer') %>

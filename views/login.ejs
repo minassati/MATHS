@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - أكاديمية الأستاذة بولقرون للرياضيات</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome & Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=1.6">
+
+    <style>
+        :root {
+            --font-cairo: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+            --brand-primary: #2563eb;
+            --brand-indigo: #4f46e5;
+            --brand-violet: #7c3aed;
+            --brand-gold: #f59e0b;
+        }
+
+        body {
+            font-family: var(--font-cairo);
+            background: #080c16;
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Arrière-plan dynamique avec maillage lumineux & particules mathématiques */
+        .login-bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: 
+                radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(124, 58, 237, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.98) 0%, #060911 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Grille géométrique subtile */
+        .login-bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        /* Symboles mathématiques flottants */
+        .floating-math-symbol {
+            position: absolute;
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.04);
+            user-select: none;
+            pointer-events: none;
+            animation: floatMath 12s infinite ease-in-out;
+        }
+        .sym-1 { top: 12%; left: 8%; font-size: 5.5rem; animation-delay: 0s; }
+        .sym-2 { top: 75%; left: 12%; font-size: 7rem; animation-delay: 3s; }
+        .sym-3 { top: 20%; right: 10%; font-size: 6rem; animation-delay: 1.5s; }
+        .sym-4 { top: 80%; right: 15%; font-size: 6.5rem; animation-delay: 4.5s; }
+        .sym-5 { top: 45%; left: 48%; font-size: 4.5rem; animation-delay: 2s; }
+
+        @keyframes floatMath {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(4deg); }
+        }
+
+        /* Conteneur Principal */
+        .auth-split-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        /* ========================================================
+           PANNEAU GAUCHE : SHOWCASE DE MARQUE & PRESTIGE
+           ======================================================== */
+        .auth-showcase-panel {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.75) 0%, rgba(30, 27, 75, 0.55) 50%, rgba(15, 23, 42, 0.85) 100%);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(32px, 5vw, 60px);
+        }
+
+        /* Brand Badge Shield */
+        .showcase-brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+        .showcase-brand-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #6366f1 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 25px -3px rgba(37, 99, 235, 0.5), inset 0 1px 1.5px rgba(255, 255, 255, 0.4);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .showcase-brand-badge:hover .showcase-brand-icon {
+            transform: scale(1.08) rotate(4deg);
+            box-shadow: 0 14px 30px -2px rgba(37, 99, 235, 0.65);
+        }
+
+        /* Titre & Accents de texte */
+        .hero-main-title {
+            font-size: clamp(2rem, 3.2vw, 3rem);
+            font-weight: 900;
+            line-height: 1.25;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            margin-bottom: 20px;
+        }
+        .hero-text-gradient {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #fcd34d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Cartes d'Avantages / Features */
+        .showcase-features-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 30px;
+            max-width: 520px;
+        }
+        .showcase-feature-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+        }
+        .showcase-feature-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(99, 102, 241, 0.35);
+            transform: translateX(-6px);
+            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.3);
+        }
+        .showcase-feature-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* Social Proof / Compteurs */
+        .showcase-stats-wrap {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: 30px;
+        }
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .stat-number {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+        .stat-label {
+            font-size: 0.76rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* ========================================================
+           PANNEAU DROIT : FORMULAIRE EN VERRE OBSIDIAN & SAPHIR (DARK GLASS)
+           ======================================================== */
+        .auth-form-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(20px, 4vw, 50px);
+        }
+
+        .auth-glass-card {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border-radius: 28px;
+            padding: clamp(24px, 4vw, 40px);
+            box-shadow: 
+                0 30px 80px -15px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(255, 255, 255, 0.08),
+                inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* Bouton Retour Accueil Élégant */
+        .btn-return-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-return-home:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Header du Formulaire */
+        .form-header-icon-box {
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.3) 0%, rgba(99, 102, 241, 0.3) 100%);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 25px -4px rgba(37, 99, 235, 0.35);
+            margin-bottom: 14px;
+        }
+
+        /* Champs de Saisie Modernes (Dark Glass Tactile Fields) */
+        .field-label {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin-bottom: 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .input-box-tactile {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            padding: 3px 14px;
+            transition: all 0.22s ease;
+        }
+        .input-box-tactile:focus-within {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25) !important;
+            transform: translateY(-1px);
+        }
+        .input-box-icon {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            transition: color 0.2s ease;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+        .input-box-tactile:focus-within .input-box-icon {
+            color: #60a5fa;
+        }
+        .input-box-tactile .form-control {
+            border: none !important;
+            background: transparent !important;
+            padding: 11px 4px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #ffffff !important;
+            box-shadow: none !important;
+        }
+        .input-box-tactile .form-control::placeholder {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Bouton Afficher/Masquer Mot de passe */
+        .btn-eye-toggle {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.1rem;
+            padding: 4px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .btn-eye-toggle:hover {
+            color: #60a5fa;
+        }
+
+        /* Checkbox moderne */
+        .custom-checkbox-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .custom-checkbox-wrap input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2563eb;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .custom-checkbox-label {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #94a3b8;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        /* Bouton Principal de Connexion */
+        .btn-login-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #4f46e5 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 28px -3px rgba(37, 99, 235, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .btn-login-submit::after {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: rotate(25deg);
+            transition: all 0.6s ease;
+        }
+        .btn-login-submit:hover::after {
+            transform: rotate(25deg) translate(50%, 50%);
+        }
+        .btn-login-submit:hover {
+            transform: translateY(-2.5px);
+            box-shadow: 0 14px 36px -3px rgba(37, 99, 235, 0.7);
+            color: #ffffff;
+        }
+        .btn-login-submit:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Carte Inscription Rapide */
+        .register-redirect-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .btn-quick-register {
+            background: rgba(37, 99, 235, 0.2);
+            color: #93c5fd;
+            border: 1px solid rgba(96, 165, 250, 0.4);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .btn-quick-register:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+
+        /* Carte Accès Espace Parents */
+        .parent-access-card {
+            background: linear-gradient(135deg, rgba(49, 46, 129, 0.35), rgba(30, 27, 75, 0.5));
+            border: 1.5px solid rgba(139, 92, 246, 0.3);
+            border-radius: 18px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 16px;
+            text-decoration: none;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .parent-access-card:hover {
+            background: linear-gradient(135deg, rgba(49, 46, 129, 0.55), rgba(30, 27, 75, 0.75));
+            border-color: rgba(167, 139, 250, 0.55);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px -4px rgba(124, 58, 237, 0.3);
+        }
+        .parent-icon-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+        }
+
+        /* Alertes */
+        .auth-alert-box {
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            line-height: 1.5;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+        .auth-alert-box.alert-danger {
+            background: rgba(220, 38, 38, 0.18) !important;
+            border: 1px solid rgba(248, 113, 113, 0.35) !important;
+            color: #fecaca !important;
+        }
+        .auth-alert-box.alert-danger i {
+            color: #f87171 !important;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        .auth-alert-box.alert-success {
+            background: rgba(16, 185, 129, 0.18) !important;
+            border: 1px solid rgba(52, 211, 153, 0.35) !important;
+            color: #a7f3d0 !important;
+        }
+        .auth-alert-box.alert-success i {
+            color: #34d399 !important;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        .auth-alert-box.alert-warning {
+            background: rgba(245, 158, 11, 0.18) !important;
+            border: 1px solid rgba(251, 191, 36, 0.35) !important;
+            color: #fef08a !important;
+        }
+        .auth-alert-box.alert-warning i {
+            color: #fbbf24 !important;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 991.98px) {
+            .auth-glass-card {
+                margin: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Toile d'ambiance et symboles mathématiques -->
+<div class="login-bg-canvas">
+    <div class="login-bg-grid"></div>
+    <div class="floating-math-symbol sym-1">∫ f(x) dx</div>
+    <div class="floating-math-symbol sym-2">∑ n²</div>
+    <div class="floating-math-symbol sym-3">lim x→∞</div>
+    <div class="floating-math-symbol sym-4">√x² + y²</div>
+    <div class="floating-math-symbol sym-5">π ≈ 3.1415</div>
+</div>
+
+<div class="container-fluid p-0 auth-split-wrapper">
+    <div class="row g-0 min-vh-100">
+        
+        <!-- ========================================================
+             COLONNE GAUCHE : SHOWCASE DE MARQUE & PRESTIGE
+             ======================================================== -->
+        <div class="col-lg-6 d-none d-lg-flex auth-showcase-panel">
+            <!-- Brand Header -->
+            <a class="showcase-brand-badge" href="/">
+                <div class="showcase-brand-icon">
+                    <i class="fa-solid fa-square-root-variable"></i>
+                </div>
+                <div>
+                    <h4 class="fw-extrabold m-0 text-white" style="letter-spacing: -0.3px;">الأستاذة بولقرون</h4>
+                    <span class="small" style="color: #93c5fd; font-weight: 700;">أكاديمية الرياضيات للتميز والتفوق</span>
+                </div>
+            </a>
+
+            <!-- Contenu Central Hero -->
+            <div class="my-auto py-4" style="max-width: 540px;">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-3" style="background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(96, 165, 250, 0.35);">
+                    <span style="color: #fbbf24; font-size: 0.9rem;">★</span>
+                    <span style="font-size: 0.82rem; font-weight: 800; color: #bfdbfe;">منصة التحضير للعلامة الكاملة (20/20)</span>
+                </div>
+
+                <h1 class="hero-main-title">
+                    استمر في رحلتك نحو <br>
+                    <span class="hero-text-gradient">قمة التميز الرياضي 🎓</span>
+                </h1>
+
+                <p style="color: #cbd5e1; font-size: 1.05rem; line-height: 1.8; font-weight: 500;">
+                    سجّل دخولك لمتابعة دروسك التفاعلية، حل الفروض والتمارين المصنفة، والمشاركة في حصص البث المباشر المحدثة أسبوعياً.
+                </p>
+
+                <!-- Grille des Atouts -->
+                <div class="showcase-features-grid">
+                    <div class="showcase-feature-card">
+                        <div class="showcase-feature-icon" style="background: rgba(37, 99, 235, 0.2); color: #60a5fa;">
+                            <i class="fa-solid fa-play-circle"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-white fs-6">دروس وتمارين عالية الدقة HD</div>
+                            <div class="small" style="color: #94a3b8;">شروحات مبسطة لجميع الوحدات خطوة بخطوة</div>
+                        </div>
+                    </div>
+
+                    <div class="showcase-feature-card">
+                        <div class="showcase-feature-icon" style="background: rgba(225, 29, 72, 0.2); color: #fb7185;">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-white fs-6">حصص البث المباشر (Zoom) الأسبوعية</div>
+                            <div class="small" style="color: #94a3b8;">تفاعل مباشر مع الأستاذ وحل مواضيع نموذجية</div>
+                        </div>
+                    </div>
+
+                    <div class="showcase-feature-card">
+                        <div class="showcase-feature-icon" style="background: rgba(124, 58, 237, 0.2); color: #c084fc;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-white fs-6">المصحح الذكي بالذكاء الاصطناعي (AI)</div>
+                            <div class="small" style="color: #94a3b8;">تقييم فوري لإجاباتك وتصحيح الأخطاء بدقة</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Footer -->
+                <div class="showcase-stats-wrap">
+                    <div class="stat-item">
+                        <span class="stat-number">+12,000</span>
+                        <span class="stat-label">تلميذ مسجل</span>
+                    </div>
+                    <div class="stat-item" style="border-right: 1px solid rgba(255,255,255,0.1); padding-right: 24px;">
+                        <span class="stat-number">+350</span>
+                        <span class="stat-label">درس وتمرين شامل</span>
+                    </div>
+                    <div class="stat-item" style="border-right: 1px solid rgba(255,255,255,0.1); padding-right: 24px;">
+                        <span class="stat-number">99.4%</span>
+                        <span class="stat-label">نسبة رضا التلاميذ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Quote -->
+            <div class="small" style="color: #64748b; font-weight: 600;">
+                © 2026 أكاديمية الأستاذة بولقرون للرياضيات | جميع الحقوق محفوظة
+            </div>
+        </div>
+
+        <!-- ========================================================
+             COLONNE DROITE : FORMULAIRE EN VERRE OBSIDIAN & SAPHIR
+             ======================================================== -->
+        <div class="col-lg-6 auth-form-wrapper">
+            <div class="auth-glass-card">
+                <!-- Bouton Retour Accueil -->
+                <a href="/" class="btn-return-home">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>الرئيسية</span>
+                </a>
+
+                <!-- Header de la boîte -->
+                <div class="text-center pt-2 mb-4">
+                    <div class="form-header-icon-box">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                    </div>
+                    <h3 class="fw-extrabold text-white mb-1" style="font-size: 1.6rem; letter-spacing: -0.3px;">تسجيل الدخول</h3>
+                    <p class="small mb-0" style="color: #94a3b8; font-weight: 600;">أدخل بيانات حسابك للمتابعة إلى لوحة التحكم</p>
+                </div>
+
+                <!-- Messages Flash -->
+                <% if (error) { %>
+                    <div class="auth-alert-box alert-danger">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span><%= error %></span>
+                    </div>
+                <% } %>
+
+                <% if (typeof success !== 'undefined' && success) { %>
+                    <div class="auth-alert-box alert-success">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span><%= success %></span>
+                    </div>
+                <% } %>
+
+                <!-- Formulaire -->
+                <form action="/login" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+                    <!-- Champ Email -->
+                    <div class="mb-3">
+                        <label class="field-label">
+                            <span>البريد الإلكتروني</span>
+                        </label>
+                        <div class="input-box-tactile">
+                            <i class="fa-solid fa-envelope input-box-icon"></i>
+                            <input type="email" name="email" class="form-control" placeholder="name@example.com" required autocomplete="email">
+                        </div>
+                    </div>
+
+                    <!-- Champ Mot de passe -->
+                    <div class="mb-3">
+                        <div class="field-label">
+                            <span>كلمة المرور</span>
+                            <a href="/forgot-password" style="font-size: 0.80rem; font-weight: 800; color: #60a5fa; text-decoration: none;">نسيت كلمة المرور؟</a>
+                        </div>
+                        <div class="input-box-tactile">
+                            <i class="fa-solid fa-lock input-box-icon"></i>
+                            <input type="password" id="loginPasswordInput" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                            <button type="button" class="btn-eye-toggle" onclick="toggleLoginPassword()" aria-label="إظهار كلمة المرور" title="إظهار / إخفاء">
+                                <i class="fa-solid fa-eye" id="passToggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Options Souvenir -->
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <label class="custom-checkbox-wrap" for="rememberMeInput">
+                            <input type="checkbox" id="rememberMeInput" name="remember">
+                            <span class="custom-checkbox-label">تذكر بيانات تسجيل الدخول</span>
+                        </label>
+                    </div>
+
+                    <!-- Bouton Submit -->
+                    <button type="submit" class="btn-login-submit">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>دخول الحساب</span>
+                    </button>
+                </form>
+
+                <!-- Lien Nouveau Compte -->
+                <div class="register-redirect-card">
+                    <div style="font-size: 0.86rem; font-weight: 700; color: #cbd5e1;">
+                        <span>ليس لديك حساب بعد؟</span>
+                    </div>
+                    <a href="/register" class="btn-quick-register">
+                        <span>إنشاء حساب 🚀</span>
+                    </a>
+                </div>
+
+                <!-- Accès Espace Parents -->
+                <a href="/parent/login" class="parent-access-card">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="parent-icon-badge">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold" style="font-size: 0.90rem; color: #e0e7ff;">فضاء أولياء الأمور 👨‍👩‍👧</div>
+                            <div style="font-size: 0.76rem; color: #94a3b8; font-weight: 600;">متابعة كشف نقاط وتقدم ابنك المتمدرس</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-left" style="color: #a78bfa; font-size: 0.85rem;"></i>
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function toggleLoginPassword() {
+        const passInput = document.getElementById('loginPasswordInput');
+        const icon = document.getElementById('passToggleIcon');
+        if (passInput) {
+            const isPass = passInput.getAttribute('type') === 'password';
+            passInput.setAttribute('type', isPass ? 'text' : 'password');
+            if (icon) {
+                if (isPass) {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

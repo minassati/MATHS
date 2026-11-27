@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>السبورة التفاعلية الذكية لمادة الرياضيات — أكاديمية الأستاذة بولقرون</title>
+<!-- KaTeX — rendu synchrone instantané pour les cartes -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/mediasoup-client.bundle.js"></script>
+<script src="/js/mediasoup-client-helper.js"></script>
+<!-- MathJax 3 — Rendu vectoriel SVG autonome pour le tableau -->
+<script>
+window.MathJax = {
+  loader: { load: ['input/tex', 'output/svg'] },
+  tex: {
+    inlineMath: [['\\(', '\\)'], ['$', '$']],
+    displayMath: [['\\[', '\\]'], ['$$', '$$']]
+  },
+  svg: {
+    fontCache: 'none'
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <!-- Stylesheets externalisés du Tableau Blanc Minassati -->
+    <link rel="stylesheet" href="/css/whiteboard.css?v=20261016_v12">
+    <style>
+      .watermark-teacher {
+        color: #ea580c !important;
+        font-weight: 800 !important;
+      }
+      [data-theme="dark"] .watermark-teacher,
+      #board-body[data-theme="dark"] .watermark-teacher,
+      body[data-theme="dark"] .watermark-teacher {
+        color: #fb923c !important;
+        text-shadow: 0 1px 6px rgba(251, 146, 60, 0.45) !important;
+      }
+    </style>
+    <script>
+        window.MINASSATI_CSRF = '<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>';
+    </script>
+</head>
+
+<!-- ============================================================
+     HTML BODY
+     ============================================================ -->
+<body class="bg-grid" id="board-body" data-theme="light">
+
+<!-- Top area liberated: toolbar-header & toolbar-session-top relocated to bottom bars -->
+
+<!-- ── LASER POINTER OVERLAY ─────────────────────────────────── -->
+<canvas id="laserCanvas"></canvas>
+
+<!-- ── SPOTLIGHT OVERLAY ────────────────────────────────────── -->
+<canvas id="spotlightCanvas"></canvas>
+
+<!-- ── WATERMARK & BRANDING OVERLAY ────────────────────────── -->
+<div id="whiteboardWatermark" class="whiteboard-watermark" title="الهوية الرسمية للأستاذة والمنصة">
+  <div class="watermark-logo">
+    <i class="fas fa-square-root-variable text-primary"></i>
+    <span>منصتي التعليمية</span>
+  </div>
+  <div class="watermark-teacher" id="watermarkTeacher">الأستاذة بولقرون</div>
+  <div class="watermark-meta" id="watermarkMeta">رياضيات • 2026/2027</div>
+</div>
+
+<!-- ── LIVE STUDIO FLOATING WIDGET (WEBCAM & JITSI PIP) ────── -->
+<div id="liveStudioWidget" class="live-studio-widget size-standard">
+  <div class="live-studio-header" id="liveStudioHeader">
+    <div class="d-flex align-items-center gap-1.5">
+      <i class="fas fa-video text-primary"></i>
+      <span class="d-none d-sm-inline">استوديو البث</span>
+      <!-- Size Presets -->
+      <div class="size-btn-group ms-2">
+        <button type="button" class="size-btn" onclick="setStudioSize('compact')" title="حجم مصغر (380px)">مصغر</button>
+        <button type="button" class="size-btn active" id="sizeBtnStandard" onclick="setStudioSize('standard')" title="حجم عادي (620px)">عادي</button>
+        <button type="button" class="size-btn" onclick="setStudioSize('large')" title="حجم كبير جداً (880px)">كبير</button>
+        <button type="button" class="size-btn" onclick="setStudioSize('split')" title="نصف الشاشة (Split View 50%)">نصف شاشة</button>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-1">
+      <button type="button" class="btn btn-sm btn-link p-0 text-muted" onclick="toggleMinimizeStudio()" title="تصغير / استعادة"><i class="fas fa-minus fa-xs"></i></button>
+      <button type="button" class="btn btn-sm btn-link p-0 text-muted ms-2" onclick="closeLiveStudio()" title="إغلاق"><i class="fas fa-times fa-xs"></i></button>
+    </div>
+  </div>
+  <div class="live-studio-body" id="liveStudioBody">
+    <video id="studioWebcamVideo" autoplay playsinline muted></video>
+    <iframe id="studioJitsiIframe" style="display:none;" allow="camera; microphone; display-capture; autoplay; clipboard-write"></iframe>
+    <div id="studioPlaceholder" class="text-center p-3 text-white-50" style="display:none;">
+      <i class="fas fa-video-slash fa-2x mb-2"></i>
+      <div class="small">الكاميرا متوقفة</div>
+    </div>
+  </div>
+  <!-- Live Canvas Sync Control Strip inside Studio -->
+  <div class="live-studio-canvas-strip" id="liveStudioCanvasStrip">
+    <div class="d-flex align-items-center gap-2">
+      <span class="live-sync-indicator-dot" id="widgetLiveSyncDot"></span>
+      <span class="fw-bold" style="font-size:0.75rem;" id="widgetLiveSyncText">بث السبورة: غير مفعّل</span>
+    </div>
+    <div class="d-flex align-items-center gap-1.5">
+      <button type="button" class="btn btn-sm btn-success py-0 px-2" id="btnWidgetToggleLiveSync" onclick="toggleLiveSync()" style="font-size:0.72rem; border-radius:6px;">
+        <i class="fas fa-tower-broadcast me-1"></i><span id="widgetToggleLiveSyncLabel">تفعيل بث السبورة</span>
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="copyStudentLiveLink()" title="نسخ رابط الطلاب للسبورة المباشرة" style="font-size:0.72rem; border-radius:6px;">
+        <i class="fas fa-copy me-1"></i>نسخ الرابط
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" onclick="openStudentLivePreview()" title="معاينة شاشة الطالب في نافذة جديدة" style="font-size:0.72rem; border-radius:6px;">
+        <i class="fas fa-external-link-alt"></i>
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-success py-0 px-2" onclick="openLiveShareModal()" title="خيارات المشاركة ورمز QR" style="font-size:0.72rem; border-radius:6px;">
+        <i class="fas fa-qrcode"></i>
+      </button>
+    </div>
+  </div>
+  <div class="live-studio-footer">
+    <div class="d-flex gap-1 align-items-center">
+      <button type="button" class="live-studio-tab-btn" id="tabStudioCam" onclick="switchStudioMode('cam')"><i class="fas fa-user me-1"></i>الكاميرا</button>
+      <button type="button" class="live-studio-tab-btn active" id="tabStudioJitsi" onclick="switchStudioMode('jitsi')"><i class="fas fa-users-viewfinder me-1"></i>Jitsi Meet</button>
+      <button type="button" class="live-studio-tab-btn" id="tabStudioMediasoup" onclick="switchStudioMode('mediasoup')" style="border-color: #10b981; color: #10b981;"><i class="fas fa-tower-broadcast me-1"></i>Mediasoup SFU (100+ تلميذ)</button>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.7rem; border-radius:6px;" onclick="toggleCamMirror()" title="عكس صورة الكاميرا (Miroir)"><i class="fas fa-arrows-left-right"></i></button>
+      <span class="text-muted" style="font-size:0.68rem;" title="يمكنك سحب الزاوية السفلية بالماوس لتكبير أو تصغير النافذة بحرية"><i class="fas fa-up-right-and-down-left-from-center fa-xs"></i> سحب للتكبير</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── CANVAS ──────────────────────────────────────────────── -->
+<div id="canvas-wrapper">
+  <canvas id="c"></canvas>
+  <canvas id="slideTransitionCanvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:45; display:none;"></canvas>
+</div>
+
+<!-- ── TOAST ─────────────────────────────────────────────────── -->
+<div id="toast">✓ Copié dans l'éditeur</div>
+
+<!-- ── INLINE FLOATING MATH BUBBLE (Double-clic sur le tableau) ── -->
+<div id="inlineMathBubble">
+  <div class="d-flex justify-content-between align-items-center mb-1">
+    <span style="font-size:0.75rem; font-weight:700; color:var(--primary);"><i class="fas fa-bolt me-1"></i>كتابة سريعة (LaTeX)</span>
+    <button type="button" class="btn btn-sm btn-link p-0 text-muted" onclick="closeInlineMathBubble()" style="text-decoration:none;"><i class="fas fa-times"></i></button>
+  </div>
+  <input type="text" id="imbInput" class="imb-input" placeholder="مثال: \vec{F} = m \cdot \vec{a} أو u_C(t)...">
+  <div id="imbPreview" class="imb-preview"><span class="text-muted small">معاينة...</span></div>
+  <div class="d-flex justify-content-between align-items-center mt-1">
+    <span class="text-muted" style="font-size:0.68rem;">Entrée pour insérer • Échap pour fermer</span>
+    <button type="button" class="btn btn-sm btn-primary py-0 px-2" style="font-size:0.75rem;" onclick="submitInlineMath()">إدراج <i class="fas fa-arrow-turn-down fa-xs"></i></button>
+  </div>
+</div>
+
+<!-- ── VECTOR FORCE PICKER POPOVER ──────────────────────────── -->
+<div class="vector-picker-popover" id="vectorPickerPopover">
+  <div class="w-100 d-flex justify-content-between align-items-center mb-1 px-1">
+    <span style="font-size:0.72rem;font-weight:700;color:var(--primary);">تسمية الشعاع / Vecteur</span>
+    <button type="button" class="btn btn-sm btn-link p-0 text-muted" onclick="closeVectorPicker()" style="text-decoration:none;"><i class="fas fa-times fa-xs"></i></button>
+  </div>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{u}')" title="شعاع توجيه u">\(ec{u}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{v}')" title="شعاع v">\(ec{v}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{w}')" title="شعاع w">\(ec{w}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{i}')" title="شعاع وحدة محور الفواصل">\(ec{i}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{j}')" title="شعاع وحدة محور التراتيب">\(ec{j}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{k}')" title="شعاع وحدة الفضاء">\(ec{k}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{n}')" title="شعاع ناظمي لمستو">\(ec{n}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{AB}')" title="الشعاع AB">\(ec{AB}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{AC}')" title="الشعاع AC">\(ec{AC}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{AM}')" title="الشعاع AM">\(ec{AM}\)</button>
+  <button type="button" class="vec-opt-btn" onclick="applyVectorLabel('\vec{OM}')" title="شعاع الموضع OM">\(ec{OM}\)</button>
+</div>
+
+<!-- ── COLOR PALETTE FLOATING POPOVER ──────────────────────────── -->
+<div class="wb-floating-popover shadow-lg" id="colorPalettePopover">
+  <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom border-secondary-subtle">
+    <span class="fw-bold d-flex align-items-center gap-1.5" style="font-size:0.78rem;font-family:var(--font-ar);color:var(--text);">
+      <i class="fas fa-palette text-primary"></i> ألوان الكتابة والرسم
+    </span>
+    <button type="button" class="btn btn-sm btn-link p-0 text-muted" onclick="closeAllWbPopovers()" style="text-decoration:none;"><i class="fas fa-times fa-xs"></i></button>
+  </div>
+  <div class="d-flex flex-wrap gap-2 justify-content-center" id="inkSwatches" style="max-width: 230px;">
+    <button type="button" class="ink-swatch active" style="background:#0f172a; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#0f172a', this)" title="Noir (أسود)"></button>
+    <button type="button" class="ink-swatch" style="background:#2563eb; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#2563eb', this)" title="Bleu (أزرق)"></button>
+    <button type="button" class="ink-swatch" style="background:#dc2626; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#dc2626', this)" title="Rouge (أحمر)"></button>
+    <button type="button" class="ink-swatch" style="background:#059669; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#059669', this)" title="Vert (أخضر)"></button>
+    <button type="button" class="ink-swatch" style="background:#7c3aed; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#7c3aed', this)" title="Violet (بنفسجي)"></button>
+    <button type="button" class="ink-swatch" style="background:#eab308; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#eab308', this)" title="Jaune (أصفر)"></button>
+    <button type="button" class="ink-swatch" style="background:#f97316; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#f97316', this)" title="Orange (برتقالي)"></button>
+    <button type="button" class="ink-swatch" style="background:#84cc16; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#84cc16', this)" title="Vert Clair (أخضر فاتح)"></button>
+    <button type="button" class="ink-swatch" style="background:#06b6d4; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#06b6d4', this)" title="Cyan (سماوي)"></button>
+    <button type="button" class="ink-swatch" style="background:#ec4899; width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);" onclick="handleColorSelect('#ec4899', this)" title="Rose (وردي)"></button>
+  </div>
+  <div class="custom-color-row mt-2.5 pt-2 border-top border-secondary-subtle">
+    <label for="colorPicker" class="d-flex align-items-center justify-content-between px-2.5 py-1.5 m-0 w-100 rounded-3" style="background: rgba(0,0,0,0.04); border: 1px solid var(--glass-border); cursor: pointer;">
+      <div class="d-flex align-items-center gap-2" style="pointer-events: none;">
+        <i class="fas fa-eye-dropper text-primary" style="font-size: 0.95rem;"></i>
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--text); font-family: var(--font-ar);">ألوان مخصصة</span>
+      </div>
+      <input type="color" id="colorPicker" value="#0f172a" oninput="handleCustomColor(this.value)" style="width: 28px; height: 28px; border: none; border-radius: 50%; cursor: pointer; padding: 0; background: transparent;">
+    </label>
+  </div>
+</div>
+
+<!-- ── BACKGROUND PATTERN FLOATING POPOVER ──────────────────────────── -->
+<div class="wb-floating-popover shadow-lg" id="bgPatternPopover">
+  <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom border-secondary-subtle">
+    <span class="fw-bold d-flex align-items-center gap-1.5" style="font-size:0.78rem;font-family:var(--font-ar);color:var(--text);">
+      <i class="fas fa-layer-group text-primary"></i> نمط خلفية السبورة
+    </span>
+    <button type="button" class="btn btn-sm btn-link p-0 text-muted" onclick="closeAllWbPopovers()" style="text-decoration:none;"><i class="fas fa-times fa-xs"></i></button>
+  </div>
+  <div class="d-flex flex-column gap-1" style="min-width: 220px;">
+    <button type="button" class="bg-pattern-tile d-flex align-items-center justify-content-between p-2 rounded-3 border-0 bg-transparent text-start w-100" onclick="handleBgSelect('phys', 'fas fa-border-all text-primary', this)">
+      <div class="d-flex align-items-center gap-2.5">
+        <div class="bg-icon-badge" style="width:30px;height:30px;border-radius:8px;background:rgba(37,99,235,0.12);display:flex;align-items:center;justify-content:center;"><i class="fas fa-border-all text-primary"></i></div>
+        <div class="d-flex flex-column text-start">
+          <span class="fw-bold" style="font-size:0.8rem;font-family:var(--font-ar);">ورق ميليمتري</span>
+          <span class="text-muted" style="font-size:0.68rem;">Millimétré (Physique BAC)</span>
+        </div>
+      </div>
+      <i class="fas fa-check text-primary check-indicator d-none"></i>
+    </button>
+    <button type="button" class="bg-pattern-tile active d-flex align-items-center justify-content-between p-2 rounded-3 border-0 bg-transparent text-start w-100" onclick="handleBgSelect('grid', 'fas fa-table-cells text-primary', this)">
+      <div class="d-flex align-items-center gap-2.5">
+        <div class="bg-icon-badge" style="width:30px;height:30px;border-radius:8px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;"><i class="fas fa-table-cells text-success"></i></div>
+        <div class="d-flex flex-column text-start">
+          <span class="fw-bold" style="font-size:0.8rem;font-family:var(--font-ar);">شبكة مربعات</span>
+          <span class="text-muted" style="font-size:0.68rem;">Quadrillage standard</span>
+        </div>
+      </div>
+      <i class="fas fa-check text-primary check-indicator"></i>
+    </button>
+    <button type="button" class="bg-pattern-tile d-flex align-items-center justify-content-between p-2 rounded-3 border-0 bg-transparent text-start w-100" onclick="handleBgSelect('lines', 'fas fa-align-justify text-primary', this)">
+      <div class="d-flex align-items-center gap-2.5">
+        <div class="bg-icon-badge" style="width:30px;height:30px;border-radius:8px;background:rgba(245,158,11,0.12);display:flex;align-items:center;justify-content:center;"><i class="fas fa-align-justify text-warning"></i></div>
+        <div class="d-flex flex-column text-start">
+          <span class="fw-bold" style="font-size:0.8rem;font-family:var(--font-ar);">أسطر كراس</span>
+          <span class="text-muted" style="font-size:0.68rem;">Lignes d'écriture</span>
+        </div>
+      </div>
+      <i class="fas fa-check text-primary check-indicator d-none"></i>
+    </button>
+    <button type="button" class="bg-pattern-tile d-flex align-items-center justify-content-between p-2 rounded-3 border-0 bg-transparent text-start w-100" onclick="handleBgSelect('dots', 'fas fa-braille text-primary', this)">
+      <div class="d-flex align-items-center gap-2.5">
+        <div class="bg-icon-badge" style="width:30px;height:30px;border-radius:8px;background:rgba(14,165,233,0.12);display:flex;align-items:center;justify-content:center;"><i class="fas fa-braille text-info"></i></div>
+        <div class="d-flex flex-column text-start">
+          <span class="fw-bold" style="font-size:0.8rem;font-family:var(--font-ar);">نقاط إرشادية</span>
+          <span class="text-muted" style="font-size:0.68rem;">Points de repère</span>
+        </div>
+      </div>
+      <i class="fas fa-check text-primary check-indicator d-none"></i>
+    </button>
+    <button type="button" class="bg-pattern-tile d-flex align-items-center justify-content-between p-2 rounded-3 border-0 bg-transparent text-start w-100" onclick="handleBgSelect('', 'far fa-file text-primary', this)">
+      <div class="d-flex align-items-center gap-2.5">
+        <div class="bg-icon-badge" style="width:30px;height:30px;border-radius:8px;background:rgba(148,163,184,0.12);display:flex;align-items:center;justify-content:center;"><i class="far fa-file text-secondary"></i></div>
+        <div class="d-flex flex-column text-start">
+          <span class="fw-bold" style="font-size:0.8rem;font-family:var(--font-ar);">صفحة بيضاء</span>
+          <span class="text-muted" style="font-size:0.68rem;">Toile blanche unie</span>
+        </div>
+      </div>
+      <i class="fas fa-check text-primary check-indicator d-none"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ── STROKE CUSTOM SLIDER FLOATING POPOVER ──────────────────────────── -->
+<div class="wb-floating-popover shadow-lg" id="strokeCustomPopover" style="min-width: 230px;">
+  <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom border-secondary-subtle">
+    <span class="fw-bold d-flex align-items-center gap-1.5" style="font-size:0.78rem;font-family:var(--font-ar);color:var(--text);">
+      <i class="fas fa-sliders text-primary"></i> سمك الخط الدقيق
+    </span>
+    <span class="badge rounded-pill bg-primary-subtle text-primary fw-bold" id="strokeLiveValBadge" style="font-size:0.75rem; border:1px solid rgba(37,99,235,0.3);">4px</span>
+    <button type="button" class="btn btn-sm btn-link p-0 text-muted" onclick="closeAllWbPopovers()" style="text-decoration:none;"><i class="fas fa-times fa-xs"></i></button>
+  </div>
+  <div class="d-flex align-items-center gap-2 py-1">
+    <span class="text-muted" style="font-size:0.7rem; font-weight:600;">1px</span>
+    <input type="range" id="lineWidth" class="stroke-slider flex-grow-1" min="1" max="32" value="4" oninput="onStrokeSliderInput(this.value)" style="width:100%; cursor:pointer;" title="تعديل دقيق للسمك">
+    <span class="text-muted" style="font-size:0.7rem; font-weight:600;">32px</span>
+  </div>
+  <div class="d-flex justify-content-center gap-1 mt-2 pt-1 border-top border-secondary-subtle">
+    <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem; border-radius:6px;" onclick="selectStrokeWidth(1); closeAllWbPopovers();">1px</button>
+    <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem; border-radius:6px;" onclick="selectStrokeWidth(2); closeAllWbPopovers();">2px</button>
+    <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem; border-radius:6px;" onclick="selectStrokeWidth(4); closeAllWbPopovers();">4px</button>
+    <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem; border-radius:6px;" onclick="selectStrokeWidth(8); closeAllWbPopovers();">8px</button>
+    <button type="button" class="btn btn-sm btn-light py-0 px-2" style="font-size:0.72rem; border-radius:6px;" onclick="selectStrokeWidth(16); closeAllWbPopovers();">16px</button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   LEFT FLOATING TOOL DOCK — Drawing Tools                ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="gp" id="toolbar-draw">
+
+  <!-- Section 1: Navigation & Physics Drawing Tools -->
+  <button class="tb active" data-tool="select" title="تحديد وتحريك العناصر / Sélectionner (V)"><i class="fas fa-mouse-pointer"></i></button>
+  <button class="tb"        data-tool="draw"   title="قلم حر / Stylo libre (P)"><i class="fas fa-pen-nib"></i></button>
+  <button class="tb danger" data-tool="eraser" title="ممحاة العناصر / Effaceur d'objet (E)"><i class="fas fa-eraser"></i></button>
+  <button class="tb"        data-tool="line"   title="قطعة مستقيمة / Ligne droite (L)"><i class="fas fa-minus"></i></button>
+  <button class="tb"        data-tool="arrow"  title="سهم بسيط / Flèche simple (A)"><i class="fas fa-arrow-right-long"></i></button>
+  <button class="tb"        data-tool="vector" title="شعاع رياضي مع تسمية \vec{u} أو \vec{AB}"><i class="fas fa-arrow-trend-up text-primary"></i></button>
+  <button class="tb"        data-tool="laser"  title="مؤشر ليزر بيداغوجي تفاعلي (Z)"><i class="fas fa-bullseye text-danger"></i></button>
+  <button class="tb text-warning" data-tool="spotlight" id="btnSpotlight" onclick="toggleSpotlightMode()" title="مسلاط التركيز البيداغوجي على التمرين / Spotlight (S)"><i class="fas fa-lightbulb"></i></button>
+
+  <div class="sep-h"></div>
+
+  <!-- Section 2: Geometric & Experimental Shapes -->
+  <button class="tb" data-tool="rect"     title="مستطيل / Rectangle (R)"><i class="far fa-square"></i></button>
+  <button class="tb" data-tool="circle"   title="دائرة / بيضوي / Cercle (C)"><i class="far fa-circle"></i></button>
+  <button class="tb" data-tool="triangle" title="مثلث / مستوي مائل / Triangle (G)"><i class="fas fa-play" style="transform:rotate(-30deg);font-size:.9rem;"></i></button>
+  <button class="tb" onclick="addAxisSystem()" title="معلم متعامد ومتجانس (O, \vec{i}, \vec{j}) للرياضيات"><i class="fas fa-chart-line text-primary"></i></button>
+  <button class="tb" onclick="addGrid()" title="إدراج شبكة ومسطرة قياس مدرجة"><i class="fas fa-ruler-combined"></i></button>
+
+  <div class="sep-h"></div>
+
+  <!-- Section 3: Text, Formulas & Tools -->
+  <button class="tb" data-tool="text"  title="نص وتسميات / Texte (T)"><i class="fas fa-font"></i></button>
+  <button class="tb" onclick="openMathModal()" title="محرر معادلات وقوانين LaTeX (M)"><i class="fas fa-square-root-variable"></i></button>
+  <button class="tb text-warning" onclick="triggerInlineMath()" title="كتابة سريعة في مكان المؤشر (LaTeX)"><i class="fas fa-bolt"></i></button>
+
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   TOP STUDIO CONTROL BAR — Properties & Studios          ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="gp" id="toolbar-top">
+
+  <!-- Quick Physics Inks (Floating Popover Trigger) -->
+  <button class="ink-swatch active d-flex align-items-center justify-content-center" type="button" id="inkDropdownBtn" onclick="toggleColorPalettePopover(event)" style="background:#0f172a; width: 30px; height: 30px; border: 3px solid transparent; background-clip: padding-box; border-radius: 50%; box-shadow: 0 0 0 2px #ec4899, 0 4px 12px rgba(236,72,153,0.3); padding:0; flex-shrink: 0;" title="اختيار لون الرسم والكتابة (Couleurs)"></button>
+
+  <div class="sep-v"></div>
+
+  <!-- ── 1. MODULE CONTEXTUEL DESSIN & FORMES : Épaisseur de trait unifiée ── -->
+  <div class="context-prop-group d-flex align-items-center gap-2" id="propGroupStroke">
+    <div class="stroke-pills" id="strokePills">
+      <button type="button" class="stroke-pill" data-width="2" style="color: #3b82f6; font-weight: bold; background: rgba(59, 130, 246, 0.1); border-radius: 8px;" onclick="selectStrokeWidth(2, this)" title="خط دقيق (2px)"><span class="stroke-bar" style="height:2px;"></span>2</button>
+      <button type="button" class="stroke-pill active" data-width="4" style="color: #10b981; font-weight: bold; background: rgba(16, 185, 129, 0.2); border-radius: 8px; box-shadow: 0 2px 6px rgba(16,185,129,0.3);" onclick="selectStrokeWidth(4, this)" title="خط متوسط (4px)"><span class="stroke-bar" style="height:4px;"></span>4</button>
+      <button type="button" class="stroke-pill" data-width="8" style="color: #f59e0b; font-weight: bold; background: rgba(245, 158, 11, 0.1); border-radius: 8px;" onclick="selectStrokeWidth(8, this)" title="خط سميك (8px)"><span class="stroke-bar" style="height:7px;"></span>8</button>
+      <button type="button" class="stroke-pill stroke-pill-custom" id="btnCustomStroke" onclick="toggleCustomStrokePopover(event)" title="تعديل دقيق ومخصص للسمك (Slider)" style="padding: 3px 8px; color: var(--text-secondary); border-radius: 8px;">
+        <i class="fas fa-sliders fa-xs"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── 2. MODULE CONTEXTUEL TEXTE : Taille de police (affiché UNIQUEMENT si outil texte ou texte sélectionné) ── -->
+  <div class="context-prop-group d-none align-items-center gap-2" id="propGroupText" title="حجم الخط للنصوص">
+    <div class="d-flex align-items-center gap-2 px-2 py-1 rounded-3" style="background: rgba(29, 78, 216, 0.08); border: 1px solid rgba(29, 78, 216, 0.25);">
+      <i class="fas fa-font" style="color:#1d4ed8; font-size: 0.8rem;" title="حجم الخط"></i>
+      <select id="fontSize" class="fs-select" style="background-color: transparent; color: #1e40af; font-weight: bold; border: none; padding: 2px 4px; outline: none;">
+        <option value="18">18px</option>
+        <option value="22">22px</option>
+        <option value="28" selected>28px</option>
+        <option value="36">36px</option>
+        <option value="48">48px</option>
+        <option value="64">64px</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sep-v"></div>
+
+  <!-- Physics Studio Badges (BAC Curves + Library side-by-side, Calculator) -->
+  <div class="studio-dual-stack">
+    <button type="button" class="btn-studio fw-bold studio-stack-btn" onclick="openPlotterModal()" title="إدراج منحنيات ودوال البكالوريا" style="background: linear-gradient(135deg, #2563eb, #3b82f6); color: white !important; border: none; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);">
+      <i class="fas fa-chart-line text-white"></i><span class="text-white">منحنيات BAC</span>
+    </button>
+    <button type="button" class="btn-studio fw-bold studio-stack-btn" id="btnToggleLib" onclick="toggleSidePanel()" title="فتح / إغلاق مكتبة القوانين والثوابت" style="background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: white !important; border: none; box-shadow: 0 3px 10px rgba(30, 58, 138, 0.35);">
+      <i class="fas fa-book-bookmark text-white"></i><span class="text-white">المكتبة والقوانين</span>
+    </button>
+  </div>
+  <button type="button" class="btn-studio fw-bold" onclick="openCalcModal()" title="فتح الآلة الحاسبة العلمية" style="background: linear-gradient(135deg, #d97706, #f59e0b); color: white !important; border: none; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35);">
+    <i class="fas fa-calculator text-white"></i><span class="text-white">حاسبة</span>
+  </button>
+  <!-- Live Studio & Student Broadcast Suite -->
+  <div class="live-studio-capsule" id="liveStudioCapsule">
+    <button type="button" class="btn-studio fw-bold" id="btnToggleStudio" onclick="toggleLiveStudioWidget()" title="استوديو البث (كاميرا الأستاذ / إعدادات الصوت)" style="padding: 4px 10px; background: rgba(14, 165, 233, 0.14); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.4); border-radius: 9999px;">
+      <i class="fas fa-video" style="color: #0284c7;"></i><span style="color: #0284c7;">استوديو</span>
+    </button>
+    <button type="button" class="btn-studio fw-bold" id="btnLiveSync" onclick="toggleLiveSync()" title="بث السبورة والصوت المباشر للطلاب بنقرة واحدة (1-Click Live)" style="padding: 4px 10px; background: rgba(16, 185, 129, 0.14); color: #059669; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 9999px;">
+      <i class="fas fa-tower-broadcast" id="liveSyncIcon" style="color: #059669;"></i><span id="liveSyncLabel" style="color: #059669;">بث للطلاب</span>
+    </button>
+    <!-- 🎙️ Micro Direct Intégré (Sans Popup ni Jitsi) -->
+    <button type="button" class="btn-studio fw-bold" id="btnTeacherDirectMic" onclick="toggleTeacherDirectVoice()" title="تشغيل / كتم الميكروفون المباشر المدمج في السبورة" style="padding: 4px 8px; background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 9999px;">
+      <i class="fas fa-microphone-slash" id="teacherDirectMicIcon" style="color: #dc2626;"></i>
+      <span id="teacherDirectMicLabel" class="d-none d-xl-inline" style="color: #dc2626;">صوت</span>
+    </button>
+    <!-- ✋ Autoriser / Couper le micro des élèves -->
+    <button type="button" class="btn-studio fw-bold" id="btnToggleStudentMicPerm" onclick="toggleAllowStudentMic()" title="السماح للطلاب بالتحدث صوتياً / كتم ميكروفوناتهم" style="padding: 4px 8px; background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 9999px;">
+      <i class="fas fa-hand" id="studentMicPermIcon" style="color: #059669;"></i>
+    </button>
+    <!-- 👥 قائمة الحضور المباشر (تلاميذ الحصة) -->
+    <button type="button" class="btn-studio fw-bold position-relative" id="btnLiveAttendees" onclick="toggleAttendeesDrawer()" title="قائمة التلاميذ الحاضرين في البث المباشر حالياً" style="padding: 4px 10px; background: rgba(37, 99, 235, 0.14); color: #1d4ed8; border: 1px solid rgba(37, 99, 235, 0.4); border-radius: 9999px;">
+      <i class="fas fa-users" id="attendeesIcon" style="color: #1d4ed8;"></i>
+      <span id="attendeesLabel" class="d-none d-lg-inline" style="color: #1d4ed8;">الطلاب</span>
+      <span class="badge bg-primary text-white rounded-pill ms-1 px-1.5 py-0.5" id="attendeesCountBadge" style="font-size:0.70rem; min-width:18px;">0</span>
+    </button>
+    <!-- Indicateur quand un élève parle en direct -->
+    <div class="jitsi-status-badge d-none" id="studentSpeakingBadge" style="background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #059669;">
+      <span class="jitsi-status-dot" style="background:#10b981;"></span>
+      <span id="studentSpeakingText">🗣️ تلميذ يتحدث...</span>
+    </div>
+    <!-- Indicateur d'état Jitsi (voix/caméra externe optionnel) -->
+    <div class="jitsi-status-badge d-none" id="jitsiLiveStatusBadge" onclick="focusOrOpenJitsi()" title="حالة نافذة الفيديو الخارجية (انقر للفتح أو التركيز)">
+      <span class="jitsi-status-dot" id="jitsiStatusDot"></span>
+      <span id="jitsiStatusText">🎥 فيديو خارجي</span>
+    </div>
+    <!-- Chronomètre de séance (temps écoulé / 90 min) -->
+    <div class="seance-timer-badge d-none" id="seanceTimerBadge" onclick="toggleTimerSettingsModal()" title="عداد وقت الحصة (انقر لتعديل الوقت المستهدف أو إعادة التعيين)">
+      <i class="fas fa-stopwatch text-primary" id="seanceTimerIcon"></i>
+      <span id="seanceTimerClock">00:00:00</span>
+      <span class="seance-target-label" id="seanceTimerTarget">/ 90د</span>
+    </div>
+    <button type="button" class="btn-studio-quick-share" onclick="openLiveShareModal()" title="خيارات مشاركة البث المباشر (رابط للطلاب، QR Code، واتساب)">
+      <i class="fas fa-share-nodes text-primary"></i>
+    </button>
+  </div>
+
+  <div class="sep-v"></div>
+
+  <!-- Background Canvas Patterns (Floating Popover Trigger) -->
+  <button class="btn btn-studio d-flex align-items-center justify-content-center" type="button" id="btnBgPattern" onclick="toggleBgPatternPopover(event)" title="تغيير نمط خلفية السبورة (Arrière-plan)" style="padding: 5px 8px; border-radius: 8px; flex-shrink: 0;">
+    <i class="fas fa-table-cells text-primary" id="bgDropdownIcon"></i>
+  </button>
+
+  <div class="sep-v"></div>
+
+  <!-- Dark / Light Theme Toggle -->
+  <button class="tb" id="darkToggle" onclick="toggleDark()" title="تبديل الوضع الليلي / النهاري" style="width: 32px; height: 32px;"><i class="fas fa-moon"></i></button>
+
+  <div class="sep-v"></div>
+
+  <!-- Fold / Collapse Toolbar Top Button (Encadré Orange) -->
+  <button class="tb" id="btnCollapseToolbarTop" onclick="toggleToolbarTopFold()" title="إخفاء / طي الشريط العلوي لتوسيع السبورة" style="width: 34px; height: 34px; flex-shrink: 0; background: rgba(0,0,0,0.04); border-radius: 8px;">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+</div>
+
+<!-- Floating Button to Restore Top Toolbar When Hidden -->
+<button type="button" id="btnExpandToolbarTop" class="btn-expand-toolbar-top d-none" onclick="toggleToolbarTopFold()" title="إظهار شريط الأدوات العلوي">
+  <i class="fas fa-chevron-down text-primary"></i>
+  <span style="font-family:var(--font-ar);">إظهار شريط الأدوات</span>
+</button>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   BOTTOM DOCKS — 3 Specialized Floating Capsules         ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+
+<!-- 1. Bottom-Left Capsule: Dashboard Return & History -->
+<div class="gp" id="toolbar-utils">
+  <a href="/admin" class="tb-header-btn" title="العودة إلى لوحة تحكم الإدارة (Tableau de bord)" style="background: linear-gradient(135deg, #1e293b, #0f172a); color: #ffffff !important; border: 1px solid #334155; box-shadow: 0 3px 8px rgba(0,0,0,0.18);">
+    <i class="fas fa-arrow-right text-white"></i>
+    <span class="text-white">لوحة التحكم</span>
+  </a>
+  <div class="sep-v"></div>
+  <button class="tb" onclick="undo()" title="تراجع / Annuler (Ctrl+Z)"><i class="fas fa-rotate-left"></i></button>
+  <button class="tb" onclick="redo()" title="إعادة / Refaire (Ctrl+Y)"><i class="fas fa-rotate-right"></i></button>
+  <div id="liveClassIndicator" class="live-active-pill d-none" title="جلسة مرتبطة ببث مباشر نشط">
+    <span class="pulse-live-dot"></span>
+    <span id="liveTitleDisplay" class="text-truncate" style="max-width:110px;">بث مباشر</span>
+  </div>
+</div>
+
+<!-- 2. Bottom-Left Capsule: Keynote Slide Navigator & PDF Notebook Export -->
+<div class="gp" id="slideNav">
+  <div class="d-flex align-items-center gap-1" title="التنقل بين صفحات وحركات الدرس (الأسهم ◀ / ▶)">
+    <button class="slide-btn" onclick="prevPage()" title="الخطوة أو الشريحة السابقة / Précédent (Flèche gauche)"><i class="fas fa-chevron-left"></i></button>
+    <span class="slide-badge" id="slideBadge">1 / 1</span>
+    <span class="slide-badge d-none" id="slideAnimStepBadge" onclick="toggleCurrentSlideFullReveal()" style="cursor:pointer; background:rgba(234,88,12,0.14); color:#ea580c; border:1px solid rgba(234,88,12,0.35); font-size:0.73rem; padding:2px 7px;" title="حركات الشريحة التدريجية — اضغط ▶ للخطوة التالية أو انقر هنا لإظهار الكل / إعادة الحركات">⚡ 1/1</span>
+    <button class="slide-btn" onclick="nextPage()" title="الخطوة أو الشريحة التالية / Suivant (Flèche droite)"><i class="fas fa-chevron-right"></i></button>
+  </div>
+
+  <div class="sep-v"></div>
+
+  <button class="slide-btn text-success" onclick="addNewPage()" title="إضافة صفحة جديدة للدرس (Ajouter une page)"><i class="fas fa-plus"></i></button>
+  <button class="slide-btn text-danger" onclick="deleteCurrentPage()" title="حذف الصفحة الحالية (Supprimer la page)"><i class="fas fa-trash-can fa-xs"></i></button>
+  <button class="slide-btn text-primary" onclick="openImportSlidesModal()" title="استيراد عرض PowerPoint (.pptx) أو ملف PDF أو صور للدرس (Importer PowerPoint / PDF / Images)"><i class="fas fa-file-import"></i></button>
+  <button class="slide-btn text-warning" id="btnSlideTransitionMode" onclick="cycleSlideTransitionMode()" title="مؤثر الانتقال بين الشرائح (Transitions PowerPoint) — انقر للتغيير"><i class="fas fa-wand-magic-sparkles"></i></button>
+  <button class="slide-btn text-danger" onclick="exportMultiPagePDF()" title="تصدير كراسة الدرس كاملة (PDF عالي الدقة)"><i class="fas fa-file-pdf"></i></button>
+
+  <div class="sep-v"></div>
+
+  <!-- Zoom, Pleine Largeur & Déplacement (Pan) -->
+  <button class="slide-btn" onclick="zoomOutBoard()" title="تصغير العرض / Dézoomer (Molette bas)"><i class="fas fa-magnifying-glass-minus"></i></button>
+  <span class="slide-badge" id="boardZoomBadge" onclick="resetBoardZoom()" style="cursor:pointer; min-width:44px; font-size:0.75rem;" title="إعادة الزوم إلى 100% (Cliquer pour réinitialiser à 100%)">100%</span>
+  <button class="slide-btn" onclick="zoomInBoard()" title="تكبير العرض / Zoomer (Molette haut)"><i class="fas fa-magnifying-glass-plus"></i></button>
+  <button class="slide-btn text-primary" id="btnFitSlideWidth" onclick="toggleSlideFitWidth()" title="تكبير الشريحة على كامل عرض الشاشة / Agrandir pleine largeur"><i class="fas fa-arrows-left-right-to-line"></i></button>
+  <button class="slide-btn" id="btnPanBoard" onclick="togglePanTool()" title="تحريك الشريحة المكبرة باليد / Déplacer la vue (أو مسافة + سحب / زر الفأرة الأيمن)"><i class="fas fa-hand"></i></button>
+</div>
+
+<!-- 3. Bottom-Right Studio Capsule: Sessions, Cloud, Recording & Export -->
+<div class="gp" id="toolbar-actions" style="z-index: 999999 !important; pointer-events: auto !important;">
+  <!-- Group 1: Saved Sessions, Cloud Save & Student Publishing -->
+  <button type="button" class="btn-session-tool" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff !important; border: none; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35); position: relative; z-index: 999999 !important; pointer-events: auto !important;" onclick="openSavedSessionsModal()" title="جلساتي المحفوظة على السحابة (Ouvrir une séance)">
+    <i class="fas fa-folder-open text-white"></i>
+    <span class="text-white">جلساتي</span>
+  </button>
+
+  <button type="button" class="btn-session-tool" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff !important; border: none; box-shadow: 0 3px 10px rgba(29, 78, 216, 0.35); position: relative; z-index: 999999 !important; pointer-events: auto !important;" onclick="openSaveSessionModal()" title="حفظ الدرس الحالي على السحابة (Enregistrer la séance - Ctrl+S)">
+    <i class="fas fa-cloud-arrow-up text-white"></i>
+    <span id="saveBtnLabel" class="text-white">حفظ</span>
+  </button>
+
+  <button type="button" class="btn-session-tool" style="background: linear-gradient(135deg, #10b981, #059669); color: #ffffff !important; border: none; box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35); position: relative; z-index: 999999 !important; pointer-events: auto !important;" onclick="openPublishPdfModal()" title="نشر كراسة الدرس PDF مباشرة للطلاب في المنصة (Publier le résumé)">
+    <i class="fas fa-graduation-cap text-white"></i>
+    <span class="text-white">نشر للطلاب</span>
+  </button>
+
+  <!-- Group 2: 1-Click Video & Audio Recording (1080p / 4K Ultra-Light + Pause/Resume + Studio Mode) -->
+  <div class="d-inline-flex align-items-center gap-1" style="position: relative; z-index: 999999 !important;">
+    <button type="button" class="btn-session-tool" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: #ffffff !important; border: none; box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35); pointer-events: auto !important;" id="btnRecordSeance" onclick="toggleSeanceRecording()" title="تسجيل الحصة فيديو فائق الوضوح (F9 للبدء أو الإيقاف المؤقت / F10 للإنهاء والتنزيل)">
+      <i class="fas fa-circle-dot text-white" id="recordDotIcon"></i>
+      <span id="recordBtnLabel" class="text-white">تسجيل</span>
+      <span id="recordTimerBadge" class="badge bg-white text-danger rounded-pill d-none ms-1">00:00</span>
+    </button>
+    <button type="button" class="btn-session-tool d-none text-warning" style="pointer-events: auto !important; padding: 4px 8px;" id="btnRecordPause" onclick="togglePauseSeanceRecording()" title="إيقاف مؤقت للتسجيل / استئناف (Pause / Resume)">
+      <i class="fas fa-pause" id="recordPauseIcon"></i>
+    </button>
+    <select id="recordQualitySelect" class="form-select form-select-sm border-0 fw-bold shadow-none" style="background:#f1f5f9; font-size:0.75rem; border-radius:12px; padding:2px 6px; height:28px; cursor:pointer;" title="اختر دقة التسجيل (جودة عالية وحجم مضغوط)">
+      <option value="1080p" selected>1080p FHD</option>
+      <option value="4k">4K UHD</option>
+    </select>
+    <button type="button" class="tb" id="btnStudioMode" onclick="toggleStudioFocusMode()" title="وضع الاستوديو النظيف المخصص للتسجيل (إخفاء شريط الأدوات تلقائياً أثناء الشرح)">
+      <i class="fas fa-clapperboard text-dark" id="studioModeIcon"></i>
+    </button>
+  </div>
+
+  <div class="sep-v"></div>
+
+  <!-- Group 3: Visual Controls, Fullscreen & Board Clear -->
+  <button type="button" class="tb" id="btnToggleWatermark" onclick="toggleWatermark()" title="إظهار / إخفاء الهوية الرسمية والعلامة المائية للأستاذ">
+    <i class="fas fa-shield-halved text-primary"></i>
+  </button>
+
+  <button type="button" class="tb" id="zenToggleBtn" onclick="toggleZenPresentationMode()" title="وضع العرض الكامل والبث التفاعلي (F11 / Mode Présentation Zen)">
+    <i class="fas fa-expand" id="zenBtnIcon"></i>
+  </button>
+
+  <button class="tb danger" onclick="clearBoard()" title="مسح محتوى اللوحة الحالية بالكامل (Tout effacer)">
+    <i class="fas fa-trash-can"></i>
+  </button>
+
+  <button class="tb success btn-export-board" onclick="exportBoard()" title="تصدير كصورة عالية الدقة PNG HD">
+    <i class="fas fa-download"></i><span class="btn-action-label">PNG HD</span>
+  </button>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   LEFT COLLAPSIBLE ATTENDEES DRAWER — Live Students List  ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+
+<!-- Docked Attendees Drawer (Left Side) -->
+<div class="gp" id="attendees-drawer" style="display:none;">
+  <!-- Drawer Header -->
+  <div class="sp-drawer-header" style="background: linear-gradient(180deg, rgba(29, 78, 216, 0.08) 0%, transparent 100%);">
+    <div class="sp-drawer-title-box">
+      <div class="sp-drawer-title">
+        <i class="fas fa-users text-primary"></i>
+        <span>قائمة الحضور في البث المباشر</span>
+      </div>
+      <div class="sp-drawer-subtitle">
+        <span class="badge bg-success bg-opacity-10 text-success fw-bold rounded-pill" id="attendeesLiveStatus">متصل ومباشر 🔴</span>
+        <span class="ms-1" id="attendeesLiveCountText">0 تلميذ متصل الآن</span>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-1">
+      <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="refreshAttendeesList()" title="تحديث القائمة اللحظية" style="font-size:0.75rem; border-radius:8px;">
+        <i class="fas fa-arrows-rotate"></i>
+      </button>
+      <button type="button" class="sp-close-btn" onclick="toggleAttendeesDrawer(false)" title="إغلاق القائمة"><i class="fas fa-times"></i></button>
+    </div>
+  </div>
+
+  <!-- Quick Action Strip -->
+  <div class="p-2 border-bottom border-secondary-subtle d-flex align-items-center justify-content-between gap-2" style="background: rgba(0,0,0,0.02);">
+    <div class="d-flex align-items-center gap-1.5 flex-grow-1">
+      <div class="search-wrap flex-grow-1 m-0" style="padding: 4px 8px;">
+        <i class="fas fa-search fa-xs"></i>
+        <input type="text" class="search-box" id="attendeeSearchInput" placeholder="بحث عن تلميذ..." oninput="filterAttendeesList()" style="font-size:0.78rem;">
+      </div>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="copyStudentLiveLink()" title="نسخ رابط دعوة التلاميذ للسبورة" style="font-size:0.75rem; border-radius:8px; white-space:nowrap;">
+      <i class="fas fa-link me-1"></i>رابط الحصة
+    </button>
+  </div>
+
+  <!-- Attendees List Container -->
+  <div id="attendees-list-body" style="flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+    <!-- Empty State Placeholder -->
+    <div id="attendeesEmptyState" class="text-center py-5 text-muted">
+      <div class="mb-2" style="font-size: 2.2rem; opacity: 0.6;">👥</div>
+      <div class="fw-bold" style="font-size: 0.9rem;">في انتظار انضمام التلاميذ...</div>
+      <div class="small opacity-75 mt-1" style="font-size: 0.76rem;">عند دخول أي تلميذ للبث المباشر ستظهر هويته هنا في ثوانٍ مع نقطة خضراء 🟢</div>
+    </div>
+    <!-- Dynamic List Rendered via JavaScript -->
+    <div id="attendeesDynamicItems" class="d-flex flex-column gap-2"></div>
+  </div>
+
+  <!-- Drawer Footer with hybrid attendance link -->
+  <div class="p-2.5 border-top border-secondary-subtle d-flex align-items-center justify-content-between" style="background: rgba(0,0,0,0.03);">
+    <div class="d-flex align-items-center gap-1.5 small text-muted" style="font-size:0.74rem;">
+      <i class="fas fa-shield-check text-success"></i>
+      <span>تسجيل تلقائي في سجل الغيابات</span>
+    </div>
+    <a href="/admin/attendance" target="_blank" class="btn btn-sm btn-link p-0 text-primary fw-bold" style="font-size:0.75rem; text-decoration:none;">
+      فتح سجل الحضور <i class="fas fa-arrow-up-right-from-square fa-xs ms-1"></i>
+    </a>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   RIGHT COLLAPSIBLE STUDIO DRAWER — Library & Physics    ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+
+<!-- Floating Edge Trigger (when drawer is closed) -->
+<div id="sp-floating-trigger" onclick="toggleSidePanel(true)" title="فتح مكتبة القوانين والثوابت">
+  <i class="fas fa-book-bookmark sp-trig-icon"></i>
+  <span class="sp-trig-text">المكتبة والقوانين</span>
+</div>
+
+<!-- Docked Studio Drawer -->
+<div class="gp" id="side-panel" data-active-tab="formulas">
+
+  <!-- Drawer Header -->
+  <div class="sp-drawer-header">
+    <div class="sp-drawer-title-box">
+      <div class="sp-drawer-title">
+        <i class="fas fa-book-bookmark text-primary"></i>
+        <span>المكتبة الرياضية والقوانين</span>
+      </div>
+      <div class="sp-drawer-subtitle">المنهاج الوطني الجزائري — التعليم الثانوي 1AS • 2AS • 3AS (BAC)</div>
+    </div>
+    <button type="button" class="sp-close-btn" onclick="toggleSidePanel(false)" title="إغلاق الدرج"><i class="fas fa-times"></i></button>
+  </div>
+
+  <!-- Tabs Navigation with Individual Color Themes -->
+  <div id="side-panel-tabs">
+    <button class="sp-tab tab-formulas active" onclick="switchSPTab('formulas',this)" title="قوانين ونظريات الرياضيات للثانوي">
+      <span class="tab-icon-wrap"><i class="fas fa-book-open"></i></span>
+      <span class="tab-ar">القوانين</span>
+      <span class="tab-fr">Formules</span>
+    </button>
+    <button class="sp-tab tab-constants" onclick="switchSPTab('constants',this)" title="الثوابت والرموز والمجموعات الرياضية">
+      <span class="tab-icon-wrap"><i class="fas fa-atom"></i></span>
+      <span class="tab-ar">الثوابت</span>
+      <span class="tab-fr">Constantes</span>
+    </button>
+    <button class="sp-tab tab-myformulas" onclick="switchSPTab('myformulas',this)" title="محفظة الأستاذ الخاصة للرياضيات">
+      <span class="tab-icon-wrap"><i class="fas fa-star"></i></span>
+      <span class="tab-ar">محفظتي</span>
+      <span class="tab-fr">Mes formules</span>
+    </button>
+    <button class="sp-tab tab-schemas" onclick="switchSPTab('schemas',this)" title="الرسومات والأشكال الهندسية الرياضية">
+      <span class="tab-icon-wrap"><i class="fas fa-diagram-project"></i></span>
+      <span class="tab-ar">الرسومات</span>
+      <span class="tab-fr">Schémas</span>
+    </button>
+    <button class="sp-tab tab-converter" onclick="switchSPTab('converter',this)" title="محول وحدات الزوايا (درجة/راديان/غراد)">
+      <span class="tab-icon-wrap"><i class="fas fa-arrows-rotate"></i></span>
+      <span class="tab-ar">التحويل</span>
+      <span class="tab-fr">Convertir</span>
+    </button>
+  </div>
+
+  <!-- Drawer Body -->
+  <div id="side-panel-body">
+
+    <!-- ── FORMULAS TAB ────────────────────────────────── -->
+    <div id="sp-formulas">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" class="search-box" id="formulaSearch" placeholder="بحث عن قانون / Rechercher une formule…" oninput="filterFormulas()">
+      </div>
+      <div class="filter-chips">
+        <button type="button" class="chip-btn active" onclick="filterByYear('all', this)">الكل</button>
+        <button type="button" class="chip-btn" onclick="filterByYear('1AS', this)">1AS أولى</button>
+        <button type="button" class="chip-btn" onclick="filterByYear('2AS', this)">2AS ثانية</button>
+        <button type="button" class="chip-btn" onclick="filterByYear('3AS', this)" style="color:#ef4444;">3AS بكالوريا</button>
+      </div>
+      <div id="formula-list"></div>
+    </div>
+
+    <!-- ── CONSTANTS TAB ───────────────────────────────── -->
+    <div id="sp-constants" style="display:none">
+      <div id="constants-list"></div>
+    </div>
+
+    <!-- ── MY FORMULAS TAB (Personal teacher library) ─── -->
+    <div id="sp-myformulas" style="display:none">
+      <div class="p-3 mb-3 border rounded-3 bg-light-subtle" style="border:1px dashed var(--primary) !important;">
+        <span class="fw-bold d-block mb-2 text-primary" style="font-size:.85rem;font-family:var(--font-ar);"><i class="fas fa-plus-circle me-1"></i>إضافة قانون جديد لمحفظتك الخاصة</span>
+        <input type="text" id="myFormulaName" class="form-control form-control-sm mb-2" placeholder="اسم القانون (مثال: عبارة الطاقة الحركية)" style="font-family:var(--font-ar);">
+        <input type="text" id="myFormulaTex" class="form-control form-control-sm font-monospace mb-2" placeholder="LaTeX: E_c = \frac{1}{2}mv^2" oninput="updateMyFormulaPreview()">
+        <div id="myFormulaPreview" class="text-center p-2 mb-2 bg-white rounded border" style="min-height:42px;display:flex;align-items:center;justify-content:center;">
+          <span class="text-muted small">معاينة...</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary w-100" onclick="saveNewMyFormula()" style="font-family:var(--font-ar);font-weight:700;"><i class="fas fa-save me-1"></i>حفظ في محفظتي</button>
+      </div>
+      <div id="myformulas-list"></div>
+    </div>
+
+    <!-- ── SCHEMAS TAB (Circuits & Mechanics) ─────────── -->
+    <div id="sp-schemas" style="display:none">
+      <p class="text-muted small mb-2" dir="rtl" style="font-family:var(--font-ar);"><i class="fas fa-hand-pointer me-1 text-primary"></i>انقر على أي رسم لإدراجه بدقة عالية على اللوحة :</p>
+      <div class="schema-grid" id="schemas-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ── CONVERTER TAB ───────────────────────────────── -->
+    <div id="sp-converter" style="display:none">
+      <div id="converter-ui"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   MATH MODAL (Equation Editor & Visual Palette)         ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="mathOverlay">
+  <div class="modal-glass math-modal-glass">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary text-white" style="font-size:.72rem;padding:3px 8px;border-radius:6px;">BAC 3AS / محرر الرياضيات والبكالوريا</span>
+          <h5 class="mb-0 fw-bold"><i class="fas fa-square-root-variable text-primary me-2"></i>محرر المعادلات والصيغ الرياضية</h5>
+        </div>
+        <p class="text-muted small mb-0 mt-1">كتابة سهلة وبديهية بدون أخطاء تركيبية، مع لوحة رموز بيداغوجية، مساعد تصحيح ذكي، وحفظ معادلاتك الخاصة</p>
+      </div>
+      <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closeMathModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="math-category-chips mb-2" id="mathCategoryChips">
+      <button type="button" class="math-chip-btn active" data-tab="tab-bac" onclick="switchMathTab('tab-bac')">
+        <i class="fas fa-graduation-cap text-primary"></i><span>قوالب البكالوريا (BAC)</span>
+      </button>
+      <button type="button" class="math-chip-btn" data-tab="tab-struct" onclick="switchMathTab('tab-struct')">
+        <i class="fas fa-superscript text-success"></i><span>كسور وبُنى رياضية</span>
+      </button>
+      <button type="button" class="math-chip-btn" data-tab="tab-greek" onclick="switchMathTab('tab-greek')">
+        <i class="fas fa-omega text-warning"></i><span>حروف يونانية ورموز</span>
+      </button>
+      <button type="button" class="math-chip-btn" data-tab="tab-chem" onclick="switchMathTab('tab-chem')">
+        <i class="fas fa-shapes text-danger"></i><span>أعداد مركبة وهندسة</span>
+      </button>
+      <button type="button" class="math-chip-btn" data-tab="tab-custom" onclick="switchMathTab('tab-custom')">
+        <i class="fas fa-star text-warning"></i><span>معادلاتي المحفوظة</span>
+      </button>
+    </div>
+
+    <!-- Tab Panels Container -->
+    <div id="mathTabPanels" class="mb-2" style="min-height: 105px; max-height: 220px; overflow-y: auto;">
+      <!-- Panel 1: Templates BAC -->
+      <div id="panel-tab-bac" class="math-tab-panel">
+        <div class="template-grid" id="bacTemplatesGrid">
+          <!-- Injected dynamically by JS with KaTeX -->
+        </div>
+      </div>
+
+      <!-- Panel 2: Structures & Fractions -->
+      <div id="panel-tab-struct" class="math-tab-panel" style="display:none;">
+        <div class="sym-palette" id="structPalette">
+          <!-- Injected dynamically by JS with KaTeX -->
+        </div>
+      </div>
+
+      <!-- Panel 3: Greek & Physics Symbols -->
+      <div id="panel-tab-greek" class="math-tab-panel" style="display:none;">
+        <div class="sym-palette" id="greekPalette">
+          <!-- Injected dynamically by JS with KaTeX -->
+        </div>
+      </div>
+
+      <!-- Panel 4: Chemistry & Nuclear -->
+      <div id="panel-tab-chem" class="math-tab-panel" style="display:none;">
+        <div class="sym-palette" id="chemPalette">
+          <!-- Injected dynamically by JS with KaTeX -->
+        </div>
+      </div>
+
+      <!-- Panel 5: Custom Saved Formulas -->
+      <div id="panel-tab-custom" class="math-tab-panel" style="display:none;">
+        <div id="customFormulasContainer">
+          <!-- Injected dynamically by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Code Input & Smart Assistant Header -->
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <label class="badge-label mb-0">نص كود المعادلة (LaTeX / Formule)</label>
+      <div class="d-flex align-items-center gap-1">
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" onclick="wrapLatexSelection('\\left(', '\\right)')" title="إحاطة بأقواس كبيرة">\((\,)\)</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" onclick="wrapLatexSelection('\\left[', '\\right]')" title="إحاطة بعارضتين">\([\,]\)</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" onclick="wrapLatexSelection('{', '}')" title="إحاطة بمعقوفتين">\(\{\,\}\)</button>
+        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 small" onclick="autoFixLatex()" title="إصلاح تلقائي للأخطاء"><i class="fas fa-wand-magic-sparkles me-1"></i>إصلاح تلقائي</button>
+      </div>
+    </div>
+
+    <textarea id="latexInput" class="form-control font-monospace mb-2" rows="2" dir="ltr"
+              placeholder="مثال: \lim_{x \to 0} \frac{\ln(1+x)}{x} = 1   أو   f'(x) = \frac{1}{x}   أو   z = r e^{i\theta}"
+              style="font-size: 0.95rem; resize: vertical;"></textarea>
+
+    <!-- Smart Syntax Assistant Alert -->
+    <div class="math-assistant-alert valid" id="mathAssistantBox">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fas fa-check-circle text-success" id="mathAssistantIcon"></i>
+        <span id="mathAssistantMsg">الصيغة الرياضية سليمة وجاهزة للإدراج</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-warning py-0 px-2 text-dark fw-bold" id="mathAssistantBtn" style="display:none;" onclick="autoFixLatex()">
+        <i class="fas fa-wand-magic-sparkles me-1"></i>إصلاح
+      </button>
+    </div>
+
+    <!-- Appearance Controls (Color & Size) -->
+    <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small fw-bold">لون المعادلة:</span>
+        <div class="d-flex align-items-center gap-1" id="mathColorPickers">
+          <div class="math-color-dot active" data-color="" style="background:var(--text);" title="لون القلم الحالي" onclick="setMathFormulaColor('', this)"></div>
+          <div class="math-color-dot" data-color="#2563eb" style="background:#2563eb;" title="أزرق ملكي" onclick="setMathFormulaColor('#2563eb', this)"></div>
+          <div class="math-color-dot" data-color="#16a34a" style="background:#16a34a;" title="أخضر زمردي" onclick="setMathFormulaColor('#16a34a', this)"></div>
+          <div class="math-color-dot" data-color="#dc2626" style="background:#dc2626;" title="أحمر ياقوتي" onclick="setMathFormulaColor('#dc2626', this)"></div>
+          <div class="math-color-dot" data-color="#d97706" style="background:#d97706;" title="كهرماني" onclick="setMathFormulaColor('#d97706', this)"></div>
+          <div class="math-color-dot" data-color="#7c3aed" style="background:#7c3aed;" title="بنفسجي" onclick="setMathFormulaColor('#7c3aed', this)"></div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small fw-bold">حجم الخط:</span>
+        <div class="btn-group btn-group-sm" id="mathSizeGroup">
+          <button type="button" class="btn btn-outline-secondary py-0 px-2" data-size="18" onclick="setMathFormulaSize(18, this)">18px</button>
+          <button type="button" class="btn btn-outline-secondary py-0 px-2 active" data-size="24" onclick="setMathFormulaSize(24, this)">24px</button>
+          <button type="button" class="btn btn-outline-secondary py-0 px-2" data-size="32" onclick="setMathFormulaSize(32, this)">32px</button>
+          <button type="button" class="btn btn-outline-secondary py-0 px-2" data-size="42" onclick="setMathFormulaSize(42, this)">42px</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Preview -->
+    <label class="badge-label mb-1 d-block">المعاينة اللحظية (كما ستظهر للتلميذ على السبورة)</label>
+    <div class="mb-3 p-3 rounded text-center border shadow-sm position-relative" 
+         style="min-height:80px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.45rem;border-radius:14px;overflow-x:auto;" 
+         id="mathPreview">
+      <span class="text-muted small">المعاينة اللحظية...</span>
+    </div>
+
+    <!-- Footer Controls -->
+    <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline-danger" onclick="document.getElementById('latexInput').value=''; updateMathPreview();">
+          <i class="fas fa-trash-can me-1"></i>مسح
+        </button>
+        <button class="btn btn-sm btn-outline-primary" onclick="saveCurrentFormulaPrompt()">
+          <i class="fas fa-star text-warning me-1"></i>حفظ في معادلتي
+        </button>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-secondary" onclick="closeMathModal()">إلغاء</button>
+        <button class="btn btn-sm btn-primary px-3 shadow-sm" onclick="addEqToBoard()">
+          <i class="fas fa-plus me-1"></i>إدراج على السبورة
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   PLOTTER MODAL (BAC Curves & Physics Functions)        ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="plotterOverlay">
+  <div class="modal-glass" style="width:840px;max-width:96vw;max-height:92vh;overflow-y:auto;">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary text-white" style="font-size:.72rem;padding:3px 8px;border-radius:6px;">BAC 3AS / الرياضيات (البرنامج الوزاري)</span>
+          <h5 class="mb-0 fw-bold"><i class="fas fa-chart-line text-primary me-2"></i>راسم المنحنيات البيانية للرياضيات (Grapheur Math BAC)</h5>
+        </div>
+        <p class="text-muted small mb-0 mt-1">أكثر من 20 نموذجاً بيانياً للدوال المعتمدة في بكالوريا الجزائر (دوال أسية، لوغاريتمية، كثيرات حدود، ناطقة، مثلثية، متتاليات بيانية)</p>
+      </div>
+      <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closePlotterModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Category Filter Chips -->
+    <div class="filter-chips mb-2" id="plotterCategoryChips">
+      <button type="button" class="chip-btn active" data-cat="all" onclick="filterPlotterPresets('all')">الكل (20)</button>
+      <button type="button" class="chip-btn" data-cat="exp_ln" onclick="filterPlotterPresets('exp_ln')">📈 أسية ولوغاريتمية</button>
+      <button type="button" class="chip-btn" data-cat="poly" onclick="filterPlotterPresets('poly')">📊 كثيرات حدود وناطقة</button>
+      <button type="button" class="chip-btn" data-cat="trig" onclick="filterPlotterPresets('trig')">🔄 دوال مثلثية</button>
+      <button type="button" class="chip-btn" data-cat="suites" onclick="filterPlotterPresets('suites')">🪜 متتاليات بيانيا</button>
+      <button type="button" class="chip-btn" data-cat="special" onclick="filterPlotterPresets('special')">💎 دوال جذرية ونموذجية</button>
+      <button type="button" class="chip-btn" data-cat="free" onclick="filterPlotterPresets('free')">📐 دالة حرة f(x)</button>
+    </div>
+    <div class="row g-2 mb-2">
+      <div class="col-md-7">
+        <label class="badge-label mb-1">المنحنى النموذجي (Modèle BAC)</label>
+        <select id="plotCurvePreset" class="form-select form-select-sm fw-semibold" onchange="onPlotPresetChange()">
+          <optgroup label="📈 الدوال الأسية واللوغاريتمية (Exp & Ln)" data-cat="exp_ln">
+            <option value="exp_standard">📈 دالة أسية نيبيرية: f(x) = e^x (المقارب y=0 ومماس x=0)</option>
+            <option value="exp_decay">📈 دالة أسية متناقصة: f(x) = e^(-x)</option>
+            <option value="ln_standard">📈 دالة لوغاريتم نيبيري: f(x) = ln(x) (المقارب x=0 ومماس x=1)</option>
+            <option value="ln_over_x">📈 تزايد مقارن: f(x) = ln(x) / x وذروة عظمى عند (e, 1/e)</option>
+            <option value="x_exp_x">📈 دالة الجداء: f(x) = x · e^x ونهاية شهيرة عند -∞</option>
+            <option value="logistic">📈 دالة لوجستية (Sigmoïde): f(x) = 1 / (1 + e^(-x)) ومقاربان y=0, y=1</option>
+          </optgroup>
+
+          <optgroup label="📊 كثيرات الحدود والدوال الناطقة" data-cat="poly">
+            <option value="x_carre">📊 دالة المربع (قطع مكافئ): f(x) = x²</option>
+            <option value="x_cube">📊 دالة المكعب: f(x) = x³ (نقطة انعطاف عند المبدأ)</option>
+            <option value="poly3_extremums">📊 كثير حدود درجة 3 مع ذروتين: f(x) = x³ - 3x</option>
+            <option value="hyperbole">📊 دالة المقلوب (قطع زائد): f(x) = 1 / x والمقاربان x=0, y=0</option>
+            <option value="homographique">📊 دالة تناظرية: f(x) = (2x + 1) / (x - 1) مع مركزي ومحاور التناظر</option>
+            <option value="asymptote_oblique">📊 دالة ناطقة بمقارب مائل: f(x) = x - 1 + 1/(x+1) ومستقيم y = x - 1</option>
+          </optgroup>
+
+          <optgroup label="🔄 الدوال المثلثية والدورية" data-cat="trig">
+            <option value="sinus">🔄 دالة الجيب: f(x) = sin(x) (دورية دورها 2π وفردية)</option>
+            <option value="cosinus">🔄 دالة جيب التمام: f(x) = cos(x) (دورية دورها 2π وزوجية)</option>
+            <option value="tangente">🔄 دالة الظل: f(x) = tan(x) مع مقاربات شاقولية عند π/2 + kπ</option>
+          </optgroup>
+
+          <optgroup label="🪜 المتتاليات العددية بيانيا" data-cat="suites">
+            <option value="suite_recurrente">🪜 تمثيل حدود متتالية تراجعية u_{n+1} = (1/2)u_n + 2 باستعمال المنصف y=x</option>
+          </optgroup>
+
+          <optgroup label="💎 دوال جذرية ونموذجية" data-cat="special">
+            <option value="racine_carree">💎 دالة الجذر التربيعي: f(x) = √x مع نصف مماس عمودي عند (0,0)</option>
+            <option value="valeur_absolue">💎 دالة القيمة المطلقة: f(x) = |x| مع نقطة زاوية عند 0</option>
+          </optgroup>
+
+          <optgroup label="📐 دالة رياضية حرة" data-cat="free">
+            <option value="custom">📐 دالة رياضية مخصصة: f(x) حرّة</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="col-md-5">
+        <label class="badge-label mb-1">خيارات مساعدة بيداغوجية</label>
+        <div class="d-flex flex-wrap gap-2 pt-1">
+          <label class="small user-select-none d-flex align-items-center gap-1"><input type="checkbox" id="plotShowTangent" checked onchange="updatePlotterPreview()"> المماس (Tangente)</label>
+          <label class="small user-select-none d-flex align-items-center gap-1"><input type="checkbox" id="plotShowAsymptote" checked onchange="updatePlotterPreview()"> المستقيم المقارب (Asymptote)</label>
+          <label class="small user-select-none d-flex align-items-center gap-1"><input type="checkbox" id="plotShowMarkers" checked onchange="updatePlotterPreview()"> النقاط المميزة والذروة (Extremums)</label>
+          <label class="small user-select-none d-flex align-items-center gap-1"><input type="checkbox" id="plotShowGrid" checked onchange="updatePlotterPreview()"> شبكة ومعلم متعامد (O, i, j)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parameter inputs dynamically tuned -->
+    <div id="plotterParams" class="mb-2">
+      <!-- Injected by JS depending on preset -->
+    </div>
+
+    <!-- Live Canvas Preview -->
+    <div class="position-relative mb-2">
+      <canvas id="plotterPreviewCanvas" class="plotter-canvas" width="780" height="260"></canvas>
+    </div>
+
+    <!-- Pedagogical Fact Card -->
+    <div class="plotter-fact-box" id="plotterFactBox">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="fw-bold" id="plotterTexFormula" style="font-size:1.05rem; min-height:30px; display:flex; align-items:center; color:var(--primary);">...</div>
+        <span class="badge bg-light text-dark border small" id="plotterRegimeBadge">نظام انتقالي ودائم</span>
+      </div>
+      <div class="plot-fact-badges" id="plotterFactBadges">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-secondary" onclick="closePlotterModal()">إلغاء</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="resetPlotterCurrentPreset()"><i class="fas fa-rotate-left me-1"></i>القيم الافتراضية</button>
+      </div>
+      <button class="btn btn-sm btn-primary px-3 shadow-sm" onclick="insertPlotToWhiteboard()"><i class="fas fa-plus me-1"></i>إدراج المنحنى والمعالم على اللوحة</button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   CALCULATOR MODAL (Scientific Physics Calculator)      ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="calcOverlay">
+  <div class="modal-glass" style="width:360px;max-width:95vw;">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="mb-0"><i class="fas fa-calculator text-primary me-2"></i>حاسبة علمية سريعة</h6>
+      <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closeCalcModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="calc-screen">
+      <div class="calc-expr" id="calcExpr"></div>
+      <div class="calc-res" id="calcRes">0</div>
+    </div>
+
+    <div class="calc-grid">
+      <button type="button" class="calc-btn fn" onclick="calcAppend('sin(')">sin</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend('cos(')">cos</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend('tan(')">tan</button>
+      <button type="button" class="calc-btn op text-danger" onclick="calcClear()">C</button>
+
+      <button type="button" class="calc-btn fn" onclick="calcAppend('ln(')">ln</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend('log10(')">log</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend('sqrt(')">√</button>
+      <button type="button" class="calc-btn op" onclick="calcBackspace()"><i class="fas fa-delete-left"></i></button>
+
+      <button type="button" class="calc-btn fn" onclick="calcAppend('^2')">x²</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend('^')">xʸ</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend('e')">e</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend('pi')">π</button>
+
+      <button type="button" class="calc-btn fn" onclick="calcAppend('(')">(</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend(')')">)</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend('*10^')">×10ⁿ</button>
+      <button type="button" class="calc-btn op" onclick="calcAppend('/')">÷</button>
+
+      <button type="button" class="calc-btn" onclick="calcAppend('7')">7</button>
+      <button type="button" class="calc-btn" onclick="calcAppend('8')">8</button>
+      <button type="button" class="calc-btn" onclick="calcAppend('9')">9</button>
+      <button type="button" class="calc-btn op" onclick="calcAppend('*')">×</button>
+
+      <button type="button" class="calc-btn" onclick="calcAppend('4')">4</button>
+      <button type="button" class="calc-btn" onclick="calcAppend('5')">5</button>
+      <button type="button" class="calc-btn" onclick="calcAppend('6')">6</button>
+      <button type="button" class="calc-btn op" onclick="calcAppend('-')">−</button>
+
+      <button type="button" class="calc-btn" onclick="calcAppend('1')">1</button>
+      <button type="button" class="calc-btn" onclick="calcAppend('2')">2</button>
+      <button type="button" class="calc-btn" onclick="calcAppend('3')">3</button>
+      <button type="button" class="calc-btn op" onclick="calcAppend('+')">+</button>
+
+      <button type="button" class="calc-btn" onclick="calcAppend('0')">0</button>
+      <button type="button" class="calc-btn" onclick="calcAppend('.')">.</button>
+      <button type="button" class="calc-btn fn" onclick="calcAppend('00')">00</button>
+      <button type="button" class="calc-btn eq" onclick="calcEvaluate()">=</button>
+    </div>
+
+    <div class="mt-3 d-flex justify-content-between gap-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" onclick="copyCalcResult()"><i class="fas fa-copy me-1"></i>نسخ النتيجة</button>
+      <button type="button" class="btn btn-sm btn-primary flex-grow-1" onclick="insertCalcToBoard()"><i class="fas fa-plus me-1"></i>إدراج على اللوحة</button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   CONFIRM MODAL (Apple / Linear Grade Dialog)           ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal-glass confirm-modal-card" id="confirmModalCard">
+    <div class="confirm-icon-box danger" id="confirmIconBox">
+      <i class="fas fa-trash-can" id="confirmIcon"></i>
+    </div>
+    
+    <h5 class="confirm-title" id="confirmTitle">مسح محتوى اللوحة بالكامل ؟</h5>
+    <div class="confirm-subtitle" id="confirmSubtitle">Tout effacer le tableau ?</div>
+    
+    <p class="confirm-desc" id="confirmDesc">
+      سيتم مسح جميع الرسومات، المعادلات والنصوص الموجودة على هذه الصفحة بشكل نهائي. يمكنك التراجع بعد المسح عبر (Ctrl+Z).
+    </p>
+
+    <div class="confirm-actions">
+      <button type="button" class="btn-confirm-cancel" onclick="closeConfirmModal()">
+        <span>إلغاء</span> <span class="btn-sub">Annuler</span>
+      </button>
+      <button type="button" class="btn-confirm-action danger" id="confirmActionBtn" onclick="executeConfirmAction()">
+        <i class="fas fa-trash-can me-1"></i>
+        <span>مسح اللوحة</span> <span class="btn-sub">Effacer</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   LIVE BROADCAST & STUDENT SHARE OVERLAY                ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="liveShareOverlay">
+  <div class="modal-glass" style="width:520px;max-width:95vw;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="confirm-icon-box" style="width:42px;height:42px;border-radius:12px;background:rgba(16, 185, 129, 0.15);color:#10b981;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">
+          <i class="fas fa-tower-broadcast"></i>
+        </div>
+        <div>
+          <h5 class="mb-0 fw-bold" style="font-family:var(--font-ar);">مشاركة البث المباشر مع الطلاب</h5>
+          <span class="text-muted" style="font-size:0.75rem;">Diffusion de la séance en direct (Live Canvas & Studio)</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closeLiveShareModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Live Status Pill -->
+    <div class="p-3 mb-3 rounded-3" id="liveShareStatusBox" style="background:rgba(16, 185, 129, 0.08); border:1px solid rgba(16, 185, 129, 0.25);">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <span class="pulse-live-dot" style="background:#10b981; width:10px; height:10px;" id="modalLiveDot"></span>
+          <span class="fw-bold" style="font-size:0.85rem;" id="liveShareStatusTitle">بث السبورة المباشر: نشط للطلاب</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" id="liveShareToggleBtn" onclick="toggleLiveSyncFromModal()" style="font-size:0.75rem; border-radius:6px;">
+          إيقاف البث
+        </button>
+      </div>
+      <div class="text-muted mt-1" style="font-size:0.75rem;">يتم نقل كل خط، معادلة، وتغيير للصفحات فوراً إلى أجهزة الطلاب بدقة 4K فائقة الخفة بدون تقطيع.</div>
+    </div>
+
+    <!-- Audio/Video Meeting Linker (Google Meet / Zoom / Jitsi) -->
+    <div class="mb-3 p-2.5 rounded-3 text-start" style="background:rgba(16, 185, 129, 0.06); border:1px solid rgba(16, 185, 129, 0.28);">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <label class="form-label fw-bold small text-success mb-0">
+          <i class="fas fa-video me-1"></i>رابط اللقاء الصوتي والفيديو المباشر للطلاب:
+        </label>
+        <a href="https://meet.google.com/new" target="_blank" class="btn btn-sm btn-outline-success py-0 px-2 fw-bold" style="font-size:0.74rem;" title="فتح Google Meet لإنشاء اجتماع فوري جديد مجاناً">
+          <i class="fas fa-plus me-1"></i>+ إنشاء Google Meet فوري
+        </a>
+      </div>
+      <div class="input-group input-group-sm" dir="ltr">
+        <button type="button" class="btn btn-success fw-bold px-3" onclick="saveMeetingUrlFromModal()" title="إرسال الرابط فوراً لجميع الطلاب المتصلين بالسبورة">
+          <i class="fas fa-paper-plane me-1"></i>تعميم للطلاب
+        </button>
+        <input type="url" class="form-control bg-white" id="modalMeetingUrlInput" placeholder="مثال: https://meet.google.com/xyz-abcd-efg" style="font-size:0.82rem;">
+      </div>
+      <div class="text-muted mt-1" style="font-size:0.72rem;">
+        💡 يضمن <b>Google Meet</b> صوتاً فائق النقاء وبدون أي انقطاع أو حد زمني (حل احترافي نهائي ومجاني).
+      </div>
+    </div>
+
+    <!-- Scheduled Live Session Linker -->
+    <div class="mb-3 p-2.5 rounded-3 text-start" style="background:rgba(29, 78, 216, 0.05); border:1px solid rgba(29, 78, 216, 0.18);">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <label class="form-label fw-bold small text-primary mb-0"><i class="fas fa-calendar-check me-1.5"></i>ربط السبورة بحصة مبرمجة في المنصة:</label>
+        <span class="badge bg-primary rounded-pill small" id="currentLiveBadge">حصة عامة</span>
+      </div>
+      <select class="form-select form-select-sm fw-bold mt-1" id="scheduledLiveSelect" onchange="onScheduledLiveSelected(this.value)">
+        <option value="default">⚡ بث مباشر حر وفوري (بدون جدولة مسبقة)</option>
+      </select>
+    </div>
+
+    <!-- Student URL Link -->
+    <div class="mb-3 text-start">
+      <label class="form-label fw-bold small text-secondary mb-1">رابط متابعة السبورة للطلاب (بدون تثبيت أي تطبيق):</label>
+      <div class="input-group" dir="ltr">
+        <button type="button" class="btn btn-primary px-3 fw-bold" onclick="copyStudentLiveLink()"><i class="fas fa-copy me-1"></i>نسخ الرابط</button>
+        <input type="text" class="form-control text-start bg-light" id="shareStudentUrlInput" readonly style="font-family:var(--font-mono); font-size:0.82rem;">
+      </div>
+    </div>
+
+    <!-- QR Code Scan -->
+    <div class="text-center p-3 mb-3 rounded-3" style="background:rgba(0,0,0,0.03); border:1px dashed var(--glass-border);">
+      <div class="d-flex justify-content-center mb-2">
+        <img id="shareQrCodeImg" src="" alt="QR Code" class="img-thumbnail rounded-3 shadow-sm" style="width:140px; height:140px; display:inline-block;">
+      </div>
+      <span class="text-muted" style="font-size:0.75rem;"><i class="fas fa-mobile-screen me-1"></i>امسح الرمز بكاميرا الهاتف للدخول الفوري للسبورة</span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex justify-content-between align-items-center gap-2 pt-2 border-top border-light-subtle">
+      <a href="#" id="btnShareWhatsApp" target="_blank" class="btn btn-success px-3 d-inline-flex align-items-center gap-1.5" style="border-radius:10px; font-weight:700; font-size:0.85rem;">
+        <i class="fab fa-whatsapp fa-lg"></i>مشاركة في مجموعة واتساب
+      </a>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary px-3" onclick="openStudentLivePreview()" style="border-radius:10px; font-size:0.82rem;" title="فتح نافذة الطالب للاطمئنان على العرض">
+          <i class="fas fa-eye me-1"></i>معاينة شاشة الطالب
+        </button>
+        <button type="button" class="btn btn-primary px-3" onclick="closeLiveShareModal()" style="border-radius:10px; font-size:0.82rem;">
+          تم
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   SAVE SESSION MODAL (Cloud Lesson Vault)               ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="saveSessionOverlay">
+  <div class="modal-glass" style="width:520px;max-width:95vw;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="confirm-icon-box" style="width:40px;height:40px;border-radius:12px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+          <i class="fas fa-cloud-arrow-up"></i>
+        </div>
+        <div>
+          <h5 class="mb-0 fw-bold" style="font-family:var(--font-ar);">حفظ الدرس على السحابة</h5>
+          <span class="text-muted" style="font-size:0.75rem;">Enregistrer la séance dans le Cloud</span>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closeSaveSessionModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="mb-3 text-start">
+      <label class="form-label fw-bold small text-dark mb-1" style="font-family:var(--font-ar);">عنوان الدرس أو الحصة</label>
+      <input type="text" id="saveSessionTitleInput" class="form-control fw-bold" placeholder="مثال: الوحدة 01 - تفاعل الأكسدة والإرجاع" style="border-radius:10px;">
+    </div>
+
+    <div class="row g-2 mb-3 text-start">
+      <div class="col-sm-6">
+        <label class="form-label fw-bold small text-dark mb-1" style="font-family:var(--font-ar);">المستوى الدراسي</label>
+        <select id="saveSessionLevelSelect" class="form-select fw-bold" style="border-radius:10px;">
+          <option value="3" selected>السنة الثالثة ثانوي (3AS BAC)</option>
+          <option value="2">السنة الثانية ثانوي (2AS)</option>
+          <option value="1">السنة الأولى ثانوي (1AS)</option>
+        </select>
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label fw-bold small text-dark mb-1" style="font-family:var(--font-ar);">عدد الشرائح الحالية</label>
+        <div class="form-control bg-light fw-bold text-center" id="saveSessionSlideCountBadge" style="border-radius:10px;">1 صفحات</div>
+      </div>
+    </div>
+
+    <div class="alert alert-info py-2 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2" style="font-size:0.78rem;">
+      <i class="fas fa-info-circle text-primary"></i>
+      <span>يتم تخزين كامل محتويات السبورة، المعادلات الرياضية، المنحنيات البيانية والرسومات بشكل متكامل.</span>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" onclick="closeSaveSessionModal()">إلغاء</button>
+      <button type="button" class="btn btn-sm btn-primary rounded-pill px-4 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5" id="btnSubmitSaveSession" onclick="submitSaveSession()">
+        <i class="fas fa-floppy-disk"></i>
+        <span>تأكيد الحفظ 💾</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   SAVED SESSIONS VAULT MODAL                            ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="savedSessionsOverlay">
+  <div class="modal-glass" style="width:780px;max-width:96vw;max-height:92vh;display:flex;flex-direction:column;">
+    <div class="d-flex justify-content-between align-items-center pb-2 border-bottom mb-2">
+      <div class="d-flex align-items-center gap-2">
+        <div class="confirm-icon-box" style="width:40px;height:40px;border-radius:12px;background:rgba(245,158,11,0.12);color:#d97706;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+          <i class="fas fa-box-archive"></i>
+        </div>
+        <div>
+          <h5 class="mb-0 fw-bold" style="font-family:var(--font-ar);">سجل الجلسات والدروس السحابية</h5>
+          <span class="text-muted" style="font-size:0.75rem;">Mes cours et séances sauvegardées</span>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closeSavedSessionsModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="py-2">
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="fas fa-search text-muted"></i></span>
+        <input type="text" id="savedSessionsSearchInput" class="form-control border-start-0 rounded-end-pill" placeholder="ابحث باسم الحصة، التاريخ أو المستوى..." oninput="filterSavedSessionsList(this.value)">
+      </div>
+    </div>
+
+    <div id="savedSessionsContainer" class="saved-sessions-grid flex-grow-1">
+      <div class="text-center p-4 text-muted small w-100" style="grid-column: 1 / -1;">
+        <i class="fas fa-spinner fa-spin fa-2x mb-2 text-primary"></i>
+        <div>جاري جلب جلساتك المحفوظة من السحابة...</div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+      <span class="text-muted small" id="savedSessionsCountLabel">0 جلسات</span>
+      <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" onclick="closeSavedSessionsModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   PUBLISH PDF TO STUDENTS MODAL                         ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="publishPdfOverlay">
+  <div class="modal-glass" style="width:560px;max-width:95vw;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="confirm-icon-box" style="width:40px;height:40px;border-radius:12px;background:var(--success-light);color:var(--success);display:flex;align-items:center;justify-content:center;font-size:1.15rem;">
+          <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h5 class="mb-0 fw-bold" style="font-family:var(--font-ar);">نشر كراسة الدرس للطلاب</h5>
+          <span class="text-muted" style="font-size:0.75rem;">Publier le résumé PDF directement dans la bibliothèque des élèves</span>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closePublishPdfModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="mb-3 text-start">
+      <label class="form-label fw-bold small text-dark mb-1" style="font-family:var(--font-ar);">عنوان الملف للطلاب</label>
+      <input type="text" id="publishDocTitleInput" class="form-control fw-bold" placeholder="مثال: ملخص سبورة حصة الميكانيكا وقوانين نيوتن" style="border-radius:10px;">
+    </div>
+
+    <div class="row g-2 mb-3 text-start">
+      <div class="col-sm-6">
+        <label class="form-label fw-bold small text-dark mb-1" style="font-family:var(--font-ar);">المستوى المعني بالملف</label>
+        <select id="publishDocLevelSelect" class="form-select fw-bold" style="border-radius:10px;">
+          <option value="3" selected>السنة الثالثة ثانوي (3AS BAC)</option>
+          <option value="2">السنة الثانية ثانوي (2AS)</option>
+          <option value="1">السنة الأولى ثانوي (1AS)</option>
+        </select>
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label fw-bold small text-dark mb-1" style="font-family:var(--font-ar);">عدد صفحات الكراسة</label>
+        <div class="form-control bg-light fw-bold text-center" id="publishDocPagesBadge" style="border-radius:10px;">1 صفحات</div>
+      </div>
+    </div>
+
+    <div class="mb-3 text-start">
+      <label class="form-label fw-bold small text-dark mb-1" style="font-family:var(--font-ar);">وصف مختصر للملف (اختياري)</label>
+      <textarea id="publishDocDescInput" class="form-control" rows="2" placeholder="مثال: كراسة الحصة المباشرة كاملة متضمنة حل التمارين ورسم المنحنيات" style="border-radius:10px;"></textarea>
+    </div>
+
+    <div id="publishProgressAlert" class="alert alert-warning py-2 px-3 small rounded-3 mb-3 d-none align-items-center gap-2" style="font-size:0.78rem;">
+      <i class="fas fa-spinner fa-spin text-warning"></i>
+      <span>جاري معالجة صفحات الكراسة وتوليد ملف PDF عالي الجودة ورفعه للمنصة...</span>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" onclick="closePublishPdfModal()">إلغاء</button>
+      <button type="button" class="btn btn-sm btn-success rounded-pill px-4 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5" id="btnSubmitPublishPdf" onclick="submitPublishPdf()">
+        <i class="fas fa-paper-plane"></i>
+        <span>نشر الآن للطلاب 🎓</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   IMPORT PRESENTATION / SLIDES MODAL (PPTX / PDF / IMG) ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="importSlidesOverlay">
+  <div class="modal-glass" style="width:560px;max-width:95vw;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="confirm-icon-box" style="width:42px;height:42px;border-radius:12px;background:rgba(234,88,12,0.12);color:#ea580c;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">
+          <i class="fas fa-file-powerpoint"></i>
+        </div>
+        <div>
+          <h5 class="mb-0 fw-bold" style="font-family:var(--font-ar);">استيراد عرض تقديمي أو ملف للسبورة</h5>
+          <span class="text-muted" style="font-size:0.75rem;">Importer un fichier PowerPoint (.pptx), un document PDF (.pdf) ou des images</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="closeImportSlidesModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Dropzone / File Picker -->
+    <div id="importSlidesDropzone" class="p-3 mb-3 rounded-3 text-center" style="background:rgba(37,99,235,0.04); border:2px dashed rgba(37,99,235,0.35); cursor:pointer; transition:all .2s;" onclick="document.getElementById('importSlidesFileInput').click()">
+      <input type="file" id="importSlidesFileInput" accept=".pptx,.ppt,.pdf,image/png,image/jpeg,image/webp" multiple style="display:none;" onchange="onImportSlidesFileSelected(this.files)">
+      <div class="mb-1" style="font-size:1.6rem; color:var(--primary);">
+        <i class="fas fa-cloud-arrow-up me-2"></i>
+        <i class="fas fa-file-powerpoint text-warning me-1"></i>
+        <i class="fas fa-file-pdf text-danger me-1"></i>
+        <i class="fas fa-images text-success"></i>
+      </div>
+      <div class="fw-bold" style="font-family:var(--font-ar); font-size:0.9rem; color:var(--text);" id="importSlidesFileLabel">انقر لاختيار ملف أو اسحبه إلى هنا</div>
+      <div class="text-muted mt-1" style="font-size:0.75rem;" id="importSlidesFileSub">يدعم عروض PowerPoint الحديثة (<b>.pptx</b>)، ملفات (<b>.pdf</b>)، وصور التمارين (<b>PNG / JPG</b>)</div>
+    </div>
+
+    <!-- Import Mode Selection -->
+    <div class="mb-2 text-start">
+      <label class="form-label fw-bold small text-dark mb-1" style="font-family:var(--font-ar);">طريقة الإدراج في الحصة:</label>
+      <select id="importSlidesModeSelect" class="form-select fw-bold" style="border-radius:10px; font-family:var(--font-ar); font-size:0.84rem;">
+        <option value="append">➕ إضافة الشرائح كصفحات جديدة بعد صفحات الدرس الحالية</option>
+        <option value="replace">🔄 بدء عرض جديد (استبدال الصفحات الحالية بشرائح الملف)</option>
+        <option value="object">🖼️ إدراج على الصفحة الحالية كعنصر حر (قابل للتحريك والتكبير)</option>
+      </select>
+    </div>
+
+    <!-- Transitions & Progressive Animations Selection -->
+    <div class="mb-3 text-start">
+      <label class="form-label fw-bold small text-dark mb-1" style="font-family:var(--font-ar);">الانتقالات والحركات التفاعلية (Transitions &amp; Animations):</label>
+      <select id="importSlidesAnimSelect" class="form-select fw-bold" style="border-radius:10px; font-family:var(--font-ar); font-size:0.84rem;">
+        <option value="smart_all" selected>✨ كامل: انتقالات وحركات PowerPoint + إظهار تدريجي ذكي للعناصر والفقرات</option>
+        <option value="pptx_native">🎬 حركات وانتقالات ملف PowerPoint المبرمجة فقط (&lt;p:timing&gt; &amp; &lt;p:transition&gt;)</option>
+        <option value="transitions_only">↔️ انتقالات الشرائح فقط (إظهار محتوى كل شريحة دفعة واحدة)</option>
+        <option value="none">⏹️ بدون مؤثرات حركية (تبديل فوري ثابت)</option>
+      </select>
+    </div>
+
+    <div class="alert alert-info py-2 px-3 small rounded-3 mb-3 d-flex align-items-start gap-2 text-start" style="font-size:0.76rem; font-family:var(--font-ar);">
+      <i class="fas fa-shield-halved text-primary mt-1"></i>
+      <div>
+        <b>حماية ذكية وحركات تفاعلية:</b> يتم قراءة انتقالات وحركات الشرائح لتظهر تدريجياً بالضغط على <b>(▶)</b> أو أسهم لوحة المفاتيح مع الحفاظ الكامل على كتاباتك ورسوماتك فوق الشريحة وبثها فوراً للطلاب.
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="importSlidesProgressBox" class="mb-3 d-none">
+      <div class="d-flex justify-content-between align-items-center mb-1 small fw-bold" style="font-family:var(--font-ar);">
+        <span id="importSlidesProgressText" class="text-primary"><i class="fas fa-spinner fa-spin me-1"></i>جاري استخراج وتجهيز الشرائح...</span>
+        <span id="importSlidesProgressPct" class="font-monospace">0%</span>
+      </div>
+      <div class="progress" style="height: 8px; border-radius: 999px;">
+        <div id="importSlidesProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" onclick="closeImportSlidesModal()">إلغاء</button>
+      <button type="button" class="btn btn-sm btn-primary rounded-pill px-4 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5" id="btnSubmitImportSlides" onclick="executeSlideDeckImport()" disabled>
+        <i class="fas fa-file-import"></i>
+        <span>استيراد الشرائح للسبورة</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════╗
+     ║   END-OF-LIVE MODAL: SUMMARY & AUTO PDF PUBLISH          ║
+     ╚══════════════════════════════════════════════════════════╝ -->
+<div class="overlay" id="endLiveSummaryOverlay">
+  <div class="modal-glass" style="width:480px;max-width:95vw; text-align: center;">
+    <div class="confirm-icon-box mb-3 mx-auto" style="width:54px;height:54px;border-radius:16px;background:rgba(16,185,129,0.12);color:#10b981;display:flex;align-items:center;justify-content:center;font-size:1.6rem;">
+      <i class="fas fa-circle-check"></i>
+    </div>
+    <h5 class="fw-bold mb-1" style="font-family:var(--font-ar);">تم إنهاء البث المباشر بنجاح!</h5>
+    <p class="text-muted small mb-3">
+      يمكنك الآن نشر ملخص وكراسة الدرس تلقائياً في مكتبة الطلاب بضغطة زر واحدة.
+    </p>
+
+    <div class="p-3 mb-3 rounded-3 text-start d-flex flex-column gap-1.5" style="background:rgba(0,0,0,0.03); border:1px solid var(--glass-border);">
+      <div class="d-flex justify-content-between small">
+        <span class="text-muted">عنوان الحصة:</span>
+        <span class="fw-bold" id="endLiveSessionTitle">شرح درس الفيزياء</span>
+      </div>
+      <div class="d-flex justify-content-between small">
+        <span class="text-muted">عدد الشرائح المنجزة:</span>
+        <span class="badge bg-primary text-white rounded-pill px-2" id="endLivePagesCount">1 صفحات</span>
+      </div>
+      <div class="d-flex justify-content-between small">
+        <span class="text-muted">التسجيل التفاعلي (Replay):</span>
+        <span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i>محفوظ تلقائياً في السحابة</span>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="closeEndLiveModal()">إغلاق</button>
+      <button type="button" class="btn btn-sm btn-success rounded-pill px-4 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5" onclick="closeEndLiveModal(); openPublishPdfModal();">
+        <i class="fas fa-file-pdf"></i>
+        <span>نشر كراسة الدرس PDF للطلاب 🎓</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- =================================================================
+     JAVASCRIPT
+     ================================================================= -->
+    <!-- Moteur interactif externalisé du Tableau Blanc -->
+    <script src="/js/whiteboard.js?v=20261015_v10" defer></script>
+</body>
+</html>

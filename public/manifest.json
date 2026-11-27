@@ -1,0 +1,21 @@
+{
+  "name": "أكاديمية بولقرون للرياضيات",
+  "short_name": "بولقرون رياضيات",
+  "description": "المنصة التعليمية الأولى للتحضير المتكامل للبكالوريا في الرياضيات",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#1e40af",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "/images/math_visual_symbols.webp",
+      "sizes": "192x192 512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

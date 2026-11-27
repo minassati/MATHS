@@ -1,0 +1,107 @@
+<%- include('../partials/student_header') %>
+
+<div class="container-fluid" dir="rtl">
+    <!-- Hero Banner -->
+    <div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm text-white position-relative" 
+         style="background: linear-gradient(135deg, #1e3a8a 0%, #312e81 60%, #4338ca 100%); border-right: 6px solid #fbbf24 !important;">
+        <div class="card-body p-4 p-md-5 position-relative z-3 text-center">
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-1.5 small fw-bold mb-3 shadow-sm">
+                <i class="bi bi-trophy-fill me-1"></i> أبطال المنصة (Top 10)
+            </span>
+            <h2 class="display-5 fw-extrabold mb-2 text-white">
+                سجل فرسان الرياضيات 🛡️🏆
+            </h2>
+            <p class="mb-0 opacity-90 text-white-50 fs-5">
+                تنافس مع زملائك، اجمع نقاط الخبرة (XP) وتصدر الترتيب!
+            </p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Current Student Stats -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4 p-4 d-flex flex-row align-items-center justify-content-between bg-white" style="border-bottom: 4px solid #10b981;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold text-dark mb-1">مرتبتك الحالية</h5>
+                        <p class="text-muted small mb-0">واصل التعلم للتقدم في الترتيب</p>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div class="display-6 fw-extrabold text-primary mb-0">#<%= userRank %></div>
+                    <span class="badge bg-success rounded-pill px-3 py-1"><i class="bi bi-star-fill text-warning me-1"></i> <%= studentUser.xp_points || 0 %> XP</span>
+                </div>
+            </div>
+
+            <!-- Leaderboard List -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-5">
+                <div class="card-header bg-white border-bottom p-4">
+                    <h5 class="fw-bold m-0 text-dark"><i class="bi bi-list-ol text-primary me-2"></i> ترتيب العشرة الأوائل (نفس مستواك)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 text-center">
+                            <thead class="bg-light text-muted">
+                                <tr>
+                                    <th class="py-3 px-4 border-0">الترتيب</th>
+                                    <th class="py-3 text-start border-0">اسم البطل</th>
+                                    <th class="py-3 px-4 border-0">نقاط الخبرة (XP)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (topStudents && topStudents.length > 0) { %>
+                                    <% topStudents.forEach(function(student, index) { 
+                                        let rowClass = '';
+                                        let medal = '';
+                                        if (index === 0) { rowClass = 'bg-warning bg-opacity-10'; medal = '🥇'; }
+                                        else if (index === 1) { rowClass = 'bg-secondary bg-opacity-10'; medal = '🥈'; }
+                                        else if (index === 2) { rowClass = 'bg-orange bg-opacity-10'; medal = '🥉'; }
+                                        
+                                        const isCurrentUser = studentUser.id === student.id;
+                                    %>
+                                        <tr class="<%= rowClass %> <%= isCurrentUser ? 'fw-bold border-start border-primary border-4' : '' %>" style="transition: all 0.2s;">
+                                            <td class="py-3 px-4">
+                                                <% if (medal) { %>
+                                                    <span class="fs-4"><%= medal %></span>
+                                                <% } else { %>
+                                                    <span class="text-muted fw-bold">#<%= index + 1 %></span>
+                                                <% } %>
+                                            </td>
+                                            <td class="py-3 text-start text-dark">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center text-primary fw-bold border" style="width: 35px; height: 35px;">
+                                                        <%= student.name.charAt(0) %>
+                                                    </div>
+                                                    <span><%= student.name %></span>
+                                                    <% if (isCurrentUser) { %>
+                                                        <span class="badge bg-primary rounded-pill ms-2" style="font-size: 0.65rem;">أنت</span>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td class="py-3 px-4">
+                                                <span class="badge bg-success rounded-pill px-3 py-1.5 shadow-sm text-white"><%= student.xp_points || 0 %> XP</span>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="3" class="text-center py-5 text-muted">
+                                            <i class="bi bi-emoji-neutral fs-2 d-block mb-2 text-opacity-50"></i>
+                                            لا يوجد ترتيب حالياً. كن أول من يحصل على نقاط XP!
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/student_footer') %>

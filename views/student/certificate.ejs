@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- Google Fonts: Cairo & Amiri for a classic certificate style -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        /* Certificate Container */
+        .certificate-container {
+            background-color: #fff;
+            width: 1000px;
+            height: 700px;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 15px;
+            border: 20px solid #2c3e50; /* Dark frame */
+            overflow: hidden;
+            display: flex;
+            flex-column: column;
+            justify-content: space-between;
+        }
+        
+        /* Inner Gold Border */
+        .certificate-inner {
+            border: 4px double #d4af37; /* Gold border */
+            height: 100%;
+            width: 100%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+        
+        /* Watermark Background icon */
+        .certificate-watermark {
+            position: absolute;
+            font-size: 300px;
+            color: rgba(212, 175, 55, 0.03); /* Extremely soft gold icon */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Classic Corner Ornaments */
+        .corner-ornament {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            border: 3px solid #d4af37;
+            z-index: 5;
+        }
+        .top-left {
+            top: 10px; left: 10px;
+            border-right: none; border-bottom: none;
+        }
+        .top-right {
+            top: 10px; right: 10px;
+            border-left: none; border-bottom: none;
+        }
+        .bottom-left {
+            bottom: 10px; left: 10px;
+            border-right: none; border-top: none;
+        }
+        .bottom-right {
+            bottom: 10px; right: 10px;
+            border-left: none; border-top: none;
+        }
+        /* Corner details */
+        .corner-ornament::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #d4af37;
+            border-radius: 50%;
+        }
+        .top-left::after { bottom: -4px; right: -4px; }
+        .top-right::after { bottom: -4px; left: -4px; }
+        .bottom-left::after { top: -4px; right: -4px; }
+        .bottom-right::after { top: -4px; left: -4px; }
+
+        /* Divider Ornament */
+        .divider-ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 250px;
+            margin: 10px auto;
+        }
+        .divider-ornament .line {
+            height: 1px;
+            flex-grow: 1;
+            background: linear-gradient(to left, rgba(212,175,55,0), rgba(212,175,55,0.8), rgba(212,175,55,0));
+        }
+        .text-gold {
+            color: #d4af37 !important;
+        }
+
+        .cert-header {
+            z-index: 1;
+        }
+        .cert-title {
+            font-family: 'Amiri', serif;
+            font-size: 3.5rem;
+            color: #d4af37; /* Gold color */
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .cert-subtitle {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+
+        .cert-body {
+            z-index: 1;
+            margin: 20px 0;
+        }
+
+        .cert-recipient-label {
+            font-size: 1.2rem;
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+
+        .cert-recipient-name {
+            font-family: 'Amiri', serif;
+            font-size: 2.8rem;
+            color: #2c3e50;
+            font-weight: bold;
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 5px;
+            display: inline-block;
+            min-width: 350px;
+            margin-bottom: 15px;
+        }
+
+        .cert-text {
+            font-size: 1.1rem;
+            color: #555;
+            max-width: 700px;
+            line-height: 1.8;
+        }
+
+        .cert-course-name {
+            font-weight: 800;
+            color: #2c3e50;
+        }
+
+        .cert-footer {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 1;
+            margin-top: 20px;
+        }
+
+        .signature-block {
+            text-align: center;
+            width: 200px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #7f8c8d;
+            margin-top: 5px;
+            padding-top: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .signature-title {
+            font-size: 0.75rem;
+            color: #7f8c8d;
+        }
+
+        /* Float controls */
+        .print-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+
+        /* Media Print Rules */
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+                margin: 0;
+            }
+            .certificate-container {
+                box-shadow: none;
+                border-radius: 0;
+                width: 100%;
+                height: 100vh;
+                border: 20px solid #2c3e50;
+                padding: 30px;
+                page-break-after: avoid;
+            }
+            .print-controls {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="certificate-container">
+        <div class="certificate-inner">
+            <!-- Decorative Corners -->
+            <div class="corner-ornament top-left"></div>
+            <div class="corner-ornament top-right"></div>
+            <div class="corner-ornament bottom-left"></div>
+            <div class="corner-ornament bottom-right"></div>
+
+            <div class="certificate-watermark">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            
+            <!-- Header -->
+            <div class="cert-header">
+                <h1 class="cert-title">شهادة إتمام</h1>
+                <div class="divider-ornament">
+                    <span class="line"></span>
+                    <i class="bi bi-award-fill mx-3 text-gold fs-4"></i>
+                    <span class="line"></span>
+                </div>
+                <div class="cert-subtitle">أكاديمية الأستاذة بولقرون للرياضيات</div>
+            </div>
+
+            <!-- Body -->
+            <div class="cert-body">
+                <p class="cert-recipient-label">تُمنح هذه الشهادة بفخر للطالب(ة):</p>
+                <div class="cert-recipient-name"><%= user.name %></div>
+                <p class="cert-text">
+                    نظير إتمامه بنجاح وتفوق لكامل محتويات، دروس واختبارات الدورة التدريبية الموسومة بـ:<br>
+                    <span class="cert-course-name fs-5">"<%= course.title %>"</span><br>
+                    والتي أعدت خصيصاً للمستوى: <strong><%= course.level === '1' ? 'أولى ثانوي' : (course.level === '2' ? 'ثانية ثانوي' : 'بكالوريا') %></strong>.
+                </p>
+            </div>
+
+            <!-- Footer -->
+            <div class="cert-footer">
+                <div class="signature-block">
+                    <div class="text-muted small" style="font-family: 'Amiri', serif; font-style: italic; font-size: 1.1rem;">توقيع الأستاذة</div>
+                    <div class="signature-line">الأستاذة بولقرون</div>
+                    <div class="signature-title">أستاذة مادة الرياضيات</div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="fw-bold text-dark small">تاريخ الإصدار</div>
+                    <div class="text-muted small mt-1"><%= date %></div>
+                </div>
+
+                <div class="signature-block">
+                    <div class="text-muted small"><i class="bi bi-patch-check-fill text-success fs-4"></i></div>
+                    <div class="signature-line">أكاديمية الأستاذة بولقرون</div>
+                    <div class="signature-title">شهادة رقمية معتمدة</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls Button -->
+    <div class="print-controls no-print d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-warning fw-bold rounded-pill px-4 shadow"><i class="bi bi-printer-fill me-1"></i> طباعة وحفظ كـ PDF</button>
+        <a href="/student/my-courses" class="btn btn-dark fw-bold rounded-pill px-4 shadow">العودة لـ دوراتي</a>
+    </div>
+
+</body>
+</html>

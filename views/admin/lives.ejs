@@ -1,0 +1,1750 @@
+<%- include('../partials/admin_header') %>
+
+<%
+    const liveList = (typeof lives !== 'undefined' && Array.isArray(lives)) ? lives : [];
+    const totalLives = liveList.length;
+    const as1Lives = liveList.filter(l => String(l.level) === '1').length;
+    const as2Lives = liveList.filter(l => String(l.level) === '2').length;
+    const bacLives = liveList.filter(l => String(l.level) === '3').length;
+    const individualLives = liveList.filter(l => String(l.level) === 'live').length;
+
+    function getPlatformBadge(url) {
+        if (!url) return '';
+        const lower = url.toLowerCase();
+        if (lower.includes('zoom.us') || lower.includes('zoom.com')) {
+            return '<span class="platform-badge platform-zoom"><i class="bi bi-camera-video-fill"></i> Zoom Cloud</span>';
+        } else if (lower.includes('youtube.com') || lower.includes('youtu.be')) {
+            return '<span class="platform-badge platform-youtube"><i class="bi bi-youtube"></i> YouTube Live</span>';
+        } else if (lower.includes('meet.google')) {
+            return '<span class="platform-badge platform-meet"><i class="bi bi-google"></i> Google Meet</span>';
+        } else if (lower.includes('live-room') || lower.includes('jitsi') || lower.includes('framatalk') || lower.includes('jit.si')) {
+            return '<span class="platform-badge platform-jitsi"><i class="bi bi-camera-video-fill"></i> Jitsi Meet</span>';
+        } else if (lower.includes('mediasoup') || lower.includes('interactive') || lower.includes('whiteboard')) {
+            return '<span class="platform-badge" style="background:linear-gradient(135deg, #059669, #10b981); color:#fff;"><i class="bi bi-broadcast"></i> Mediasoup SFU (100+)</span>';
+        } else {
+            return '<span class="platform-badge platform-web"><i class="bi bi-globe"></i> رابط مباشر</span>';
+        }
+    }
+
+    function formatArabicDate(dateStr) {
+        if (!dateStr) return '';
+        try {
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            return d.toLocaleDateString('ar-DZ', options);
+        } catch (e) {
+            return dateStr;
+        }
+    }
+%>
+
+<style>
+    /* ==========================================================
+       LIVES MANAGEMENT ULTRA-PREMIUM STYLES (HORIZON SUITE)
+       ========================================================== */
+
+    /* Hero Banner Executive */
+    .lives-hero-banner {
+        background: linear-gradient(135deg, #090d16 0%, #0f172a 40%, #1e1b4b 80%, #312e81 100%);
+        border-radius: 26px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.35), 0 0 40px rgba(239, 68, 68, 0.12);
+    }
+    .lives-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -70px;
+        left: -70px;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(circle, rgba(239, 68, 68, 0.35) 0%, rgba(239, 68, 68, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .lives-hero-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        right: 15%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, rgba(99, 102, 241, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    /* KPI Mini Chips */
+    .hero-kpi-chip {
+        background: rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 18px;
+        padding: 9px 16px;
+        transition: all 0.25s ease;
+    }
+    .hero-kpi-chip:hover {
+        background: rgba(255, 255, 255, 0.12);
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Glass Cards Base */
+    .admin-luxury-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid rgba(226, 232, 240, 0.85);
+        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 4px 6px -2px rgba(15, 23, 42, 0.02);
+        transition: all 0.25s ease;
+    }
+
+    /* Form Controls Executive */
+    .luxury-input-group label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .luxury-input-control {
+        border-radius: 14px;
+        border: 1.5px solid #e2e8f0;
+        background-color: #f8fafc;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #0f172a;
+        transition: all 0.2s ease;
+    }
+    .luxury-input-control:focus {
+        background-color: #ffffff;
+        border-color: #ef4444;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+        outline: none;
+    }
+
+    /* Submit Button with Radiant Ruby Glow */
+    .btn-radiant-ruby {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 12px 20px;
+        box-shadow: 0 10px 22px -6px rgba(239, 68, 68, 0.42);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-radiant-ruby:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 26px -6px rgba(239, 68, 68, 0.55);
+    }
+
+    /* Filter Segment Capsules Clean & Colorful */
+    .live-filter-container {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 6px;
+        display: inline-flex;
+        gap: 8px;
+        overflow-x: auto;
+        max-width: 100%;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .live-filter-btn {
+        border: 1.5px solid transparent;
+        font-size: 0.86rem;
+        font-weight: 800;
+        padding: 7px 15px;
+        border-radius: 12px;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+    .live-filter-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .filter-count-badge {
+        font-size: 0.72rem;
+        padding: 2px 7px;
+        border-radius: 20px;
+        font-weight: 800;
+        transition: all 0.2s ease;
+    }
+
+    /* 1. Onglet "الكل" (All) */
+    .live-filter-btn[data-filter="all"] {
+        background: #ffffff;
+        color: #475569;
+        border-color: #e2e8f0;
+    }
+    .live-filter-btn[data-filter="all"] .filter-count-badge {
+        background: #f1f5f9;
+        color: #334155;
+    }
+    .live-filter-btn[data-filter="all"]:hover {
+        background: #f8fafc;
+        color: #0f172a;
+        border-color: #cbd5e1;
+    }
+    .live-filter-btn.active[data-filter="all"] {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3) !important;
+    }
+    .live-filter-btn.active[data-filter="all"] .filter-count-badge {
+        background: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+    }
+
+    /* 2. Onglet "أولى ثانوي" (1AS - Orange / Amber) */
+    .live-filter-btn[data-filter="1"] {
+        background: #fffbeb;
+        color: #b45309;
+        border-color: #fde68a;
+    }
+    .live-filter-btn[data-filter="1"] i {
+        color: #d97706;
+    }
+    .live-filter-btn[data-filter="1"] .filter-count-badge {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+    .live-filter-btn[data-filter="1"]:hover {
+        background: #fef3c7;
+        color: #78350f;
+        border-color: #f59e0b;
+        box-shadow: 0 2px 8px rgba(217, 119, 6, 0.15);
+    }
+    .live-filter-btn.active[data-filter="1"] {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4) !important;
+    }
+    .live-filter-btn.active[data-filter="1"] i {
+        color: #ffffff !important;
+    }
+    .live-filter-btn.active[data-filter="1"] .filter-count-badge {
+        background: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+    }
+
+    /* 3. Onglet "ثانية ثانوي" (2AS - Vert Émeraude) */
+    .live-filter-btn[data-filter="2"] {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #a7f3d0;
+    }
+    .live-filter-btn[data-filter="2"] i {
+        color: #059669;
+    }
+    .live-filter-btn[data-filter="2"] .filter-count-badge {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+    .live-filter-btn[data-filter="2"]:hover {
+        background: #d1fae5;
+        color: #064e3b;
+        border-color: #10b981;
+        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.15);
+    }
+    .live-filter-btn.active[data-filter="2"] {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        box-shadow: 0 4px 14px rgba(5, 150, 105, 0.4) !important;
+    }
+    .live-filter-btn.active[data-filter="2"] i {
+        color: #ffffff !important;
+    }
+    .live-filter-btn.active[data-filter="2"] .filter-count-badge {
+        background: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+    }
+
+    /* 4. Onglet "بكالوريا" (3AS - Violet Impérial / Indigo) */
+    .live-filter-btn[data-filter="3"] {
+        background: #f5f3ff;
+        color: #6d28d9;
+        border-color: #ddd6fe;
+    }
+    .live-filter-btn[data-filter="3"] i {
+        color: #7c3aed;
+    }
+    .live-filter-btn[data-filter="3"] .filter-count-badge {
+        background: #ede9fe;
+        color: #5b21b6;
+        border: 1px solid #ddd6fe;
+    }
+    .live-filter-btn[data-filter="3"]:hover {
+        background: #ede9fe;
+        color: #4c1d95;
+        border-color: #8b5cf6;
+        box-shadow: 0 2px 8px rgba(109, 40, 217, 0.15);
+    }
+    .live-filter-btn.active[data-filter="3"] {
+        background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        box-shadow: 0 4px 14px rgba(109, 40, 217, 0.4) !important;
+    }
+    .live-filter-btn.active[data-filter="3"] i {
+        color: #ffffff !important;
+    }
+    .live-filter-btn.active[data-filter="3"] .filter-count-badge {
+        background: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+    }
+
+    /* 5. Onglet "حصة فردية" (Special / Zoom - Rose Rubis / Crimson) */
+    .live-filter-btn[data-filter="live"] {
+        background: #fff1f2;
+        color: #e11d48;
+        border-color: #fecdd3;
+    }
+    .live-filter-btn[data-filter="live"] i {
+        color: #f43f5e;
+    }
+    .live-filter-btn[data-filter="live"] .filter-count-badge {
+        background: #ffe4e6;
+        color: #be123c;
+        border: 1px solid #fecdd3;
+    }
+    .live-filter-btn[data-filter="live"]:hover {
+        background: #ffe4e6;
+        color: #9f1239;
+        border-color: #fb7185;
+        box-shadow: 0 2px 8px rgba(225, 29, 72, 0.15);
+    }
+    .live-filter-btn.active[data-filter="live"] {
+        background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        box-shadow: 0 4px 14px rgba(225, 29, 72, 0.4) !important;
+    }
+    .live-filter-btn.active[data-filter="live"] i {
+        color: #ffffff !important;
+    }
+    .live-filter-btn.active[data-filter="live"] .filter-count-badge {
+        background: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+    }
+
+    /* Stream Card Luxury */
+    .live-card-luxury {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.05);
+        transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .live-card-luxury:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 30px -10px rgba(15, 23, 42, 0.12), 0 0 20px rgba(239, 68, 68, 0.06);
+    }
+
+    /* Circular Action Buttons */
+    .btn-action-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+        font-size: 0.85rem;
+    }
+    .btn-action-edit {
+        background: #fffbeb;
+        color: #d97706;
+        border-color: #fef3c7;
+    }
+    .btn-action-edit:hover {
+        background: #f59e0b;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+        transform: scale(1.06);
+    }
+    .btn-action-delete {
+        background: #fef2f2;
+        color: #dc2626;
+        border-color: #fee2e2;
+    }
+    .btn-action-delete:hover {
+        background: #ef4444;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+        transform: scale(1.06);
+    }
+
+    /* Live CTA Button */
+    .btn-join-live {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 8px 18px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.25s ease;
+        text-decoration: none;
+    }
+    .btn-join-live:hover {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #ffffff;
+        box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35);
+        transform: translateY(-1px);
+    }
+
+    /* Zoom Creds Capsule */
+    .zoom-creds-capsule {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 8px 14px;
+        font-size: 0.82rem;
+    }
+
+    /* Live Pulse Indicator */
+    .live-pulse-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: #ef4444;
+        display: inline-block;
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        animation: livePulse 1.8s infinite cubic-bezier(0.66, 0, 0, 1);
+    }
+    @keyframes livePulse {
+        to {
+            box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+        }
+    }
+
+    /* Platform Badges */
+    .platform-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 8px;
+    }
+    .platform-zoom {
+        background: rgba(37, 99, 235, 0.1);
+        color: #2563eb;
+        border: 1px solid rgba(37, 99, 235, 0.25);
+    }
+    .platform-youtube {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+        border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .platform-meet {
+        background: rgba(16, 185, 129, 0.1);
+        color: #059669;
+        border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .platform-jitsi {
+        background: rgba(124, 58, 237, 0.1);
+        color: #7c3aed;
+        border: 1px solid rgba(124, 58, 237, 0.25);
+    }
+    .platform-web {
+        background: rgba(100, 116, 139, 0.1);
+        color: #475569;
+        border: 1px solid rgba(100, 116, 139, 0.25);
+    }
+
+    /* Dynamic Status Pills */
+    .live-status-pill {
+        font-size: 0.74rem;
+        font-weight: 800;
+        padding: 4px 11px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    .live-status-now {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .live-status-upcoming {
+        background: rgba(245, 158, 11, 0.15);
+        color: #d97706;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .live-status-scheduled {
+        background: rgba(59, 130, 246, 0.15);
+        color: #2563eb;
+        border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    .live-status-past {
+        background: rgba(100, 116, 139, 0.15);
+        color: #64748b;
+        border: 1px solid rgba(100, 116, 139, 0.3);
+    }
+
+    /* Action Copy Button */
+    .btn-action-copy {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .btn-action-copy:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+        transform: translateY(-1px);
+    }
+
+    /* Search Input */
+    .live-search-input {
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 8px 36px 8px 14px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #0f172a;
+        width: 100%;
+        transition: all 0.2s ease;
+    }
+    .live-search-input:focus {
+        background: #ffffff;
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+        outline: none;
+    }
+
+    /* Floating Toast */
+    .floating-live-toast {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        color: #ffffff;
+        padding: 11px 22px;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        opacity: 0;
+        transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+    }
+    .floating-live-toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+
+    /* ==========================================================
+       LIVES MANAGEMENT DARK MODE OVERRIDES ([data-theme="dark"])
+       ========================================================== */
+    [data-theme="dark"] .admin-luxury-card {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 14px 35px -10px rgba(0, 0, 0, 0.5) !important;
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .luxury-input-group label {
+        color: #cbd5e1 !important;
+    }
+
+    [data-theme="dark"] .luxury-input-control {
+        background-color: #0f172a !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .luxury-input-control:focus {
+        background-color: #0f172a !important;
+        border-color: #f87171 !important;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25) !important;
+    }
+
+    [data-theme="dark"] .luxury-input-control::placeholder {
+        color: #64748b !important;
+    }
+
+    [data-theme="dark"] .live-filter-container {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .live-filter-btn[data-filter="all"] {
+        background: #18233a !important;
+        color: #cbd5e1 !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    [data-theme="dark"] .live-filter-btn[data-filter="all"] .filter-count-badge {
+        background: rgba(255, 255, 255, 0.1) !important;
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .live-filter-btn.active[data-filter="all"] {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45) !important;
+    }
+
+    [data-theme="dark"] .live-filter-btn[data-filter="1"] {
+        background: rgba(245, 158, 11, 0.12) !important;
+        color: #fbbf24 !important;
+        border-color: rgba(245, 158, 11, 0.3) !important;
+    }
+    [data-theme="dark"] .live-filter-btn[data-filter="1"] .filter-count-badge {
+        background: rgba(245, 158, 11, 0.25) !important;
+        color: #fef3c7 !important;
+        border-color: rgba(245, 158, 11, 0.4) !important;
+    }
+    [data-theme="dark"] .live-filter-btn.active[data-filter="1"] {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4) !important;
+    }
+
+    [data-theme="dark"] .live-filter-btn[data-filter="2"] {
+        background: rgba(16, 185, 129, 0.12) !important;
+        color: #34d399 !important;
+        border-color: rgba(16, 185, 129, 0.3) !important;
+    }
+    [data-theme="dark"] .live-filter-btn[data-filter="2"] .filter-count-badge {
+        background: rgba(16, 185, 129, 0.25) !important;
+        color: #d1fae5 !important;
+        border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    [data-theme="dark"] .live-filter-btn.active[data-filter="2"] {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px rgba(5, 150, 105, 0.4) !important;
+    }
+
+    [data-theme="dark"] .live-filter-btn[data-filter="3"] {
+        background: rgba(139, 92, 246, 0.12) !important;
+        color: #c084fc !important;
+        border-color: rgba(139, 92, 246, 0.3) !important;
+    }
+    [data-theme="dark"] .live-filter-btn[data-filter="3"] .filter-count-badge {
+        background: rgba(139, 92, 246, 0.25) !important;
+        color: #ede9fe !important;
+        border-color: rgba(139, 92, 246, 0.4) !important;
+    }
+    [data-theme="dark"] .live-filter-btn.active[data-filter="3"] {
+        background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px rgba(109, 40, 217, 0.4) !important;
+    }
+
+    [data-theme="dark"] .live-filter-btn[data-filter="live"] {
+        background: rgba(239, 68, 68, 0.12) !important;
+        color: #f87171 !important;
+        border-color: rgba(239, 68, 68, 0.3) !important;
+    }
+    [data-theme="dark"] .live-filter-btn[data-filter="live"] .filter-count-badge {
+        background: rgba(239, 68, 68, 0.25) !important;
+        color: #fee2e2 !important;
+        border-color: rgba(239, 68, 68, 0.4) !important;
+    }
+    [data-theme="dark"] .live-filter-btn.active[data-filter="live"] {
+        background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px rgba(225, 29, 72, 0.4) !important;
+    }
+
+    [data-theme="dark"] .live-card-luxury {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 10px 28px -5px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    [data-theme="dark"] .live-card-luxury:hover {
+        border-color: rgba(239, 68, 68, 0.4) !important;
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.7), 0 0 20px rgba(239, 68, 68, 0.15) !important;
+    }
+
+    [data-theme="dark"] .live-card-luxury h6.text-dark {
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .zoom-creds-capsule {
+        background: #18233a !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        color: #e2e8f0 !important;
+    }
+
+    [data-theme="dark"] .zoom-creds-capsule code {
+        background: #0f172a !important;
+        color: #38bdf8 !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    [data-theme="dark"] .btn-action-edit {
+        background: rgba(245, 158, 11, 0.15) !important;
+        color: #fbbf24 !important;
+        border-color: rgba(245, 158, 11, 0.25) !important;
+    }
+
+    [data-theme="dark"] .btn-action-edit:hover {
+        background: #f59e0b !important;
+        color: #0f172a !important;
+    }
+
+    [data-theme="dark"] .btn-action-delete {
+        background: rgba(239, 68, 68, 0.15) !important;
+        color: #f87171 !important;
+        border-color: rgba(239, 68, 68, 0.25) !important;
+    }
+
+    [data-theme="dark"] .btn-action-delete:hover {
+        background: #ef4444 !important;
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .level-section-1 > div:first-child {
+        background: rgba(245, 158, 11, 0.12) !important;
+        border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    [data-theme="dark"] .level-section-1 > div:first-child h6 {
+        color: #fbbf24 !important;
+    }
+
+    [data-theme="dark"] .level-section-2 > div:first-child {
+        background: rgba(16, 185, 129, 0.12) !important;
+        border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    [data-theme="dark"] .level-section-2 > div:first-child h6 {
+        color: #34d399 !important;
+    }
+
+    [data-theme="dark"] .level-section-3 > div:first-child {
+        background: rgba(139, 92, 246, 0.12) !important;
+        border-color: rgba(139, 92, 246, 0.35) !important;
+    }
+    [data-theme="dark"] .level-section-3 > div:first-child h6 {
+        color: #c084fc !important;
+    }
+
+    [data-theme="dark"] .level-section-live > div:first-child {
+        background: rgba(239, 68, 68, 0.12) !important;
+        border-color: rgba(239, 68, 68, 0.35) !important;
+    }
+    [data-theme="dark"] .level-section-live > div:first-child h6 {
+        color: #f87171 !important;
+    }
+
+    [data-theme="dark"] .level-section-block .badge {
+        background: rgba(15, 23, 42, 0.7) !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    [data-theme="dark"] .platform-zoom {
+        background: rgba(37, 99, 235, 0.2) !important;
+        color: #93c5fd !important;
+        border-color: rgba(37, 99, 235, 0.4) !important;
+    }
+    [data-theme="dark"] .platform-youtube {
+        background: rgba(239, 68, 68, 0.2) !important;
+        color: #fca5a5 !important;
+        border-color: rgba(239, 68, 68, 0.4) !important;
+    }
+    [data-theme="dark"] .platform-meet {
+        background: rgba(16, 185, 129, 0.2) !important;
+        color: #6ee7b7 !important;
+        border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    [data-theme="dark"] .platform-jitsi {
+        background: rgba(124, 58, 237, 0.2) !important;
+        color: #c4b5fd !important;
+        border-color: rgba(124, 58, 237, 0.4) !important;
+    }
+    [data-theme="dark"] .platform-web {
+        background: rgba(148, 163, 184, 0.15) !important;
+        color: #cbd5e1 !important;
+        border-color: rgba(148, 163, 184, 0.3) !important;
+    }
+
+    [data-theme="dark"] .live-status-now {
+        background: rgba(239, 68, 68, 0.25) !important;
+        color: #fca5a5 !important;
+        border-color: rgba(239, 68, 68, 0.5) !important;
+    }
+    [data-theme="dark"] .live-status-upcoming {
+        background: rgba(245, 158, 11, 0.25) !important;
+        color: #fcd34d !important;
+        border-color: rgba(245, 158, 11, 0.5) !important;
+    }
+    [data-theme="dark"] .live-status-scheduled {
+        background: rgba(59, 130, 246, 0.25) !important;
+        color: #93c5fd !important;
+        border-color: rgba(59, 130, 246, 0.5) !important;
+    }
+    [data-theme="dark"] .live-status-past {
+        background: rgba(100, 116, 139, 0.25) !important;
+        color: #94a3b8 !important;
+        border-color: rgba(100, 116, 139, 0.4) !important;
+    }
+
+    [data-theme="dark"] .btn-action-copy {
+        background: #18233a !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .btn-action-copy:hover {
+        background: #1e2c47 !important;
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    [data-theme="dark"] .live-search-input {
+        background: #0f172a !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .live-search-input:focus {
+        background: #0b1220 !important;
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+    }
+
+    [data-theme="dark"] #googleMeetInfoBox {
+        background: rgba(16, 185, 129, 0.16) !important;
+        border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    [data-theme="dark"] #googleMeetInfoBox p {
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] #googleMeetInfoBox span {
+        color: #6ee7b7 !important;
+    }
+
+    [data-theme="dark"] #jitsiInfoBox {
+        background: rgba(124, 58, 237, 0.16) !important;
+        border-color: rgba(124, 58, 237, 0.35) !important;
+    }
+    [data-theme="dark"] #jitsiInfoBox p {
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] #jitsiInfoBox span {
+        color: #c4b5fd !important;
+    }
+    [data-theme="dark"] .bg-external-fields {
+        background: #18233a !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .live-timing-bar {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+    }
+    .live-card-header-divider {
+        border-color: #f1f5f9;
+    }
+    [data-theme="dark"] .live-timing-bar {
+        background: #18233a !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .live-timing-bar span.text-dark {
+        color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .live-card-luxury h5.text-dark {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .live-card-header-divider {
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] #globalEmptyLivesState {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    [data-theme="dark"] #globalEmptyLivesState h6 {
+        color: #f8fafc !important;
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- ========================================== -->
+    <!-- 1. TOP EXECUTIVE HERO BANNER               -->
+    <!-- ========================================== -->
+    <div class="lives-hero-banner text-white px-4 py-4 px-md-5 py-md-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-4 z-3 position-relative">
+            <!-- Left Info (Title & Badges) -->
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <span class="badge rounded-pill fw-bold px-3 py-1.5 d-inline-flex align-items-center gap-2" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); font-size: 0.78rem;">
+                        <span class="live-pulse-dot"></span>
+                        <span>مركز البث المباشر (Zoom & Live Studio)</span>
+                    </span>
+                    <span class="badge rounded-pill fw-bold px-3 py-1.5" style="background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.78rem;">
+                        <i class="bi bi-shield-check me-1"></i> إدارة الحصص التفاعلية
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1.5 text-white" style="font-size: 1.95rem; line-height: 1.25; letter-spacing: -0.5px;">
+                    البث المباشر والحصص التفاعلية 🔴
+                </h2>
+                <p class="mb-0 text-white-50" style="font-size: 0.92rem; max-width: 650px;">
+                    جدولة حصص المراجعة وحل المسائل المباشرة عبر Zoom أو YouTube، تحديد المعرفات والرموز السرية والتنظيم حسب المستوى الدراسي.
+                </p>
+            </div>
+
+            <!-- Right KPI Chips -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="hero-kpi-chip d-flex align-items-center gap-2.5">
+                    <div style="width: 38px; height: 38px; border-radius: 12px; background: rgba(239, 68, 68, 0.2); color: #f87171; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+                        <i class="bi bi-broadcast"></i>
+                    </div>
+                    <div>
+                        <div class="fw-extrabold text-white" style="font-size: 1.2rem; line-height: 1;"><%= totalLives %></div>
+                        <div class="text-white-50" style="font-size: 0.72rem; font-weight: 600;">بث مجدول</div>
+                    </div>
+                </div>
+
+                <div class="hero-kpi-chip d-flex align-items-center gap-2.5">
+                    <div style="width: 38px; height: 38px; border-radius: 12px; background: rgba(168, 85, 247, 0.2); color: #c084fc; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <div>
+                        <div class="fw-extrabold text-white" style="font-size: 1.2rem; line-height: 1;"><%= bacLives %></div>
+                        <div class="text-white-50" style="font-size: 0.72rem; font-weight: 600;">البكالوريا</div>
+                    </div>
+                </div>
+
+                <div class="hero-kpi-chip d-flex align-items-center gap-2.5">
+                    <div style="width: 38px; height: 38px; border-radius: 12px; background: rgba(16, 185, 129, 0.2); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div>
+                        <div class="fw-extrabold text-white" style="font-size: 1.2rem; line-height: 1;"><%= as1Lives + as2Lives %></div>
+                        <div class="text-white-50" style="font-size: 0.72rem; font-weight: 600;">1AS و 2AS</div>
+                    </div>
+                </div>
+
+                <div class="hero-kpi-chip d-flex align-items-center gap-2.5">
+                    <div style="width: 38px; height: 38px; border-radius: 12px; background: rgba(245, 158, 11, 0.2); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div>
+                        <div class="fw-extrabold text-white" style="font-size: 1.2rem; line-height: 1;"><%= individualLives %></div>
+                        <div class="text-white-50" style="font-size: 0.72rem; font-weight: 600;">فردية Zoom</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. MAIN WORKSPACE ROW                      -->
+    <!-- ========================================== -->
+    <div class="row g-4">
+        <!-- ====================================== -->
+        <!-- FORM COLUMN: SCHEDULE NEW LIVE         -->
+        <!-- ====================================== -->
+        <div class="col-xl-5 col-lg-5 col-12">
+            <div class="admin-luxury-card mb-4 overflow-hidden position-sticky" style="top: 20px;">
+                <!-- Header -->
+                <div class="p-3.5 border-bottom bg-white d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 8px 18px -4px rgba(239, 68, 68, 0.4);">
+                            <i class="bi bi-broadcast"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold m-0 text-dark" style="font-size: 1.08rem;">جدولة بث مباشر جديد</h5>
+                            <span class="text-muted small" style="font-size: 0.78rem;">إنشاء موعد حصة تفاعلية للطلاب</span>
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger fw-bold px-2.5 py-1" style="font-size: 0.74rem;">
+                        موعد جديد
+                    </span>
+                </div>
+
+                <!-- Form Body -->
+                <div class="p-4 bg-white">
+                    <form action="/admin/lives" method="POST" id="scheduleLiveForm">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+                        <!-- Platform Provider Selector -->
+                        <div class="mb-3 luxury-input-group">
+                            <label for="adminLiveTypeSelect">
+                                <i class="bi bi-broadcast text-danger"></i> نوع منصة البث المباشر
+                            </label>
+                            <select name="live_type" id="adminLiveTypeSelect" class="form-select luxury-input-control fw-bold" onchange="toggleLiveTypeFields()">
+                                <option value="interactive" selected>🟢 خادم البث التفاعلي المدمج + السبورة الذكية (Mediasoup SFU — سعة 100+ تلميذ HD)</option>
+                                <option value="google_meet">🇩🇿 Google Meet (الأمثل للجزائر — خفيف، بدون انقطاع، بدون قيود)</option>
+                                <option value="jitsi">🚀 Jitsi Meet الأمريكي الرسمي (meet.jit.si)</option>
+                                <option value="external">🔗 منصات أخرى (Zoom Cloud / YouTube Live / رابط مخصص)</option>
+                            </select>
+                        </div>
+
+                        <!-- Title -->
+                        <div class="mb-3 luxury-input-group">
+                            <label for="liveTitle">
+                                <i class="bi bi-card-heading text-danger"></i> عنوان البث والحصة
+                            </label>
+                            <input type="text" id="liveTitle" name="title" class="form-control luxury-input-control" required placeholder="مثال: مراجعة شاملة لتمارين الميكانيكا والطاقة" autocomplete="off">
+                        </div>
+
+                        <!-- Academic Level -->
+                        <div class="mb-3 luxury-input-group">
+                            <label for="liveLevel">
+                                <i class="bi bi-mortarboard text-danger"></i> المستوى الدراسي المستهدف
+                            </label>
+                            <select id="liveLevel" name="level" class="form-select luxury-input-control" required>
+                                <option value="1">⚡ السنة الأولى ثانوي (1AS)</option>
+                                <option value="2">🌱 السنة الثانية ثانوي (2AS)</option>
+                                <option value="3" selected>🎓 السنة الثالثة ثانوي - البكالوريا (3AS)</option>
+                                <option value="live">🔴 حصة فردية خاصة حسب الطلب (Zoom Individual)</option>
+                            </select>
+                        </div>
+
+                        <!-- Google Meet Box -->
+                        <div id="googleMeetInfoBox" class="p-3 rounded-3 mb-3" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); display: none;">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2 fw-bold" style="color: #059669;">
+                                    <i class="bi bi-google fs-5"></i>
+                                    <span>Google Meet — الخيار الموصى به لدروس الجزائر</span>
+                                </div>
+                                <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" class="btn btn-sm rounded-pill px-3 fw-bold shadow-sm" style="background: #10b981; color: #fff;">
+                                    <i class="bi bi-plus-circle me-1"></i> فتح Google Meet لإنشاء اجتماع ↗
+                                </a>
+                            </div>
+
+                            <% if (typeof defaultGoogleMeet !== 'undefined' && defaultGoogleMeet) { %>
+                                <div class="alert alert-success py-2 px-3 rounded-3 mb-2 small d-flex align-items-center justify-content-between flex-wrap gap-2" style="font-size: 0.78rem; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3);">
+                                    <div class="d-flex align-items-center gap-1.5 text-success fw-bold">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        <span>رابطك الدائم مسجل وجاهز بنقرة واحدة (بدون إعادة كتابته كل مرة):</span>
+                                    </div>
+                                    <code class="px-2 py-0.5 rounded bg-white text-success border fw-bold small"><%= defaultGoogleMeet %></code>
+                                </div>
+                            <% } else { %>
+                                <p class="small text-muted mb-2" style="font-size: 0.8rem; line-height: 1.5;">
+                                    مناسب جداً للطلاب في الجزائر ويدعم كل الهواتف وأجهزة الكمبيوتر بدون تقطيع. أدخل رابطك مرة واحدة وسيتم حفظه تلقائياً لجميع الحصص القادمة!
+                                </p>
+                            <% } %>
+
+                            <div class="luxury-input-group mb-2">
+                                <label for="googleMeetUrl" class="small mb-1 fw-bold" style="color: #059669;">
+                                    <i class="bi bi-link-45deg"></i> رابط اجتماع Google Meet
+                                </label>
+                                <input type="url" id="googleMeetUrl" name="google_meet_url" class="form-control luxury-input-control" placeholder="https://meet.google.com/xxx-yyyy-zzz" value="<%= typeof defaultGoogleMeet !== 'undefined' ? defaultGoogleMeet : '' %>">
+                            </div>
+
+                            <div class="form-check form-switch small mt-2">
+                                <input class="form-check-input" type="checkbox" name="save_as_default" id="saveAsDefaultMeet" value="1" <%= (typeof defaultGoogleMeet === 'undefined' || !defaultGoogleMeet) ? 'checked' : '' %>>
+                                <label class="form-check-label text-muted" for="saveAsDefaultMeet" style="font-size: 0.77rem;">
+                                    حفظ وتحديث هذا الرابط كرابط Google Meet دائم (يُدرج تلقائياً في كل مرة بنقرة واحدة)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Jitsi Auto-Generation Info Box -->
+                        <div id="jitsiInfoBox" class="p-3 rounded-3 mb-3" style="background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(124, 58, 237, 0.25); display: none;">
+                            <div class="d-flex align-items-center gap-2 fw-bold mb-1" style="color: #7c3aed;">
+                                <i class="bi bi-camera-video-fill"></i>
+                                <span>Jitsi Meet الأمريكي الرسمي (meet.jit.si)</span>
+                            </div>
+                            <p class="small text-muted mb-0" style="font-size: 0.8rem; line-height: 1.5;">
+                                يتم إنشاء رابط غرفة البث المباشر تلقائياً عبر منصة Jitsi Meet الأمريكية الرسمية (meet.jit.si). يمكن للطلاب والمعلمة الانضمام فوراً وبنقرة واحدة من أي جهاز أو هاتف بدون الحاجة لتسجيل حساب.
+                            </p>
+                        </div>
+
+                        <!-- Mediasoup SFU / Interactive Whiteboard Info Box -->
+                        <div id="interactiveInfoBox" class="p-3 rounded-3 mb-3" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35);">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2 fw-bold" style="color: #059669;">
+                                    <i class="bi bi-broadcast fs-5"></i>
+                                    <span>خادم البث التفاعلي المدمج (Mediasoup SFU + السبورة الذكية)</span>
+                                </div>
+                                <span class="badge rounded-pill px-2.5 py-1 text-white fw-bold" style="background: linear-gradient(135deg, #059669, #10b981); font-size: 0.72rem;">
+                                    سعة 100+ تلميذ • صوت وصورة HD فوري
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-2" style="font-size: 0.8rem; line-height: 1.6;">
+                                يتم إنشاء وتجهيز غرفة البث التفاعلية تلقائياً عبر خادم <strong>Mediasoup SFU</strong> المدمج بالمنصة. تبث السبورة الذكية بالكامل فيكتورياً (بدون استهلاك إنترنت) مع نقل صوت وصورة الأستاذة بجودة HD لما يزيد عن 100 تلميذ في آن واحد بدون أي تقطيع وبدون الحاجة لبرامج خارجية.
+                            </p>
+                            <div class="d-flex align-items-center gap-2 p-2 rounded-2 bg-white border small text-success fw-bold" style="font-size: 0.76rem;">
+                                <i class="bi bi-magic fs-6"></i>
+                                <span>رابط الغرفة والربط مع السبورة الذكية يتم تلقائياً بالكامل بنقرة واحدة بمجرد الحفظ!</span>
+                            </div>
+                        </div>
+
+                        <!-- External Live Fields (Hidden when Google Meet or Jitsi is selected) -->
+                        <div id="externalLiveFields" style="display: none;">
+                            <!-- Stream URL -->
+                            <div class="mb-3 luxury-input-group">
+                                <label for="liveUrl">
+                                    <i class="bi bi-link-45deg text-danger"></i> رابط البث الخارجي (Zoom أو YouTube Live)
+                                </label>
+                                <input type="url" id="liveUrl" name="live_url" class="form-control luxury-input-control" placeholder="مثال: https://us04web.zoom.us/j/... أو رابط خارجي">
+                                <div class="form-text small text-muted mt-1" style="font-size: 0.75rem;">
+                                    أدخل رابط الانضمام المباشر للاجتماع أو البث.
+                                </div>
+                            </div>
+
+                            <!-- Zoom ID & Passcode (2 Columns) -->
+                            <div class="p-3 bg-light rounded-3 mb-3 border bg-external-fields">
+                                <div class="row g-2">
+                                    <div class="col-6 luxury-input-group mb-0">
+                                        <label class="mb-1" style="font-size: 0.78rem;">
+                                            <i class="bi bi-hash text-secondary"></i> معرف الاجتماع (ID)
+                                        </label>
+                                        <input type="text" name="meeting_id" class="form-control luxury-input-control" placeholder="اختياري">
+                                    </div>
+                                    <div class="col-6 luxury-input-group mb-0">
+                                        <label class="mb-1" style="font-size: 0.78rem;">
+                                            <i class="bi bi-key text-secondary"></i> الرمز السري (Passcode)
+                                        </label>
+                                        <input type="text" name="meeting_passcode" class="form-control luxury-input-control" placeholder="اختياري">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scheduled Date Time -->
+                        <div class="mb-3 luxury-input-group">
+                            <label for="liveScheduledAt">
+                                <i class="bi bi-calendar2-event text-danger"></i> موعد البث (التاريخ والتوقيت)
+                            </label>
+                            <input type="datetime-local" id="liveScheduledAt" name="scheduled_at" class="form-control luxury-input-control" required>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4 luxury-input-group">
+                            <label for="liveDescription">
+                                <i class="bi bi-card-text text-danger"></i> محاور الحصة والملاحظات
+                            </label>
+                            <textarea id="liveDescription" name="description" class="form-control luxury-input-control" rows="2" placeholder="مواضيع المراجعة، التحضيرات المطلوبة من الطلاب..."></textarea>
+                        </div>
+
+                        <!-- Submit CTA -->
+                        <button type="submit" class="btn btn-radiant-ruby w-100">
+                            <span>تثبيت وجدولة البث المباشر</span>
+                            <i class="bi bi-broadcast fs-5"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Pedagogical Helper Tip -->
+                <div class="p-3 mx-4 mb-4 rounded-3" style="background: #fef2f2; border: 1px solid #fee2e2;">
+                    <div class="d-flex align-items-start gap-2.5">
+                        <i class="bi bi-info-circle-fill text-danger fs-5 mt-0.5"></i>
+                        <div class="small text-dark" style="line-height: 1.5; font-size: 0.78rem;">
+                            <strong>تنبيه الإدارة:</strong> يتم إشعار الطلاب المسجلين آلياً في نفس المستوى، وتتم أرشفة/حذف بيانات البث تلقائياً بعد مرور 24 ساعة من موعده المحدد.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====================================== -->
+        <!-- LIST COLUMN: SCHEDULED LIVE STREAMS    -->
+        <!-- ====================================== -->
+        <div class="col-xl-7 col-lg-7 col-12">
+            <div class="admin-luxury-card p-4">
+                <!-- Section Header -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3.5 gap-2">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div style="width: 38px; height: 38px; border-radius: 12px; background: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+                            <i class="bi bi-collection-play-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-extrabold m-0 text-dark" style="font-size: 1.12rem;">البثوث المجدولة</h5>
+                            <span class="text-muted small" style="font-size: 0.8rem;">استعراض الحصص المباشرة والتحكم في الروابط والمواعيد</span>
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill bg-light text-secondary border fw-bold px-3 py-1.5" style="font-size: 0.8rem;">
+                        <%= totalLives %> مواعيد
+                    </span>
+                </div>
+
+                <!-- Level Segmented Filter Capsules & Live Search -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div class="live-filter-container" id="liveFilterTabs">
+                        <button type="button" class="live-filter-btn active" data-filter="all">
+                            <i class="bi bi-grid-fill"></i>
+                            <span>الكل</span>
+                            <span class="filter-count-badge"><%= totalLives %></span>
+                        </button>
+                        <button type="button" class="live-filter-btn" data-filter="1">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                            <span>أولى ثانوي</span>
+                            <span class="filter-count-badge"><%= as1Lives %></span>
+                        </button>
+                        <button type="button" class="live-filter-btn" data-filter="2">
+                            <i class="bi bi-stars"></i>
+                            <span>ثانية ثانوي</span>
+                            <span class="filter-count-badge"><%= as2Lives %></span>
+                        </button>
+                        <button type="button" class="live-filter-btn" data-filter="3">
+                            <i class="bi bi-mortarboard-fill"></i>
+                            <span>بكالوريا</span>
+                            <span class="filter-count-badge"><%= bacLives %></span>
+                        </button>
+                        <button type="button" class="live-filter-btn" data-filter="live">
+                            <i class="bi bi-person-badge-fill"></i>
+                            <span>حصة فردية</span>
+                            <span class="filter-count-badge"><%= individualLives %></span>
+                        </button>
+                    </div>
+
+                    <div class="position-relative flex-grow-1" style="max-width: 280px; min-width: 220px;">
+                        <input type="text" id="liveSearchInput" class="live-search-input pe-4" placeholder="بحث بعنوان الحصة أو المحاور..." oninput="filterLives()">
+                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted pointer-events-none" style="font-size: 0.85rem;"></i>
+                    </div>
+                </div>
+
+                <!-- Sections Grouped By Level -->
+                <div class="d-flex flex-column gap-3" id="livesSectionsContainer">
+                    <% if (totalLives === 0) { %>
+                        <div class="p-5 text-center bg-white rounded-4 border border-dashed shadow-sm my-2" id="globalEmptyLivesState">
+                            <div style="width: 58px; height: 58px; border-radius: 18px; background: rgba(239, 68, 68, 0.1); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin: 0 auto 14px;">
+                                <i class="bi bi-broadcast"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1" style="font-size: 1.05rem;">لا توجد أي حصص بث مباشر مجدولة حالياً</h6>
+                            <p class="text-muted small mb-0" style="max-width: 420px; margin: 0 auto;">يمكنك استخدام نموذج الجدولة المباشر على اليمين لإنشاء أول حصة تفاعلية للطلاب.</p>
+                        </div>
+                    <% } %>
+
+                    <% 
+                        const levelSections = [
+                            { id: '1', name: 'السنة الأولى ثانوي (1AS)', icon: 'bi-lightning-charge-fill', color: '#f59e0b', bg: '#fffbeb', border: '#fde68a', text: '#b45309' },
+                            { id: '2', name: 'السنة الثانية ثانوي (2AS)', icon: 'bi-stars', color: '#10b981', bg: '#ecfdf5', border: '#a7f3d0', text: '#047857' },
+                            { id: '3', name: 'السنة الثالثة ثانوي (3AS - بكالوريا)', icon: 'bi-mortarboard-fill', color: '#8b5cf6', bg: '#f5f3ff', border: '#ddd6fe', text: '#6d28d9' },
+                            { id: 'live', name: 'حصص البث المباشر الفردية (Zoom Individual)', icon: 'bi-person-badge-fill', color: '#ef4444', bg: '#fef2f2', border: '#fecaca', text: '#dc2626' }
+                        ];
+                    %>
+
+                    <% levelSections.forEach(function(sec) { %>
+                        <% const secLives = liveList.filter(l => String(l.level) === sec.id); %>
+                        <div class="level-section-block level-section-<%= sec.id %> mb-2" data-level="<%= sec.id %>" style="<%= secLives.length === 0 ? 'display: none;' : '' %>">
+                            <!-- Section Header Capsule -->
+                            <div class="d-flex align-items-center justify-content-between p-2.5 px-3 rounded-3 mb-2.5 shadow-sm" style="background-color: <%= sec.bg %>; border-right: 4px solid <%= sec.color %>; border: 1px solid <%= sec.border %>; border-right-width: 4px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi <%= sec.icon %>" style="color: <%= sec.color %>; font-size: 1.15rem;"></i>
+                                    <h6 class="fw-extrabold mb-0" style="color: <%= sec.text %>; font-size: 0.95rem;"><%= sec.name %></h6>
+                                </div>
+                                <span class="badge rounded-pill fw-bold" style="background-color: rgba(255, 255, 255, 0.9); color: <%= sec.text %>; border: 1px solid <%= sec.border %>; font-size: 0.78rem;">
+                                    <%= secLives.length %> بث مجدول
+                                </span>
+                            </div>
+
+                            <!-- Live Cards in this Section -->
+                            <% if (secLives.length > 0) { %>
+                                <div class="d-flex flex-column gap-2.5">
+                                    <% secLives.forEach(function(live) { %>
+                                        <div class="live-card-luxury p-3.5 p-md-4 mb-2 live-item-card" data-level="<%= live.level %>" style="border-right: 5px solid <%= sec.color %> !important;">
+                                            <!-- 1. Header of the Card: Badges on Right, Actions on Left -->
+                                            <div class="d-flex justify-content-between align-items-center mb-2.5 pb-2 border-bottom live-card-header-divider">
+                                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                    <!-- Level Badge -->
+                                                    <span class="badge rounded-pill fw-bold px-2.5 py-1" style="background-color: <%= sec.bg %>; color: <%= sec.text %>; border: 1px solid <%= sec.border %>; font-size: 0.75rem;">
+                                                        <i class="bi <%= sec.icon %> me-1"></i> <%= sec.name.split('(')[0].trim() %>
+                                                    </span>
+
+                                                    <!-- Platform Badge -->
+                                                    <%- getPlatformBadge(live.live_url) %>
+
+                                                    <!-- Auto-archive pill -->
+                                                    <span class="badge bg-light text-secondary border rounded-pill px-2 py-0.5" style="font-size: 0.68rem;" title="يُحذف البث تلقائياً بعد 24 ساعة من موعده">
+                                                        ⏱️ أرشفة (+24س)
+                                                    </span>
+                                                </div>
+
+                                                <!-- Action Buttons (Pinned to top left in RTL) -->
+                                                <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+                                                    <button type="button" class="btn btn-action-circle btn-action-edit" data-bs-toggle="modal" data-bs-target="#editLiveModal<%= live.id %>" title="تعديل موعد البث">
+                                                        <i class="bi bi-pencil-fill"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-action-circle btn-action-delete" title="حذف البث" data-id="<%= live.id %>" data-title="<%= live.title %>" onclick="openDeleteLiveModal(this)">
+                                                        <i class="bi bi-trash3-fill"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- 2. Main Title Row -->
+                                            <div class="mb-2">
+                                                <h5 class="fw-extrabold text-dark mb-0 live-title-text" style="font-size: 1.08rem; line-height: 1.45;">
+                                                    <%= live.title %>
+                                                </h5>
+                                            </div>
+
+                                            <!-- 3. Scheduled Date & Countdown Ribbon Bar -->
+                                            <div class="live-timing-bar d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 px-3 rounded-3 mb-2.5">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <i class="bi bi-calendar2-week-fill text-danger fs-6"></i>
+                                                    <span class="fw-bold text-dark small" style="font-size: 0.82rem;"><%= formatArabicDate(live.scheduled_at) %></span>
+                                                </div>
+                                                <div>
+                                                    <span class="live-status-pill live-status-scheduled" data-countdown="<%= live.scheduled_at %>">
+                                                        <i class="bi bi-clock"></i> جاري التحميل...
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 4. Description (if any) -->
+                                            <% if (live.description && live.description.trim()) { %>
+                                                <div class="p-2.5 rounded-3 mb-2.5" style="background: rgba(0, 0, 0, 0.02); border-right: 3px solid <%= sec.color %>;">
+                                                    <p class="text-muted small mb-0 live-desc-text" style="font-size: 0.84rem; line-height: 1.55;">
+                                                        <i class="bi bi-chat-quote-fill me-1 opacity-50"></i> <%= live.description %>
+                                                    </p>
+                                                </div>
+                                            <% } %>
+
+                                            <!-- 5. Zoom Credentials (if any) -->
+                                            <% if (live.meeting_id || live.meeting_passcode) { %>
+                                                <div class="zoom-creds-capsule d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2.5">
+                                                    <div class="d-flex flex-wrap align-items-center gap-2.5">
+                                                        <span class="badge bg-primary bg-opacity-10 text-primary fw-bold">
+                                                            <i class="bi bi-key-fill me-1"></i> بيانات Zoom
+                                                        </span>
+                                                        <% if (live.meeting_id) { %>
+                                                            <div class="d-flex align-items-center gap-1">
+                                                                <span class="text-secondary small fw-bold">ID:</span>
+                                                                <code class="fw-bold text-dark px-2 py-0.5 rounded bg-white border user-select-all"><%= live.meeting_id %></code>
+                                                            </div>
+                                                        <% } %>
+                                                        <% if (live.meeting_passcode) { %>
+                                                            <div class="d-flex align-items-center gap-1">
+                                                                <span class="text-secondary small fw-bold">Pass:</span>
+                                                                <code class="fw-bold text-dark px-2 py-0.5 rounded bg-white border user-select-all"><%= live.meeting_passcode %></code>
+                                                            </div>
+                                                        <% } %>
+                                                    </div>
+                                                    <button type="button" class="btn btn-action-copy py-1 px-2.5" onclick="copyZoomCreds('<%= live.meeting_id || '' %>', '<%= live.meeting_passcode || '' %>')" title="نسخ بيانات الدخول">
+                                                        <i class="bi bi-clipboard"></i> نسخ البيانات
+                                                    </button>
+                                                </div>
+                                            <% } %>
+
+                                            <!-- 6. Card Footer -->
+                                            <div class="pt-2.5 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="text-muted small fw-bold" style="font-size: 0.74rem;">
+                                                        <i class="bi bi-hash text-secondary"></i> معرف: #<%= live.id %>
+                                                    </span>
+                                                    <button type="button" class="btn btn-action-copy py-1 px-2.5" onclick="copyLiveLink('<%= live.live_url %>')" title="نسخ رابط البث لمشاركته مع التلاميذ">
+                                                        <i class="bi bi-link-45deg"></i> نسخ الرابط
+                                                    </button>
+                                                </div>
+                                                <% const isInteractiveLive = (live.live_url || '').includes('whiteboard') || (live.live_url || '').includes('mediasoup'); %>
+                                                <% if (isInteractiveLive) { %>
+                                                    <a href="/admin/whiteboard?liveId=<%= live.meeting_id || live.id %>" target="_blank" rel="noopener noreferrer" class="btn-join-live" style="background: linear-gradient(135deg, #059669, #10b981); border: none; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);">
+                                                        <span>فتح السبورة وبدء البث (المعلم)</span>
+                                                        <i class="bi bi-easel2-fill"></i>
+                                                    </a>
+                                                <% } else { %>
+                                                    <a href="<%= live.live_url %>" target="_blank" rel="noopener noreferrer" class="btn-join-live">
+                                                        <span>دخول غرفة البث</span>
+                                                        <i class="bi bi-play-circle-fill"></i>
+                                                    </a>
+                                                <% } %>
+                                            </div>
+
+                                            <!-- ============================================== -->
+                                            <!-- EDIT LIVE MODAL                                -->
+                                            <!-- ============================================== -->
+                                            <div class="modal fade" id="editLiveModal<%= live.id %>" tabindex="-1" aria-labelledby="editLiveModalLabel<%= live.id %>" aria-hidden="true" dir="rtl">
+                                                <div class="modal-dialog modal-dialog-centered">
+                                                    <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                                                        <div class="modal-header px-4 py-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                                                            <div class="d-flex align-items-center gap-2.5">
+                                                                <div style="width: 36px; height: 36px; border-radius: 10px; background: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center;">
+                                                                    <i class="bi bi-pencil-square"></i>
+                                                                </div>
+                                                                <h5 class="modal-title fw-bold text-dark m-0" id="editLiveModalLabel<%= live.id %>" style="font-size: 1.05rem;">
+                                                                    تعديل موعد البث المباشر
+                                                                </h5>
+                                                            </div>
+                                                            <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <form action="/admin/live/edit/<%= live.id %>" method="POST">
+                                                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                            <div class="modal-body p-4 text-start">
+                                                                <div class="mb-3 luxury-input-group">
+                                                                    <label class="form-label">عنوان البث</label>
+                                                                    <input type="text" name="title" class="form-control luxury-input-control" required value="<%= live.title %>">
+                                                                </div>
+                                                                <div class="mb-3 luxury-input-group">
+                                                                    <label class="form-label">المستوى الدراسي</label>
+                                                                    <select name="level" class="form-select luxury-input-control" required>
+                                                                        <option value="1" <%= live.level === '1' ? 'selected' : '' %>>⚡ السنة الأولى ثانوي (1AS)</option>
+                                                                        <option value="2" <%= live.level === '2' ? 'selected' : '' %>>🌱 السنة الثانية ثانوي (2AS)</option>
+                                                                        <option value="3" <%= live.level === '3' ? 'selected' : '' %>>🎓 البكالوريا (3AS)</option>
+                                                                        <option value="live" <%= live.level === 'live' ? 'selected' : '' %>>🔴 حصة فردية خاصة (Zoom Individual)</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="mb-3 luxury-input-group">
+                                                                    <label class="form-label">
+                                                                        <i class="bi bi-link-45deg text-danger"></i> رابط البث المباشر (Google Meet, Jitsi, Zoom, YouTube)
+                                                                    </label>
+                                                                    <input type="text" name="live_url" class="form-control luxury-input-control" required value="<%= live.live_url %>">
+                                                                    <div class="form-text small text-muted mt-1" style="font-size: 0.73rem;">
+                                                                        يمكنك وضع رابط Google Meet أو رابط Jitsi المباشر أو Zoom في أي وقت.
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row g-2 mb-3">
+                                                                    <div class="col-6 luxury-input-group mb-0">
+                                                                        <label class="form-label">معرف الاجتماع (ID)</label>
+                                                                        <input type="text" name="meeting_id" class="form-control luxury-input-control" value="<%= live.meeting_id || '' %>" placeholder="اختياري">
+                                                                    </div>
+                                                                    <div class="col-6 luxury-input-group mb-0">
+                                                                        <label class="form-label">الرمز السري (Passcode)</label>
+                                                                        <input type="text" name="meeting_passcode" class="form-control luxury-input-control" value="<%= live.meeting_passcode || '' %>" placeholder="اختياري">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="mb-3 luxury-input-group">
+                                                                    <label class="form-label">موعد البث (تاريخ وتوقيت)</label>
+                                                                    <input type="datetime-local" name="scheduled_at" class="form-control luxury-input-control" required value="<%= live.scheduled_at %>">
+                                                                </div>
+                                                                <div class="mb-2 luxury-input-group">
+                                                                    <label class="form-label">وصف قصير ومحاور الحصة</label>
+                                                                    <textarea name="description" class="form-control luxury-input-control" rows="2"><%= live.description %></textarea>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer px-4 py-3 bg-light border-top d-flex justify-content-between">
+                                                                <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                                                                <button type="submit" class="btn btn-radiant-ruby rounded-pill px-4 py-2">
+                                                                    <span>حفظ التعديلات</span>
+                                                                    <i class="bi bi-check-lg"></i>
+                                                                </button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <% }); %>
+                                </div>
+                            <% } %>
+
+                            <!-- Empty message placeholder for this specific level (shown only when filtering this specific level) -->
+                            <div class="p-3.5 rounded-3 text-muted text-center border border-dashed bg-light small level-empty-msg my-2" style="<%= secLives.length === 0 ? '' : 'display: none;' %>">
+                                <i class="bi bi-calendar-x me-1"></i> لا توجد حصص بث مباشر مجدولة لهذا المستوى حالياً.
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- PREMIUM DELETE CONFIRMATION MODAL              -->
+<!-- ============================================== -->
+<div class="modal fade" id="deleteLiveModal" tabindex="-1" aria-labelledby="deleteLiveModalLabel" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden text-center position-relative">
+            <div class="modal-body p-4 pt-4">
+                <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle shadow-sm" 
+                     style="width: 76px; height: 76px; background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.25)); color: #dc2626; border: 3px solid rgba(239, 68, 68, 0.25);">
+                    <i class="bi bi-trash3-fill" style="font-size: 2.2rem;"></i>
+                </div>
+                
+                <h5 class="fw-bold text-dark mb-2" id="deleteLiveModalLabel" style="font-size: 1.25rem;">هل تريد حذف هذا البث المجدول؟</h5>
+                
+                <div class="p-2.5 px-3 rounded-3 bg-light border my-3 text-truncate" style="max-width: 100%;">
+                    <i class="bi bi-broadcast text-danger me-1"></i>
+                    <span class="fw-bold text-dark small" id="deleteLiveModalTitle"></span>
+                </div>
+                
+                <p class="text-muted small mb-4" style="font-size: 0.82rem; line-height: 1.6;">
+                    تنبيه: سيتم حذف بيانات هذا البث نهائياً ولن يتمكن التلاميذ المسجلون من الوصول إلى رابط هذه الحصة بعد الحذف.
+                </p>
+                
+                <form id="deleteLiveForm" method="POST" action="">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light rounded-pill px-4 py-2.5 fw-bold text-secondary border flex-grow-1" data-bs-dismiss="modal">
+                            إلغاء
+                        </button>
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 py-2.5 fw-bold flex-grow-1 shadow" style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); border: none;">
+                            <i class="bi bi-trash3-fill me-1"></i> نعم، تأكيد الحذف
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Toast Notification -->
+<div id="liveCopyToast" class="floating-live-toast">
+    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+    <span id="liveCopyToastMsg">تم النسخ بنجاح! ✨</span>
+</div>
+
+<!-- ============================================== -->
+<!-- JAVASCRIPT: FILTERING, COUNTDOWNS & COPY       -->
+<!-- ============================================== -->
+<script>
+    // Show Toast Helper
+    let toastTimeout = null;
+    function showToast(msg) {
+        const toast = document.getElementById('liveCopyToast');
+        const msgEl = document.getElementById('liveCopyToastMsg');
+        if (!toast) return;
+        if (msg) msgEl.textContent = msg;
+        toast.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2800);
+    }
+
+    // Copy Live Link
+    function copyLiveLink(url) {
+        if (!url) return;
+        const fullUrl = url.startsWith('/') ? (window.location.origin + url) : url;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(fullUrl).then(() => {
+                showToast('تم نسخ رابط البث المباشر بنجاح! 📋');
+            }).catch(() => {
+                prompt('انسخ رابط الحصة:', fullUrl);
+            });
+        } else {
+            prompt('انسخ رابط الحصة:', fullUrl);
+        }
+    }
+
+    // Copy Zoom Credentials
+    function copyZoomCreds(id, pass) {
+        let text = '';
+        if (id) text += `رقم الاجتماع (ID): ${id}\n`;
+        if (pass) text += `الرمز السري (Passcode): ${pass}\n`;
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text.trim()).then(() => {
+                showToast('تم نسخ بيانات Zoom بنجاح! 🔑');
+            }).catch(() => {
+                prompt('بيانات Zoom:', text);
+            });
+        } else {
+            prompt('بيانات Zoom:', text);
+        }
+    }
+
+    // Delete Modal
+    function openDeleteLiveModal(btn) {
+        const liveId = btn.getAttribute('data-id');
+        const liveTitle = btn.getAttribute('data-title');
+        document.getElementById('deleteLiveForm').action = '/admin/live/delete/' + liveId;
+        document.getElementById('deleteLiveModalTitle').textContent = liveTitle || 'بث مباشر';
+        const modal = new bootstrap.Modal(document.getElementById('deleteLiveModal'));
+        modal.show();
+    }
+
+    // Unified Filter (Level Tabs + Search Input)
+    function filterLives() {
+        const activeFilterBtn = document.querySelector("#liveFilterTabs button.active");
+        const filterLevel = activeFilterBtn ? activeFilterBtn.getAttribute("data-filter") : "all";
+        const searchVal = (document.getElementById("liveSearchInput")?.value || "").toLowerCase().trim();
+
+        let anyVisibleTotal = 0;
+
+        document.querySelectorAll(".level-section-block").forEach(sec => {
+            const secLevel = sec.getAttribute("data-level");
+            let hasVisibleCards = false;
+
+            sec.querySelectorAll(".live-item-card").forEach(card => {
+                const levelMatch = (filterLevel === "all" || secLevel === filterLevel);
+                const title = (card.querySelector(".live-title-text")?.textContent || "").toLowerCase();
+                const desc = (card.querySelector(".live-desc-text")?.textContent || "").toLowerCase();
+                const searchMatch = !searchVal || title.includes(searchVal) || desc.includes(searchVal);
+
+                if (levelMatch && searchMatch) {
+                    card.style.display = "";
+                    hasVisibleCards = true;
+                    anyVisibleTotal++;
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            const emptyMsg = sec.querySelector(".level-empty-msg");
+            if (filterLevel === "all") {
+                sec.style.display = hasVisibleCards ? "block" : "none";
+                if (emptyMsg) emptyMsg.style.display = "none";
+            } else {
+                if (secLevel === filterLevel) {
+                    sec.style.display = "block";
+                    if (emptyMsg) emptyMsg.style.display = hasVisibleCards ? "none" : "block";
+                } else {
+                    sec.style.display = "none";
+                }
+            }
+        });
+
+        const globalEmpty = document.getElementById("globalEmptyLivesState");
+        if (globalEmpty) {
+            globalEmpty.style.display = (anyVisibleTotal === 0) ? "block" : "none";
+        }
+    }
+
+    // Real-Time Dynamic Countdown Ticker
+    function updateLiveCountdowns() {
+        const now = Date.now();
+        document.querySelectorAll('[data-countdown]').forEach(el => {
+            const targetStr = el.getAttribute('data-countdown');
+            if (!targetStr) return;
+            const target = new Date(targetStr).getTime();
+            if (isNaN(target)) return;
+
+            const diff = target - now;
+            // Within live window: started within last 2.5 hours
+            if (diff <= 0 && diff >= -(2.5 * 3600 * 1000)) {
+                el.className = 'live-status-pill live-status-now';
+                el.innerHTML = '<span class="live-pulse-dot" style="width: 7px; height: 7px;"></span> مباشر الآن (جارٍ البث)';
+            } else if (diff < -(2.5 * 3600 * 1000)) {
+                el.className = 'live-status-pill live-status-past';
+                el.innerHTML = '<i class="bi bi-check2-circle"></i> انتهت الحصة';
+            } else {
+                // Upcoming
+                const totalMins = Math.floor(diff / (1000 * 60));
+                const hours = Math.floor(totalMins / 60);
+                const mins = totalMins % 60;
+                const days = Math.floor(hours / 24);
+
+                if (hours < 24) {
+                    el.className = 'live-status-pill live-status-upcoming';
+                    if (hours === 0) {
+                        el.innerHTML = `<i class="bi bi-stopwatch-fill"></i> يبدأ خلال ${mins} دقيقة`;
+                    } else {
+                        el.innerHTML = `<i class="bi bi-clock-history"></i> يبدأ بعد ${hours} سا و ${mins} د`;
+                    }
+                } else {
+                    el.className = 'live-status-pill live-status-scheduled';
+                    el.innerHTML = `<i class="bi bi-calendar-event"></i> متبقي ${days} أيام`;
+                }
+            }
+        });
+    }
+
+    // Toggle fields based on live provider (Interactive Mediasoup vs Google Meet vs Jitsi direct vs External Zoom/YouTube)
+    function toggleLiveTypeFields() {
+        const typeSelect = document.getElementById('adminLiveTypeSelect');
+        if (!typeSelect) return;
+        const type = typeSelect.value;
+        const meetBox = document.getElementById('googleMeetInfoBox');
+        const jitsiBox = document.getElementById('jitsiInfoBox');
+        const interactiveBox = document.getElementById('interactiveInfoBox');
+        const extFields = document.getElementById('externalLiveFields');
+        const meetInput = document.getElementById('googleMeetUrl');
+        const urlInput = document.getElementById('liveUrl');
+        
+        if (type === 'interactive') {
+            if (meetBox) meetBox.style.display = 'none';
+            if (jitsiBox) jitsiBox.style.display = 'none';
+            if (interactiveBox) interactiveBox.style.display = 'block';
+            if (extFields) extFields.style.display = 'none';
+            if (meetInput) meetInput.removeAttribute('required');
+            if (urlInput) {
+                urlInput.removeAttribute('required');
+                urlInput.value = '';
+            }
+        } else if (type === 'google_meet') {
+            if (meetBox) meetBox.style.display = 'block';
+            if (jitsiBox) jitsiBox.style.display = 'none';
+            if (interactiveBox) interactiveBox.style.display = 'none';
+            if (extFields) extFields.style.display = 'none';
+            if (meetInput) {
+                meetInput.setAttribute('required', 'required');
+                meetInput.focus();
+            }
+            if (urlInput) urlInput.removeAttribute('required');
+        } else if (type === 'jitsi') {
+            if (meetBox) meetBox.style.display = 'none';
+            if (jitsiBox) jitsiBox.style.display = 'block';
+            if (interactiveBox) interactiveBox.style.display = 'none';
+            if (extFields) extFields.style.display = 'none';
+            if (meetInput) meetInput.removeAttribute('required');
+            if (urlInput) {
+                urlInput.removeAttribute('required');
+                urlInput.value = '';
+            }
+        } else {
+            // external (Zoom / YouTube)
+            if (meetBox) meetBox.style.display = 'none';
+            if (jitsiBox) jitsiBox.style.display = 'none';
+            if (interactiveBox) interactiveBox.style.display = 'none';
+            if (extFields) extFields.style.display = 'block';
+            if (meetInput) meetInput.removeAttribute('required');
+            if (urlInput) {
+                urlInput.setAttribute('required', 'required');
+                urlInput.focus();
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        // Initialize live type switcher
+        toggleLiveTypeFields();
+
+        // Apply initial filter (cleans empty sections)
+        filterLives();
+
+        // Tab buttons click
+        const filterBtns = document.querySelectorAll("#liveFilterTabs button");
+        filterBtns.forEach(btn => {
+            btn.addEventListener("click", function() {
+                filterBtns.forEach(b => b.classList.remove("active"));
+                this.classList.add("active");
+                filterLives();
+            });
+        });
+
+        // Initialize countdowns
+        updateLiveCountdowns();
+        setInterval(updateLiveCountdowns, 30000);
+    });
+</script>
+
+<%- include('../partials/admin_footer') %>

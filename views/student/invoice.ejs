@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فاتورة دفع - رقم <%= payment.id %></title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            padding-top: 40px;
+            padding-bottom: 40px;
+        }
+        .invoice-card {
+            background-color: #fff;
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+        }
+        .invoice-header {
+            border-bottom: 2px solid #f1f3f5;
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .invoice-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+        .payment-status-stamp {
+            border: 3px solid #10b981;
+            color: #10b981;
+            font-size: 1.2rem;
+            font-weight: 800;
+            padding: 8px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            transform: rotate(-5deg);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+            .invoice-card {
+                box-shadow: none;
+                padding: 0;
+                border-radius: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Action buttons -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print" style="max-width: 800px; margin: 0 auto;">
+        <a href="/student/payment" class="btn btn-light border rounded-pill px-4 fw-bold text-secondary">
+            <i class="bi bi-arrow-right me-1"></i> العودة لسجل المدفوعات
+        </a>
+        <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+            <i class="bi bi-printer me-2"></i> طباعة الفاتورة / حفظ PDF
+        </button>
+    </div>
+
+    <!-- Main Invoice Card -->
+    <div class="card invoice-card mx-auto" style="max-width: 800px;">
+        <!-- Header -->
+        <div class="invoice-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold text-gradient m-0"><i class="bi bi-infinity"></i> الأستاذة بولقرون</h2>
+                <p class="text-muted small mt-1 mb-0">أكاديمية الأستاذة بولقرون للرياضيات</p>
+                <p class="text-secondary small">الجزائر العاصمة، الجزائر</p>
+            </div>
+            <div class="text-md-end">
+                <span class="payment-status-stamp mb-2">مـدفـوعـة / PAID</span>
+                <h5 class="fw-bold text-dark mt-2">فاتورة رقم: #INV-<%= payment.id %></h5>
+                <span class="text-muted small d-block">تاريخ الفاتورة: <%= new Date(payment.created_at).toLocaleDateString('ar-DZ') %></span>
+            </div>
+        </div>
+
+        <!-- Info details -->
+        <div class="row g-4 mb-5 text-start">
+            <div class="col-sm-6">
+                <h6 class="fw-bold text-muted text-uppercase mb-2 small">مفوترة إلى:</h6>
+                <div class="fw-bold text-dark fs-5"><%= student.name %></div>
+                <div class="text-secondary small mt-1"><i class="bi bi-envelope me-1"></i> <%= student.email %></div>
+                <% if (student.phone) { %>
+                    <div class="text-secondary small mt-1"><i class="bi bi-telephone me-1"></i> <%= student.phone %></div>
+                <% } %>
+                <% if (student.wilaya) { %>
+                    <div class="text-secondary small mt-1"><i class="bi bi-geo-alt me-1"></i> ولاية: <%= student.wilaya %></div>
+                <% } %>
+            </div>
+            <div class="col-sm-6 text-sm-end">
+                <h6 class="fw-bold text-muted text-uppercase mb-2 small">طريقة الدفع ومراجعها:</h6>
+                <div class="fw-bold text-dark"><%= payment.payment_method %></div>
+                <div class="text-secondary small mt-1">رقم الوصل: <%= payment.receipt_number %></div>
+                <div class="text-secondary small mt-1">تاريخ المعاملة: <%= new Date(payment.created_at).toLocaleString('ar-DZ') %></div>
+            </div>
+        </div>
+
+        <!-- Order details table -->
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle text-start">
+                <thead class="bg-light">
+                    <tr class="small text-muted text-uppercase">
+                        <th class="py-3 px-4">تفاصيل الاشتراك والطور الدراسي</th>
+                        <th class="text-center py-3" style="width: 150px;">المدة</th>
+                        <th class="text-end py-3 px-4" style="width: 150px;">المبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="py-3 px-4">
+                            <div class="fw-bold text-dark">
+                                اشتراك كامل في طور: 
+                                <%= payment.course_level == '1' ? 'السنة الأولى ثانوي' : (payment.course_level == '2' ? 'السنة الثانية ثانوي' : 'السنة الثالثة ثانوي (البكالوريا)') %>
+                            </div>
+                            <small class="text-muted">الولوج لجميع الفيديوهات والملخصات والدروس المباشرة والاختبارات الفورية.</small>
+                        </td>
+                        <td class="text-center fw-bold"><%= duration %> يوم</td>
+                        <td class="text-end fw-bold text-dark py-3 px-4"><%= payment.amount %> د.ج</td>
+                    </tr>
+                    <tr class="bg-light-subtle">
+                        <td colspan="2" class="text-end fw-bold py-3 px-4">المجموع الإجمالي / TOTAL</td>
+                        <td class="text-end fw-bold text-primary fs-5 py-3 px-4"><%= payment.amount %> د.ج</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Note & signature -->
+        <div class="d-flex justify-content-between align-items-center mt-5 flex-wrap gap-4 text-start">
+            <div style="max-width: 400px;">
+                <h6 class="fw-bold text-dark mb-2">ملاحظات هامة:</h6>
+                <p class="text-muted small mb-0" style="line-height: 1.6;">
+                    تعتبر هذه الفاتورة إثباتاً رسمياً لعملية الدفع وتفعيل الاشتراك بالمنصة. لا يمكن استخدام وصل الدفع هذا لأكثر من حساب واحد. شكراً لثقتكم واختياركم منصتنا التعليمية. نتمنى لكم دوام التفوق والنجاح.
+                </p>
+            </div>
+            <div class="text-center">
+                <div class="text-muted small mb-3">ختم المنصة والتوقيع الإلكتروني</div>
+                <div style="border: 2px dashed #dee2e6; width: 140px; height: 80px; border-radius: 8px;" class="d-flex align-items-center justify-content-center text-muted small">
+                    <i class="bi bi-shield-check text-success fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

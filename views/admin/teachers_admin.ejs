@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --secondary: #7c3aed;
+            --dark: #0f172a;
+            --dark-surface: #1e293b;
+            --bg-body: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --radius-2xl: 20px;
+            --radius-xl: 16px;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+            --shadow-md: 0 10px 30px -10px rgba(0,0,0,0.06);
+            --shadow-lg: 0 20px 40px -15px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px 20px 60px;
+        }
+
+        .admin-wrapper {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* TOP HEADER */
+        .top-navbar {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-2xl);
+            padding: 20px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .top-navbar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #2563eb, #7c3aed, #10b981);
+        }
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .brand-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-xl);
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+        }
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--dark);
+            letter-spacing: -0.3px;
+        }
+        .brand-subtitle {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-lg);
+            font-size: 0.88rem;
+            font-weight: 800;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+        }
+        .btn-dark {
+            background: #0f172a;
+            color: #ffffff;
+        }
+        .btn-dark:hover {
+            background: #1e293b;
+            transform: translateY(-2px);
+        }
+        .btn-light {
+            background: #ffffff;
+            color: var(--text-main);
+            border-color: var(--border);
+        }
+        .btn-light:hover {
+            background: #f1f5f9;
+            border-color: var(--border-hover);
+        }
+        .btn-success {
+            background: #10b981;
+            color: #ffffff;
+        }
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+        .btn-danger {
+            background: #ef4444;
+            color: #ffffff;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* 3 Dedicated Top Action Buttons */
+        .btn-top-activate {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+            color: #ffffff !important;
+            border: 1.5px solid #047857 !important;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+        }
+        .btn-top-activate:hover {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45) !important;
+        }
+
+        .btn-top-preview {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+            color: #ffffff !important;
+            border: 1.5px solid #1e3a8a !important;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+        }
+        .btn-top-preview:hover {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45) !important;
+        }
+
+        .btn-top-admin {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+            color: #ffffff !important;
+            border: 1.5px solid #4338ca !important;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35) !important;
+        }
+        .btn-top-admin:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(124, 58, 237, 0.45) !important;
+        }
+
+        /* ALERT NOTIFICATIONS */
+        .alert-toast {
+            padding: 14px 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 24px;
+            font-size: 0.90rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideDown 0.3s ease;
+        }
+        .alert-toast.success {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1.5px solid #a7f3d0;
+        }
+        .alert-toast.danger {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1.5px solid #fecaca;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 4 LUXURY KPI METRIC CARDS */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 22px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-hover);
+        }
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            left: 0;
+            height: 3px;
+        }
+        .kpi-card.kpi-rev::after { background: #10b981; }
+        .kpi-card.kpi-teachers::after { background: #2563eb; }
+        .kpi-card.kpi-subs::after { background: #f59e0b; }
+        .kpi-card.kpi-docs::after { background: #7c3aed; }
+
+        .kpi-label {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .kpi-val {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--dark);
+            font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+            line-height: 1.1;
+        }
+        .kpi-subtext {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        .kpi-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+        .kpi-rev .kpi-icon-box { background: #dcfce7; color: #15803d; }
+        .kpi-teachers .kpi-icon-box { background: #eff6ff; color: #1e40af; }
+        .kpi-subs .kpi-icon-box { background: #fef3c7; color: #b45309; }
+        .kpi-docs .kpi-icon-box { background: #f5f3ff; color: #6d28d9; }
+
+        /* TABS HEADER - DISTINCT LUXURY COLORS */
+        .tabs-nav {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 26px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-xl);
+            font-weight: 800;
+            font-size: 0.94rem;
+            cursor: pointer;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+        .tab-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 1. Theme Paiements / Reçus (Ambre Doré / Or) */
+        .tab-btn-payments {
+            background: #fffbeb;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+        .tab-btn-payments:hover {
+            background: #fef3c7;
+            border-color: #fcd34d;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2);
+        }
+        .tab-btn-payments.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+            color: #ffffff !important;
+            border-color: #b45309 !important;
+            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.38) !important;
+        }
+        .tab-btn-payments.active i {
+            color: #ffffff !important;
+        }
+
+        /* 2. Theme Banque de Documents (Bleu Royal Saphir) */
+        .tab-btn-docs {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+        .tab-btn-docs:hover {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
+        }
+        .tab-btn-docs.active {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+            color: #ffffff !important;
+            border-color: #1e40af !important;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38) !important;
+        }
+        .tab-btn-docs.active i {
+            color: #ffffff !important;
+        }
+
+        /* 3. Theme Liste des Enseignants (Vert Émeraude) */
+        .tab-btn-teachers {
+            background: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+        .tab-btn-teachers:hover {
+            background: #dcfce7;
+            border-color: #86efac;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+        }
+        .tab-btn-teachers.active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            color: #ffffff !important;
+            border-color: #047857 !important;
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.38) !important;
+        }
+        .tab-btn-teachers.active i {
+            color: #ffffff !important;
+        }
+
+        /* 4. Theme Plans et Tarifs (Violet Royal / Indigo) */
+        .tab-btn-plans {
+            background: #faf5ff;
+            color: #7e22ce;
+            border-color: #e9d5ff;
+        }
+        .tab-btn-plans:hover {
+            background: #f3e8ff;
+            border-color: #d8b4fe;
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.2);
+        }
+        .tab-btn-plans.active {
+            background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%) !important;
+            color: #ffffff !important;
+            border-color: #6b21a8 !important;
+            box-shadow: 0 8px 22px rgba(147, 51, 234, 0.38) !important;
+        }
+        .tab-btn-plans.active i {
+            color: #ffffff !important;
+        }
+        .tab-btn-plans .tab-badge { background: #f3e8ff; color: #7e22ce; }
+        .tab-btn-plans.active .tab-badge { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+
+        .admin-plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 18px;
+        }
+        .admin-plan-card {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+        .admin-plan-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-md);
+        }
+        .admin-plan-card.plan-vip {
+            border-color: #fcd34d;
+            background: linear-gradient(180deg, #ffffff 0%, #fffdfa 100%);
+        }
+        .admin-plan-card.plan-full {
+            border-color: #d8b4fe;
+            background: linear-gradient(180deg, #ffffff 0%, #fdfaff 100%);
+        }
+        .admin-plan-card.plan-bac {
+            border-color: #bfdbfe;
+            background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+        }
+        .admin-plan-card.is-disabled {
+            opacity: 0.82;
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            border-style: dashed;
+        }
+        .admin-plan-card.is-disabled:hover {
+            opacity: 1;
+        }
+        .btn-success-soft {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1.5px solid #a7f3d0;
+        }
+        .btn-success-soft:hover {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #059669;
+            transform: translateY(-1px);
+        }
+        .btn-danger-soft {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1.5px solid #fecaca;
+        }
+        .btn-danger-soft:hover {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .tab-badge {
+            font-size: 0.76rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 20px;
+            transition: all 0.2s ease;
+        }
+        .tab-btn-payments .tab-badge { background: #fef3c7; color: #b45309; }
+        .tab-btn-payments.active .tab-badge { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+
+        .tab-btn-docs .tab-badge { background: #dbeafe; color: #1e40af; }
+        .tab-btn-docs.active .tab-badge { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+
+        .tab-btn-teachers .tab-badge { background: #dcfce7; color: #15803d; }
+        .tab-btn-teachers.active .tab-badge { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+
+        .tab-badge.badge-pending {
+            background: #fee2e2 !important;
+            color: #b91c1c !important;
+            animation: pulseDot 2s infinite;
+        }
+        .tab-btn-payments.active .tab-badge.badge-pending {
+            background: #ffffff !important;
+            color: #b91c1c !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* CONTENT CARDS & TABLES */
+        .admin-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-2xl);
+            padding: 28px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+        .card-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .card-heading {
+            font-size: 1.18rem;
+            font-weight: 900;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .search-box-wrapper {
+            position: relative;
+            min-width: 280px;
+        }
+        .search-box-wrapper i {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            right: 14px;
+            color: #94a3b8;
+            font-size: 0.90rem;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px 40px 10px 14px;
+            border-radius: var(--radius-lg);
+            border: 1.5px solid var(--border);
+            font-size: 0.88rem;
+            outline: none;
+            transition: all 0.2s ease;
+            background: #f8fafc;
+        }
+        .search-input:focus {
+            background: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* DATA TABLES */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: var(--radius-xl);
+            border: 1px solid #f1f5f9;
+        }
+        table.premium-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 0.88rem;
+        }
+        table.premium-table thead tr {
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        table.premium-table th {
+            padding: 15px 18px;
+            font-weight: 800;
+            color: #475569;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        table.premium-table td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            color: #1e293b;
+        }
+        table.premium-table tbody tr {
+            transition: background 0.15s ease;
+        }
+        table.premium-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* STATUS BADGES & LEVEL PILLS */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .status-pill.pending { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .status-pill.approved, .status-pill.active { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .status-pill.rejected { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+        .level-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        .level-chip.level-3as { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .level-chip.level-2as { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .level-chip.level-1as { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .level-chip.level-all { background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; }
+
+        .vip-gold-badge {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            color: #b45309;
+            border: 1px solid #fcd34d;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* DUAL FILTER PANEL FOR DOCUMENTS */
+        .docs-filters-panel {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: var(--radius-xl);
+            padding: 18px 22px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .filter-row-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .filter-row-label {
+            font-size: 0.86rem;
+            font-weight: 900;
+            color: #1e293b;
+            min-width: 125px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-pills-list {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .doc-filter-btn {
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+        .doc-filter-btn:hover {
+            transform: translateY(-2px);
+        }
+        .doc-filter-btn .pill-counter {
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        /* 1. LEVEL FILTERS: DISTINCT COLORS (Inactive & Active) */
+        .filter-lvl-all {
+            background: #f8fafc;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+        }
+        .filter-lvl-all .pill-counter { background: #e2e8f0; color: #475569; }
+        .filter-lvl-all.active {
+            background: #0f172a !important;
+            color: #ffffff !important;
+            border-color: #0f172a !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+        }
+        .filter-lvl-all.active .pill-counter { background: rgba(255,255,255,0.25); color: #ffffff; }
+
+        .filter-lvl-3as {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1.5px solid #93c5fd;
+        }
+        .filter-lvl-3as i { color: #2563eb; }
+        .filter-lvl-3as .pill-counter { background: #dbeafe; color: #1e40af; }
+        .filter-lvl-3as.active {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+            color: #ffffff !important;
+            border-color: #1e3a8a !important;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+        }
+        .filter-lvl-3as.active i { color: #ffffff; }
+        .filter-lvl-3as.active .pill-counter { background: rgba(255,255,255,0.3); color: #ffffff; }
+
+        .filter-lvl-2as {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1.5px solid #fcd34d;
+        }
+        .filter-lvl-2as i { color: #f59e0b; }
+        .filter-lvl-2as .pill-counter { background: #fef3c7; color: #b45309; }
+        .filter-lvl-2as.active {
+            background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%) !important;
+            color: #ffffff !important;
+            border-color: #78350f !important;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.38);
+        }
+        .filter-lvl-2as.active i { color: #ffffff; }
+        .filter-lvl-2as.active .pill-counter { background: rgba(255,255,255,0.3); color: #ffffff; }
+
+        .filter-lvl-1as {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1.5px solid #86efac;
+        }
+        .filter-lvl-1as i { color: #10b981; }
+        .filter-lvl-1as .pill-counter { background: #dcfce7; color: #15803d; }
+        .filter-lvl-1as.active {
+            background: linear-gradient(135deg, #15803d 0%, #10b981 100%) !important;
+            color: #ffffff !important;
+            border-color: #065f46 !important;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38);
+        }
+        .filter-lvl-1as.active i { color: #ffffff; }
+        .filter-lvl-1as.active .pill-counter { background: rgba(255,255,255,0.3); color: #ffffff; }
+
+        /* 2. DOCUMENT TYPE FILTERS: DISTINCT COLORS (Inactive & Active) */
+        .filter-type-all {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+        }
+        .filter-type-all .pill-counter { background: #e2e8f0; color: #475569; }
+        .filter-type-all.active {
+            background: #334155 !important;
+            color: #ffffff !important;
+            border-color: #1e293b !important;
+            box-shadow: 0 4px 14px rgba(51, 65, 85, 0.35);
+        }
+        .filter-type-all.active .pill-counter { background: rgba(255,255,255,0.25); color: #ffffff; }
+
+        .filter-type-exam {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1.5px solid #93c5fd;
+        }
+        .filter-type-exam i { color: #2563eb; }
+        .filter-type-exam .pill-counter { background: #dbeafe; color: #1d4ed8; }
+        .filter-type-exam.active {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%) !important;
+            color: #ffffff !important;
+            border-color: #1e3a8a !important;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+        }
+        .filter-type-exam.active i { color: #ffffff; }
+        .filter-type-exam.active .pill-counter { background: rgba(255,255,255,0.3); color: #ffffff; }
+
+        .filter-type-fiche {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1.5px solid #fdba74;
+        }
+        .filter-type-fiche i { color: #ea580c; }
+        .filter-type-fiche .pill-counter { background: #ffedd5; color: #c2410c; }
+        .filter-type-fiche.active {
+            background: linear-gradient(135deg, #c2410c 0%, #f97316 100%) !important;
+            color: #ffffff !important;
+            border-color: #9a3412 !important;
+            box-shadow: 0 6px 18px rgba(249, 115, 22, 0.38);
+        }
+        .filter-type-fiche.active i { color: #ffffff; }
+        .filter-type-fiche.active .pill-counter { background: rgba(255,255,255,0.3); color: #ffffff; }
+
+        .filter-type-tp {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1.5px solid #6ee7b7;
+        }
+        .filter-type-tp i { color: #059669; }
+        .filter-type-tp .pill-counter { background: #d1fae5; color: #047857; }
+        .filter-type-tp.active {
+            background: linear-gradient(135deg, #047857 0%, #10b981 100%) !important;
+            color: #ffffff !important;
+            border-color: #065f46 !important;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38);
+        }
+        .filter-type-tp.active i { color: #ffffff; }
+        .filter-type-tp.active .pill-counter { background: rgba(255,255,255,0.3); color: #ffffff; }
+
+        .filter-type-serie {
+            background: #faf5ff;
+            color: #7e22ce;
+            border: 1.5px solid #d8b4fe;
+        }
+        .filter-type-serie i { color: #9333ea; }
+        .filter-type-serie .pill-counter { background: #f3e8ff; color: #7e22ce; }
+        .filter-type-serie.active {
+            background: linear-gradient(135deg, #6d28d9 0%, #a855f7 100%) !important;
+            color: #ffffff !important;
+            border-color: #581c87 !important;
+            box-shadow: 0 6px 18px rgba(124, 58, 237, 0.38);
+        }
+        .filter-type-serie.active i { color: #ffffff; }
+        .filter-type-serie.active .pill-counter { background: rgba(255,255,255,0.3); color: #ffffff; }
+
+        /* VIVID BADGES IN TABLE */
+        .level-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        .level-chip.level-3as { background: #eff6ff; color: #1e40af; border: 1.5px solid #bfdbfe; }
+        .level-chip.level-2as { background: #fffbeb; color: #b45309; border: 1.5px solid #fde68a; }
+        .level-chip.level-1as { background: #f0fdf4; color: #15803d; border: 1.5px solid #bbf7d0; }
+        .level-chip.level-all { background: #f8fafc; color: #475569; border: 1.5px solid #e2e8f0; }
+
+        .doc-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.80rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        .doc-type-badge.type-exam { background: #eff6ff; color: #1d4ed8; border: 1.5px solid #bfdbfe; }
+        .doc-type-badge.type-fiche_pedagogique { background: #fff7ed; color: #c2410c; border: 1.5px solid #fed7aa; }
+        .doc-type-badge.type-tp { background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; }
+        .doc-type-badge.type-serie { background: #faf5ff; color: #7e22ce; border: 1.5px solid #e9d5ff; }
+
+        /* Status summary strip */
+        .docs-results-summary {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* FORMS */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius-lg);
+            border: 1.5px solid var(--border);
+            font-size: 0.90rem;
+            outline: none;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .form-control:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: var(--radius-2xl);
+            padding: 30px;
+            width: 100%;
+            max-width: 640px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.92) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-close {
+            background: #f1f5f9;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .modal-close:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        /* PREMIUM CONFIRMATION MODAL SPECIFICS */
+        .confirm-box {
+            max-width: 480px !important;
+            text-align: center;
+            padding: 36px 28px !important;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .confirm-icon-wrapper {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .confirm-icon-wrapper.danger {
+            background: #fef2f2;
+            color: #dc2626;
+            box-shadow: 0 0 0 10px rgba(239, 68, 68, 0.12);
+        }
+        .confirm-icon-wrapper.success {
+            background: #ecfdf5;
+            color: #16a34a;
+            box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.12);
+        }
+        .confirm-title {
+            font-size: 1.30rem;
+            font-weight: 900;
+            color: var(--dark);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .confirm-message {
+            font-size: 0.90rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 18px;
+            padding: 0 10px;
+        }
+        .confirm-item-badge {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            padding: 9px 16px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .confirm-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .btn-confirm-submit {
+            flex: 1;
+            padding: 12px 20px !important;
+            font-size: 0.92rem !important;
+            justify-content: center;
+            border-radius: var(--radius-lg) !important;
+        }
+        .btn-confirm-submit.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: #ffffff !important;
+            border: 1px solid #b91c1c !important;
+            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.4) !important;
+        }
+        .btn-confirm-submit.danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.5) !important;
+        }
+        .btn-confirm-submit.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            color: #ffffff !important;
+            border: 1px solid #047857 !important;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4) !important;
+        }
+        .btn-confirm-submit.success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5) !important;
+        }
+        .btn-confirm-cancel {
+            flex: 1;
+            padding: 12px 20px !important;
+            font-size: 0.92rem !important;
+            justify-content: center;
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: var(--radius-lg) !important;
+        }
+        .btn-confirm-cancel:hover {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-wrapper">
+
+        <!-- ==================================================== -->
+        <!-- 1. TOP NAVBAR                                        -->
+        <!-- ==================================================== -->
+        <header class="top-navbar">
+            <div class="brand-section">
+                <div class="brand-icon-box">
+                    <i class="fa-solid fa-atom"></i>
+                </div>
+                <div>
+                    <h1 class="brand-title">إدارة فضاء الأساتذة والموارد البيداغوجية</h1>
+                    <p class="brand-subtitle">لوحة تحكم مركزية لمراجعة وصولات الدفع، تفعيل الاشتراكات، وإدارة بنك المذكرات والفروض 2026</p>
+                </div>
+            </div>
+            <div class="top-actions">
+                <button class="btn btn-top-activate" onclick="openManualActivateModal()">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span>تفعيل اشتراك أستاذ يدوياً</span>
+                </button>
+                <a href="/profs/dashboard" target="_blank" class="btn btn-top-preview">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>معاينة فضاء الأستاذ</span>
+                </a>
+                <a href="/admin" class="btn btn-top-admin">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>لوحة الإدارة العامة</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        <% if (typeof success !== 'undefined' && success) { %>
+            <div class="alert-toast success">
+                <i class="fa-solid fa-circle-check fs-5"></i>
+                <span>
+                    <% if (success === 'manual_activated') { %> تم تفعيل اشتراك الأستاذ بنجاح وبشكل فوري. <% } %>
+                    <% if (success === 'payment_approved') { %> تم تأكيد وقبول الوصل وتفعيل اشتراك الأستاذ بنجاح. <% } %>
+                    <% if (success === 'payment_rejected') { %> تم رفض وصل الدفع بنجاح. <% } %>
+                    <% if (success === 'payment_deleted') { %> تم حذف وصل الدفع والطلب بنجاح. <% } %>
+                    <% if (success === 'doc_added') { %> تم نشر الوثيقة الجديدة في بنك الموارد بنجاح. <% } %>
+                    <% if (success === 'doc_updated') { %> تم حفظ التعديلات على الوثيقة بنجاح. <% } %>
+                    <% if (success === 'doc_deleted') { %> تم حذف الوثيقة من بنك الموارد بنجاح. <% } %>
+                    <% if (success === 'teacher_deleted') { %> تم حذف حساب الأستاذ وكافة بياناته بنجاح. <% } %>
+                    <% if (success === 'plan_updated') { %> تم تحديث أسعار ونصوص الباقة بنجاح. <% } %>
+                </span>
+            </div>
+        <% } %>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert-toast danger">
+                <i class="fa-solid fa-triangle-exclamation fs-5"></i>
+                <span>حدث خطأ أثناء تنفيذ العملية، يرجى إعادة المحاولة والتأكد من صحة المدخلات.</span>
+            </div>
+        <% } %>
+
+        <!-- ==================================================== -->
+        <!-- 2. FOUR LUXURY KPIS                                  -->
+        <!-- ==================================================== -->
+        <section class="kpi-grid">
+            <div class="kpi-card kpi-rev">
+                <div>
+                    <div class="kpi-label">مداخيل الاشتراكات الإجمالية</div>
+                    <div class="kpi-val"><%= Math.round(stats.total_revenue || 0).toLocaleString('fr-FR') %> <span style="font-size: 1rem; font-weight: 700; color: #15803d;">دج</span></div>
+                    <div class="kpi-subtext">إجمالي المبيعات المعتمدة</div>
+                </div>
+                <div class="kpi-icon-box">
+                    <i class="fa-solid fa-vault"></i>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-teachers">
+                <div>
+                    <div class="kpi-label">الأساتذة المسجلين</div>
+                    <div class="kpi-val"><%= stats.total_teachers || 0 %></div>
+                    <div class="kpi-subtext">حسابات أستاذ نشطة ومسجلة</div>
+                </div>
+                <div class="kpi-icon-box">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-subs">
+                <div>
+                    <div class="kpi-label">الاشتراكات المفعلة</div>
+                    <div class="kpi-val"><%= stats.active_subscriptions || 0 %></div>
+                    <div class="kpi-subtext">اشتراكات مفعلة حالياً</div>
+                </div>
+                <div class="kpi-icon-box">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-docs">
+                <div>
+                    <div class="kpi-label">الموارد والمذكرات البيداغوجية</div>
+                    <div class="kpi-val"><%= stats.total_documents || 0 %></div>
+                    <div class="kpi-subtext"><%= stats.total_downloads || 0 %> إجمالي التحميلات</div>
+                </div>
+                <div class="kpi-icon-box">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================== -->
+        <!-- 3. TABS NAVIGATION                                   -->
+        <!-- ==================================================== -->
+        <nav class="tabs-nav">
+            <button class="tab-btn tab-btn-payments active" onclick="switchTab('tab-payments')">
+                <i class="fa-solid fa-receipt"></i>
+                <span>وصولات الدفع والتحويل</span>
+                <% const pendingCount = payments.filter(p => p.status === 'pending').length; %>
+                <% if (pendingCount > 0) { %>
+                    <span class="tab-badge badge-pending"><%= pendingCount %> معلق</span>
+                <% } else { %>
+                    <span class="tab-badge"><%= payments.length %></span>
+                <% } %>
+            </button>
+
+            <button class="tab-btn tab-btn-docs" onclick="switchTab('tab-docs')">
+                <i class="fa-solid fa-file-circle-plus"></i>
+                <span>بنك الوثائق والمذكرات</span>
+                <span class="tab-badge"><%= documents.length %></span>
+            </button>
+
+            <button class="tab-btn tab-btn-teachers" onclick="switchTab('tab-teachers')">
+                <i class="fa-solid fa-users"></i>
+                <span>قائمة الأساتذة والاشتراكات</span>
+                <span class="tab-badge"><%= teachers.length %></span>
+            </button>
+
+            <button class="tab-btn tab-btn-verifications" onclick="switchTab('tab-verifications')">
+                <i class="fa-solid fa-user-shield" style="color: #059669;"></i>
+                <span>توثيق واعتماد هوية الأساتذة</span>
+                <span class="tab-badge" style="background: #059669; color: #fff;"><%= typeof verifications !== 'undefined' ? verifications.length : 0 %></span>
+            </button>
+
+            <button class="tab-btn tab-btn-plans" onclick="switchTab('tab-plans')">
+                <i class="fa-solid fa-tags"></i>
+                <span>باقات وأسعار الأساتذة</span>
+                <span class="tab-badge"><%= plans.length %></span>
+            </button>
+        </nav>
+
+        <!-- ==================================================== -->
+        <!-- TAB 1: PAYMENTS & RECEIPTS                           -->
+        <!-- ==================================================== -->
+        <div id="tab-payments" class="tab-pane">
+            <div class="admin-card">
+                <div class="card-header-bar">
+                    <div class="card-heading">
+                        <i class="fa-solid fa-money-check-dollar" style="color: #f59e0b;"></i>
+                        <span>طلبات الاشتراك ووصولات التحويل (CCP / BaridiMob)</span>
+                    </div>
+                    <div class="search-box-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" class="search-input" placeholder="تصفية الطلبات بالاسم أو الهاتف..." oninput="filterTable('payments_table', this.value)">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="premium-table" id="payments_table">
+                        <thead>
+                            <tr>
+                                <th># المعرف</th>
+                                <th>الأستاذ</th>
+                                <th>الهاتف</th>
+                                <th>المؤسسة التربوية</th>
+                                <th>الباقة المطلوبة</th>
+                                <th>المبلغ</th>
+                                <th>صورة الوصل</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (payments.length === 0) { %>
+                                <tr>
+                                    <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 36px;">
+                                        <i class="fa-solid fa-inbox fs-2 mb-2 d-block"></i>
+                                        لا توجد طلبات دفع مسجلة حالياً
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% payments.forEach(p => { %>
+                                    <tr>
+                                        <td><strong>#<%= p.id %></strong></td>
+                                        <td>
+                                            <strong><%= p.teacher_name %></strong>
+                                            <div style="font-size: 0.74rem; color: var(--text-muted);"><%= p.teacher_email %></div>
+                                        </td>
+                                        <td><span dir="ltr"><%= p.teacher_phone || '-' %></span></td>
+                                        <td><%= p.school_name || '-' %></td>
+                                        <td><span class="level-chip level-3as"><%= p.plan_title %></span></td>
+                                        <td>
+                                            <span style="font-size: 0.82rem; font-weight: 800; color: #15803d; font-family: 'Plus Jakarta Sans', sans-serif; white-space: nowrap;">
+                                                <%= Math.round(p.amount).toLocaleString('fr-FR') %> <small style="font-size: 0.70rem; font-weight: 700; color: #166534;">دج</small>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <% if (p.receipt_image) { %>
+                                                <button class="btn btn-light" style="padding: 5px 10px; font-size: 0.78rem;" onclick="viewReceiptImage('<%= p.receipt_image %>')">
+                                                    <i class="fa-solid fa-image" style="color: #2563eb;"></i> معاينة الوصل
+                                                </button>
+                                            <% } else { %>
+                                                <span style="color: #94a3b8;">-</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <span class="status-pill <%= p.status %>">
+                                                <% if (p.status === 'approved') { %> <i class="fa-solid fa-circle-check"></i> مفعل ومقبول <% } %>
+                                                <% if (p.status === 'pending') { %> <i class="fa-solid fa-clock"></i> قيد المراجعة <% } %>
+                                                <% if (p.status === 'rejected') { %> <i class="fa-solid fa-circle-xmark"></i> مرفوض <% } %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                                                <% if (p.status === 'pending') { %>
+                                                    <button type="button" class="btn btn-success" style="padding: 6px 12px; font-size: 0.80rem;" onclick="confirmApprovePayment(<%= p.id %>, '<%= (p.teacher_name || '').replace(/'/g, "\\'") %>')">
+                                                        <i class="fa-solid fa-check"></i> قبول وتفعيل
+                                                    </button>
+                                                    <button type="button" class="btn btn-warning" style="padding: 6px 12px; font-size: 0.80rem;" onclick="confirmRejectPayment(<%= p.id %>, '<%= (p.teacher_name || '').replace(/'/g, "\\'") %>')">
+                                                        <i class="fa-solid fa-xmark"></i> رفض
+                                                    </button>
+                                                <% } %>
+                                                <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.80rem;" onclick="confirmDeletePayment(<%= p.id %>, '<%= (p.teacher_name || '').replace(/'/g, "\\'") %>')" title="حذف هذا الطلب والوصل نهائياً">
+                                                    <i class="fa-solid fa-trash-can"></i> حذف
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- TAB 2: DOCUMENTS MANAGEMENT                          -->
+        <!-- ==================================================== -->
+        <div id="tab-docs" class="tab-pane" style="display: none;">
+            
+            <!-- Upload Box -->
+            <div class="admin-card" style="background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
+                <div class="card-header-bar" style="margin-bottom: 20px;">
+                    <div class="card-heading">
+                        <i class="fa-solid fa-cloud-arrow-up" style="color: #2563eb;"></i>
+                        <span>نشر مورد / موضوع جديد للأساتذة (PDF & Word .docx)</span>
+                    </div>
+                    <div class="search-box-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="doc_publish_search_input" class="search-input" placeholder="بحث فوري في بنك الموارد والوثائق..." oninput="applyDocsFilter(this.value)">
+                    </div>
+                </div>
+                <form action="/profs/admin/document/add" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">عنوان الوثيقة</label>
+                            <input type="text" name="title" class="form-control" placeholder="مثال: فرض الفصل الأول مع التصحيح النموذجي" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الطور التعليمي</label>
+                            <select name="level" class="form-control">
+                                <option value="1AS">1AS - السنة الأولى ثانوي</option>
+                                <option value="2AS">2AS - السنة الثانية ثانوي</option>
+                                <option value="3AS">3AS - بكالوريا (نهائي)</option>
+                                <option value="all">جميع المستويات</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الوحدة التعليمية</label>
+                            <input type="text" name="unit" class="form-control" placeholder="مثال: المتابعة الزمنية لتحول كيميائي">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">تصنيف الملف</label>
+                            <select name="doc_type" class="form-control">
+                                <option value="exam">فروض واختبارات فصلية</option>
+                                <option value="fiche_pedagogique">مذكرات بيداغوجية نموذجية</option>
+                                <option value="tp">أعمال تطبيقية مخبرية (TP)</option>
+                                <option value="serie">سلاسل تمارين مصححة</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ملاحظات ووصف الوثيقة</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="وصف مقتضب للأهداف والمحتويات والتجارب المرفقة..."></textarea>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-solid fa-file-pdf text-danger"></i> ملف PDF جاهز للطباعة</label>
+                            <input type="file" name="pdf_file" class="form-control" accept=".pdf">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-solid fa-file-word text-primary"></i> ملف المصدر Word .docx (قابل للتعديل)</label>
+                            <input type="file" name="source_file" class="form-control" accept=".docx,.doc,.zip,.rar,.tex">
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 32px;">
+                            <input type="checkbox" name="is_vip" value="1" id="is_vip" style="width: 20px; height: 20px; accent-color: #f59e0b; cursor: pointer;">
+                            <label for="is_vip" style="font-weight: 800; cursor: pointer; color: #b45309;">👑 مخصص حصرياً للباقة البلاتينية VIP Word</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="padding: 12px 30px; font-size: 0.95rem;">
+                        <i class="fa-solid fa-paper-plane"></i> نشر الوثيقة فوراً في فضاء الأساتذة
+                    </button>
+                </form>
+            </div>
+
+            <!-- Published Documents Table with Dual Filters -->
+            <div class="admin-card">
+                <div class="card-header-bar">
+                    <div class="card-heading">
+                        <i class="fa-solid fa-folder-tree" style="color: #2563eb;"></i>
+                        <span>الوثائق المنشورة في بنك الموارد</span>
+                    </div>
+                    <div class="search-box-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="doc_search_input" class="search-input" placeholder="بحث فوري في العناوين والوحدات..." oninput="applyDocsFilter()">
+                    </div>
+                </div>
+
+                <!-- Dual Filter Control Panel -->
+                <div class="docs-filters-panel">
+                    <!-- Row 1: Filter by Educational Level -->
+                    <div class="filter-row-group">
+                        <div class="filter-row-label">
+                            <i class="fa-solid fa-graduation-cap" style="color: #2563eb;"></i>
+                            <span>الطور الدراسي:</span>
+                        </div>
+                        <div class="filter-pills-list">
+                            <button type="button" class="doc-filter-btn filter-lvl-all active" onclick="setDocLevelFilter('all', this)">
+                                <span>الجميع</span>
+                                <span class="pill-counter" id="count_lvl_all"><%= documents.length %></span>
+                            </button>
+                            <button type="button" class="doc-filter-btn filter-lvl-1as" onclick="setDocLevelFilter('1AS', this)">
+                                <i class="fa-solid fa-seedling"></i>
+                                <span>1AS - السنة الأولى</span>
+                                <span class="pill-counter" id="count_lvl_1as"><%= documents.filter(d => d.level === '1AS').length %></span>
+                            </button>
+                            <button type="button" class="doc-filter-btn filter-lvl-2as" onclick="setDocLevelFilter('2AS', this)">
+                                <i class="fa-solid fa-book"></i>
+                                <span>2AS - السنة الثانية</span>
+                                <span class="pill-counter" id="count_lvl_2as"><%= documents.filter(d => d.level === '2AS').length %></span>
+                            </button>
+                            <button type="button" class="doc-filter-btn filter-lvl-3as" onclick="setDocLevelFilter('3AS', this)">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                <span>3AS - بكالوريا</span>
+                                <span class="pill-counter" id="count_lvl_3as"><%= documents.filter(d => d.level === '3AS').length %></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Filter by Document Type -->
+                    <div class="filter-row-group">
+                        <div class="filter-row-label">
+                            <i class="fa-solid fa-shapes" style="color: #7c3aed;"></i>
+                            <span>نوع الوثيقة:</span>
+                        </div>
+                        <div class="filter-pills-list">
+                            <button type="button" class="doc-filter-btn filter-type-all active" onclick="setDocTypeFilter('all', this)">
+                                <span>جميع الأنواع</span>
+                                <span class="pill-counter" id="count_type_all"><%= documents.length %></span>
+                            </button>
+                            <button type="button" class="doc-filter-btn filter-type-exam" onclick="setDocTypeFilter('exam', this)">
+                                <i class="fa-solid fa-file-signature"></i>
+                                <span>فروض واختبارات</span>
+                                <span class="pill-counter" id="count_type_exam"><%= documents.filter(d => d.doc_type === 'exam').length %></span>
+                            </button>
+                            <button type="button" class="doc-filter-btn filter-type-fiche" onclick="setDocTypeFilter('fiche_pedagogique', this)">
+                                <i class="fa-solid fa-book-bookmark"></i>
+                                <span>مذكرات نموذجية</span>
+                                <span class="pill-counter" id="count_type_fiche"><%= documents.filter(d => d.doc_type === 'fiche_pedagogique').length %></span>
+                            </button>
+                            <button type="button" class="doc-filter-btn filter-type-tp" onclick="setDocTypeFilter('tp', this)">
+                                <i class="fa-solid fa-flask-vial"></i>
+                                <span>أعمال تطبيقية (TP)</span>
+                                <span class="pill-counter" id="count_type_tp"><%= documents.filter(d => d.doc_type === 'tp').length %></span>
+                            </button>
+                            <button type="button" class="doc-filter-btn filter-type-serie" onclick="setDocTypeFilter('serie', this)">
+                                <i class="fa-solid fa-list-check"></i>
+                                <span>سلاسل تمارين</span>
+                                <span class="pill-counter" id="count_type_serie"><%= documents.filter(d => d.doc_type === 'serie').length %></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Counter Bar & Batch Selector -->
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 4px; flex-wrap: wrap; gap: 10px;">
+                    <div class="docs-results-summary">
+                        <i class="fa-solid fa-circle-info text-primary"></i>
+                        <span>عرض <strong id="visible_docs_count" style="color: #0f172a;"><%= documents.length %></strong> وثيقة مطابقة</span>
+                    </div>
+
+                    <!-- Batch Action Bar -->
+                    <div id="docs_batch_bar" style="display: none; align-items: center; gap: 10px; background: #fef2f2; border: 1px solid #fca5a5; padding: 6px 14px; border-radius: 30px;">
+                        <span style="font-size: 0.84rem; font-weight: 800; color: #991b1b;">
+                            <i class="fa-solid fa-check-double me-1"></i> تم تحديد <strong id="selected_docs_count">0</strong> وثيقة
+                        </span>
+                        <button type="button" class="btn btn-danger btn-sm" style="padding: 4px 14px; font-size: 0.80rem; border-radius: 20px; font-weight: 800;" onclick="confirmBatchDeleteDocs()">
+                            <i class="fa-solid fa-trash-can me-1"></i> حذف الوثائق المحددة بالكامل
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive rounded-4 shadow-sm border border-light-subtle bg-white">
+                    <table class="premium-table align-middle" id="docs_table" style="width: 100%; border-collapse: separate; border-spacing: 0;">
+                        <thead style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                            <tr>
+                                <th style="width: 44px; text-align: center; padding: 14px 10px;">
+                                    <input type="checkbox" id="select_all_docs" style="width: 18px; height: 18px; cursor: pointer; accent-color: #ef4444;" onchange="toggleSelectAllDocs(this)" title="تحديد / إلغاء تحديد الكل">
+                                </th>
+                                <th style="padding: 14px 12px; font-size: 0.84rem; font-weight: 800; color: #475569; text-align: center; white-space: nowrap;"># المعرف</th>
+                                <th style="padding: 14px 14px; font-size: 0.84rem; font-weight: 800; color: #475569; min-width: 240px;">عنوان الوثيقة والمحتوى</th>
+                                <th style="padding: 14px 12px; font-size: 0.84rem; font-weight: 800; color: #475569; text-align: center; white-space: nowrap;">الطور الدراسي</th>
+                                <th style="padding: 14px 12px; font-size: 0.84rem; font-weight: 800; color: #475569; white-space: nowrap;">الوحدة التعليمية</th>
+                                <th style="padding: 14px 12px; font-size: 0.84rem; font-weight: 800; color: #475569; text-align: center; white-space: nowrap;">نوع الوثيقة</th>
+                                <th style="padding: 14px 12px; font-size: 0.84rem; font-weight: 800; color: #475569; text-align: center; white-space: nowrap;">التحميلات</th>
+                                <th style="padding: 14px 14px; font-size: 0.84rem; font-weight: 800; color: #475569; text-align: center; white-space: nowrap;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="docs_table_body">
+                            <% if (documents.length === 0) { %>
+                                <tr id="no_docs_row">
+                                    <td colspan="8" style="text-align: center; color: #64748b; padding: 45px 20px;">
+                                        <i class="fa-solid fa-folder-open fs-1 mb-2 d-block text-muted opacity-50"></i>
+                                        <strong>لا توجد وثائق منشورة في بنك الموارد حالياً</strong>
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% documents.forEach(doc => { %>
+                                    <tr class="doc-row-item" data-level="<%= doc.level %>" data-type="<%= doc.doc_type %>" style="border-bottom: 1px solid #f1f5f9; transition: background-color 0.15s ease;">
+                                        <td style="text-align: center; padding: 14px 10px;">
+                                            <input type="checkbox" class="doc-select-checkbox" value="<%= doc.id %>" style="width: 18px; height: 18px; cursor: pointer; accent-color: #ef4444;" onchange="updateDocsBatchBar()">
+                                        </td>
+                                        <td style="text-align: center; padding: 14px 12px;">
+                                            <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 0.84rem; color: #3b82f6; background: #eff6ff; padding: 3px 8px; border-radius: 6px; border: 1px solid #dbeafe;">#<%= doc.id %></span>
+                                        </td>
+                                        <td style="padding: 14px;">
+                                            <div class="fw-bold text-dark" style="font-size: 0.90rem; line-height: 1.4;"><%= doc.title %></div>
+                                            <% if (doc.description) { %>
+                                                <div style="font-size: 0.76rem; color: #64748b; margin-top: 3px; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<%= doc.description %>"><%= doc.description %></div>
+                                            <% } %>
+                                            <div style="display: flex; gap: 8px; margin-top: 6px;">
+                                                <% if (doc.pdf_file) { %>
+                                                    <a href="<%= doc.pdf_file %>" target="_blank" style="font-size: 0.72rem; font-weight: 700; color: #dc2626; text-decoration: none; background: #fef2f2; padding: 2px 7px; border-radius: 4px; border: 1px solid #fecaca; display: inline-flex; align-items: center; gap: 3px;">
+                                                        <i class="fa-solid fa-file-pdf"></i> معاينة PDF
+                                                    </a>
+                                                <% } %>
+                                                <% if (doc.source_file) { %>
+                                                    <a href="<%= doc.source_file %>" target="_blank" style="font-size: 0.72rem; font-weight: 700; color: #2563eb; text-decoration: none; background: #eff6ff; padding: 2px 7px; border-radius: 4px; border: 1px solid #bfdbfe; display: inline-flex; align-items: center; gap: 3px;">
+                                                        <i class="fa-solid fa-file-word"></i> ملف Word
+                                                    </a>
+                                                <% } %>
+                                            </div>
+                                        </td>
+                                        <td style="text-align: center; padding: 14px 12px; white-space: nowrap;">
+                                            <% if (doc.level === '3AS') { %>
+                                                <span class="level-chip level-3as" style="font-size: 0.78rem; padding: 4px 10px;"><i class="fa-solid fa-graduation-cap"></i> 3AS بكالوريا</span>
+                                            <% } else if (doc.level === '2AS') { %>
+                                                <span class="level-chip level-2as" style="font-size: 0.78rem; padding: 4px 10px;"><i class="fa-solid fa-book"></i> 2AS ثانوي</span>
+                                            <% } else if (doc.level === '1AS') { %>
+                                                <span class="level-chip level-1as" style="font-size: 0.78rem; padding: 4px 10px;"><i class="fa-solid fa-seedling"></i> 1AS ثانوي</span>
+                                            <% } else { %>
+                                                <span class="level-chip level-all" style="font-size: 0.78rem; padding: 4px 10px;">جميع المستويات</span>
+                                            <% } %>
+                                        </td>
+                                        <td style="padding: 14px 12px; white-space: nowrap;">
+                                            <span style="font-size: 0.82rem; font-weight: 700; color: #334155; background: #f1f5f9; padding: 4px 10px; border-radius: 6px; border: 1px solid #e2e8f0; display: inline-block;">
+                                                <i class="fa-solid fa-layer-group text-primary me-1" style="font-size: 0.75rem;"></i> <%= doc.unit || 'عام' %>
+                                            </span>
+                                        </td>
+                                        <td style="text-align: center; padding: 14px 12px; white-space: nowrap;">
+                                            <% if (doc.doc_type === 'exam') { %>
+                                                <span class="doc-type-badge type-exam" style="font-size: 0.78rem; padding: 4px 10px;"><i class="fa-solid fa-file-signature"></i> فروض واختبارات</span>
+                                            <% } else if (doc.doc_type === 'fiche_pedagogique') { %>
+                                                <span class="doc-type-badge type-fiche_pedagogique" style="font-size: 0.78rem; padding: 4px 10px;"><i class="fa-solid fa-book-bookmark"></i> مذكرة نموذجية</span>
+                                            <% } else if (doc.doc_type === 'tp') { %>
+                                                <span class="doc-type-badge type-tp" style="font-size: 0.78rem; padding: 4px 10px;"><i class="fa-solid fa-flask-vial"></i> عمل مخبري (TP)</span>
+                                            <% } else if (doc.doc_type === 'serie') { %>
+                                                <span class="doc-type-badge type-serie" style="font-size: 0.78rem; padding: 4px 10px;"><i class="fa-solid fa-list-check"></i> سلاسل تمارين</span>
+                                            <% } else { %>
+                                                <span class="doc-type-badge" style="font-size: 0.78rem; padding: 4px 10px;"><%= doc.doc_type %></span>
+                                            <% } %>
+                                        </td>
+                                        <td style="text-align: center; padding: 14px 12px; white-space: nowrap;">
+                                            <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 0.85rem; color: #047857; background: #ecfdf5; padding: 4px 10px; border-radius: 20px; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 4px;">
+                                                <i class="fa-solid fa-download" style="font-size: 0.75rem;"></i> <%= doc.download_count || 0 %>
+                                            </span>
+                                        </td>
+                                        <td style="text-align: center; padding: 14px 12px; white-space: nowrap;">
+                                            <div style="display: flex; gap: 6px; align-items: center; justify-content: center;">
+                                                <button type="button" class="btn btn-sm" style="padding: 5px 12px; font-size: 0.80rem; font-weight: 800; border-radius: 8px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; background: #eff6ff; border: 1px solid #3b82f6; color: #1d4ed8; transition: all 0.2s ease;" onclick="openEditDocModalById(<%= doc.id %>)" title="تعديل معلومات الوثيقة">
+                                                    <i class="fa-solid fa-pen-to-square" style="color: #2563eb;"></i>
+                                                    <span>تعديل</span>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-danger" style="padding: 5px 10px; font-size: 0.80rem; border-radius: 8px; transition: all 0.2s ease;" onclick="confirmDocDelete(<%= doc.id %>, '<%= (doc.title || '').replace(/'/g, "\\'") %>')" title="حذف الوثيقة نهائياً">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- TAB 3: REGISTERED TEACHERS & SUBSCRIPTIONS           -->
+        <!-- ==================================================== -->
+        <div id="tab-teachers" class="tab-pane" style="display: none;">
+            <div class="admin-card">
+                <div class="card-header-bar">
+                    <div class="card-heading">
+                        <i class="fa-solid fa-user-graduate" style="color: #10b981;"></i>
+                        <span>قائمة الأساتذة المسجلين وحالة اشتراكاتهم الحالية</span>
+                    </div>
+                    <div class="search-box-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" class="search-input" placeholder="بحث بالاسم، البريد أو المؤسسة..." oninput="filterTable('teachers_table', this.value)">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="premium-table" id="teachers_table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>اسم الأستاذ</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>رقم الهاتف</th>
+                                <th>المؤسسة / الثانوية</th>
+                                <th>حالة الاشتراك</th>
+                                <th>تاريخ انتهاء الصلاحية</th>
+                                <th>الإجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (teachers.length === 0) { %>
+                                <tr>
+                                    <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 36px;">
+                                        لا يوجد أساتذة مسجلين حالياً
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% teachers.forEach(t => { %>
+                                    <tr>
+                                        <td><strong>#<%= t.id %></strong></td>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                <div style="width: 32px; height: 32px; border-radius: 50%; background: #eff6ff; color: #1e40af; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem;">
+                                                    <%= t.name ? t.name.charAt(0) : 'أ' %>
+                                                </div>
+                                                <div>
+                                                    <strong><%= t.name %></strong>
+                                                    <% if (t.is_verified) { %>
+                                                        <i class="fa-solid fa-circle-check text-success" title="بريد مفعل" style="font-size: 0.75rem; margin-right: 3px;"></i>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><%= t.email %></td>
+                                        <td><span dir="ltr"><%= t.phone || '-' %></span></td>
+                                        <td><%= t.school_name || '-' %></td>
+                                        <td>
+                                            <span class="status-pill <%= t.sub_status === 'active' ? 'active' : 'pending' %>">
+                                                <%= t.sub_status === 'active' ? (t.current_plan_title || 'اشتراك نشط') : 'غير مفعل' %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.82rem;">
+                                                <%= t.sub_expires_at ? new Date(t.sub_expires_at).toLocaleDateString('fr-FR') : '-' %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; gap: 6px;">
+                                                <button class="btn btn-dark" style="padding: 5px 12px; font-size: 0.76rem;" onclick="openManualActivateForTeacher(<%= t.id %>, '<%= (t.name || '').replace(/'/g, "\\'") %>')">
+                                                    <i class="fa-solid fa-bolt text-warning"></i> تفعيل اشتراك
+                                                </button>
+                                                <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.76rem;" onclick="confirmDeleteTeacher(<%= t.id %>, '<%= (t.name || '').replace(/'/g, "\\'") %>')">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- TAB 4: TEACHER SUBSCRIPTION PLANS & PRICING         -->
+        <!-- ==================================================== -->
+        <div id="tab-plans" class="tab-pane" style="display: none;">
+            <div class="admin-card">
+                <div class="card-header-bar">
+                    <div class="card-heading">
+                        <i class="fa-solid fa-tags" style="color: #9333ea;"></i>
+                        <span>إدارة نصوص وأسعار باقات اشتراك الأساتذة 2026</span>
+                    </div>
+                    <div>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">
+                            التعديلات تظهر فوراً في صفحة الهبوط العامة <code>/profs</code> وفي استمارة التسجيل
+                        </span>
+                    </div>
+                </div>
+
+                <div class="admin-plans-grid">
+                    <% plans.forEach(plan => { 
+                        let features = [];
+                        try { features = JSON.parse(plan.features_json); } catch(e) { features = []; }
+                        
+                        let cardClass = 'plan-bac';
+                        let icon = 'fa-graduation-cap';
+                        let themeColor = '#2563eb';
+                        if (plan.code === 'full_secondary' || plan.code === 'secondary') {
+                            cardClass = 'plan-full';
+                            icon = 'fa-layer-group';
+                            themeColor = '#9333ea';
+                        } else if (plan.code === 'vip_editable' || plan.code === 'vip') {
+                            cardClass = 'plan-vip';
+                            icon = 'fa-crown';
+                            themeColor = '#d97706';
+                        }
+                    %>
+                        <div class="admin-plan-card <%= cardClass %> <%= !plan.is_active ? 'is-disabled' : '' %>" id="plan_card_<%= plan.id %>">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+                                    <span class="status-pill <%= plan.is_active ? 'active' : 'pending' %>" id="plan_pill_<%= plan.id %>">
+                                        <i class="fa-solid <%= plan.is_active ? 'fa-circle-check' : 'fa-eye-slash' %>"></i>
+                                        <span id="plan_pill_text_<%= plan.id %>"><%= plan.is_active ? 'باقة نشطة ومعروضة للأساتذة' : 'باقة معطلة (مخفية)' %></span>
+                                    </span>
+                                    <% if (plan.badge) { %>
+                                        <span class="vip-gold-badge">
+                                            <i class="fa-solid <%= icon %>"></i> <%= plan.badge %>
+                                        </span>
+                                    <% } %>
+                                </div>
+
+                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                    <div class="brand-icon-box" style="width: 40px; height: 40px; font-size: 1.1rem; background: #f8fafc; border: 1px solid #e2e8f0; color: <%= themeColor %>;">
+                                        <i class="fa-solid <%= icon %>"></i>
+                                    </div>
+                                    <div>
+                                        <h3 style="font-size: 1.15rem; font-weight: 900; margin: 0; color: #1e293b;"><%= plan.title %></h3>
+                                        <span style="font-size: 0.76rem; font-family: monospace; color: #64748b;">كود: <%= plan.code %></span>
+                                    </div>
+                                </div>
+
+                                <p style="font-size: 0.88rem; color: #475569; margin-bottom: 16px; line-height: 1.6; min-height: 42px;">
+                                    <%= plan.description || 'لا يوجد وصف مختصر.' %>
+                                </p>
+
+                                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 16px;">
+                                    <div style="display: flex; align-items: baseline; gap: 6px;">
+                                        <span style="font-size: 1.7rem; font-weight: 900; color: #0f172a;"><%= Math.round(plan.price) %></span>
+                                        <span style="font-size: 0.88rem; font-weight: 800; color: #64748b;">دج / <%= plan.duration_days %> يوم</span>
+                                    </div>
+                                </div>
+
+                                <div style="margin-bottom: 18px;">
+                                    <div style="font-size: 0.82rem; font-weight: 800; color: #1e293b; margin-bottom: 8px;">
+                                        <i class="fa-solid fa-list-check" style="color: <%= themeColor %>;"></i> المزايا والخصائص المشمولة:
+                                    </div>
+                                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px;">
+                                        <% features.forEach(f => { %>
+                                            <li style="font-size: 0.82rem; color: #475569; display: flex; align-items: flex-start; gap: 8px;">
+                                                <i class="fa-solid fa-check" style="color: #10b981; margin-top: 3px; font-size: 0.75rem;"></i>
+                                                <span><%= f %></span>
+                                            </li>
+                                        <% }) %>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px;">
+                                <button type="button" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 11px;" onclick="openEditPlanModalById(<%= plan.id %>)">
+                                    <i class="fa-solid fa-pen-to-square"></i> تعديل النصوص والأسعار والمزايا
+                                </button>
+
+                                <button type="button" 
+                                    id="plan_btn_toggle_<%= plan.id %>"
+                                    class="btn <%= plan.is_active ? 'btn-danger-soft' : 'btn-success-soft' %>" 
+                                    style="width: 100%; justify-content: center; padding: 10px; font-weight: 800;"
+                                    onclick="confirmTogglePlan(<%= plan.id %>, '<%= plan.title.replace(/'/g, "\\'") %>', <%= !!plan.is_active %>)">
+                                    <i class="fa-solid <%= plan.is_active ? 'fa-eye-slash' : 'fa-eye' %>"></i>
+                                    <span><%= plan.is_active ? 'تعطيل هذه الباقة وإخفاؤها' : 'تفعيل هذه الباقة وعرضها للأساتذة' %></span>
+                                </button>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- TAB 5: TEACHER IDENTITY VERIFICATION                -->
+        <!-- ==================================================== -->
+        <div id="tab-verifications" class="tab-pane" style="display: none;">
+            <div class="admin-card">
+                <div class="card-header-bar">
+                    <div class="card-heading">
+                        <i class="fa-solid fa-user-shield" style="color: #059669;"></i>
+                        <div>
+                            <h2 style="font-size: 1.15rem; font-weight: 800;">اعتماد وتوثيق هوية الأساتذة (Anti-Élève)</h2>
+                            <p style="font-size: 0.82rem; color: var(--text-muted);">نظام التحقق المعتمد: الكويز الديداكتيكي الفوري ووصولات بريدي موب / CCP الاسمية</p>
+                        </div>
+                    </div>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" class="search-input" placeholder="بحث باسم الأستاذ، المؤسسة، أو الولاية..." oninput="filterTable('verifications_table', this.value)">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="premium-table" id="verifications_table">
+                        <thead>
+                            <tr>
+                                <th>الأستاذ</th>
+                                <th>الولاية والمستوى</th>
+                                <th>طريقة التحقق</th>
+                                <th>النتيجة / الوصل</th>
+                                <th>تاريخ الاعتماد</th>
+                                <th>الإجراءات الإدارية</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (typeof verifications === 'undefined' || verifications.length === 0) { %>
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 45px 20px; color: var(--text-muted);">
+                                        <div style="font-size: 2.2rem; color: #10b981; margin-bottom: 10px;"><i class="fa-solid fa-circle-check"></i></div>
+                                        <div style="font-weight: 800; font-size: 1.05rem;">لا توجد طلبات توثيق معلقة حالياً</div>
+                                        <div style="font-size: 0.85rem;">كافة حسابات الأساتذة المسجلين معتمدة وموثقة بنجاح.</div>
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% verifications.forEach(v => { %>
+                                    <tr>
+                                        <td>
+                                            <div style="font-weight: 800; color: var(--text-main); font-size: 0.92rem;"><%= v.teacher_name %></div>
+                                            <div style="font-size: 0.78rem; color: var(--text-muted);"><%= v.teacher_email %></div>
+                                            <% if (v.teacher_phone) { %>
+                                                <div style="font-size: 0.76rem; color: #2563eb;"><i class="fa-solid fa-phone"></i> <%= v.teacher_phone %></div>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight: 700; color: #1e3a8a;"><i class="fa-solid fa-location-dot"></i> <%= v.wilaya || 'غير محدد' %></div>
+                                            <div style="font-size: 0.80rem; color: var(--text-muted);"><%= v.teaching_level || '3AS' %></div>
+                                        </td>
+                                        <td>
+                                            <% if (v.method === 'didactic_quiz') { %>
+                                                <span style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 0.80rem;">
+                                                    <i class="fa-solid fa-brain"></i> كويز ديداكتيكي (3/3)
+                                                </span>
+                                            <% } else { %>
+                                                <span style="background: #fffbeb; color: #d97706; border: 1px solid #fde68a; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 0.80rem;">
+                                                    <i class="fa-solid fa-receipt"></i> وصل دفع بريدي موب / CCP
+                                                </span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (v.document_path) { %>
+                                                <button type="button" class="btn btn-secondary-soft" style="padding: 6px 12px; font-size: 0.80rem;" onclick="viewReceipt('<%= v.document_path %>')">
+                                                    <i class="fa-solid fa-receipt"></i> معاينة الوصل
+                                                </button>
+                                            <% } else { %>
+                                                <span style="font-weight: 800; color: #059669; font-size: 0.84rem;"><i class="fa-solid fa-check-circle"></i> علامة كاملة (3/3)</span>
+                                            <% } %>
+                                        </td>
+                                        <td style="font-size: 0.84rem; color: var(--text-muted);">
+                                            <%= new Date(v.created_at).toLocaleDateString('ar-DZ') %>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; gap: 8px;">
+                                                <form action="/profs/admin/verification/<%= v.id %>/review" method="POST" style="display:inline;">
+                                                    <input type="hidden" name="action" value="approve">
+                                                    <button type="submit" class="btn btn-success-soft" style="padding: 7px 14px; font-size: 0.84rem; font-weight: 800;">
+                                                        <i class="fa-solid fa-check"></i> اعتماد وتفعيل
+                                                    </button>
+                                                </form>
+                                                <form action="/profs/admin/verification/<%= v.id %>/review" method="POST" style="display:inline;">
+                                                    <input type="hidden" name="action" value="reject">
+                                                    <button type="submit" class="btn btn-danger-soft" style="padding: 7px 12px; font-size: 0.84rem;">
+                                                        <i class="fa-solid fa-xmark"></i> رفض
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- MODAL 1: HD RECEIPT VIEWER                           -->
+    <!-- ==================================================== -->
+    <div id="receipt_modal" class="modal-overlay" onclick="closeReceiptModal()">
+        <div class="modal-box" style="text-align: center; max-width: 720px;" onclick="event.stopPropagation()">
+            <div class="modal-header-bar">
+                <h3 style="font-size: 1.15rem; font-weight: 800;"><i class="fa-solid fa-file-invoice" style="color: #2563eb;"></i> معاينة صورة وصل الدفع الرسمي</h3>
+                <button class="modal-close" onclick="closeReceiptModal()">✕</button>
+            </div>
+            <img id="receipt_img_preview" src="" alt="Receipt" style="max-width: 100%; border-radius: var(--radius-lg); border: 1px solid var(--border); max-height: 70vh; object-fit: contain; box-shadow: var(--shadow-sm);">
+        </div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- MODAL 2: MANUAL ACTIVATION                           -->
+    <!-- ==================================================== -->
+    <div id="manual_activate_modal" class="modal-overlay" onclick="closeManualActivateModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header-bar">
+                <h3 style="font-size: 1.15rem; font-weight: 800;"><i class="fa-solid fa-user-check" style="color: #10b981;"></i> تفعيل اشتراك أستاذ يدوياً</h3>
+                <button class="modal-close" onclick="closeManualActivateModal()">✕</button>
+            </div>
+            <form action="/profs/admin/manual-activate" method="POST">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <div class="form-group">
+                    <label class="form-label">الأستاذ المستفيد</label>
+                    <select name="teacher_id" id="manual_teacher_select" class="form-control" required>
+                        <% teachers.forEach(t => { %>
+                            <option value="<%= t.id %>"><%= t.name %> (<%= t.email %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">الباقة المطلوبة</label>
+                    <select name="plan_id" class="form-control" required>
+                        <% plans.forEach(p => { %>
+                            <option value="<%= p.id %>"><%= p.title %> - <%= Math.round(p.price) %> دج</option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">مدة الصلاحية (بالأيام)</label>
+                    <input type="number" name="duration_days" class="form-control" value="365" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px; margin-top: 10px;">
+                    <i class="fa-solid fa-check"></i> تأكيد وتفعيل الاشتراك فوراً
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- MODAL 3: EDIT DOCUMENT                               -->
+    <!-- ==================================================== -->
+    <div id="edit_doc_modal" class="modal-overlay" onclick="closeEditDocModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header-bar">
+                <h3 style="font-size: 1.15rem; font-weight: 800;"><i class="fa-solid fa-pen-to-square" style="color: #2563eb;"></i> تعديل معلومات الوثيقة</h3>
+                <button class="modal-close" onclick="closeEditDocModal()">✕</button>
+            </div>
+            <form id="edit_doc_form" action="" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <div class="form-group">
+                    <label class="form-label">عنوان الوثيقة</label>
+                    <input type="text" name="title" id="edit_doc_title" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">الطور الدراسي</label>
+                    <select name="level" id="edit_doc_level" class="form-control">
+                        <option value="1AS">1AS - السنة الأولى ثانوي</option>
+                        <option value="2AS">2AS - السنة الثانية ثانوي</option>
+                        <option value="3AS">3AS - بكالوريا</option>
+                        <option value="all">جميع المستويات</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">الوحدة التعليمية</label>
+                    <input type="text" name="unit" id="edit_doc_unit" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">تصنيف الملف</label>
+                    <select name="doc_type" id="edit_doc_type" class="form-control">
+                        <option value="exam">فروض واختبارات</option>
+                        <option value="fiche_pedagogique">مذكرات بيداغوجية</option>
+                        <option value="tp">عمل مخبري (TP)</option>
+                        <option value="serie">سلسلة تمارين</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">الوصف والملاحظات</label>
+                    <textarea name="description" id="edit_doc_desc" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin: 16px 0;">
+                    <input type="checkbox" name="is_vip" value="1" id="edit_doc_is_vip" style="width: 18px; height: 18px; accent-color: #f59e0b;">
+                    <label for="edit_doc_is_vip" style="font-weight: 800; color: #b45309;">👑 حصري للباقة البلاتينية VIP Word</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;">
+                    <i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- MODAL 4: EDIT TEACHER PLAN & PRICING                 -->
+    <!-- ==================================================== -->
+    <div id="edit_plan_modal" class="modal-overlay" onclick="closeEditPlanModal()">
+        <div class="modal-box" style="max-width: 650px;" onclick="event.stopPropagation()">
+            <div class="modal-header-bar">
+                <h3 style="font-size: 1.15rem; font-weight: 800;"><i class="fa-solid fa-tags" style="color: #9333ea;"></i> تعديل باقة الاشتراك والأسعار</h3>
+                <button class="modal-close" onclick="closeEditPlanModal()">✕</button>
+            </div>
+            <form id="edit_plan_form" action="" method="POST">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group">
+                        <label class="form-label">عنوان الباقة</label>
+                        <input type="text" name="title" id="edit_plan_title" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الشارة الترويجية (Badge)</label>
+                        <input type="text" name="badge" id="edit_plan_badge" class="form-control" placeholder="مثال: الأكثر طلباً / VIP">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group">
+                        <label class="form-label">السعر (دج)</label>
+                        <input type="number" name="price" id="edit_plan_price" class="form-control" min="0" step="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">مدة الصلاحية (بالأيام)</label>
+                        <input type="number" name="duration_days" id="edit_plan_duration" class="form-control" value="365" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">الوصف المختصر للباقة</label>
+                    <textarea name="description" id="edit_plan_desc" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">المزايا والخصائص المشمولة (ميزة واحدة في كل سطر)</label>
+                    <textarea name="features_text" id="edit_plan_features" class="form-control" rows="5" placeholder="أدخل كل ميزة في سطر منفصل..."></textarea>
+                    <small style="color: var(--text-muted); font-size: 0.78rem; display: block; margin-top: 4px;">
+                        اكتب كل خاصية أو ميزة تظهر بعلامة (✓) في سطر جديد.
+                    </small>
+                </div>
+
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid #e2e8f0; margin-bottom: 14px;">
+                    <input type="checkbox" name="is_active" id="edit_plan_active" value="1" style="width: 18px; height: 18px; cursor: pointer; accent-color: #9333ea;">
+                    <label for="edit_plan_active" style="margin: 0; font-weight: 800; font-size: 0.88rem; cursor: pointer; color: #1e293b;">
+                        عرض وتفعيل هذه الباقة للأساتذة على الموقع
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 13px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات والأسعار الجديدة
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- MODAL 5: UNIVERSAL PREMIUM CONFIRMATION MODAL        -->
+    <!-- ==================================================== -->
+    <div id="universal_confirm_modal" class="modal-overlay" onclick="closeConfirmModal()">
+        <div class="modal-box confirm-box" onclick="event.stopPropagation()">
+            <div class="confirm-icon-wrapper danger" id="confirm_icon_wrapper">
+                <i id="confirm_icon" class="fa-solid fa-trash-can"></i>
+            </div>
+            
+            <h3 class="confirm-title" id="confirm_title">تأكيد حذف الوثيقة نهائياً</h3>
+            <p class="confirm-message" id="confirm_message">هل أنت متأكد من حذف هذه الوثيقة من بنك الموارد؟ لا يمكن التراجع عن هذا الإجراء بعد تنفيذه.</p>
+            
+            <div class="confirm-item-badge" id="confirm_item_badge" style="display: none;">
+                <i class="fa-solid fa-file-lines" style="color: #2563eb;"></i>
+                <span id="confirm_item_title"></span>
+            </div>
+
+            <div class="confirm-actions">
+                <button type="button" class="btn btn-confirm-submit danger" id="confirm_submit_btn" onclick="submitConfirmedAction()">
+                    <i class="fa-solid fa-check"></i> <span id="confirm_submit_text">نعم، تأكيد الحذف</span>
+                </button>
+                <button type="button" class="btn btn-confirm-cancel" onclick="closeConfirmModal()">
+                    <i class="fa-solid fa-xmark"></i> <span>إلغاء الأمر</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Form for Universal Confirm Submissions -->
+    <form id="universal_confirm_form" method="POST" style="display: none;">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+        <div id="universal_confirm_extra_inputs"></div>
+    </form>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        const allTeacherPlans = <%- JSON.stringify(plans || []).replace(/</g, '\\u003c') %>;
+        const allTeacherDocs = <%- JSON.stringify(documents || []).replace(/</g, '\\u003c') %>;
+
+        let pendingConfirmFormAction = '';
+        let currentDocLevelFilter = 'all';
+        let currentDocTypeFilter = 'all';
+
+        function setDocLevelFilter(level, btn) {
+            currentDocLevelFilter = level;
+            document.querySelectorAll('.docs-filters-panel .filter-row-group:first-child .doc-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            applyDocsFilter();
+        }
+
+        function setDocTypeFilter(type, btn) {
+            currentDocTypeFilter = type;
+            document.querySelectorAll('.docs-filters-panel .filter-row-group:nth-child(2) .doc-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            applyDocsFilter();
+        }
+
+        function applyDocsFilter(overrideVal) {
+            const searchInput = document.getElementById('doc_search_input');
+            const publishSearchInput = document.getElementById('doc_publish_search_input');
+
+            let query = '';
+            if (overrideVal !== undefined) {
+                query = overrideVal;
+                if (searchInput && document.activeElement === publishSearchInput) searchInput.value = overrideVal;
+            } else if (searchInput && searchInput.value) {
+                query = searchInput.value;
+                if (publishSearchInput && document.activeElement === searchInput) publishSearchInput.value = searchInput.value;
+            } else if (publishSearchInput && publishSearchInput.value) {
+                query = publishSearchInput.value;
+                if (searchInput && document.activeElement === publishSearchInput) searchInput.value = publishSearchInput.value;
+            }
+            query = query.toLowerCase().trim();
+
+            const rows = document.querySelectorAll('#docs_table_body tr.doc-row-item');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const rowLevel = row.getAttribute('data-level');
+                const rowType = row.getAttribute('data-type');
+                const rowText = row.textContent.toLowerCase();
+
+                const matchLevel = (currentDocLevelFilter === 'all' || rowLevel === currentDocLevelFilter);
+                const matchType = (currentDocTypeFilter === 'all' || rowType === currentDocTypeFilter);
+                const matchSearch = (!query || rowText.includes(query));
+
+                if (matchLevel && matchType && matchSearch) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            const countEl = document.getElementById('visible_docs_count');
+            if (countEl) countEl.textContent = visibleCount;
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).style.display = 'block';
+            event.currentTarget.classList.add('active');
+        }
+
+        function filterTable(tableId, query) {
+            const table = document.getElementById(tableId);
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            query = query.toLowerCase().trim();
+
+            for (let i = 0; i < rows.length; i++) {
+                const text = rows[i].textContent.toLowerCase();
+                if (!query || text.includes(query)) {
+                    rows[i].style.display = '';
+                } else {
+                    rows[i].style.display = 'none';
+                }
+            }
+        }
+
+        function viewReceiptImage(url) {
+            document.getElementById('receipt_img_preview').src = url;
+            document.getElementById('receipt_modal').style.display = 'flex';
+        }
+        function closeReceiptModal() {
+            document.getElementById('receipt_modal').style.display = 'none';
+        }
+
+        function openManualActivateModal() {
+            document.getElementById('manual_activate_modal').style.display = 'flex';
+        }
+        function openManualActivateForTeacher(teacherId, teacherName) {
+            document.getElementById('manual_teacher_select').value = teacherId;
+            document.getElementById('manual_activate_modal').style.display = 'flex';
+        }
+        function closeManualActivateModal() {
+            document.getElementById('manual_activate_modal').style.display = 'none';
+        }
+
+        function openEditDocModalById(docId) {
+            const doc = allTeacherDocs.find(d => Number(d.id) === Number(docId));
+            if (!doc) {
+                console.error("Doc not found for ID:", docId);
+                return;
+            }
+            document.getElementById('edit_doc_form').action = '/profs/admin/document/update/' + doc.id;
+            document.getElementById('edit_doc_title').value = doc.title || '';
+            document.getElementById('edit_doc_level').value = doc.level || '3AS';
+            document.getElementById('edit_doc_unit').value = doc.unit || '';
+            document.getElementById('edit_doc_type').value = doc.doc_type || 'exam';
+            document.getElementById('edit_doc_desc').value = doc.description || '';
+            document.getElementById('edit_doc_is_vip').checked = !!doc.is_vip;
+            document.getElementById('edit_doc_modal').style.display = 'flex';
+        }
+        function closeEditDocModal() {
+            document.getElementById('edit_doc_modal').style.display = 'none';
+        }
+
+        function openEditPlanModalById(planId) {
+            const plan = allTeacherPlans.find(p => Number(p.id) === Number(planId));
+            if (!plan) {
+                console.error("Plan not found for ID:", planId);
+                return;
+            }
+            document.getElementById('edit_plan_form').action = '/profs/admin/plan/update/' + plan.id;
+            document.getElementById('edit_plan_title').value = plan.title || '';
+            document.getElementById('edit_plan_badge').value = plan.badge || '';
+            document.getElementById('edit_plan_price').value = plan.price || 0;
+            document.getElementById('edit_plan_duration').value = plan.duration_days || 365;
+            document.getElementById('edit_plan_desc').value = plan.description || '';
+            document.getElementById('edit_plan_active').checked = plan.is_active !== 0;
+
+            let featuresList = [];
+            try {
+                featuresList = typeof plan.features_json === 'string' ? JSON.parse(plan.features_json) : (plan.features_json || []);
+            } catch(e) {
+                featuresList = [];
+            }
+            if (Array.isArray(featuresList)) {
+                document.getElementById('edit_plan_features').value = featuresList.join('\n');
+            } else {
+                document.getElementById('edit_plan_features').value = '';
+            }
+
+            document.getElementById('edit_plan_modal').style.display = 'flex';
+        }
+        function closeEditPlanModal() {
+            document.getElementById('edit_plan_modal').style.display = 'none';
+        }
+
+        /* UNIVERSAL LUXURY CONFIRMATION LOGIC */
+        function confirmDocDelete(docId, docTitle) {
+            openUniversalConfirm({
+                type: 'danger',
+                icon: 'fa-solid fa-trash-can',
+                title: 'تأكيد حذف الوثيقة نهائياً',
+                message: 'هل أنت متأكد من حذف هذه الوثيقة من بنك الموارد؟ سيتم مسح كافة ملفات الـ PDF والـ Word المرتبطة بها نهائياً.',
+                itemTitle: docTitle || ('وثيقة رقم #' + docId),
+                submitText: 'نعم، قم بالحذف الآن',
+                actionUrl: '/profs/admin/document/delete/' + docId
+            });
+        }
+
+        function confirmApprovePayment(paymentId, teacherName) {
+            openUniversalConfirm({
+                type: 'success',
+                icon: 'fa-solid fa-circle-check',
+                title: 'تأكيد قبول الوصل وتفعيل الاشتراك',
+                message: 'هل تريد اعتماد وصل التحويل وتفعيل باقة الاشتراك فوراً لهذا الأستاذ؟',
+                itemTitle: 'الأستاذ: ' + teacherName,
+                submitText: 'نعم، اعتماد وتفعيل',
+                actionUrl: '/profs/admin/approve-payment/' + paymentId
+            });
+        }
+
+        function confirmRejectPayment(paymentId, teacherName) {
+            openUniversalConfirm({
+                type: 'danger',
+                icon: 'fa-solid fa-ban',
+                title: 'تأكيد رفض وصل الدفع',
+                message: 'هل أنت متأكد من رفض هذا الوصل؟ سيتم إشعار الأستاذ بأن الوصل غير مطابق.',
+                itemTitle: 'الأستاذ: ' + teacherName,
+                submitText: 'نعم، رفض الوصل',
+                actionUrl: '/profs/admin/reject-payment/' + paymentId
+            });
+        }
+
+        function confirmDeletePayment(paymentId, teacherName) {
+            openUniversalConfirm({
+                type: 'danger',
+                icon: 'fa-solid fa-trash-can',
+                title: 'تأكيد حذف وصل الدفع نهائياً',
+                message: 'هل أنت متأكد من حذف طلب الاشتراك ووصل التحويل هذا نهائياً من النظام؟',
+                itemTitle: 'الأستاذ: ' + teacherName,
+                submitText: 'نعم، حذف الوصل نهائياً',
+                actionUrl: '/profs/admin/delete-payment/' + paymentId
+            });
+        }
+
+        function confirmDeleteTeacher(teacherId, teacherName) {
+            openUniversalConfirm({
+                type: 'danger',
+                icon: 'fa-solid fa-user-xmark',
+                title: 'تأكيد حذف حساب الأستاذ نهائياً',
+                message: 'هل أنت متأكد من حذف حساب هذا الأستاذ؟ سيتم مسح كافة سجلات اشتراكاته ووصولاته وعمليات التحميل نهائياً.',
+                itemTitle: 'الأستاذ: ' + teacherName,
+                submitText: 'نعم، حذف الحساب نهائياً',
+                actionUrl: '/profs/admin/teacher/delete/' + teacherId
+            });
+        }
+
+        function confirmTogglePlan(planId, planTitle, isCurrentlyActive) {
+            if (isCurrentlyActive) {
+                openUniversalConfirm({
+                    type: 'danger',
+                    icon: 'fa-solid fa-eye-slash',
+                    title: 'تأكيد تعطيل وإخفاء الباقة',
+                    message: 'هل تريد تعطيل هذه الباقة؟ لن تظهر للأساتذة في صفحة الأسعار العامة ولا في استمارة الاشتراك حتى تقوم بإعادة تفعيلها.',
+                    itemTitle: 'باقة: ' + planTitle,
+                    submitText: 'نعم، تعطيل الباقة الآن',
+                    actionUrl: '/profs/admin/plan/toggle-status/' + planId
+                });
+            } else {
+                openUniversalConfirm({
+                    type: 'success',
+                    icon: 'fa-solid fa-eye',
+                    title: 'تأكيد تفعيل وعرض الباقة',
+                    message: 'هل تريد إعادة تفعيل هذه الباقة وعرضها فوراً في صفحة الأسعار واستمارة الاشتراك لكافة الأساتذة والزوار؟',
+                    itemTitle: 'باقة: ' + planTitle,
+                    submitText: 'نعم، تفعيل الباقة وعرضها',
+                    actionUrl: '/profs/admin/plan/toggle-status/' + planId
+                });
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#tab-')) {
+                const tabId = hash.substring(1);
+                const targetTab = document.getElementById(tabId);
+                const targetBtn = document.querySelector(`.tab-btn[onclick*="${tabId}"]`);
+                if (targetTab && targetBtn) {
+                    document.querySelectorAll('.tab-pane').forEach(el => el.style.display = 'none');
+                    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+                    targetTab.style.display = 'block';
+                    targetBtn.classList.add('active');
+                }
+            }
+        });
+
+        function toggleSelectAllDocs(master) {
+            const checkboxes = document.querySelectorAll('.doc-select-checkbox');
+            checkboxes.forEach(cb => {
+                const row = cb.closest('tr');
+                if (row && row.style.display !== 'none') {
+                    cb.checked = master.checked;
+                }
+            });
+            updateDocsBatchBar();
+        }
+
+        function updateDocsBatchBar() {
+            const selected = document.querySelectorAll('.doc-select-checkbox:checked');
+            const batchBar = document.getElementById('docs_batch_bar');
+            const countEl = document.getElementById('selected_docs_count');
+            const masterCb = document.getElementById('select_all_docs');
+
+            if (countEl) countEl.textContent = selected.length;
+
+            if (selected.length > 0) {
+                if (batchBar) batchBar.style.display = 'flex';
+            } else {
+                if (batchBar) batchBar.style.display = 'none';
+                if (masterCb) masterCb.checked = false;
+            }
+        }
+
+        function confirmBatchDeleteDocs() {
+            const selected = Array.from(document.querySelectorAll('.doc-select-checkbox:checked')).map(cb => cb.value);
+            if (selected.length === 0) return;
+
+            openUniversalConfirm({
+                type: 'danger',
+                icon: 'fa-solid fa-trash-can',
+                title: 'تأكيد الحذف الجماعي للوثائق',
+                message: 'هل أنت متأكد من حذف (' + selected.length + ') وثيقة محددة نهائياً من بنك الموارد؟ سيتم مسح ملفات الـ PDF والـ Word المرتبطة بها نهائياً.',
+                itemTitle: 'العدد المحدد: ' + selected.length + ' وثيقة',
+                submitText: 'نعم، حذف كافة الوثائق المحددة',
+                actionUrl: '/profs/admin/document/batch-delete',
+                // ✅ SÉCURITÉ: Utilise extraInputs (tableau structuré) et non extraInputsHtml pour éviter XSS
+                extraInputs: [{ name: 'doc_ids', value: selected.join(',') }]
+            });
+        }
+
+        function openUniversalConfirm(options) {
+            const iconWrapper = document.getElementById('confirm_icon_wrapper');
+            const icon = document.getElementById('confirm_icon');
+            const titleEl = document.getElementById('confirm_title');
+            const msgEl = document.getElementById('confirm_message');
+            const badgeEl = document.getElementById('confirm_item_badge');
+            const itemTitleEl = document.getElementById('confirm_item_title');
+            const submitBtn = document.getElementById('confirm_submit_btn');
+            const submitTextEl = document.getElementById('confirm_submit_text');
+            const extraContainer = document.getElementById('universal_confirm_extra_inputs');
+
+            // ✅ SÉCURITÉ: Pas d'innerHTML pour éviter XSS — création sécurisée via DOM
+            if (extraContainer) {
+                extraContainer.innerHTML = '';
+                if (options.extraInputs) {
+                    options.extraInputs.forEach(({ name, value }) => {
+                        const inp = document.createElement('input');
+                        inp.type = 'hidden';
+                        inp.name = name;
+                        inp.value = value;
+                        extraContainer.appendChild(inp);
+                    });
+                }
+            }
+
+            pendingConfirmFormAction = options.actionUrl;
+
+            iconWrapper.className = 'confirm-icon-wrapper ' + (options.type || 'danger');
+            icon.className = options.icon || 'fa-solid fa-triangle-exclamation';
+            titleEl.textContent = options.title;
+            msgEl.textContent = options.message;
+
+            if (options.itemTitle) {
+                badgeEl.style.display = 'inline-flex';
+                itemTitleEl.textContent = options.itemTitle;
+            } else {
+                badgeEl.style.display = 'none';
+            }
+
+            submitBtn.className = 'btn btn-confirm-submit ' + (options.type || 'danger');
+            submitTextEl.textContent = options.submitText || 'تأكيد';
+
+            document.getElementById('universal_confirm_modal').style.display = 'flex';
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('universal_confirm_modal').style.display = 'none';
+        }
+
+        function submitConfirmedAction() {
+            if (!pendingConfirmFormAction) return;
+            const form = document.getElementById('universal_confirm_form');
+            form.action = pendingConfirmFormAction;
+            form.submit();
+        }
+    </script>
+</body>
+</html>

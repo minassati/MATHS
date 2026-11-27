@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | فضاء الأساتذة المميز</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --brand-primary: #1e3a8a;
+            --brand-accent: #2563eb;
+            --brand-gradient: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            --emerald-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            --gold-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            --purple-gradient: linear-gradient(135deg, #6b21a8 0%, #9333ea 100%);
+            
+            --bg-page: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(203, 213, 225, 0.6);
+            --shadow-float: 0 20px 40px -10px rgba(15, 23, 42, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', 'Tajawal', sans-serif; }
+        body { background-color: var(--bg-page); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+        /* Topbar */
+        .topbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--brand-primary);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 8px 16px;
+            border-radius: 50px;
+            background: #eff6ff;
+            transition: all 0.2s ease;
+        }
+        .back-link:hover { background: #dbeafe; transform: translateX(3px); }
+
+        .container { max-width: 1440px; margin: 0 auto; padding: 25px 20px 60px; }
+
+        /* Hero Banner */
+        .hero-gradebook {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #172554 100%);
+            border-radius: var(--radius-xl);
+            color: #ffffff;
+            padding: 30px 38px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-float);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .hero-gradebook::before {
+            content: '';
+            position: absolute;
+            top: -40%; right: -20%;
+            width: 450px; height: 450px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--gold-gradient);
+            color: #ffffff;
+            font-size: 0.80rem;
+            font-weight: 800;
+            padding: 5px 16px;
+            border-radius: 50px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(217, 119, 6, 0.35);
+        }
+
+        /* Class & Trimester Bar */
+        .control-bar {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: var(--shadow-card);
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .custom-select {
+            padding: 9px 16px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: #1e293b;
+            background: #f8fafc;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .custom-select:focus { border-color: var(--brand-accent); background: #ffffff; }
+
+        /* KPI Analytics Cards */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px 22px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .kpi-icon-box {
+            width: 52px; height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+        .kpi-val { font-size: 1.85rem; font-weight: 900; line-height: 1.1; color: #0f172a; }
+        .kpi-lbl { font-size: 0.82rem; font-weight: 800; color: #64748b; margin-top: 4px; }
+
+        /* Grade Distribution Bar */
+        .distrib-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px 22px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-card);
+        }
+        .distrib-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #334155;
+        }
+        .distrib-bar-wrap {
+            height: 14px;
+            background: #e2e8f0;
+            border-radius: 50px;
+            overflow: hidden;
+            display: flex;
+        }
+        .distrib-seg { height: 100%; transition: width 0.4s ease; }
+        .distrib-legend {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+        /* Spreadsheet Workspace */
+        .sheet-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+        .sheet-toolbar {
+            padding: 14px 22px;
+            background: #f8fafc;
+            border-bottom: 1.5px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .btn-tool {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #334155;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-tool:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+        .btn-tool.primary { background: var(--brand-primary); color: #ffffff; border-color: var(--brand-primary); }
+        .btn-tool.primary:hover { background: var(--brand-accent); }
+        .btn-tool.success { background: #059669; color: #ffffff; border-color: #059669; }
+        .btn-tool.success:hover { background: #10b981; }
+
+        /* Table Grid */
+        .grade-table-wrap { overflow-x: auto; }
+        .grade-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 0.94rem;
+        }
+        .grade-table th {
+            background: #f1f5f9;
+            color: #1e293b;
+            font-weight: 900;
+            padding: 14px 16px;
+            border-bottom: 2px solid var(--border-color);
+            border-left: 1px solid #e2e8f0;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .grade-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            border-left: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .grade-table tr:hover { background: #f8fafc; }
+
+        /* Custom In-cell Inputs */
+        .cell-input-score {
+            width: 78px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            font-size: 0.96rem;
+            font-weight: 900;
+            text-align: center;
+            outline: none;
+            background: #ffffff;
+            color: #0f172a;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .cell-input-score:focus {
+            border-color: var(--brand-accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            background: #eff6ff;
+        }
+        .cell-input-name {
+            width: 100%;
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1.5px solid transparent;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #0f172a;
+            background: transparent;
+            outline: none;
+        }
+        .cell-input-name:focus {
+            background: #ffffff;
+            border-color: #94a3b8;
+        }
+
+        .avg-score-badge {
+            font-size: 1.1rem;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 8px;
+            text-align: center;
+            display: inline-block;
+            min-width: 65px;
+        }
+        .avg-pass { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .avg-fail { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+        .appr-pill {
+            font-size: 0.80rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 50px;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .appr-excel { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .appr-good-plus { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .appr-good { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .appr-medium { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .appr-low { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+        /* Bulk Import Modal */
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 550px;
+            padding: 26px;
+            box-shadow: var(--shadow-float);
+        }
+
+        @page {
+            size: auto;
+            margin: 0mm !important;
+        }
+
+        /* Administrative Print Template (A4) */
+        @media print {
+            @page {
+                size: auto;
+                margin: 0mm !important;
+            }
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 10mm 15mm !important;
+            }
+            .no-print { display: none !important; }
+            .sheet-card { box-shadow: none; border: 1px solid #000; }
+            .cell-input-score, .cell-input-name { border: none !important; background: transparent !important; }
+            .print-official-header { display: block !important; }
+            .print-official-footer { display: flex !important; }
+        }
+        .print-official-header {
+            display: none;
+            padding: 20px 25px 15px;
+            text-align: center;
+            border-bottom: 2px solid #000;
+            font-family: 'Amiri', 'Cairo', serif;
+        }
+        .print-official-footer {
+            display: none;
+            justify-content: space-between;
+            padding: 25px 30px;
+            margin-top: 30px;
+            border-top: 1px dashed #444;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Topbar -->
+    <div class="topbar no-print">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <a href="/profs/dashboard" class="back-link">
+                <i class="fa-solid fa-arrow-right"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="/profs/generator" class="back-link" style="color: #7c3aed; background: #faf5ff;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>مولد الفروض IA</span>
+            </a>
+            <a href="/profs/schematics" class="back-link" style="color: #2563eb; background: #eff6ff;">
+                <i class="fa-solid fa-diagram-project"></i>
+                <span>المخططات العلمية</span>
+            </a>
+            <a href="/profs/lab-calculator" class="back-link" style="color: #059669; background: #ecfdf5;">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>حاسبة المخبر</span>
+            </a>
+            <a href="/profs/progression" class="back-link" style="color: #d97706; background: #fffbeb;">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>التدرج السنوي</span>
+            </a>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-tool success" onclick="exportToCSV()">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>تصدير Excel (.csv)</span>
+            </button>
+            <button type="button" class="btn-tool primary" onclick="window.print()">
+                <i class="fa-solid fa-print"></i>
+                <span>طباعة الكشف الرسمي للإدارة</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <!-- Hero Header -->
+        <div class="hero-gradebook no-print">
+            <div class="hero-badge">
+                <i class="fa-solid fa-calculator"></i> المنشور الوزاري لمعايير حساب المعدلات الفصلية
+            </div>
+            <h2 style="font-weight: 900; font-size: 2rem; margin-bottom: 8px;">
+                دفتر التقويم البيداغوجي وكشوف النقاط الذكية
+            </h2>
+            <p style="color: #cbd5e1; font-size: 0.98rem; max-width: 900px; line-height: 1.6;">
+                أدخل علامات التقويم المستمر، الفروض، والاختبارات الفصلية لحساب المعدلات آلياً، استخراج نسب النجاح، توليد التقديرات التربوية الفورية، وتصدير كشوف النقاط الرسمية المعتمدة.
+            </p>
+        </div>
+
+        <!-- Class & Trimester Filter Bar -->
+        <div class="control-bar no-print">
+            <div class="control-group">
+                <span style="font-weight: 800; color: #0f172a;"><i class="fa-solid fa-users-rectangle text-primary me-1"></i> الفوج التربوي:</span>
+                <select id="classSelect" class="custom-select" onchange="onClassChange()">
+                    <optgroup label="── 1AS: جذع مشترك علوم وتكنولوجيا (1 ج م ع ت) ──">
+                        <option value="1AS_ST1" selected>1 ج م ع ت 01 (جذع مشترك علوم وتكنولوجيا - فوج 01)</option>
+                        <option value="1AS_ST2">1 ج م ع ت 02 (جذع مشترك علوم وتكنولوجيا - فوج 02)</option>
+                        <option value="1AS_ST3">1 ج م ع ت 03 (جذع مشترك علوم وتكنولوجيا - فوج 03)</option>
+                        <option value="1AS_ST4">1 ج م ع ت 04 (جذع مشترك علوم وتكنولوجيا - فوج 04)</option>
+                    </optgroup>
+                    <optgroup label="── 1AS: جذع مشترك آداب (1 ج م آ) ──">
+                        <option value="1AS_L1">1 ج م آ 01 (جذع مشترك آداب - فوج 01)</option>
+                        <option value="1AS_L2">1 ج م آ 02 (جذع مشترك آداب - فوج 02)</option>
+                    </optgroup>
+                    <optgroup label="── 2AS: السنة الثانية ثانوي ──">
+                        <option value="2AS_SC1">2 ثانوي علوم تجريبية (فوج 01)</option>
+                        <option value="2AS_SC2">2 ثانوي علوم تجريبية (فوج 02)</option>
+                        <option value="2AS_MATH">2 ثانوي رياضيات</option>
+                        <option value="2AS_TM">2 ثانوي تقني رياضي</option>
+                        <option value="2AS_L">2 ثانوي آداب وفلسفة / لغات</option>
+                    </optgroup>
+                    <optgroup label="── 3AS: السنة الثالثة ثانوي (بكالوريا) ──">
+                        <option value="3AS_SC1">3 ثانوي علوم تجريبية (فوج 01)</option>
+                        <option value="3AS_SC2">3 ثانوي علوم تجريبية (فوج 02)</option>
+                        <option value="3AS_MATH">3 ثانوي رياضيات</option>
+                        <option value="3AS_TM">3 ثانوي تقني رياضي</option>
+                        <option value="3AS_L">3 ثانوي آداب وفلسفة / لغات</option>
+                    </optgroup>
+                </select>
+
+                <span style="font-weight: 800; color: #0f172a; margin-right: 15px;"><i class="fa-solid fa-calendar-days text-primary me-1"></i> الفصل الدراسي:</span>
+                <select id="termSelect" class="custom-select" onchange="calculateAllAndRender()">
+                    <option value="T1" selected>الفصل الدراسي الأول</option>
+                    <option value="T2">الفصل الدراسي الثاني</option>
+                    <option value="T3">الفصل الدراسي الثالث</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <span style="font-weight: 800; color: #0f172a;"><i class="fa-solid fa-square-root-variable text-primary me-1"></i> صيغة الحساب:</span>
+                <select id="formulaSelect" class="custom-select" onchange="calculateAllAndRender()">
+                    <option value="official_1" selected>المعيار الرسمي: (التقويم + الفرض + الاختبار×2) ÷ 4</option>
+                    <option value="official_2">مع فرضين: (التقويم + الفرض 1 + الفرض 2 + الاختبار×2) ÷ 5</option>
+                    <option value="direct">المباشر: (التقويم + الفرض + الاختبار) ÷ 3</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- KPI Summary Analytics Cards -->
+        <div class="analytics-grid no-print">
+            <div class="kpi-card">
+                <div class="kpi-icon-box" style="background: #f0fdf4; color: #16a34a;">
+                    <i class="fa-solid fa-chart-line-up"></i>
+                </div>
+                <div>
+                    <div class="kpi-val" id="kpiPassRate" style="color: #16a34a;">0%</div>
+                    <div class="kpi-lbl">نسبة النجاح (المعدل >= 10)</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon-box" style="background: #eff6ff; color: #2563eb;">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <div>
+                    <div class="kpi-val" id="kpiClassAvg" style="color: #2563eb;">0.00</div>
+                    <div class="kpi-lbl">معدل القسم العام / 20</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon-box" style="background: #faf5ff; color: #9333ea;">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <div class="kpi-val" id="kpiMaxGrade" style="color: #9333ea;">0.00</div>
+                    <div class="kpi-lbl">أعلى معدل في الفوج</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon-box" style="background: #fff1f2; color: #e11d48;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <div class="kpi-val" id="kpiMinGrade" style="color: #e11d48;">0.00</div>
+                    <div class="kpi-lbl">أدنى معدل مسجل</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon-box" style="background: #fffbeb; color: #d97706;">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <div>
+                    <div class="kpi-val" id="kpiTotalStudents">0</div>
+                    <div class="kpi-lbl">تعداد تلاميذ الفوج</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Distribution Chart Bar -->
+        <div class="distrib-card no-print">
+            <div class="distrib-header">
+                <span><i class="fa-solid fa-chart-pie text-primary me-1"></i> توزيع النتائج والتقديرات في الفوج</span>
+                <span id="distribSummaryText" style="color: #64748b; font-size: 0.82rem;">0 تلميذ ناجح</span>
+            </div>
+            <div class="distrib-bar-wrap">
+                <div class="distrib-seg" id="segExcel" style="background: #10b981; width: 0%;" title="ممتاز (>=16)"></div>
+                <div class="distrib-seg" id="segGoodPlus" style="background: #3b82f6; width: 0%;" title="جيد جداً (14-15.99)"></div>
+                <div class="distrib-seg" id="segGood" style="background: #22c55e; width: 0%;" title="جيد (12-13.99)"></div>
+                <div class="distrib-seg" id="segMedium" style="background: #f59e0b; width: 0%;" title="متوسط (10-11.99)"></div>
+                <div class="distrib-seg" id="segLow" style="background: #ef4444; width: 0%;" title="دون المعدل (<10)"></div>
+            </div>
+            <div class="distrib-legend">
+                <div class="legend-item"><span class="legend-dot" style="background: #10b981;"></span> ممتاز (>=16): <strong id="cntExcel">0</strong></div>
+                <div class="legend-item"><span class="legend-dot" style="background: #3b82f6;"></span> جيد جداً (14-16): <strong id="cntGoodPlus">0</strong></div>
+                <div class="legend-item"><span class="legend-dot" style="background: #22c55e;"></span> جيد (12-14): <strong id="cntGood">0</strong></div>
+                <div class="legend-item"><span class="legend-dot" style="background: #f59e0b;"></span> متوسط (10-12): <strong id="cntMedium">0</strong></div>
+                <div class="legend-item"><span class="legend-dot" style="background: #ef4444;"></span> دون المعدل (&lt;10): <strong id="cntLow">0</strong></div>
+            </div>
+        </div>
+
+        <!-- Gradebook Spreadsheet Card -->
+        <div class="sheet-card">
+            
+            <div class="sheet-toolbar no-print">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn-tool primary" onclick="openAddStudentModal()">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>إضافة تلميذ جديد</span>
+                    </button>
+                    <button type="button" class="btn-tool success" onclick="manualSaveWithFeedback()" id="btnSaveGradebook">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>حفظ التعديلات والكشف</span>
+                    </button>
+                    <button type="button" class="btn-tool" onclick="openBulkModal()">
+                        <i class="fa-solid fa-list-ol text-success"></i>
+                        <span>استيراد قائمة أسماء</span>
+                    </button>
+                    <button type="button" class="btn-tool" onclick="sortByAverage()">
+                        <i class="fa-solid fa-arrow-down-wide-short text-warning"></i>
+                        <span>ترتيب تنازلي حسب المعدل</span>
+                    </button>
+                </div>
+
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-tool" onclick="openResetModal()">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>استعادة القائمة النموذجية</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toast Notification -->
+            <div id="saveToast" style="display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#0f172a; color:#ffffff; border-right:4px solid #10b981; padding:14px 24px; border-radius:12px; font-weight:800; font-size:0.95rem; box-shadow:0 15px 35px rgba(0,0,0,0.3); z-index:9999; display:flex; align-items:center; gap:10px;">
+                <i class="fa-solid fa-circle-check text-success" style="font-size:1.3rem;"></i>
+                <span id="saveToastMsg">تم حفظ بيانات وتعديلات التلاميذ بنجاح!</span>
+            </div>
+
+            <!-- Administrative Official Print Header -->
+            <div class="print-official-header">
+                <h3>الجمهورية الجزائرية الديمقراطية الشعبية</h3>
+                <h4>وزارة التربية الوطنية - مديرية التربية لولاية الجزائر</h4>
+                <div style="display: flex; justify-content: space-between; margin-top: 15px; font-size: 1.05rem;">
+                    <span>المؤسسة: <strong>ثانوية الامتياز النموذجية</strong></span>
+                    <span>الموسم الدراسي: <strong>2026 / 2027</strong></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 1.05rem;">
+                    <span>كشف علامات مادة: <strong>العلوم الفيزيائية</strong></span>
+                    <span>الفوج التربوي: <strong id="printClassLabel">3 ثانوي علوم تجريبية (فوج 01)</strong></span>
+                    <span>الأستاذ: <strong>الأستاذ قابوش صابر</strong></span>
+                </div>
+            </div>
+
+            <!-- Interactive Grid -->
+            <div class="grade-table-wrap">
+                <table class="grade-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 55px; text-align: center;">الرقم</th>
+                            <th style="min-width: 220px;">اسم ولقب التلميذ</th>
+                            <th style="width: 120px; text-align: center;">التقويم المستمر (20)</th>
+                            <th style="width: 120px; text-align: center;">الفرض المحروس (20)</th>
+                            <th style="width: 120px; text-align: center;" id="thDevoir2">الفرض 02 (اختياري)</th>
+                            <th style="width: 120px; text-align: center;">الاختبار الفصلي (20)</th>
+                            <th style="width: 130px; text-align: center;">المعدل الفصلي</th>
+                            <th style="width: 150px; text-align: center;">التقدير والملاحظة</th>
+                            <th style="width: 60px; text-align: center;" class="no-print">حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gradeTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Administrative Official Print Footer -->
+            <div class="print-official-footer">
+                <div>
+                    <div>تأشيرة وتوقيع أستاذ المادة:</div>
+                    <div style="margin-top: 40px;">الأستاذ قابوش صابر</div>
+                </div>
+                <div style="text-align: center;">
+                    <div>معدل القسم العام: <strong id="printClassAvg">0.00</strong></div>
+                    <div>نسبة النجاح: <strong id="printPassRate">0%</strong></div>
+                </div>
+                <div style="text-align: left;">
+                    <div>ختم وتوقيع الإدارة / الناظر:</div>
+                    <div style="margin-top: 40px;">حرر بتاريخ: 2026/02/16</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 1. Add Single Student Modal with Save Button -->
+    <div class="modal-backdrop" id="addStudentModal">
+        <div class="modal-box">
+            <h4 style="font-weight: 900; margin-bottom: 15px; color: #1e3a8a; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-user-plus text-primary"></i>
+                <span>إضافة تلميذ جديد وحفظ بياناته</span>
+            </h4>
+            <form onsubmit="saveNewStudentFromModal(event)">
+                <div style="margin-bottom: 14px;">
+                    <label style="display:block; font-weight:800; font-size:0.88rem; margin-bottom:6px; color:#334155;">اسم ولقب التلميذ:</label>
+                    <input type="text" id="newStudentName" class="cell-input-score" style="width:100%; text-align:right; padding:10px 14px;" placeholder="مثال: يوسفي عبد القادر" required>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                    <div>
+                        <label style="display:block; font-weight:800; font-size:0.82rem; margin-bottom:4px; color:#334155;">التقويم المستمر (20):</label>
+                        <input type="number" step="0.25" min="0" max="20" id="newStudentEval" class="cell-input-score" style="width:100%;" value="10.0" required>
+                    </div>
+                    <div>
+                        <label style="display:block; font-weight:800; font-size:0.82rem; margin-bottom:4px; color:#334155;">الفرض المحروس 01 (20):</label>
+                        <input type="number" step="0.25" min="0" max="20" id="newStudentDev1" class="cell-input-score" style="width:100%;" value="10.0" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                    <div>
+                        <label style="display:block; font-weight:800; font-size:0.82rem; margin-bottom:4px; color:#334155;">الفرض 02 (اختياري):</label>
+                        <input type="number" step="0.25" min="0" max="20" id="newStudentDev2" class="cell-input-score" style="width:100%;" value="10.0">
+                    </div>
+                    <div>
+                        <label style="display:block; font-weight:800; font-size:0.82rem; margin-bottom:4px; color:#334155;">الاختبار الفصلي (20):</label>
+                        <input type="number" step="0.25" min="0" max="20" id="newStudentExam" class="cell-input-score" style="width:100%;" value="10.0" required>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn-tool" onclick="closeAddStudentModal()">إلغاء</button>
+                    <button type="submit" class="btn-tool success" style="padding:10px 20px;">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>حفظ التلميذ وإضافته للكشف</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Bulk Import Modal -->
+    <div class="modal-backdrop" id="bulkModal">
+        <div class="modal-box">
+            <h4 style="font-weight: 900; margin-bottom: 12px; color: #1e3a8a;">
+                <i class="fa-solid fa-list-ol me-2"></i> استيراد قائمة أسماء التلاميذ
+            </h4>
+            <p style="font-size: 0.86rem; color: #64748b; margin-bottom: 14px;">
+                قم بلصق قائمة أسماء التلاميذ (اسم في كل سطر). سيتم إدراجهم مباشرة في دفتر التنقيط.
+            </p>
+            <textarea id="bulkNamesText" rows="8" style="width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px; font-weight: 700; font-size: 0.95rem; outline: none; margin-bottom: 16px;" placeholder="بن علي مريم&#10;بوزيد أمين&#10;قاسمي ريان&#10;عماري يونس"></textarea>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn-tool" onclick="closeBulkModal()">إلغاء</button>
+                <button type="button" class="btn-tool primary" onclick="applyBulkImport()">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>حفظ واستيراد للفوج</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Premium Reset Confirmation Modal -->
+    <div class="modal-backdrop" id="resetModal">
+        <div class="modal-box" style="text-align: center; max-width: 480px; padding: 32px 28px;">
+            <div style="width: 72px; height: 72px; border-radius: 50%; background: #fffbeb; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 20px; box-shadow: 0 0 0 10px rgba(245, 158, 11, 0.15);">
+                <i class="fa-solid fa-rotate-left"></i>
+            </div>
+            
+            <h3 style="font-weight: 900; font-size: 1.35rem; color: #0f172a; margin-bottom: 12px; line-height: 1.4;">
+                هل تريد استعادة قائمة التلاميذ الأولية لهذا الفوج؟
+            </h3>
+            
+            <p style="font-size: 0.92rem; color: #64748b; margin-bottom: 25px; line-height: 1.6;">
+                سيتم التراجع عن كافة العلامات والأسماء المعدلة يدوياً في هذا الفوج، واسترجاع القائمة النموذجية المعتمدة.
+            </p>
+            
+            <div style="display: flex; justify-content: center; gap: 12px;">
+                <button type="button" class="btn-tool" style="padding: 10px 22px; font-size: 0.95rem;" onclick="closeResetModal()">
+                    إلغاء
+                </button>
+                <button type="button" class="btn-tool" style="background: linear-gradient(135deg, #d97706, #f59e0b); color: #ffffff; border: none; padding: 10px 24px; font-size: 0.95rem; box-shadow: 0 4px 15px rgba(217, 119, 6, 0.35); font-weight: 800; cursor: pointer;" onclick="confirmResetList()">
+                    <i class="fa-solid fa-rotate-left me-1"></i>
+                    <span>نعم، استعادة القائمة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Premium Delete Student Confirmation Modal -->
+    <div class="modal-backdrop" id="deleteStudentModal">
+        <div class="modal-box" style="text-align: center; max-width: 480px; padding: 32px 28px;">
+            <div style="width: 72px; height: 72px; border-radius: 50%; background: #fee2e2; color: #e11d48; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 20px; box-shadow: 0 0 0 10px rgba(225, 29, 72, 0.15);">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            
+            <h3 style="font-weight: 900; font-size: 1.30rem; color: #0f172a; margin-bottom: 12px; line-height: 1.4;">
+                هل تريد حذف التلميذ (<span id="deleteStudentNameText" style="color: #e11d48;"></span>) من الكشف؟
+            </h3>
+            
+            <p style="font-size: 0.92rem; color: #64748b; margin-bottom: 25px; line-height: 1.6;">
+                سيتم حذف كافة نقاط وعلامات هذا التلميذ نهائياً من دفتر التنقيط، وتحديث إحصائيات ونسب نجاح الفوج فوراً.
+            </p>
+            
+            <div style="display: flex; justify-content: center; gap: 12px;">
+                <button type="button" class="btn-tool" style="padding: 10px 22px; font-size: 0.95rem;" onclick="closeDeleteModal()">
+                    إلغاء
+                </button>
+                <button type="button" class="btn-tool" style="background: linear-gradient(135deg, #e11d48, #ef4444); color: #ffffff; border: none; padding: 10px 24px; font-size: 0.95rem; box-shadow: 0 4px 15px rgba(225, 29, 72, 0.35); font-weight: 800; cursor: pointer;" onclick="confirmDeleteStudent()">
+                    <i class="fa-solid fa-trash-can me-1"></i>
+                    <span>نعم، حذف التلميذ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database of Students per class
+        const initialClassData = {
+            '1AS_ST1': [
+                { id: 1, name: 'بلقاسم صهيب', eval: 16.5, dev1: 15.0, dev2: 16.0, exam: 16.5 },
+                { id: 2, name: 'مقداد شيماء', eval: 17.5, dev1: 17.0, dev2: 17.5, exam: 18.0 },
+                { id: 3, name: 'زيتوني عبد الرحيم', eval: 13.0, dev1: 12.5, dev2: 13.0, exam: 13.5 },
+                { id: 4, name: 'طالب نور الهدى', eval: 18.0, dev1: 18.5, dev2: 18.0, exam: 19.0 },
+                { id: 5, name: 'مباركي أنس', eval: 11.5, dev1: 10.5, dev2: 11.0, exam: 11.5 },
+                { id: 6, name: 'يحياوي كوثر', eval: 15.0, dev1: 14.5, dev2: 15.0, exam: 15.5 },
+                { id: 7, name: 'بوعزيز محمد لمين', eval: 9.0, dev1: 8.5, dev2: 9.0, exam: 8.0 },
+                { id: 8, name: 'عيساوي تسنيم', eval: 14.0, dev1: 13.5, dev2: 14.0, exam: 14.0 }
+            ],
+            '1AS_ST2': [
+                { id: 1, name: 'بوجلخة أيمن', eval: 15.5, dev1: 15.0, dev2: 15.5, exam: 16.0 },
+                { id: 2, name: 'حيمود لينة', eval: 18.0, dev1: 17.5, dev2: 18.0, exam: 18.5 },
+                { id: 3, name: 'دريدي هيثم', eval: 12.0, dev1: 11.5, dev2: 12.0, exam: 12.5 },
+                { id: 4, name: 'سعدي رحاب', eval: 16.0, dev1: 15.5, dev2: 16.0, exam: 16.0 },
+                { id: 5, name: 'علاوي بلال', eval: 10.0, dev1: 9.5, dev2: 10.0, exam: 10.5 }
+            ],
+            '1AS_ST3': [
+                { id: 1, name: 'غرابي يوسف', eval: 14.5, dev1: 14.0, dev2: 14.5, exam: 15.0 },
+                { id: 2, name: 'قرفي ملاك', eval: 17.0, dev1: 16.5, dev2: 17.0, exam: 17.5 },
+                { id: 3, name: 'منصوري أكرم', eval: 11.0, dev1: 10.5, dev2: 11.0, exam: 11.5 },
+                { id: 4, name: 'هامل فاطمة الزهراء', eval: 19.0, dev1: 18.5, dev2: 19.0, exam: 19.5 }
+            ],
+            '1AS_ST4': [
+                { id: 1, name: 'وارث إسلام', eval: 16.0, dev1: 15.5, dev2: 16.0, exam: 16.5 },
+                { id: 2, name: 'قاسمي روعة', eval: 15.0, dev1: 14.5, dev2: 15.0, exam: 15.5 },
+                { id: 3, name: 'شنوفي معاذ', eval: 13.5, dev1: 13.0, dev2: 13.5, exam: 14.0 }
+            ],
+            '1AS_L1': [
+                { id: 1, name: 'دحماني إكرام', eval: 16.0, dev1: 15.5, dev2: 16.0, exam: 16.0 },
+                { id: 2, name: 'مرازقة عبد الله', eval: 13.5, dev1: 13.0, dev2: 13.5, exam: 14.0 },
+                { id: 3, name: 'خليفة رانية', eval: 15.0, dev1: 14.5, dev2: 15.0, exam: 15.5 },
+                { id: 4, name: 'بوقرة أسامة', eval: 11.0, dev1: 10.0, dev2: 10.5, exam: 11.0 },
+                { id: 5, name: 'حجاج خلود', eval: 17.5, dev1: 17.0, dev2: 17.5, exam: 18.0 }
+            ],
+            '1AS_L2': [
+                { id: 1, name: 'سليماني نسرين', eval: 15.0, dev1: 14.5, dev2: 15.0, exam: 15.0 },
+                { id: 2, name: 'طهراوي عادل', eval: 12.0, dev1: 11.5, dev2: 12.0, exam: 12.5 },
+                { id: 3, name: 'يحياوي مروى', eval: 16.5, dev1: 16.0, dev2: 16.5, exam: 17.0 }
+            ],
+            '2AS_SC1': [
+                { id: 1, name: 'عاشور عبد الرؤوف', eval: 15.5, dev1: 14.5, dev2: 15.0, exam: 16.0 },
+                { id: 2, name: 'براهيمي سندس', eval: 17.0, dev1: 16.5, dev2: 17.0, exam: 17.5 },
+                { id: 3, name: 'قويدري ياسين', eval: 13.0, dev1: 12.0, dev2: 12.5, exam: 13.5 }
+            ],
+            '2AS_SC2': [
+                { id: 1, name: 'مقراني خليل', eval: 14.0, dev1: 13.5, dev2: 14.0, exam: 14.5 },
+                { id: 2, name: 'زروق سهام', eval: 16.5, dev1: 16.0, dev2: 16.5, exam: 17.0 }
+            ],
+            '2AS_MATH': [
+                { id: 1, name: 'بن سالم طه', eval: 18.5, dev1: 18.0, dev2: 18.5, exam: 19.0 },
+                { id: 2, name: 'علاونة هبة', eval: 17.0, dev1: 16.5, dev2: 17.0, exam: 17.5 }
+            ],
+            '2AS_TM': [
+                { id: 1, name: 'بوعلي جواد', eval: 15.0, dev1: 14.5, dev2: 15.0, exam: 15.5 },
+                { id: 2, name: 'شارف دنيا', eval: 14.0, dev1: 13.5, dev2: 14.0, exam: 14.0 }
+            ],
+            '2AS_L': [
+                { id: 1, name: 'جابري صوفيا', eval: 15.5, dev1: 15.0, dev2: 15.5, exam: 16.0 },
+                { id: 2, name: 'لعروسي عبد الجليل', eval: 12.5, dev1: 12.0, dev2: 12.5, exam: 13.0 }
+            ],
+            '3AS_SC1': [
+                { id: 1, name: 'بن علي مريم', eval: 18.5, dev1: 17.0, dev2: 18.0, exam: 18.5 },
+                { id: 2, name: 'بوزيد أمين', eval: 15.0, dev1: 14.5, dev2: 15.0, exam: 15.5 },
+                { id: 3, name: 'قاسمي ريان', eval: 16.5, dev1: 15.0, dev2: 16.0, exam: 15.0 },
+                { id: 4, name: 'عماري يونس', eval: 12.0, dev1: 11.0, dev2: 12.5, exam: 12.0 },
+                { id: 5, name: 'موساوي هدى', eval: 19.0, dev1: 19.5, dev2: 19.0, exam: 19.0 },
+                { id: 6, name: 'شريف عبد الرحمان', eval: 9.5, dev1: 8.5, dev2: 9.0, exam: 8.5 },
+                { id: 7, name: 'حداد إيناس', eval: 14.5, dev1: 14.0, dev2: 14.5, exam: 13.5 },
+                { id: 8, name: 'دراجي بلال', eval: 11.5, dev1: 10.5, dev2: 11.0, exam: 10.5 },
+                { id: 9, name: 'بوساحة خديجة', eval: 17.0, dev1: 16.5, dev2: 17.0, exam: 17.5 },
+                { id: 10, name: 'طاهري محمد', eval: 8.0, dev1: 7.5, dev2: 8.0, exam: 7.0 }
+            ],
+            '3AS_SC2': [
+                { id: 1, name: 'مزيان عبد النور', eval: 16.0, dev1: 15.5, dev2: 16.0, exam: 17.0 },
+                { id: 2, name: 'سليماني منال', eval: 14.0, dev1: 13.5, dev2: 14.0, exam: 15.0 },
+                { id: 3, name: 'قادري إلياس', eval: 11.0, dev1: 10.0, dev2: 10.5, exam: 11.0 }
+            ],
+            '3AS_MATH': [
+                { id: 1, name: 'زروقي وليد', eval: 19.0, dev1: 18.5, dev2: 19.0, exam: 19.5 },
+                { id: 2, name: 'لعريبي سارة', eval: 17.5, dev1: 17.0, dev2: 17.5, exam: 18.0 },
+                { id: 3, name: 'عيساوي حمزة', eval: 14.0, dev1: 13.5, dev2: 14.0, exam: 14.5 }
+            ],
+            '3AS_TM': [
+                { id: 1, name: 'فرحات وسيم', eval: 16.0, dev1: 15.0, dev2: 15.5, exam: 16.5 },
+                { id: 2, name: 'مداني نادية', eval: 13.5, dev1: 12.5, dev2: 13.0, exam: 14.0 }
+            ],
+            '3AS_L': [
+                { id: 1, name: 'غربي شهرزاد', eval: 16.5, dev1: 16.0, dev2: 16.5, exam: 17.0 },
+                { id: 2, name: 'بوعلام رضوان', eval: 13.0, dev1: 12.5, dev2: 13.0, exam: 13.5 }
+            ],
+            // Compatibilité
+            '1AS_TC': [
+                { id: 1, name: 'بلقاسم صهيب', eval: 14.0, dev1: 13.0, dev2: 13.5, exam: 14.5 },
+                { id: 2, name: 'مقداد شيماء', eval: 16.5, dev1: 16.0, dev2: 16.5, exam: 17.0 }
+            ],
+            '2AS_SC': [
+                { id: 1, name: 'عاشور عبد الرؤوف', eval: 15.5, dev1: 14.5, dev2: 15.0, exam: 16.0 },
+                { id: 2, name: 'براهيمي سندس', eval: 17.0, dev1: 16.5, dev2: 17.0, exam: 17.5 }
+            ]
+        };
+
+        let currentStudents = [];
+
+        function loadClassData() {
+            const classKey = document.getElementById('classSelect').value;
+            const saved = localStorage.getItem('gradebook_' + classKey);
+            if (saved) {
+                try {
+                    currentStudents = JSON.parse(saved);
+                } catch(e) {
+                    currentStudents = JSON.parse(JSON.stringify(initialClassData[classKey] || initialClassData['3AS_SC1']));
+                }
+            } else {
+                currentStudents = JSON.parse(JSON.stringify(initialClassData[classKey] || initialClassData['3AS_SC1']));
+            }
+            calculateAllAndRender();
+        }
+
+        function saveToLocalStorage() {
+            const classKey = document.getElementById('classSelect').value;
+            localStorage.setItem('gradebook_' + classKey, JSON.stringify(currentStudents));
+        }
+
+        function calculateAverage(s) {
+            const formula = document.getElementById('formulaSelect').value;
+            const evalVal = parseFloat(s.eval) || 0;
+            const dev1Val = parseFloat(s.dev1) || 0;
+            const dev2Val = parseFloat(s.dev2) || 0;
+            const examVal = parseFloat(s.exam) || 0;
+
+            let avg = 0;
+            if (formula === 'official_1') {
+                avg = (evalVal + dev1Val + (examVal * 2)) / 4;
+            } else if (formula === 'official_2') {
+                avg = (evalVal + dev1Val + dev2Val + (examVal * 2)) / 5;
+            } else {
+                avg = (evalVal + dev1Val + examVal) / 3;
+            }
+            return avg.toFixed(2);
+        }
+
+        function getAppreciation(avgNum) {
+            if (avgNum >= 16) return { text: 'امتياز 🌟', remark: 'لوحة شرف وتهنئة', class: 'appr-excel' };
+            if (avgNum >= 14) return { text: 'جيد جداً 👍', remark: 'تشجيع مستمر', class: 'appr-good-plus' };
+            if (avgNum >= 12) return { text: 'جيد 👌', remark: 'عمل مرضي', class: 'appr-good' };
+            if (avgNum >= 10) return { text: 'متوسط ⚠️', remark: 'يمكن تحسين النتائج', class: 'appr-medium' };
+            return { text: 'دون المعدل ❌', remark: 'بحاجة لمضاعفة الجهد', class: 'appr-low' };
+        }
+
+        function calculateAllAndRender() {
+            const tbody = document.getElementById('gradeTableBody');
+            tbody.innerHTML = '';
+
+            let totalScore = 0;
+            let passCount = 0;
+            let maxG = 0;
+            let minG = 20;
+
+            let cntExcel = 0, cntGoodPlus = 0, cntGood = 0, cntMedium = 0, cntLow = 0;
+
+            const formula = document.getElementById('formulaSelect').value;
+            const showDev2 = (formula === 'official_2');
+            document.getElementById('thDevoir2').style.display = showDev2 ? '' : 'none';
+
+            currentStudents.forEach((s, idx) => {
+                const avgStr = calculateAverage(s);
+                const avgNum = parseFloat(avgStr);
+                const appr = getAppreciation(avgNum);
+
+                totalScore += avgNum;
+                if (avgNum >= 10) passCount++;
+                if (avgNum > maxG) maxG = avgNum;
+                if (avgNum < minG) minG = avgNum;
+
+                if (avgNum >= 16) cntExcel++;
+                else if (avgNum >= 14) cntGoodPlus++;
+                else if (avgNum >= 12) cntGood++;
+                else if (avgNum >= 10) cntMedium++;
+                else cntLow++;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="text-align:center; font-weight:900; color:#64748b;">${idx + 1}</td>
+                    <td>
+                        <input type="text" class="cell-input-name" value="${s.name}" onchange="updateStudentName(${idx}, this.value)">
+                    </td>
+                    <td style="text-align:center;">
+                        <input type="number" step="0.25" min="0" max="20" class="cell-input-score" value="${s.eval}" onchange="updateStudentScore(${idx}, 'eval', this.value)">
+                    </td>
+                    <td style="text-align:center;">
+                        <input type="number" step="0.25" min="0" max="20" class="cell-input-score" value="${s.dev1}" onchange="updateStudentScore(${idx}, 'dev1', this.value)">
+                    </td>
+                    <td style="text-align:center; ${showDev2 ? '' : 'display:none;'}">
+                        <input type="number" step="0.25" min="0" max="20" class="cell-input-score" value="${s.dev2 || 0}" onchange="updateStudentScore(${idx}, 'dev2', this.value)">
+                    </td>
+                    <td style="text-align:center;">
+                        <input type="number" step="0.25" min="0" max="20" class="cell-input-score" value="${s.exam}" onchange="updateStudentScore(${idx}, 'exam', this.value)">
+                    </td>
+                    <td style="text-align:center;">
+                        <span class="avg-score-badge ${avgNum >= 10 ? 'avg-pass' : 'avg-fail'}">${avgStr}</span>
+                    </td>
+                    <td style="text-align:center;">
+                        <span class="appr-pill ${appr.class}">${appr.text}</span>
+                        <div style="font-size:0.72rem; color:#64748b; margin-top:2px;">${appr.remark}</div>
+                    </td>
+                    <td style="text-align:center;" class="no-print">
+                        <button type="button" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:1.05rem; padding:4px;" onclick="openDeleteModal(${idx})" title="حذف">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Update Analytics
+            const total = currentStudents.length;
+            if (total > 0) {
+                const passRate = Math.round((passCount / total) * 100);
+                const classAvg = (totalScore / total).toFixed(2);
+
+                document.getElementById('kpiPassRate').textContent = passRate + '%';
+                document.getElementById('kpiClassAvg').textContent = classAvg;
+                document.getElementById('kpiMaxGrade').textContent = maxG.toFixed(2);
+                document.getElementById('kpiMinGrade').textContent = (totalScore > 0 ? minG.toFixed(2) : '0.00');
+                document.getElementById('kpiTotalStudents').textContent = total;
+
+                // Print Footer
+                document.getElementById('printClassAvg').textContent = classAvg + ' / 20';
+                document.getElementById('printPassRate').textContent = passRate + '%';
+
+                // Chart segments
+                document.getElementById('segExcel').style.width = ((cntExcel / total) * 100) + '%';
+                document.getElementById('segGoodPlus').style.width = ((cntGoodPlus / total) * 100) + '%';
+                document.getElementById('segGood').style.width = ((cntGood / total) * 100) + '%';
+                document.getElementById('segMedium').style.width = ((cntMedium / total) * 100) + '%';
+                document.getElementById('segLow').style.width = ((cntLow / total) * 100) + '%';
+
+                document.getElementById('cntExcel').textContent = cntExcel;
+                document.getElementById('cntGoodPlus').textContent = cntGoodPlus;
+                document.getElementById('cntGood').textContent = cntGood;
+                document.getElementById('cntMedium').textContent = cntMedium;
+                document.getElementById('cntLow').textContent = cntLow;
+                document.getElementById('distribSummaryText').textContent = `${passCount} ناجح من أصل ${total} تلميذ (${passRate}%)`;
+            }
+
+            saveToLocalStorage();
+        }
+
+        function updateStudentScore(idx, field, val) {
+            let num = parseFloat(val);
+            if (isNaN(num)) num = 0;
+            if (num < 0) num = 0;
+            if (num > 20) num = 20;
+            currentStudents[idx][field] = num;
+            calculateAllAndRender();
+        }
+
+        function updateStudentName(idx, val) {
+            currentStudents[idx].name = val.trim();
+            saveToLocalStorage();
+        }
+
+        function openAddStudentModal() {
+            document.getElementById('newStudentName').value = '';
+            document.getElementById('newStudentEval').value = '10.0';
+            document.getElementById('newStudentDev1').value = '10.0';
+            document.getElementById('newStudentDev2').value = '10.0';
+            document.getElementById('newStudentExam').value = '10.0';
+            document.getElementById('addStudentModal').style.display = 'flex';
+        }
+
+        function closeAddStudentModal() {
+            document.getElementById('addStudentModal').style.display = 'none';
+        }
+
+        function saveNewStudentFromModal(e) {
+            if (e) e.preventDefault();
+            const name = document.getElementById('newStudentName').value.trim();
+            if (!name) return;
+
+            const ev = parseFloat(document.getElementById('newStudentEval').value) || 0;
+            const d1 = parseFloat(document.getElementById('newStudentDev1').value) || 0;
+            const d2 = parseFloat(document.getElementById('newStudentDev2').value) || 0;
+            const ex = parseFloat(document.getElementById('newStudentExam').value) || 0;
+
+            currentStudents.push({
+                id: Date.now(),
+                name: name,
+                eval: ev,
+                dev1: d1,
+                dev2: d2,
+                exam: ex
+            });
+
+            closeAddStudentModal();
+            calculateAllAndRender();
+            showSaveToast(`✅ تم حفظ وإضافة التلميذ (${name}) بنجاح!`);
+        }
+
+        function manualSaveWithFeedback() {
+            saveToLocalStorage();
+            showSaveToast('✅ تم حفظ كافة تعديلات وعلامات الفوج بنجاح!');
+        }
+
+        function showSaveToast(msg) {
+            const toast = document.getElementById('saveToast');
+            const toastMsg = document.getElementById('saveToastMsg');
+            if (toast && toastMsg) {
+                toastMsg.textContent = msg || 'تم حفظ بيانات وتعديلات التلاميذ بنجاح!';
+                toast.style.display = 'flex';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        let studentIndexToDelete = null;
+
+        function openDeleteModal(idx) {
+            studentIndexToDelete = idx;
+            const st = currentStudents[idx];
+            document.getElementById('deleteStudentNameText').textContent = st ? st.name : '';
+            document.getElementById('deleteStudentModal').style.display = 'flex';
+        }
+
+        function closeDeleteModal() {
+            studentIndexToDelete = null;
+            document.getElementById('deleteStudentModal').style.display = 'none';
+        }
+
+        function confirmDeleteStudent() {
+            if (studentIndexToDelete !== null && currentStudents[studentIndexToDelete]) {
+                const stName = currentStudents[studentIndexToDelete].name;
+                currentStudents.splice(studentIndexToDelete, 1);
+                closeDeleteModal();
+                calculateAllAndRender();
+                showSaveToast(`🗑️ تم حذف التلميذ (${stName}) وتحديث الكشف بنجاح!`);
+            }
+        }
+
+        function sortByAverage() {
+            currentStudents.sort((a, b) => parseFloat(calculateAverage(b)) - parseFloat(calculateAverage(a)));
+            calculateAllAndRender();
+            showSaveToast('🔽 تم ترتيب التلاميذ تنازلياً حسب المعدل الفصلي!');
+        }
+
+        function onClassChange() {
+            const classSelect = document.getElementById('classSelect');
+            const label = classSelect.options[classSelect.selectedIndex].text;
+            document.getElementById('printClassLabel').textContent = label;
+            loadClassData();
+        }
+
+        function openResetModal() {
+            document.getElementById('resetModal').style.display = 'flex';
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').style.display = 'none';
+        }
+
+        function confirmResetList() {
+            const classKey = document.getElementById('classSelect').value;
+            localStorage.removeItem('gradebook_' + classKey);
+            closeResetModal();
+            loadClassData();
+            showSaveToast('🔄 تمت استعادة القائمة النموذجية الأولية للفوج بنجاح!');
+        }
+
+        function openBulkModal() {
+            document.getElementById('bulkNamesText').value = '';
+            document.getElementById('bulkModal').style.display = 'flex';
+        }
+
+        function closeBulkModal() {
+            document.getElementById('bulkModal').style.display = 'none';
+        }
+
+        function applyBulkImport() {
+            const text = document.getElementById('bulkNamesText').value.trim();
+            if (!text) return closeBulkModal();
+
+            const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            lines.forEach(name => {
+                currentStudents.push({
+                    id: Date.now() + Math.random(),
+                    name: name,
+                    eval: 10,
+                    dev1: 10,
+                    dev2: 10,
+                    exam: 10
+                });
+            });
+            closeBulkModal();
+            calculateAllAndRender();
+        }
+
+        function exportToCSV() {
+            const classSelect = document.getElementById('classSelect');
+            const classLabel = classSelect.options[classSelect.selectedIndex].text;
+
+            let csv = "\uFEFFالرقم,اسم ولقب التلميذ,التقويم المستمر (20),الفرض المحروس (20),الاختبار الفصلي (20),المعدل الفصلي,التقدير التربوي\n";
+            currentStudents.forEach((s, idx) => {
+                const avg = calculateAverage(s);
+                const appr = getAppreciation(parseFloat(avg));
+                csv += `${idx + 1},"${s.name}",${s.eval},${s.dev1},${s.exam},${avg},"${appr.text}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `releve_notes_${classLabel.replace(/\s+/g, '_')}.csv`;
+            link.click();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            onClassChange();
+        });
+
+        window.addEventListener('beforeprint', () => {
+            window._prevDocTitle = document.title;
+            document.title = ' ';
+        });
+        window.addEventListener('afterprint', () => {
+            if (window._prevDocTitle) document.title = window._prevDocTitle;
+        });
+    </script>
+</body>
+</html>

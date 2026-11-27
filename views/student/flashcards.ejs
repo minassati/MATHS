@@ -1,0 +1,390 @@
+<%- include('../partials/student_header') %>
+
+<!-- KaTeX for physics math equations -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<!-- Marked.js for markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+    /* KaTeX LTR Isolation inside Flashcards */
+    .katex, .katex-html {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        text-align: left !important;
+        font-size: 1.05em !important;
+    }
+    .katex-display {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        display: flex !important;
+        justify-content: center !important;
+        margin: 0.4rem auto !important;
+        padding: 6px 12px !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-radius: 8px !important;
+        overflow-x: auto !important;
+    }
+    .flashcard-face-front .katex-display {
+        background: rgba(99, 102, 241, 0.06) !important;
+        border: 1px solid rgba(99, 102, 241, 0.15) !important;
+    }
+    /* 3D Flashcard Flip Mechanics */
+    .flashcard-scene {
+        perspective: 1200px;
+        -webkit-perspective: 1200px;
+        width: 100%;
+        max-width: 680px;
+        margin: 0 auto;
+        min-height: 440px;
+    }
+    .flashcard-card {
+        width: 100%;
+        min-height: 440px;
+        position: relative;
+        transform-style: preserve-3d;
+        -webkit-transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        -webkit-transition: -webkit-transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        cursor: pointer;
+    }
+    .flashcard-card.is-flipped {
+        transform: rotateY(180deg);
+        -webkit-transform: rotateY(180deg);
+    }
+    .flashcard-face {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        min-height: 440px;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 24px;
+        padding: 24px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1), 0 8px 20px -8px rgba(99, 102, 241, 0.15);
+        border: 2px solid rgba(99, 102, 241, 0.12);
+        transform: translate3d(0,0,0);
+        -webkit-transform: translate3d(0,0,0);
+        overflow-y: auto;
+    }
+    .flashcard-face-front {
+        background: #ffffff;
+        transform: rotateY(0deg);
+        -webkit-transform: rotateY(0deg);
+        z-index: 2;
+    }
+    .flashcard-face-back {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+        color: #ffffff;
+        transform: rotateY(180deg);
+        -webkit-transform: rotateY(180deg);
+        border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .flashcard-hint {
+        font-size: 0.82rem;
+        color: #6366f1;
+        font-weight: 700;
+        background: rgba(99, 102, 241, 0.08);
+        padding: 6px 16px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+    }
+    .flashcard-card:hover .flashcard-hint {
+        background: #6366f1;
+        color: white;
+    }
+    .flashcard-face-back .flashcard-hint {
+        background: rgba(255, 255, 255, 0.15);
+        color: #e2e8f0;
+    }
+
+    /* Flip Button */
+    .btn-flip-action {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        transition: all 0.3s ease;
+    }
+    .btn-flip-action:hover {
+        transform: scale(1.05);
+        color: white;
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+    }
+    @media (max-width: 576px) {
+        .flashcard-scene, .flashcard-card, .flashcard-face {
+            min-height: 380px !important;
+        }
+        .flashcard-face {
+            padding: 18px 16px !important;
+        }
+    }
+</style>
+
+<div class="container-fluid" dir="rtl">
+    <!-- Header Hero Banner -->
+    <div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm text-white position-relative" 
+         style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); border-right: 6px solid #fbbf24 !important;">
+        
+        <div class="position-absolute" style="top: -50px; right: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(251, 191, 36, 0.25) 0%, transparent 70%); border-radius: 50%;"></div>
+
+        <div class="card-body p-4 p-md-5 position-relative z-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 small fw-bold mb-2">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> الحفظ السريع والذكي (Spaced Repetition)
+                    </span>
+                    <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem;">
+                        البطاقات التعليمية (Flashcards) 🧠⚡
+                    </h2>
+                    <p class="mb-0 opacity-90 small text-white">
+                        راجع مفاهيم ومبرهنات الرياضيات بسرعة! اضغط على البطاقة لقلبها واكتشاف الإجابة النموذجية.
+                    </p>
+                </div>
+                <div>
+                    <div class="bg-white bg-opacity-15 rounded-4 p-3 text-center border border-white border-opacity-30 shadow-sm" style="min-width: 140px;">
+                        <div class="fs-2 fw-extrabold text-warning m-0" id="totalCardCountHeader"><%= flashcards ? flashcards.length : 0 %></div>
+                        <div class="small text-white opacity-90 fw-bold">بطاقة مراجعة 📚</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flashcards Workspace -->
+    <% if (flashcards && flashcards.length > 0) { %>
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-9 col-lg-7">
+                
+                <!-- Progress Header -->
+                <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+                    <span class="fw-bold text-dark small">
+                        <i class="bi bi-card-checklist text-primary me-1"></i> التقدم في المراجعة
+                    </span>
+                    <span class="badge bg-primary rounded-pill px-3 py-1.5 fw-bold" id="cardProgressBadge">
+                        بطاقة 1 من <%= flashcards.length %>
+                    </span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress rounded-pill bg-light border shadow-sm mb-4" style="height: 10px;">
+                    <div id="flashcardProgressBar" class="progress-bar bg-warning progress-bar-striped progress-bar-animated" role="progressbar" style="width: <%= (1 / flashcards.length) * 100 %>%"></div>
+                </div>
+
+                <!-- 3D Interactive Card Scene -->
+                <div class="flashcard-scene mb-4" id="flashcardWorkspace">
+                    <div class="flashcard-card" id="active3dCard" onclick="toggleCardFlip()">
+                        
+                        <!-- Front Face (Question) -->
+                        <div class="flashcard-face flashcard-face-front">
+                            <div class="d-flex justify-content-between align-items-center w-100 mb-3">
+                                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1.5 fw-bold" style="font-size: 0.78rem;">
+                                    <i class="bi bi-question-circle-fill me-1"></i> السؤال (الوجه الأمامي)
+                                </span>
+                                <span class="flashcard-hint">
+                                    <i class="bi bi-arrow-repeat"></i> اضغط لقلب البطاقة
+                                </span>
+                            </div>
+
+                            <div class="text-center my-auto py-3 w-100">
+                                <h3 class="fw-extrabold text-dark mb-3" id="cardQuestionText" style="line-height: 1.6; font-size: 1.35rem;">
+                                    <%= flashcards[0].question %>
+                                </h3>
+                                <div id="cardLessonBadgeContainer">
+                                    <% if (flashcards[0].lesson_title) { %>
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-3 py-1 text-wrap mt-2">
+                                            <i class="bi bi-journal-bookmark me-1"></i> <%= flashcards[0].lesson_title %>
+                                        </span>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <div class="text-center w-100 pt-3 border-top">
+                                <button type="button" class="btn btn-flip-action" onclick="event.stopPropagation(); toggleCardFlip();">
+                                    <i class="bi bi-eye-fill me-1.5"></i> إظهار الإجابة (قلب البطاقة)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Back Face (Answer) -->
+                        <div class="flashcard-face flashcard-face-back text-center">
+                            <div class="d-flex justify-content-between align-items-center w-100 mb-3">
+                                <span class="badge bg-success text-white rounded-pill px-3 py-1.5 fw-bold" style="font-size: 0.78rem;">
+                                    <i class="bi bi-check-circle-fill me-1"></i> الإجابة النموذجية (الوجه الخلفي)
+                                </span>
+                                <span class="flashcard-hint">
+                                    <i class="bi bi-arrow-repeat"></i> اضغط للعودة للسؤال
+                                </span>
+                            </div>
+
+                            <div class="my-auto py-2 w-100">
+                                <div class="p-3 bg-white bg-opacity-10 rounded-4 border border-white border-opacity-20 text-white fs-5 fw-semibold text-center" id="cardAnswerText" style="line-height: 1.6;">
+                                    <%= flashcards[0].answer %>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-center gap-2 w-100 pt-2 border-top border-white border-opacity-20 mt-2">
+                                <button type="button" class="btn btn-outline-light rounded-pill flex-grow-1 fw-bold py-2" onclick="event.stopPropagation(); handleCardAnswer(false);">
+                                    <i class="bi bi-x-circle me-1 text-danger"></i> لم أحفظها جيداً
+                                </button>
+                                <button type="button" class="btn btn-success rounded-pill flex-grow-1 fw-bold text-white py-2 shadow" onclick="event.stopPropagation(); handleCardAnswer(true);">
+                                    <i class="bi bi-check-circle-fill me-1"></i> حفظتها ممتاز! ⚡
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="d-flex justify-content-between align-items-center gap-2 mt-4">
+                    <button type="button" class="btn btn-light border rounded-pill shadow-sm px-4 py-2.5 fw-bold text-dark" id="prevCardBtn" onclick="navigateCard(-1)">
+                        <i class="bi bi-arrow-right me-1.5"></i> البطاقة السابقة
+                    </button>
+                    
+                    <button type="button" class="btn btn-outline-indigo rounded-pill px-3 py-2 fw-bold text-primary border" onclick="toggleCardFlip()">
+                        <i class="bi bi-arrow-repeat me-1"></i> قلب البطاقة 🔄
+                    </button>
+
+                    <button type="button" class="btn btn-primary rounded-pill shadow-sm px-4 py-2.5 fw-bold text-white" id="nextCardBtn" onclick="navigateCard(1)">
+                        البطاقة التالية <i class="bi bi-arrow-left ms-1.5"></i>
+                    </button>
+                </div>
+
+                <!-- Completion Screen (Hidden by Default) -->
+                <div class="card border-0 shadow-lg rounded-4 p-5 text-center bg-white d-none mt-4" id="completionScreen">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 38px;">
+                        <i class="bi bi-trophy-fill"></i>
+                    </div>
+                    <h3 class="fw-extrabold text-dark mb-2">أحسنت يا بطل! 🎉</h3>
+                    <p class="text-muted fs-6 mb-4">أنهيت مراجعة جميع البطاقات التعليمية لهذه الجلسة بنجاح.</p>
+                    <div>
+                        <button type="button" class="btn btn-primary rounded-pill px-4 py-2.5 fw-bold shadow-sm" onclick="resetFlashcardsSession()">
+                            <i class="bi bi-arrow-counterclockwise me-1.5"></i> مراجعة من جديد 🔄
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <script>
+            const FLASHCARDS_DATA = <%- JSON.stringify(flashcards) %>;
+            let currentCardIndex = 0;
+            const activeCard = document.getElementById('active3dCard');
+            const questionEl = document.getElementById('cardQuestionText');
+            const answerEl = document.getElementById('cardAnswerText');
+            const lessonBadgeContainer = document.getElementById('cardLessonBadgeContainer');
+            const progressBadge = document.getElementById('cardProgressBadge');
+            const progressBar = document.getElementById('flashcardProgressBar');
+            const prevBtn = document.getElementById('prevCardBtn');
+            const nextBtn = document.getElementById('nextCardBtn');
+            const workspace = document.getElementById('flashcardWorkspace');
+            const completionScreen = document.getElementById('completionScreen');
+
+            function toggleCardFlip() {
+                if (activeCard) {
+                    activeCard.classList.toggle('is-flipped');
+                }
+            }
+
+            function updateCardView() {
+                if (!FLASHCARDS_DATA || FLASHCARDS_DATA.length === 0) return;
+
+                // Ensure card is non-flipped when switching
+                if (activeCard) activeCard.classList.remove('is-flipped');
+
+                const card = FLASHCARDS_DATA[currentCardIndex];
+                if (window.marked) {
+                    questionEl.innerHTML = marked.parse(card.question || '');
+                    answerEl.innerHTML = marked.parse(card.answer || '');
+                } else {
+                    questionEl.textContent = card.question;
+                    answerEl.textContent = card.answer;
+                }
+
+                if (card.lesson_title) {
+                    lessonBadgeContainer.innerHTML = `<span class="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-3 py-1 text-wrap mt-2"><i class="bi bi-journal-bookmark me-1"></i> ${card.lesson_title}</span>`;
+                } else {
+                    lessonBadgeContainer.innerHTML = '';
+                }
+
+                const total = FLASHCARDS_DATA.length;
+                const current = currentCardIndex + 1;
+                progressBadge.textContent = `بطاقة ${current} من ${total}`;
+                progressBar.style.width = `${(current / total) * 100}%`;
+
+                prevBtn.disabled = currentCardIndex === 0;
+                
+                // Apply KaTeX math rendering if available
+                setTimeout(() => {
+                    if (window.renderMathInElement) {
+                        const katexOpts = {
+                            delimiters: [
+                                {left: '$$', right: '$$', display: true},
+                                {left: '\\[', right: '\\]', display: true},
+                                {left: '$', right: '$', display: false},
+                                {left: '\\(', right: '\\)', display: false}
+                            ],
+                            throwOnError: false
+                        };
+                        renderMathInElement(questionEl, katexOpts);
+                        renderMathInElement(answerEl, katexOpts);
+                    }
+                }, 40);
+            }
+
+            function navigateCard(direction) {
+                const newIndex = currentCardIndex + direction;
+                if (newIndex >= 0 && newIndex < FLASHCARDS_DATA.length) {
+                    currentCardIndex = newIndex;
+                    updateCardView();
+                } else if (newIndex >= FLASHCARDS_DATA.length) {
+                    // Show completion screen
+                    if (workspace) workspace.classList.add('d-none');
+                    if (completionScreen) completionScreen.classList.remove('d-none');
+                }
+            }
+
+            function handleCardAnswer(isMemorized) {
+                navigateCard(1);
+            }
+
+            function resetFlashcardsSession() {
+                currentCardIndex = 0;
+                if (workspace) workspace.classList.remove('d-none');
+                if (completionScreen) completionScreen.classList.add('d-none');
+                updateCardView();
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                updateCardView();
+            });
+        </script>
+
+    <% } else { %>
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                    <i class="bi bi-emoji-smile text-muted display-1 mb-4 d-block"></i>
+                    <h3 class="fw-bold text-dark mb-3">أنت عبقري! 😎</h3>
+                    <p class="text-muted fs-5 mb-0">لا توجد بطاقات للمراجعة حالياً في مستواك. سيقوم أستاذك بإضافة المزيد من القوانين والبطاقات قريباً، فابقَ مستعداً!</p>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<%- include('../partials/student_footer') %>

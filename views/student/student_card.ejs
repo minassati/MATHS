@@ -1,0 +1,219 @@
+<%- include('../partials/student_header') %>
+
+<style>
+    .digital-card-container {
+        max-width: 580px;
+        margin: 0 auto;
+    }
+
+    .digital-badge {
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+        border: 2px solid rgba(99, 102, 241, 0.4);
+        border-radius: 28px;
+        padding: 28px;
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px -10px rgba(99, 102, 241, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .badge-glow-circle {
+        position: absolute;
+        top: -70px;
+        left: -70px;
+        width: 220px;
+        height: 220px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .badge-glow-emerald {
+        position: absolute;
+        bottom: -70px;
+        right: -70px;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.3) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .badge-qr-wrapper {
+        background: #ffffff;
+        padding: 12px;
+        border-radius: 18px;
+        display: inline-block;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .badge-qr-wrapper img {
+        width: 170px;
+        height: 170px;
+        display: block;
+        border-radius: 6px;
+    }
+
+    .hologram-strip {
+        height: 6px;
+        background: linear-gradient(90deg, #3b82f6, #ec4899, #10b981, #f59e0b, #6366f1);
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+
+    @media print {
+        .no-print, header, nav, .sidebar, .footer {
+            display: none !important;
+        }
+        body {
+            background: #ffffff !important;
+        }
+        .digital-card-container {
+            max-width: 100% !important;
+            margin: 20px auto !important;
+        }
+        .digital-badge {
+            box-shadow: none !important;
+            border: 2px solid #334155 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+    }
+</style>
+
+<!-- Hero Title -->
+<div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm text-white position-relative" 
+     style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); border-right: 6px solid #6366f1 !important;">
+    <div class="card-body p-4 position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-primary rounded-pill fw-bold px-3 py-1 small">
+                        <i class="bi bi-person-badge-fill me-1"></i> Digital Student ID
+                    </span>
+                    <span class="badge bg-success bg-opacity-25 text-white border border-success rounded-pill px-3 py-1 small">
+                        بطاقة رسمية معتمدة 🎓
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem;">بطاقة التلميذ الإلكترونية 🪪</h2>
+                <p class="mb-0 opacity-90 small text-white">استخدم هذه البطاقة لتأكيد حضورك السريع في الحصص الحضورية عبر رمز QR</p>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button onclick="window.print()" class="btn btn-light rounded-pill px-3.5 py-2 fw-bold shadow-sm d-flex align-items-center gap-2 text-dark">
+                    <i class="bi bi-printer-fill text-primary"></i>
+                    <span>طباعة البطاقة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Card Display -->
+<div class="digital-card-container mb-5">
+    <div class="digital-badge" id="studentBadgeElement">
+        <!-- Glows -->
+        <div class="badge-glow-circle"></div>
+        <div class="badge-glow-emerald"></div>
+
+        <div class="hologram-strip"></div>
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-white text-primary p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                    <i class="fa-solid fa-square-root-variable fs-5"></i>
+                </div>
+                <div>
+                    <h5 class="fw-black m-0 text-white" style="letter-spacing: 0.5px;">أكاديمية بولقرون للرياضيات</h5>
+                    <span class="text-white-50 small" style="font-size: 0.72rem;">بطاقة التلميذ الرسمية • الموسم 2025/2026</span>
+                </div>
+            </div>
+            <span class="badge bg-primary bg-opacity-30 border border-primary text-white rounded-pill px-2.5 py-1 small">
+                #<%= studentUser.id %>
+            </span>
+        </div>
+
+        <!-- Card Core: Info + QR -->
+        <div class="row align-items-center g-3 my-2">
+            <div class="col-sm-7">
+                <div class="mb-2">
+                    <span class="text-white-50 small d-block" style="font-size: 0.75rem;">الاسم واللقب:</span>
+                    <h3 class="fw-extrabold text-white m-0"><%= studentUser.name %></h3>
+                </div>
+
+                <div class="mb-2">
+                    <span class="text-white-50 small d-block" style="font-size: 0.75rem;">المستوى الدراسي:</span>
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1.5 fw-bold shadow-sm mt-1" style="font-size: 0.85rem;">
+                        <i class="bi bi-mortarboard-fill me-1"></i>
+                        <%= studentUser.level === '1' ? 'السنة الأولى ثانوي (1AS)' : (studentUser.level === '2' ? 'السنة الثانية ثانوي (2AS)' : (studentUser.level === '3' ? 'السنة الثالثة ثانوي (BAC)' : 'التعليم الثانوي')) %>
+                    </span>
+                </div>
+
+                <% if (studentUser.phone) { %>
+                    <div class="mb-2">
+                        <span class="text-white-50 small d-block" style="font-size: 0.75rem;">رقم الهاتف:</span>
+                        <span class="text-white small fw-bold font-monospace"><%= studentUser.phone %></span>
+                    </div>
+                <% } %>
+
+                <div class="mt-3 pt-2 border-top border-secondary border-opacity-25">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-2.5 py-1 small">
+                            <i class="bi bi-star-fill text-warning me-1"></i> <%= studentUser.xp_points || 0 %> XP
+                        </span>
+                        <span class="text-white-50 small" style="font-size: 0.75rem;">
+                            حاضر في <strong><%= stats.attendedSessions || 0 %></strong> حصة
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code Box -->
+            <div class="col-sm-5 text-center">
+                <div class="badge-qr-wrapper">
+                    <img src="<%= qrDataUrl %>" alt="QR Code Personnel">
+                </div>
+                <div class="text-white-50 small mt-2" style="font-size: 0.7rem;">
+                    <i class="bi bi-qr-code-scan me-1 text-info"></i> امسح الرمز عند مدخل القاعة
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top border-secondary border-opacity-25 text-white-50 small" style="font-size: 0.72rem;">
+            <span>معرّف البصمة: <strong class="text-white font-monospace"><%= studentUser.qr_token ? studentUser.qr_token.substring(0, 14) + '...' : 'MB-ID-' + studentUser.id %></strong></span>
+            <span>Maths Boulakroune Platform</span>
+        </div>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mt-4 bg-white text-dark no-print">
+        <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-lightbulb-fill text-warning"></i>
+            <span>كيف أستخدم بطاقتي المدرسية؟</span>
+        </h5>
+        
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 bg-light h-100 border">
+                    <h6 class="fw-bold text-primary mb-1"><i class="bi bi-person-check-fill me-1"></i> عند دخول قاعة الدروس:</h6>
+                    <p class="small text-muted mb-0">
+                        أظهر هذا الرمز QR من شاشة هاتفك للأستاذ أو الإدارة ليقوم بمسحه وتأكيد حضورك فورياً في ثانية واحدة!
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 bg-light h-100 border">
+                    <h6 class="fw-bold text-success mb-1"><i class="bi bi-projector-fill me-1"></i> عبر جهاز العرض (Vidéoprojecteur):</h6>
+                    <p class="small text-muted mb-0">
+                        إذا تم عرض رمز الحصة على الحائط أو السبورة، يمكنك مسحه بنفسك عبر 
+                        <a href="/student/attendance/scan" class="fw-bold text-success text-decoration-none">كاميرا تسجيل الحضور هنا 📸</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/student_footer') %>

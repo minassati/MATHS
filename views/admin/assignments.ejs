@@ -1,0 +1,309 @@
+<%- include('../partials/admin_header') %>
+
+<div class="container-fluid" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark m-0"><i class="bi bi-file-earmark-check text-primary me-2"></i> تصحيح التمارين بالذكاء الاصطناعي 🤖</h2>
+            <p class="text-muted small m-0 mt-1">أنشئ الواجبات والتمارين، ضع عناصر الإجابة النموذجية، ودع الذكاء الاصطناعي يصحح إجابات الطلاب فوراً بـ Gemini 3.1 Flash-Lite</p>
+        </div>
+        <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#createAssignmentModal">
+            <i class="bi bi-plus-circle me-1"></i> إضافة واجب / تمرين جديد
+        </button>
+    </div>
+
+    <!-- AI Correction Control Banner -->
+    <div class="card border-0 shadow-sm rounded-4 p-3.5 mb-4 bg-white">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px; font-size: 1.5rem; min-width: 48px;">
+                    🤖
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-1 text-dark">
+                        تفعيل / تعطيل التصحيح التلقائي بالذكاء الاصطناعي (AI Exercise Correction)
+                    </h6>
+                    <p class="text-muted small mb-0" id="aiCorrectionDesc">
+                        <%= typeof aiCorrectionEnabled !== 'undefined' && aiCorrectionEnabled 
+                            ? 'التصحيح التلقائي مفعّل حالياً. يتلقى الطلاب تصحيحاً فورياً وعلامة من الذكاء الاصطناعي عند تسليم التمارين.' 
+                            : 'التصحيح التلقائي معطّل حالياً. يتم تسجيل إجابات الطلاب لتصحيحها يدوياً من طرف الأستاذ.' %>
+                    </p>
+                </div>
+            </div>
+            <div class="form-check form-switch d-flex align-items-center gap-2 m-0 bg-light px-3 py-2 rounded-pill border shadow-sm">
+                <input class="form-check-input ms-1" type="checkbox" role="switch" id="aiCorrectionToggle" 
+                       style="width: 2.8em; height: 1.4em; cursor: pointer;"
+                       onchange="handleAiCorrectionToggle(this)"
+                       <%= typeof aiCorrectionEnabled !== 'undefined' && aiCorrectionEnabled ? 'checked' : '' %>>
+                <label class="form-check-label fw-bold text-nowrap" for="aiCorrectionToggle" id="aiCorrectionLabel" style="font-size: 0.9rem; cursor: pointer;">
+                    <%= typeof aiCorrectionEnabled !== 'undefined' && aiCorrectionEnabled ? '✅ التصحيح الذكي مفعّل' : '❌ التصحيح الذكي معطّل' %>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleAiCorrectionToggle(toggleEl) {
+            const enabled = toggleEl.checked;
+            const label = document.getElementById('aiCorrectionLabel');
+            const desc = document.getElementById('aiCorrectionDesc');
+            const csrfToken = '<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>';
+            
+            toggleEl.disabled = true;
+            try {
+                const res = await fetch('/admin/assignments/toggle-correction', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({ enabled, _csrf: csrfToken })
+                });
+                const data = await res.json();
+                toggleEl.disabled = false;
+                if (data && data.success) {
+                    label.textContent = enabled ? '✅ التصحيح الذكي مفعّل' : '❌ التصحيح الذكي معطّل';
+                    desc.textContent = enabled 
+                        ? 'التصحيح التلقائي مفعّل حالياً. يتلقى الطلاب تصحيحاً فورياً وعلامة من الذكاء الاصطناعي عند تسليم التمارين.'
+                        : 'التصحيح التلقائي معطّل حالياً. يتم تسجيل إجابات الطلاب لتصحيحها يدوياً من طرف الأستاذ.';
+                } else {
+                    alert('تعذر تغيير حالة التصحيح: ' + (data ? data.error : 'خطأ غير معروف'));
+                    toggleEl.checked = !enabled;
+                }
+            } catch(e) {
+                toggleEl.disabled = false;
+                console.error('Toggle Error:', e);
+                alert('حدث خطأ أثناء الاتصال بالخادم.');
+                toggleEl.checked = !enabled;
+            }
+        }
+    </script>
+
+    <!-- Assignments Grid -->
+    <div class="row g-4">
+        <% if (assignments && assignments.length > 0) { %>
+            <% assignments.forEach(function(item) { %>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-4 bg-white position-relative d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <% 
+                                    let levelBadge = 'bg-primary';
+                                    let levelName = 'كل المستويات';
+                                    if (item.level === '1') { levelBadge = 'bg-warning text-dark'; levelName = '1AS الأولى ثانوي'; }
+                                    else if (item.level === '2') { levelBadge = 'bg-success'; levelName = '2AS الثانية ثانوي'; }
+                                    else if (item.level === '3') { levelBadge = 'bg-purple text-white'; levelName = '3AS البكالوريا'; }
+                                %>
+                                <span class="badge <%= levelBadge %> rounded-pill px-3 py-1.5 small"><%= levelName %></span>
+                                <span class="badge bg-light text-dark border rounded-pill px-3 py-1.5 small">العلامة: <%= item.max_score %>/20</span>
+                            </div>
+
+                            <h5 class="fw-bold text-dark mb-2"><%= item.title %></h5>
+                            <% if (item.lesson_title) { %>
+                                <p class="text-primary small mb-2"><i class="bi bi-journal-text me-1"></i> <%= item.lesson_title %></p>
+                            <% } %>
+
+                            <p class="text-muted small text-truncate-3 mb-3" style="line-height: 1.6;">
+                                <%= item.statement %>
+                            </p>
+                            <% if (item.attachment_url) { %>
+                                <div class="mb-3">
+                                    <a href="<%= item.attachment_url %>" target="_blank" class="badge bg-info-subtle text-info border border-info-subtle text-decoration-none px-3 py-1.5 rounded-pill">
+                                        <i class="bi bi-paperclip me-1"></i> عرض المرفق
+                                    </a>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                            <span class="small text-secondary fw-bold">
+                                <i class="bi bi-person-check me-1 text-success"></i> <%= item.total_submissions %> إجابة
+                            </span>
+                            <div class="d-flex gap-2">
+                                <a href="/admin/assignments/<%= item.id %>/submissions" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">
+                                    <i class="bi bi-eye me-1"></i> التصحيحات (<%= item.total_submissions %>)
+                                </a>
+                                <form id="deleteAssignmentForm<%= item.id %>" action="/admin/assignments/delete/<%= item.id %>" method="POST">
+                                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                    <button type="button" onclick="confirmDeleteAssignment(event, 'deleteAssignmentForm<%= item.id %>', this)" class="btn btn-sm btn-outline-danger rounded-circle p-0 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="حذف الواجب" data-assignment-title="<%= item.title %>">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="col-12 text-center py-5">
+                <div class="p-5 bg-light rounded-4 border border-dashed">
+                    <i class="bi bi-file-earmark-x display-3 text-muted mb-3 d-block"></i>
+                    <h5 class="fw-bold text-secondary">لا توجد واجبات أو تمارين منشأة حالياً</h5>
+                    <p class="text-muted small">اضغط على زر "إضافة واجب جديد" للبدء في إضافة التمارين وتفعيل تصحيح الـ IA للطلاب.</p>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Modal Creation Devoir -->
+<div class="modal fade" id="createAssignmentModal" tabindex="-1" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom px-4 py-3">
+                <h5 class="modal-header-title fw-bold text-primary m-0"><i class="bi bi-file-earmark-plus me-2"></i> إنشاء واجب / تمرين جديد مع التصحيح الذكي</h5>
+                <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createAssignmentForm" action="/admin/assignments/create?_csrf=<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" method="POST" enctype="multipart/form-data" onsubmit="return validateAssignmentForm(event)">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small">عنوان الواجب / التمرين</label>
+                            <input type="text" name="title" class="form-control rounded-3" placeholder="مثال: تمرين حول قانون نيوتن الثاني والمقذوفات" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">المستوى الدراسي</label>
+                            <select name="level" class="form-select rounded-3" required>
+                                <option value="1">السنة الأولى ثانوي (1AS)</option>
+                                <option value="2">السنة الثانية ثانوي (2AS)</option>
+                                <option value="3" selected>السنة الثالثة ثانوي (3AS - بكالوريا)</option>
+                                <option value="all">جميع المستويات</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small">الدرس المرتبط (اختياري)</label>
+                            <select name="lesson_id" class="form-select rounded-3">
+                                <option value="">-- غير مرتبط بدرس معين --</option>
+                                <% if (lessons && lessons.length > 0) { %>
+                                    <% lessons.forEach(function(l) { %>
+                                        <option value="<%= l.id %>"><%= l.title %></option>
+                                    <% }); %>
+                                <% } %>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">العلامة الكاملة</label>
+                            <input type="number" step="0.5" name="max_score" class="form-control rounded-3" value="20" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-primary"><i class="bi bi-file-text me-1"></i> نص التمرين / الأسئلة (Énoncé - كتابي)</label>
+                            <textarea name="statement" class="form-control rounded-3" rows="3" placeholder="اكتب نص الأسئلة والمعطيات بالتفصيل (أو اترك ملخصاً واكتفِ بإرفاق ملف نص التمرين أدناه)..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-info"><i class="bi bi-file-earmark-text-fill me-1"></i> إرفاق ملف نص التمرين / الأسئلة (Énoncé - PDF أو صورة)</label>
+                            <input type="file" name="attachment" class="form-control rounded-3" accept=".pdf,.jpg,.jpeg,.png">
+                            <small class="text-muted d-block mt-1" style="font-size: 0.8rem;">
+                                <i class="bi bi-robot me-1 text-primary"></i> سيقرأ الذكاء الاصطناعي هذا الملف كـ <b>نص التمرين والأسئلة الأصلي (Énoncé)</b> للتعرف على الأسئلة والرسومات والمعطيات أثناء تصحيح إجابات الطلاب.
+                            </small>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-success"><i class="bi bi-key-fill me-1"></i> الحل النموذجي والعناصر المقبولة (Corrigé Type pour l'IA)</label>
+                            <textarea name="model_solution" class="form-control rounded-3" rows="5" placeholder="اكتب عناصر الإجابة والقوانين والنتائج النموذجية التي سيعتمد عليها الذكاء الاصطناعي لتصحيح أوراق الطلاب..."></textarea>
+                            <small class="text-muted" style="font-size: 0.78rem;">يمكنك كتابة الحل هنا، أو إرفاق ملف أدناه لتقوم الـ IA بقراءته.</small>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-primary"><i class="bi bi-file-earmark-pdf me-1"></i> إرفاق الحل النموذجي (ملف PDF)</label>
+                            <input type="file" name="model_solution_pdf" class="form-control rounded-3" accept=".pdf,.jpg,.jpeg,.png">
+                            <small class="text-muted" style="font-size: 0.78rem;">سيقرأ الذكاء الاصطناعي هذا الملف لاعتماده في تصحيح إجابات الطلاب.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top px-4 py-3">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" id="saveAssignmentBtn" class="btn btn-primary rounded-pill px-4 fw-bold"><i class="bi bi-check-circle me-1"></i> حفظ ونشر التمرين</button>
+                </div>
+            </form>
+        </div>
+    </div>
+<!-- SweetAlert2 for Premium Confirmation Popups -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function validateAssignmentForm(event) {
+        const titleInput = document.querySelector('#createAssignmentForm input[name="title"]');
+        const statementInput = document.querySelector('#createAssignmentForm textarea[name="statement"]');
+        const attachmentInput = document.querySelector('#createAssignmentForm input[name="attachment"]');
+
+        const title = titleInput ? titleInput.value.trim() : '';
+        const statement = statementInput ? statementInput.value.trim() : '';
+        const attachment = attachmentInput ? attachmentInput.files : null;
+
+        if (!title) {
+            event.preventDefault();
+            Swal.fire({
+                icon: 'warning',
+                title: 'تنبيه',
+                text: 'يرجى إدخال عنوان الواجب أو التمرين.',
+                confirmButtonText: 'حسناً',
+                customClass: { confirmButton: 'btn btn-primary rounded-pill px-4 fw-bold' },
+                buttonsStyling: false
+            });
+            return false;
+        }
+
+        if (!statement && (!attachment || attachment.length === 0)) {
+            event.preventDefault();
+            Swal.fire({
+                icon: 'warning',
+                title: 'تنبيه',
+                text: 'يرجى كتابة نص التمرين (Énoncé) أو إرفاق ملف نص التمرين قبل الحفظ.',
+                confirmButtonText: 'حسناً',
+                customClass: { confirmButton: 'btn btn-primary rounded-pill px-4 fw-bold' },
+                buttonsStyling: false
+            });
+            return false;
+        }
+
+        const btn = document.getElementById('saveAssignmentBtn');
+        if (btn) {
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> جاري الحفظ والنشر...';
+            btn.style.pointerEvents = 'none';
+            setTimeout(() => {
+                btn.disabled = true;
+            }, 100);
+        }
+        return true;
+    }
+
+    function confirmDeleteAssignment(event, formId, button) {
+        event.preventDefault();
+        const form = document.getElementById(formId);
+        const assignmentTitle = button.getAttribute('data-assignment-title');
+        
+        Swal.fire({
+            title: 'حذف التمرين / الواجب',
+            html: `
+                <div class="text-center py-2">
+                    <p class="fs-6 text-dark fw-bold mb-3">هل أنت تأكد من حذف هذا الواجب والتصحيحات التابعة له؟</p>
+                    <div class="p-2.5 bg-light rounded-3 text-muted small border d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-journal-text text-danger fs-5"></i>
+                        <span class="fw-bold text-dark">${assignmentTitle}</span>
+                    </div>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="bi bi-trash-fill me-1"></i> نعم، قم بالحذف النهائي',
+            cancelButtonText: 'إلغاء',
+            customClass: {
+                popup: 'rounded-4 border-0 shadow-lg',
+                confirmButton: 'btn btn-danger rounded-pill px-4 me-2 fw-bold shadow-sm',
+                cancelButton: 'btn btn-secondary rounded-pill px-4 fw-bold shadow-sm'
+            },
+            buttonsStyling: false,
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    }
+</script>
+
+<%- include('../partials/admin_footer') %>

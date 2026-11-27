@@ -1,0 +1,1394 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+
+<script>
+    (function() {
+        const theme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+    })();
+</script>
+
+<style>
+    /* ========================================================
+       BARRE DE NAVIGATION ULTRA-PREMIUM (NEXT-GEN GLASS DOCK)
+       ======================================================== */
+    .navbar-premium {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: clamp(10px, 2vw, 28px) !important;
+        padding-right: clamp(10px, 2vw, 28px) !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+        background: rgba(255, 255, 255, 0.85) !important;
+        backdrop-filter: blur(28px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
+        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(0, 0, 0, 0.02) !important;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        font-family: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        z-index: 1050 !important;
+    }
+
+    .navbar-premium.scrolled {
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+        background: rgba(255, 255, 255, 0.95) !important;
+        box-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.12) !important;
+        border-bottom-color: rgba(203, 213, 225, 0.9) !important;
+    }
+
+    [data-theme="dark"] .navbar-premium {
+        background: rgba(11, 19, 43, 0.86) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+        box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.6) !important;
+    }
+    [data-theme="dark"] .navbar-premium.scrolled {
+        background: rgba(11, 19, 43, 0.96) !important;
+        border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.75) !important;
+    }
+
+    .navbar-premium > .container-fluid,
+    .navbar-premium > .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    /* Brand */
+    .brand-logo-wrap {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 9px !important;
+        margin-left: 14px !important;
+        margin-right: 0 !important;
+        text-decoration: none !important;
+        flex-shrink: 0;
+        transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .brand-logo-wrap:hover {
+        transform: translateY(-1.5px);
+    }
+    .brand-logo-icon {
+        width: 38px;
+        height: 38px;
+        background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #6366f1 100%);
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-size: 1.15rem;
+        box-shadow: 0 6px 18px -2px rgba(37, 99, 235, 0.42), inset 0 1px 1.5px rgba(255, 255, 255, 0.4);
+        transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        flex-shrink: 0;
+        position: relative;
+        overflow: hidden;
+    }
+    .brand-logo-icon::after {
+        content: '';
+        position: absolute;
+        top: -60%;
+        left: -60%;
+        width: 220%;
+        height: 220%;
+        background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        transform: rotate(25deg);
+        transition: all 0.6s ease;
+    }
+    .brand-logo-wrap:hover .brand-logo-icon::after {
+        transform: rotate(25deg) translate(50%, 50%);
+    }
+    .brand-logo-wrap:hover .brand-logo-icon {
+        transform: scale(1.08) rotate(4deg);
+        box-shadow: 0 10px 24px -2px rgba(37, 99, 235, 0.60);
+    }
+    .brand-title-name {
+        font-size: 1.25rem;
+        font-weight: 900;
+        color: #0f172a;
+        letter-spacing: -0.3px;
+        line-height: 1;
+    }
+    [data-theme="dark"] .brand-title-name {
+        color: #f8fafc;
+    }
+
+    /* Links */
+    .navbar-nav {
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .navbar-nav .nav-item {
+        position: relative !important;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+    .navbar-nav .nav-link-btn {
+        text-decoration: none !important;
+        font-weight: 800 !important;
+        font-size: 0.84rem !important;
+        padding: 6px 12px !important;
+        border-radius: 50px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 7px !important;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        white-space: nowrap !important;
+        cursor: pointer;
+        position: relative;
+    }
+    .navbar-nav .nav-link-btn .nav-btn-icon {
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        flex-shrink: 0;
+    }
+    .navbar-nav .dropdown-toggle::after {
+        display: none !important;
+    }
+    .navbar-nav .nav-link-btn .nav-chevron {
+        font-size: 0.60rem;
+        opacity: 0.75;
+        margin-right: 1px;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .navbar-nav .nav-item.dropdown:hover .nav-chevron,
+    .navbar-nav .nav-item.show .nav-chevron {
+        transform: rotate(180deg);
+        opacity: 1;
+    }
+
+    /* 1. Bouton Accueil - Bleu Océan */
+    .nav-btn-home {
+        color: #1e40af !important;
+        background: #eff6ff !important;
+        border: 1.5px solid #bfdbfe !important;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+    }
+    .nav-btn-home .nav-btn-icon { background: #dbeafe; color: #1d4ed8; }
+    .nav-btn-home:hover {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #2563eb, #1e40af) !important;
+        border-color: #1d4ed8 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35) !important;
+    }
+    .nav-btn-home:hover .nav-btn-icon { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+    [data-theme="dark"] .nav-btn-home {
+        color: #93c5fd !important;
+        background: rgba(37, 99, 235, 0.15) !important;
+        border-color: rgba(59, 130, 246, 0.35) !important;
+    }
+    [data-theme="dark"] .nav-btn-home .nav-btn-icon { background: rgba(37, 99, 235, 0.3); color: #bfdbfe; }
+    [data-theme="dark"] .nav-btn-home:hover {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #2563eb, #1e40af) !important;
+        border-color: transparent !important;
+    }
+
+    /* 2. Bouton Niveaux - Vert Émeraude */
+    .nav-btn-levels {
+        color: #065f46 !important;
+        background: #ecfdf5 !important;
+        border: 1.5px solid #a7f3d0 !important;
+        box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);
+    }
+    .nav-btn-levels .nav-btn-icon { background: #d1fae5; color: #059669; }
+    .nav-btn-levels:hover, .nav-item.show .nav-btn-levels {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #059669, #047857) !important;
+        border-color: #047857 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35) !important;
+    }
+    .nav-btn-levels:hover .nav-btn-icon, .nav-item.show .nav-btn-levels .nav-btn-icon { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+    [data-theme="dark"] .nav-btn-levels {
+        color: #6ee7b7 !important;
+        background: rgba(16, 185, 129, 0.15) !important;
+        border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    [data-theme="dark"] .nav-btn-levels .nav-btn-icon { background: rgba(16, 185, 129, 0.3); color: #a7f3d0; }
+    [data-theme="dark"] .nav-btn-levels:hover, [data-theme="dark"] .nav-item.show .nav-btn-levels {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #059669, #047857) !important;
+        border-color: transparent !important;
+    }
+
+    /* 3. Bouton Tarifs / VIP - Violet Améthyste */
+    .nav-btn-pricing {
+        color: #6b21a8 !important;
+        background: #faf5ff !important;
+        border: 1.5px solid #e9d5ff !important;
+        box-shadow: 0 2px 6px rgba(147, 51, 234, 0.08);
+    }
+    .nav-btn-pricing .nav-btn-icon { background: #f3e8ff; color: #9333ea; }
+    .vip-glow-chip {
+        font-size: 0.55rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #ffffff;
+        padding: 1px 6px;
+        border-radius: 12px;
+        box-shadow: 0 2px 5px rgba(217, 119, 6, 0.25);
+    }
+    .nav-btn-pricing:hover {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #9333ea, #7e22ce) !important;
+        border-color: #7e22ce !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(147, 51, 234, 0.35) !important;
+    }
+    .nav-btn-pricing:hover .nav-btn-icon { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+    .nav-btn-pricing:hover .vip-glow-chip { background: #ffffff; color: #7e22ce; }
+    [data-theme="dark"] .nav-btn-pricing {
+        color: #d8b4fe !important;
+        background: rgba(147, 51, 234, 0.15) !important;
+        border-color: rgba(168, 85, 247, 0.35) !important;
+    }
+    [data-theme="dark"] .nav-btn-pricing .nav-btn-icon { background: rgba(147, 51, 234, 0.3); color: #e9d5ff; }
+    [data-theme="dark"] .nav-btn-pricing:hover {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #9333ea, #7e22ce) !important;
+        border-color: transparent !important;
+    }
+
+    /* 4. Bouton Live - Rouge Rubis */
+    .nav-btn-lives {
+        color: #9f1239 !important;
+        background: #fff1f2 !important;
+        border: 1.5px solid #fecdd3 !important;
+        box-shadow: 0 2px 6px rgba(225, 29, 72, 0.08);
+    }
+    .nav-btn-lives .nav-btn-icon { background: #ffe4e6; color: #e11d48; }
+    .live-pulse-container { display: inline-flex; align-items: center; gap: 5px; }
+    .live-radar-circle {
+        width: 7px; height: 7px; background-color: #ef4444; border-radius: 50%; display: inline-block;
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); animation: liveRadarPulse 1.5s infinite cubic-bezier(0.66, 0, 0, 1);
+    }
+    @keyframes liveRadarPulse {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
+        70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .live-micro-badge { font-size: 0.55rem; font-weight: 900; background: #ef4444; color: #ffffff; padding: 1px 5px; border-radius: 5px; }
+    .nav-btn-lives:hover, .nav-item.show .nav-btn-lives {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #e11d48, #be123c) !important;
+        border-color: #be123c !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(225, 29, 72, 0.35) !important;
+    }
+    .nav-btn-lives:hover .nav-btn-icon, .nav-item.show .nav-btn-lives .nav-btn-icon { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+    .nav-btn-lives:hover .live-micro-badge, .nav-item.show .nav-btn-lives .live-micro-badge { background: #ffffff; color: #e11d48; }
+    .nav-btn-lives:hover .live-radar-circle, .nav-item.show .nav-btn-lives .live-radar-circle { background-color: #ffffff; }
+    [data-theme="dark"] .nav-btn-lives {
+        color: #fda4af !important;
+        background: rgba(225, 29, 72, 0.15) !important;
+        border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    [data-theme="dark"] .nav-btn-lives .nav-btn-icon { background: rgba(225, 29, 72, 0.3); color: #fecdd3; }
+    [data-theme="dark"] .nav-btn-lives:hover, [data-theme="dark"] .nav-item.show .nav-btn-lives {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #e11d48, #be123c) !important;
+        border-color: transparent !important;
+    }
+
+    /* 5. Bouton Espace Enseignants - Ambre / Or Chaud */
+    .nav-btn-profs {
+        color: #92400e !important;
+        background: #fffbeb !important;
+        border: 1.5px solid #fde68a !important;
+        box-shadow: 0 2px 6px rgba(217, 119, 6, 0.08);
+    }
+    .nav-btn-profs .nav-btn-icon { background: #fef3c7; color: #d97706; }
+    .profs-glow-chip {
+        font-size: 0.55rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #ea580c, #c2410c);
+        color: #ffffff;
+        padding: 1px 6px;
+        border-radius: 12px;
+        box-shadow: 0 2px 5px rgba(234, 88, 12, 0.25);
+    }
+    .nav-btn-profs:hover {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #d97706, #b45309) !important;
+        border-color: #b45309 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35) !important;
+    }
+    .nav-btn-profs:hover .nav-btn-icon { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+    .nav-btn-profs:hover .profs-glow-chip { background: #ffffff; color: #d97706; }
+    [data-theme="dark"] .nav-btn-profs {
+        color: #fde047 !important;
+        background: rgba(217, 119, 6, 0.15) !important;
+        border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    [data-theme="dark"] .nav-btn-profs .nav-btn-icon { background: rgba(217, 119, 6, 0.3); color: #fef08a; }
+    [data-theme="dark"] .nav-btn-profs:hover {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #d97706, #b45309) !important;
+        border-color: transparent !important;
+    }
+
+    /* Dropdowns */
+    .navbar-premium .dropdown-menu {
+        border-radius: 18px !important;
+        border: 1px solid rgba(226, 232, 240, 0.95) !important;
+        background: rgba(255, 255, 255, 0.98) !important;
+        backdrop-filter: blur(30px) !important;
+        -webkit-backdrop-filter: blur(30px) !important;
+        box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.16), 0 0 1px rgba(0, 0, 0, 0.05) !important;
+        padding: 8px !important;
+        min-width: 290px !important;
+        margin-top: 8px !important;
+    }
+    [data-theme="dark"] .navbar-premium .dropdown-menu {
+        background: rgba(15, 23, 42, 0.97) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.8) !important;
+    }
+    .navbar-premium .dropdown-item {
+        border-radius: 12px !important;
+        padding: 9px 12px !important;
+        font-weight: 800 !important;
+        font-size: 0.88rem !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        color: #0f172a !important;
+        margin-bottom: 3px !important;
+    }
+    [data-theme="dark"] .navbar-premium .dropdown-item { color: #f1f5f9 !important; }
+    .navbar-premium .dropdown-item:hover { background: #eff6ff !important; color: #1e40af !important; transform: translateX(-4px); }
+    [data-theme="dark"] .navbar-premium .dropdown-item:hover { background: rgba(37, 99, 235, 0.2) !important; color: #93c5fd !important; }
+    .navbar-premium .dropdown-icon-box { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .dropdown-arrow-hint { font-size: 0.70rem; opacity: 0; transform: translateX(4px); transition: all 0.2s ease; margin-right: auto; color: #2563eb; }
+    .navbar-premium .dropdown-item:hover .dropdown-arrow-hint { opacity: 1; transform: translateX(0); }
+
+    /* Auth Dropdown */
+    .navbar-premium-buttons { display: flex !important; align-items: center !important; gap: 8px !important; flex-shrink: 0 !important; }
+    .auth-dropdown-wrap, .user-dropdown-wrap { position: relative !important; }
+
+    .nav-theme-btn {
+        width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+        background: #fef3c7 !important; color: #b45309 !important; border: 1.5px solid #fde68a !important;
+        transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; font-size: 0.95rem; flex-shrink: 0;
+        box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+    }
+    .nav-theme-btn:hover { background: #fde047 !important; color: #78350f !important; transform: translateY(-2px) rotate(20deg); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); }
+    [data-theme="dark"] .nav-theme-btn { background: rgba(30, 41, 59, 0.85) !important; color: #fbbf24 !important; border-color: rgba(251, 191, 36, 0.35) !important; box-shadow: 0 0 10px rgba(251, 191, 36, 0.2); }
+    [data-theme="dark"] .nav-theme-btn:hover { background: #334155 !important; transform: translateY(-2px) rotate(20deg); }
+
+    /* MODÈLE 2 : Double Bouton Séparé dans la Navbar + Modale Centrée */
+    .nav-split-auth-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(241, 245, 249, 0.85);
+        padding: 4px;
+        border-radius: 50px;
+        border: 1.5px solid rgba(203, 213, 225, 0.85);
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    [data-theme="dark"] .nav-split-auth-group {
+        background: rgba(15, 23, 42, 0.85);
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+    .nav-btn-split-login {
+        background: #ffffff !important;
+        color: #1e40af !important;
+        border: 1.5px solid #bfdbfe !important;
+        padding: 5px 13px !important;
+        font-size: 0.82rem !important;
+        font-weight: 800 !important;
+        border-radius: 50px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        text-decoration: none !important;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+    }
+    .nav-btn-split-login:hover {
+        background: #eff6ff !important;
+        color: #1d4ed8 !important;
+        border-color: #60a5fa !important;
+        transform: translateY(-1.5px);
+        box-shadow: 0 5px 14px rgba(37, 99, 235, 0.18);
+    }
+    [data-theme="dark"] .nav-btn-split-login {
+        background: rgba(30, 41, 59, 0.9) !important;
+        color: #93c5fd !important;
+        border-color: rgba(59, 130, 246, 0.35) !important;
+    }
+    [data-theme="dark"] .nav-btn-split-login:hover {
+        background: rgba(37, 99, 235, 0.25) !important;
+        color: #ffffff !important;
+    }
+    .nav-btn-split-register {
+        background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        padding: 6px 14px !important;
+        font-size: 0.82rem !important;
+        font-weight: 800 !important;
+        border-radius: 50px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        text-decoration: none !important;
+        box-shadow: 0 5px 16px rgba(79, 70, 229, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+    .nav-btn-split-register:hover {
+        transform: translateY(-1.5px);
+        box-shadow: 0 8px 22px rgba(79, 70, 229, 0.55) !important;
+        color: #ffffff !important;
+    }
+    .nav-split-free-chip {
+        font-size: 0.58rem;
+        font-weight: 900;
+        background: #10b981;
+        color: #ffffff;
+        padding: 1px 6px;
+        border-radius: 50px;
+        box-shadow: 0 2px 5px rgba(16, 185, 129, 0.35);
+    }
+    .nav-btn-parent-pill {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #ffffff;
+        color: #4f46e5;
+        border: 1.5px solid #e2e8f0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        text-decoration: none !important;
+        transition: all 0.22s ease;
+    }
+    .nav-btn-parent-pill:hover {
+        background: #eef2ff;
+        color: #4338ca;
+        border-color: #a5b4fc;
+        transform: translateY(-1.5px);
+    }
+    [data-theme="dark"] .nav-btn-parent-pill {
+        background: rgba(30, 41, 59, 0.9);
+        color: #a5b4fc;
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+    /* Fenêtre Modale Centrée Modèle 2 */
+    .auth-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        animation: authModalFadeIn 0.22s ease;
+    }
+    .auth-modal-overlay.show {
+        display: flex;
+    }
+    @keyframes authModalFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    .auth-modal-card {
+        width: 100%;
+        max-width: 410px;
+        border-radius: 24px;
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        box-shadow: 0 30px 70px -12px rgba(15, 23, 42, 0.45);
+        animation: authModalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+    }
+    [data-theme="dark"] .auth-modal-card {
+        background: #0f172a;
+        border-color: rgba(255, 255, 255, 0.14);
+    }
+    @keyframes authModalPop {
+        from { opacity: 0; transform: translateY(16px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .auth-modal-close {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 2;
+        transition: all 0.2s ease;
+    }
+    .auth-modal-close:hover {
+        background: rgba(239, 68, 68, 0.85);
+        border-color: transparent;
+        transform: rotate(90deg);
+    }
+
+    /* MODÈLE 3 : Grille Visuelle des 3 Espaces (Télémid / Parents / Nouveau Compte VIP) */
+    .nav-btn-auth-dropdown {
+        background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #4f46e5 100%) !important;
+        color: #ffffff !important; border: 1.5px solid transparent !important; padding: 6px 15px !important;
+        font-size: 0.84rem !important; font-weight: 800 !important; border-radius: 50px !important;
+        display: inline-flex !important; align-items: center !important; gap: 7px !important;
+        box-shadow: 0 6px 20px -2px rgba(37, 99, 235, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+        white-space: nowrap !important; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        cursor: pointer; position: relative; overflow: hidden;
+    }
+    .nav-btn-auth-dropdown:hover, .auth-dropdown-wrap.show .nav-btn-auth-dropdown {
+        transform: translateY(-1.5px); box-shadow: 0 10px 24px -2px rgba(37, 99, 235, 0.60) !important; color: #ffffff !important;
+    }
+    .auth-btn-icon { font-size: 0.95rem; }
+    .auth-chevron { font-size: 0.64rem; opacity: 0.85; transition: transform 0.25s ease; }
+    .auth-dropdown-wrap:hover .auth-chevron, .auth-dropdown-wrap.show .auth-chevron { transform: rotate(180deg); }
+
+    .auth-dropdown-menu {
+        min-width: 365px !important; max-width: 380px !important; padding: 0 !important; border-radius: 22px !important; overflow: hidden;
+        border: 1px solid rgba(226, 232, 240, 0.95) !important;
+        box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(79, 70, 229, 0.08) !important;
+        background: rgba(255, 255, 255, 0.99) !important; backdrop-filter: blur(30px) !important; margin-top: 10px !important;
+    }
+    [data-theme="dark"] .auth-dropdown-menu {
+        background: rgba(15, 23, 42, 0.98) !important; border-color: rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.85) !important;
+    }
+    .auth-m3-header {
+        padding: 13px 16px 11px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    [data-theme="dark"] .auth-m3-header {
+        background: rgba(30, 41, 59, 0.75);
+        border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    .auth-m3-body {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .auth-m3-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .auth-m3-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 14px 10px 12px;
+        border-radius: 16px;
+        text-decoration: none !important;
+        border: 1.5px solid #e2e8f0;
+        background: #ffffff;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .auth-m3-tile:hover {
+        transform: translateY(-3px);
+    }
+    .auth-m3-tile-student {
+        background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+        border-color: #bfdbfe;
+    }
+    .auth-m3-tile-student:hover {
+        border-color: #3b82f6;
+        box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.22);
+    }
+    .auth-m3-tile-parent {
+        background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+        border-color: #a7f3d0;
+    }
+    .auth-m3-tile-parent:hover {
+        border-color: #10b981;
+        box-shadow: 0 10px 22px -6px rgba(16, 185, 129, 0.22);
+    }
+    [data-theme="dark"] .auth-m3-tile-student {
+        background: linear-gradient(180deg, rgba(37, 99, 235, 0.18) 0%, rgba(15, 23, 42, 0.9) 100%);
+        border-color: rgba(59, 130, 246, 0.35);
+    }
+    [data-theme="dark"] .auth-m3-tile-parent {
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.18) 0%, rgba(15, 23, 42, 0.9) 100%);
+        border-color: rgba(16, 185, 129, 0.35);
+    }
+    .auth-m3-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-bottom: 8px;
+        transition: transform 0.25s ease;
+    }
+    .auth-m3-tile:hover .auth-m3-icon {
+        transform: scale(1.1) rotate(-4deg);
+    }
+    .auth-m3-title {
+        font-size: 0.86rem;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 2px;
+    }
+    [data-theme="dark"] .auth-m3-title { color: #f8fafc; }
+    .auth-m3-sub {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #64748b;
+        margin-bottom: 8px;
+    }
+    [data-theme="dark"] .auth-m3-sub { color: #94a3b8; }
+    .auth-m3-cta {
+        font-size: 0.70rem;
+        font-weight: 800;
+        padding: 3px 10px;
+        border-radius: 50px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    /* Grande Tuile 3 : Inscription Gratuite VIP */
+    .auth-m3-register-hero {
+        border-radius: 16px;
+        padding: 14px;
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4f46e5 100%);
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 25px -6px rgba(79, 70, 229, 0.4);
+    }
+    .auth-m3-register-hero::after {
+        content: '√x';
+        position: absolute;
+        left: 8px;
+        bottom: -10px;
+        font-size: 3rem;
+        font-weight: 900;
+        color: rgba(255, 255, 255, 0.06);
+        pointer-events: none;
+    }
+    .auth-m3-lvl-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin: 10px 0;
+    }
+    .auth-m3-lvl-btn {
+        background: rgba(255, 255, 255, 0.10);
+        border: 1.5px solid rgba(255, 255, 255, 0.22);
+        color: #e0e7ff !important;
+        text-decoration: none !important;
+        border-radius: 9px;
+        padding: 6px 4px;
+        text-align: center;
+        font-size: 0.71rem;
+        font-weight: 800;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+    }
+    .auth-m3-lvl-btn:hover {
+        background: rgba(255, 255, 255, 0.22);
+        border-color: rgba(255, 255, 255, 0.5);
+        color: #ffffff !important;
+        transform: translateY(-1.5px);
+    }
+    .auth-m3-lvl-btn.active {
+        background: #fde047 !important;
+        border-color: #facc15 !important;
+        color: #1e1b4b !important;
+        font-weight: 900;
+        box-shadow: 0 4px 12px rgba(250, 204, 21, 0.4);
+        transform: translateY(-1.5px);
+    }
+    .auth-m3-reg-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        background: #ffffff;
+        color: #1e1b4b !important;
+        text-decoration: none !important;
+        font-weight: 900;
+        font-size: 0.80rem;
+        padding: 8px 12px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .auth-m3-reg-btn:hover {
+        background: #eff6ff;
+        color: #1d4ed8 !important;
+        transform: translateY(-1.5px);
+    }
+    /* Royal Header Banner */
+    .auth-portal-hero {
+        padding: 16px 18px 14px;
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+    .auth-portal-hero::before {
+        content: '∑ √ π ∞';
+        position: absolute;
+        left: 10px;
+        bottom: -8px;
+        font-size: 2.1rem;
+        font-weight: 900;
+        color: rgba(255, 255, 255, 0.06);
+        letter-spacing: 6px;
+        pointer-events: none;
+    }
+    .auth-portal-brand-icon {
+        width: 34px; height: 34px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.95rem; flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .auth-portal-badge {
+        font-size: 0.65rem; font-weight: 800;
+        background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.45);
+        color: #6ee7b7; padding: 2px 8px; border-radius: 50px;
+        display: inline-flex; align-items: center; gap: 4px;
+    }
+    .auth-portal-dot {
+        width: 6px; height: 6px; border-radius: 50%; background: #34d399;
+        box-shadow: 0 0 8px #34d399;
+    }
+    .auth-portal-sub {
+        font-size: 0.73rem; color: rgba(224, 231, 255, 0.88); margin: 6px 0 0; line-height: 1.4; font-weight: 600;
+    }
+    /* Segmented Switcher */
+    .auth-seg-tabs {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+        background: #f1f5f9; padding: 5px; margin: 12px 14px 4px; border-radius: 13px;
+        border: 1px solid #e2e8f0;
+    }
+    [data-theme="dark"] .auth-seg-tabs {
+        background: rgba(30, 41, 59, 0.9); border-color: rgba(255, 255, 255, 0.08);
+    }
+    .auth-seg-btn {
+        border: none; background: transparent; color: #64748b;
+        font-size: 0.78rem; font-weight: 800; padding: 7px 8px; border-radius: 9px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        cursor: pointer; transition: all 0.22s ease;
+    }
+    [data-theme="dark"] .auth-seg-btn { color: #94a3b8; }
+    .auth-seg-btn.active {
+        background: #ffffff; color: #1e40af;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] .auth-seg-btn.active {
+        background: #2563eb; color: #ffffff;
+    }
+    .auth-seg-badge {
+        font-size: 0.58rem; background: #10b981; color: #ffffff;
+        padding: 1px 5px; border-radius: 5px; font-weight: 900;
+    }
+    /* Quick Login Mini Form */
+    .auth-quick-panel { padding: 10px 14px 12px; }
+    .auth-mini-field {
+        position: relative; margin-bottom: 8px;
+    }
+    .auth-mini-input {
+        width: 100%; border-radius: 11px; border: 1.5px solid #e2e8f0;
+        background: #f8fafc; padding: 8px 34px 8px 12px; font-size: 0.80rem; font-weight: 600;
+        color: #0f172a; transition: all 0.2s ease; outline: none;
+    }
+    .auth-mini-input:focus {
+        background: #ffffff; border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+    }
+    [data-theme="dark"] .auth-mini-input {
+        background: rgba(30, 41, 59, 0.7); border-color: rgba(255, 255, 255, 0.12); color: #f8fafc;
+    }
+    [data-theme="dark"] .auth-mini-input:focus {
+        border-color: #60a5fa; background: rgba(30, 41, 59, 0.95);
+    }
+    .auth-mini-icon {
+        position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+        color: #94a3b8; font-size: 0.82rem; pointer-events: none;
+    }
+    .auth-mini-submit {
+        width: 100%; border: none; border-radius: 11px; padding: 9px 14px;
+        background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #4f46e5 100%);
+        color: #ffffff; font-weight: 800; font-size: 0.83rem;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32); cursor: pointer;
+        transition: all 0.22s ease; margin-top: 2px;
+    }
+    .auth-mini-submit:hover {
+        transform: translateY(-1.5px); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.45);
+    }
+    .auth-fullpage-link {
+        display: flex; align-items: center; justify-content: center; gap: 5px;
+        font-size: 0.72rem; font-weight: 700; color: #4f46e5; text-decoration: none;
+        margin-top: 8px; padding: 4px; border-radius: 8px; transition: background 0.2s ease;
+    }
+    .auth-fullpage-link:hover { background: #eff6ff; color: #1e40af; }
+    [data-theme="dark"] .auth-fullpage-link { color: #93c5fd; }
+    [data-theme="dark"] .auth-fullpage-link:hover { background: rgba(59, 130, 246, 0.15); }
+    /* Level Quick Picker in Register Tab */
+    .auth-level-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .auth-level-pill {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 8px 6px; border-radius: 11px; border: 1.5px solid #e2e8f0;
+        background: #f8fafc; text-decoration: none !important; transition: all 0.2s ease;
+    }
+    .auth-level-pill:hover {
+        border-color: #6366f1; background: #eef2ff; transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(99, 102, 241, 0.14);
+    }
+    [data-theme="dark"] .auth-level-pill {
+        background: rgba(30, 41, 59, 0.7); border-color: rgba(255, 255, 255, 0.1);
+    }
+    [data-theme="dark"] .auth-level-pill:hover {
+        border-color: #818cf8; background: rgba(99, 102, 241, 0.2);
+    }
+    .auth-level-code { font-size: 0.78rem; font-weight: 900; color: #1e40af; }
+    [data-theme="dark"] .auth-level-code { color: #93c5fd; }
+    .auth-level-name { font-size: 0.65rem; font-weight: 700; color: #64748b; }
+    [data-theme="dark"] .auth-level-name { color: #cbd5e1; }
+    .auth-perk-list {
+        list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .auth-perk-list li {
+        font-size: 0.72rem; font-weight: 700; color: #334155; display: flex; align-items: center; gap: 6px;
+    }
+    [data-theme="dark"] .auth-perk-list li { color: #cbd5e1; }
+    .auth-perk-list li i { color: #10b981; font-size: 0.75rem; }
+    /* Legacy user dropdown styles kept for logged-in menu */
+    .auth-dropdown-header { padding: 14px 16px 10px; background: linear-gradient(135deg, rgba(239, 246, 255, 0.8), rgba(245, 243, 255, 0.8)); border-bottom: 1px solid rgba(226, 232, 240, 0.8); }
+    [data-theme="dark"] .auth-dropdown-header { background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(49, 46, 129, 0.3)); border-bottom-color: rgba(255, 255, 255, 0.08); }
+    .auth-header-icon { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #1e40af, #3b82f6); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; }
+    .auth-header-desc { font-size: 0.74rem; color: #64748b; margin: 0; line-height: 1.4; }
+    [data-theme="dark"] .auth-header-desc { color: #94a3b8; }
+    .auth-dropdown-body { padding: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .auth-card-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; text-decoration: none !important; transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); border: 1px solid transparent; }
+    .auth-card-item:hover { transform: translateX(-4px); }
+    .auth-card-login { background: #f8fafc; border-color: #e2e8f0; }
+    .auth-card-login:hover { background: #eff6ff; border-color: #bfdbfe; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12); }
+    [data-theme="dark"] .auth-card-login { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08); }
+    [data-theme="dark"] .auth-card-login:hover { background: rgba(37, 99, 235, 0.18); border-color: rgba(59, 130, 246, 0.35); }
+    .auth-card-icon-box { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .login-icon { background: #eff6ff; color: #2563eb; }
+    [data-theme="dark"] .login-icon { background: rgba(37, 99, 235, 0.25); color: #60a5fa; }
+    .auth-card-content { flex: 1; line-height: 1.25; }
+    .auth-card-title { font-weight: 800; font-size: 0.88rem; color: #0f172a; margin-bottom: 2px; }
+    [data-theme="dark"] .auth-card-title { color: #f8fafc; }
+    .auth-card-sub { font-size: 0.70rem; color: #64748b; font-weight: 600; }
+    [data-theme="dark"] .auth-card-sub { color: #94a3b8; }
+    .auth-card-arrow { font-size: 0.70rem; color: #64748b; opacity: 0.4; transition: all 0.2s ease; }
+    .auth-card-item:hover .auth-card-arrow { opacity: 1; transform: translateX(-3px); color: #2563eb; }
+    .auth-dropdown-footer { padding: 9px 12px; background: #f8fafc; border-top: 1px solid #f1f5f9; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    [data-theme="dark"] .auth-dropdown-footer { background: rgba(15, 23, 42, 0.85); border-top-color: rgba(255, 255, 255, 0.06); }
+    .auth-footer-pill {
+        color: #475569; font-size: 0.71rem; font-weight: 800; text-decoration: none;
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 8px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        transition: all 0.2s ease;
+    }
+    .auth-footer-pill:hover { color: #1e40af; border-color: #bfdbfe; background: #eff6ff; }
+    [data-theme="dark"] .auth-footer-pill { background: rgba(30, 41, 59, 0.8); border-color: rgba(255, 255, 255, 0.08); color: #cbd5e1; }
+    [data-theme="dark"] .auth-footer-pill:hover { color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); }
+    .auth-footer-link { color: #64748b; font-size: 0.72rem; font-weight: 700; text-decoration: none; }
+    .auth-footer-link:hover { color: #2563eb; }
+    [data-theme="dark"] .auth-footer-link:hover { color: #60a5fa; }
+    .auth-footer-logout { color: #dc2626; font-size: 0.76rem; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; width: 100%; justify-content: center; padding: 3px; grid-column: span 2; }
+    .auth-footer-logout:hover { color: #b91c1c; }
+
+    .nav-btn-user-dropdown {
+        background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%) !important; color: #ffffff !important;
+        border: 1.5px solid transparent !important; padding: 6px 14px !important; font-size: 0.84rem !important;
+        font-weight: 800 !important; border-radius: 50px !important; display: inline-flex !important;
+        align-items: center !important; gap: 6px !important; box-shadow: 0 5px 16px rgba(109, 40, 217, 0.35) !important;
+        white-space: nowrap !important; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important; cursor: pointer;
+    }
+    .nav-btn-user-dropdown:hover, .user-dropdown-wrap.show .nav-btn-user-dropdown { transform: translateY(-1.5px); box-shadow: 0 8px 22px rgba(109, 40, 217, 0.50) !important; color: #ffffff !important; }
+
+
+
+    /* Responsive */
+    @media (min-width: 992px) {
+        .navbar-nav { flex-direction: row !important; flex-wrap: nowrap !important; white-space: nowrap !important; gap: 4px; }
+        .navbar-nav .nav-item.dropdown .dropdown-menu { position: absolute !important; right: 0 !important; left: auto !important; top: 100% !important; margin-top: 8px !important; transform-origin: top right !important; }
+        .auth-dropdown-wrap .auth-dropdown-menu, .user-dropdown-wrap .auth-dropdown-menu { position: absolute !important; left: 0 !important; right: auto !important; top: 100% !important; margin-top: 8px !important; transform-origin: top left !important; }
+        .navbar-nav .nav-item.dropdown:hover .dropdown-menu, .auth-dropdown-wrap:hover .dropdown-menu, .user-dropdown-wrap:hover .dropdown-menu { display: block !important; animation: navDropdownSlide 0.24s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes navDropdownSlide { from { opacity: 0; transform: translateY(-8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .navbar-premium-buttons { flex-direction: row !important; flex-wrap: nowrap !important; white-space: nowrap !important; align-items: center !important; gap: 8px !important; }
+    }
+
+    @media (max-width: 991.98px) {
+        .navbar-collapse {
+            max-height: calc(100vh - 65px) !important;
+            max-height: calc(100dvh - 65px) !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            padding-top: 8px !important;
+            padding-bottom: 24px !important;
+        }
+        .navbar-collapse::-webkit-scrollbar { width: 4px; }
+        .navbar-collapse::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 4px; }
+        .navbar-nav { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; padding-top: 6px; padding-bottom: 6px; }
+        .navbar-nav .nav-link-btn { width: 100% !important; justify-content: flex-start !important; padding: 10px 14px !important; border-radius: 12px !important; }
+        .navbar-nav .nav-item.dropdown .dropdown-menu { position: static !important; box-shadow: none !important; border: 1px solid rgba(226, 232, 240, 0.6) !important; background: rgba(248, 250, 252, 0.6) !important; margin-top: 4px !important; border-radius: 12px !important; }
+        [data-theme="dark"] .navbar-nav .nav-item.dropdown .dropdown-menu { background: rgba(15, 23, 42, 0.6) !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+
+        .navbar-premium-buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            margin-top: 10px !important;
+            padding-top: 10px !important;
+            border-top: 1px solid rgba(226, 232, 240, 0.8) !important;
+            gap: 8px !important;
+        }
+        [data-theme="dark"] .navbar-premium-buttons {
+            border-top-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        .auth-dropdown-wrap, .user-dropdown-wrap {
+            width: 100% !important;
+        }
+        .nav-btn-auth-dropdown, .nav-btn-user-dropdown {
+            width: 100% !important;
+            justify-content: center !important;
+            padding: 11px 16px !important;
+        }
+        .auth-dropdown-wrap .auth-dropdown-menu, .user-dropdown-wrap .auth-dropdown-menu {
+            position: static !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            box-shadow: none !important;
+            border: 1px solid rgba(226, 232, 240, 0.9) !important;
+            margin-top: 8px !important;
+            transform: none !important;
+        }
+        [data-theme="dark"] .auth-dropdown-wrap .auth-dropdown-menu,
+        [data-theme="dark"] .user-dropdown-wrap .auth-dropdown-menu {
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+    }
+
+    /* Skip link RTL safe */
+    .skip-link {
+        position: absolute !important;
+        top: -200px !important;
+        right: 1rem !important;
+        left: auto !important;
+        z-index: 10000 !important;
+    }
+    .skip-link:focus, .skip-link:focus-visible {
+        top: 1rem !important;
+    }
+</style>
+
+<!-- Skip link for accessibility -->
+<a href="#mainContent" class="skip-link">⟶ Passer au contenu</a>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top navbar-premium" id="mainNavbar" aria-label="القائمة الرئيسية">
+    <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between">
+        <!-- Brand Logo -->
+        <a class="brand-logo-wrap" href="/">
+            <img src="/images/logo.png" alt="Maths Boulakroune" style="height: 55px; object-fit: contain;">
+        </a>
+
+        <!-- Contrôles Mobile -->
+        <div class="d-flex align-items-center gap-2 d-lg-none">
+            <button id="theme-toggle-mobile" class="nav-theme-btn" aria-label="تبديل الوضع الليلي" title="تبديل الوضع">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <button class="navbar-toggler border-0 shadow-none p-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="تبديل القائمة">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+
+        <!-- Navigation Content -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto align-items-lg-center">
+                <!-- 1. الرئيسية -->
+                <li class="nav-item">
+                    <a class="nav-link-btn nav-btn-home" href="/">
+                        <span class="nav-btn-icon"><i class="fa-solid fa-house"></i></span>
+                        <span>الرئيسية</span>
+                    </a>
+                </li>
+
+                <!-- 2. المستويات الدراسية -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link-btn nav-btn-levels dropdown-toggle" href="#" id="levelsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="nav-btn-icon"><i class="fa-solid fa-layer-group"></i></span>
+                        <span>المستويات الدراسية</span>
+                        <i class="fa-solid fa-chevron-down nav-chevron"></i>
+                    </a>
+                    <ul class="dropdown-menu text-end" aria-labelledby="levelsDropdown" style="text-align: right;">
+                        <li>
+                            <a class="dropdown-item" href="/level/1">
+                                <span class="dropdown-icon-box" style="background: #eff6ff; color: #2563eb;"><i class="fa-solid fa-calculator"></i></span>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem;">السنة الأولى ثانوي (1AS)</div>
+                                    <div style="font-size: 0.72rem; color: #64748b;">جذع مشترك علوم وتكنولوجيا</div>
+                                </div>
+                                <i class="fa-solid fa-arrow-left dropdown-arrow-hint"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/level/2">
+                                <span class="dropdown-icon-box" style="background: #ecfdf5; color: #059669;"><i class="fa-solid fa-square-root-variable"></i></span>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem;">السنة الثانية ثانوي (2AS)</div>
+                                    <div style="font-size: 0.72rem; color: #64748b;">علوم تجريبية، رياضيات وتقني رياضي</div>
+                                </div>
+                                <i class="fa-solid fa-arrow-left dropdown-arrow-hint"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/level/3">
+                                <span class="dropdown-icon-box" style="background: #fdf2f8; color: #db2777;"><i class="fa-solid fa-graduation-cap"></i></span>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem; display: flex; align-items: center; gap: 5px;">
+                                        <span>السنة الثالثة ثانوي (BAC 3AS)</span>
+                                        <span style="background: #ef4444; color: white; font-size: 0.60rem; padding: 1px 5px; border-radius: 4px;">2026</span>
+                                    </div>
+                                    <div style="font-size: 0.72rem; color: #64748b;">تحضير شامل ومكثف لشهادة البكالوريا</div>
+                                </div>
+                                <i class="fa-solid fa-arrow-left dropdown-arrow-hint"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- 3. باقات الاشتراك -->
+                <li class="nav-item">
+                    <a class="nav-link-btn nav-btn-pricing" href="/store">
+                        <span class="nav-btn-icon"><i class="fa-solid fa-gem"></i></span>
+                        <span>باقات الاشتراك</span>
+                        <span class="vip-glow-chip"><i class="fa-solid fa-crown" style="font-size: 0.50rem;"></i> VIP</span>
+                    </a>
+                </li>
+
+                <!-- 4. البث المباشر -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link-btn nav-btn-lives dropdown-toggle" href="#" id="livesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="nav-btn-icon"><i class="fa-solid fa-video"></i></span>
+                        <span class="live-pulse-container">
+                            <span class="live-radar-circle"></span>
+                            <span>البث المباشر</span>
+                            <span class="live-micro-badge">LIVE</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down nav-chevron"></i>
+                    </a>
+                    <ul class="dropdown-menu text-end" aria-labelledby="livesDropdown" style="text-align: right;">
+                        <li>
+                            <a class="dropdown-item" href="/lives/1">
+                                <span class="dropdown-icon-box" style="background: #eff6ff; color: #2563eb;"><i class="fa-solid fa-tv"></i></span>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem;">بث الأولى ثانوي (1AS)</div>
+                                    <div style="font-size: 0.72rem; color: #64748b;">حصص تفاعلية ومراجعات مباشرة</div>
+                                </div>
+                                <i class="fa-solid fa-arrow-left dropdown-arrow-hint"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/lives/2">
+                                <span class="dropdown-icon-box" style="background: #fffbeb; color: #d97706;"><i class="fa-solid fa-tv"></i></span>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem;">بث الثانية ثانوي (2AS)</div>
+                                    <div style="font-size: 0.72rem; color: #64748b;">حل تمارين ومسائل نموذجية مباشرة</div>
+                                </div>
+                                <i class="fa-solid fa-arrow-left dropdown-arrow-hint"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/lives/3">
+                                <span class="dropdown-icon-box" style="background: #faf5ff; color: #9333ea;"><i class="fa-solid fa-tv"></i></span>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem;">بث البكالوريا (BAC 3AS)</div>
+                                    <div style="font-size: 0.74rem; color: #64748b;">مراجعات شاملة وحل مواضيع وزارية</div>
+                                </div>
+                                <i class="fa-solid fa-arrow-left dropdown-arrow-hint"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- 5. Teachers link hidden -->
+                <% /* 
+                <li class="nav-item">
+                    <a class="nav-link-btn nav-btn-profs" href="/profs">
+                        <span class="nav-btn-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+                        <span>فضاء الأساتذة</span>
+                        <span class="profs-glow-chip"><i class="fa-solid fa-star" style="font-size: 0.50rem;"></i> جديد</span>
+                    </a>
+                </li>
+                */ %>
+            </ul>
+
+            <!-- 1. SECTION AUTH (DESKTOP & MOBILE) -->
+            <div class="navbar-premium-buttons d-flex mt-3 mt-lg-0 ms-lg-auto">
+                <button id="theme-toggle" class="nav-theme-btn d-none d-lg-inline-flex" aria-label="تبديل الوضع الليلي" title="تبديل الوضع">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
+                <% if (typeof isLoggedIn !== 'undefined' && isLoggedIn) { %>
+                    <div class="dropdown user-dropdown-wrap">
+                        <button class="nav-btn-user-dropdown dropdown-toggle" type="button" id="userMenuDropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                            <i class="fa-solid fa-circle-user" style="font-size: 0.95rem;"></i>
+                            <span>حسابي</span>
+                            <i class="fa-solid fa-chevron-down auth-chevron"></i>
+                        </button>
+                        <div class="dropdown-menu auth-dropdown-menu text-end" aria-labelledby="userMenuDropdown">
+                            <div class="auth-dropdown-header">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <div class="auth-header-icon" style="background: linear-gradient(135deg, #6d28d9, #8b5cf6);"><i class="fa-solid fa-user-graduate"></i></div>
+                                    <div class="fw-bold" style="font-size: 0.88rem; color: #0f172a;">مرحباً بك مجدداً 👋</div>
+                                </div>
+                                <p class="auth-header-desc">فضاء تلميذ الرياضيات - أكاديمية بولقرون</p>
+                            </div>
+                            <div class="auth-dropdown-body">
+                                <a class="auth-card-item auth-card-login" href="/student">
+                                    <div class="auth-card-icon-box login-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                                    <div class="auth-card-content">
+                                        <div class="auth-card-title">لوحة التحكم الرئيسية</div>
+                                        <div class="auth-card-sub">متابعة تقدمك، الاختبارات ونقاط XP</div>
+                                    </div>
+                                    <i class="fa-solid fa-arrow-left auth-card-arrow"></i>
+                                </a>
+                                <a class="auth-card-item auth-card-login" href="/student/my-courses">
+                                    <div class="auth-card-icon-box" style="background: #ecfdf5; color: #059669;"><i class="fa-solid fa-play"></i></div>
+                                    <div class="auth-card-content">
+                                        <div class="auth-card-title">دوراتي المفضلة</div>
+                                        <div class="auth-card-sub">مواصلة الدروس ومراجعة الفيديوهات</div>
+                                    </div>
+                                    <i class="fa-solid fa-arrow-left auth-card-arrow"></i>
+                                </a>
+                                <a class="auth-card-item auth-card-login" href="/student/lives">
+                                    <div class="auth-card-icon-box" style="background: #fff1f2; color: #e11d48;"><i class="fa-solid fa-video"></i></div>
+                                    <div class="auth-card-content">
+                                        <div class="auth-card-title">حصص البث المباشر (Zoom)</div>
+                                        <div class="auth-card-sub">قاعات البث المباشر والتفاعل</div>
+                                    </div>
+                                    <i class="fa-solid fa-arrow-left auth-card-arrow"></i>
+                                </a>
+                            </div>
+                            <div class="auth-dropdown-footer">
+                                <a href="/logout" class="auth-footer-logout">
+                                    <i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل الخروج من الحساب
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <!-- MODÈLE 3 : Grille Visuelle des 3 Espaces (Télémid / Parents / Inscription VIP) -->
+                    <div class="dropdown auth-dropdown-wrap">
+                        <button class="nav-btn-auth-dropdown dropdown-toggle" type="button" id="authDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-display="static" aria-expanded="false">
+                            <span class="auth-btn-icon"><i class="fa-solid fa-layer-group"></i></span>
+                            <span>دخول / تسجيل</span>
+                            <i class="fa-solid fa-chevron-down auth-chevron"></i>
+                        </button>
+                        <div class="dropdown-menu auth-dropdown-menu text-end" aria-labelledby="authDropdown" onclick="event.stopPropagation();">
+                            <!-- En-tête épuré -->
+                            <div class="auth-m3-header">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="auth-header-icon"><i class="fa-solid fa-square-root-variable"></i></div>
+                                    <div>
+                                        <div class="fw-extrabold" style="font-size: 0.85rem; color: #0f172a; line-height: 1.2;">الأستاذة بولقرون</div>
+                                        <div style="font-size: 0.68rem; color: #64748b; font-weight: 700;">اختر الفضاء المخصص لك للولوج الفوري</div>
+                                    </div>
+                                </div>
+                                <span style="font-size: 0.64rem; font-weight: 900; background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 50px;">3 فضاءات</span>
+                            </div>
+
+                            <div class="auth-m3-body">
+                                <!-- 2 Tuiles Côte à Côte : Élève & Parents -->
+                                <div class="auth-m3-grid-2">
+                                    <!-- Tuile 1 : Espace Élève -->
+                                    <a href="/login" class="auth-m3-tile auth-m3-tile-student">
+                                        <div class="auth-m3-icon" style="background: #dbeafe; color: #1d4ed8;">
+                                            <i class="fa-solid fa-user-graduate"></i>
+                                        </div>
+                                        <div class="auth-m3-title">فضاء التلميذ</div>
+                                        <div class="auth-m3-sub">الدروس، الفروض واللايف</div>
+                                        <span class="auth-m3-cta" style="background: #2563eb; color: #ffffff;">
+                                            <span>تسجيل الدخول</span>
+                                            <i class="fa-solid fa-arrow-left" style="font-size: 0.62rem;"></i>
+                                        </span>
+                                    </a>
+
+                                    <!-- Tuile 2 : Espace Parents -->
+                                    <a href="/parent/login" class="auth-m3-tile auth-m3-tile-parent">
+                                        <div class="auth-m3-icon" style="background: #d1fae5; color: #047857;">
+                                            <i class="fa-solid fa-user-shield"></i>
+                                        </div>
+                                        <div class="auth-m3-title">فضاء الأولياء</div>
+                                        <div class="auth-m3-sub">متابعة الحضور والنتائج</div>
+                                        <span class="auth-m3-cta" style="background: #059669; color: #ffffff;">
+                                            <span>دخول بـ PIN</span>
+                                            <i class="fa-solid fa-arrow-left" style="font-size: 0.62rem;"></i>
+                                        </span>
+                                    </a>
+                                </div>
+
+                                <!-- Grande Carte 3 : Inscription Gratuite + Niveaux -->
+                                <div class="auth-m3-register-hero">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <div class="d-flex align-items-center gap-1" style="font-size: 0.95rem; font-weight: 900; color: #fde047; text-shadow: 0 2px 10px rgba(250, 204, 21, 0.35);">
+                                            <i class="fa-solid fa-wand-magic-sparkles" style="color: #fde047;"></i>
+                                            <span>تلميذ جديد؟ أنشئ حسابك</span>
+                                        </div>
+                                        <span style="background: #10b981; color: #ffffff; font-size: 0.60rem; font-weight: 900; padding: 2px 7px; border-radius: 50px;">مجاناً 100%</span>
+                                    </div>
+                                    <div style="font-size: 0.70rem; color: #c7d2fe; font-weight: 600;">1. اختر مستواك الدراسي ثم اضغط على زر فتح الحساب :</div>
+                                    <div class="auth-m3-lvl-row" id="m3LevelSelector">
+                                        <button type="button" class="auth-m3-lvl-btn" data-level="1" onclick="selectM3Level('1', this, event)">
+                                            <span>1AS أولى</span>
+                                        </button>
+                                        <button type="button" class="auth-m3-lvl-btn" data-level="2" onclick="selectM3Level('2', this, event)">
+                                            <span>2AS ثانية</span>
+                                        </button>
+                                        <button type="button" class="auth-m3-lvl-btn active" data-level="3" onclick="selectM3Level('3', this, event)">
+                                            <span>BAC 3AS 👑</span>
+                                        </button>
+                                    </div>
+                                    <a href="/register?level=3" id="m3RegisterCtaBtn" class="auth-m3-reg-btn">
+                                        <span id="m3RegisterCtaText">فتح حساب تلميذ جديد الآن</span>
+                                        <i class="fa-solid fa-arrow-left" style="font-size: 0.72rem;"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Pied de carte -->
+                            <div class="auth-dropdown-footer">
+                                <a href="/forgot-password" class="auth-footer-pill">
+                                    <i class="fa-solid fa-key text-warning"></i>
+                                    <span>نسيت كلمة المرور؟</span>
+                                </a>
+                                <a href="/payment-info" class="auth-footer-pill">
+                                    <i class="fa-solid fa-credit-card text-success"></i>
+                                    <span>طرق الدفع (CCP)</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<script>
+    function selectM3Level(level, btnEl, event) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        const container = document.getElementById('m3LevelSelector');
+        if (container) {
+            container.querySelectorAll('.auth-m3-lvl-btn').forEach(b => b.classList.remove('active'));
+        }
+        if (btnEl) {
+            btnEl.classList.add('active');
+        }
+        const ctaBtn = document.getElementById('m3RegisterCtaBtn');
+        if (ctaBtn) {
+            ctaBtn.setAttribute('href', '/register?level=' + encodeURIComponent(level));
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        function updateToggleIcon(theme) {
+            const icons = document.querySelectorAll('#theme-toggle i, #theme-toggle-mobile i');
+            icons.forEach(icon => {
+                if (theme === 'dark') {
+                    icon.className = 'fa-solid fa-sun';
+                    icon.style.color = '#fbbf24';
+                } else {
+                    icon.className = 'fa-solid fa-moon';
+                    icon.style.color = '';
+                }
+            });
+        }
+        
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        updateToggleIcon(currentTheme);
+        
+        function handleThemeToggle() {
+            const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('theme', nextTheme);
+            updateToggleIcon(nextTheme);
+        }
+
+        const toggleBtnDesktop = document.getElementById('theme-toggle');
+        const toggleBtnMobile = document.getElementById('theme-toggle-mobile');
+        if (toggleBtnDesktop) toggleBtnDesktop.addEventListener('click', handleThemeToggle);
+        if (toggleBtnMobile) toggleBtnMobile.addEventListener('click', handleThemeToggle);
+
+        const navbar = document.getElementById('mainNavbar');
+        if (navbar) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 25) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            }, { passive: true });
+        }
+    });
+</script>

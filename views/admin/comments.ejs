@@ -1,0 +1,258 @@
+<%- include('../partials/admin_header') %>
+
+<div class="container-fluid" dir="rtl">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                <i class="bi bi-chat-dots-fill text-primary"></i> أسئلة واستفسارات الطلاب حول الدروس
+            </h2>
+            <p class="text-muted small m-0 mt-1">
+                مركز إدارة ومتابعة أسئلة الطلاب، الرد المباشر عليها، وإدارة التفاعل البيداغوجي لمختلف المستويات
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="/admin/courses" class="btn btn-outline-secondary rounded-pill px-3.5 py-2 fw-bold shadow-sm">
+                <i class="bi bi-journal-bookmark me-1"></i> إدارة الدورات
+            </a>
+            <a href="/admin" class="btn btn-light border rounded-pill px-3.5 py-2 fw-bold text-secondary shadow-sm">
+                <i class="bi bi-grid-1x2 me-1"></i> لوحة التحكم
+            </a>
+        </div>
+    </div>
+
+    <!-- Alert Notifications -->
+    <% if (typeof req !== 'undefined' && req.query && req.query.success === 'replied') { %>
+        <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <div>تم إرسال ردك كأستاذ بنجاح وسيكون ظاهراً للطالب في صفحة الدرس!</div>
+            <button type="button" class="btn-close ms-auto me-0" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+    <% if (typeof req !== 'undefined' && req.query && req.query.success === 'deleted') { %>
+        <div class="alert alert-info alert-dismissible fade show rounded-4 border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+            <i class="bi bi-info-circle-fill fs-5"></i>
+            <div>تم حذف التعليق بنجاح.</div>
+            <button type="button" class="btn-close ms-auto me-0" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <!-- KPI Metric Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-4 d-flex align-items-center justify-content-center shadow-sm" style="width: 52px; height: 52px; background: rgba(79, 70, 229, 0.1); color: #4f46e5; font-size: 1.5rem;">
+                        <i class="bi bi-chat-quote-fill"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-bold">إجمالي التفاعلات والأسئلة</div>
+                        <h3 class="fw-bold m-0 text-dark mt-0.5"><%= stats.total %></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-4 d-flex align-items-center justify-content-center shadow-sm" style="width: 52px; height: 52px; background: rgba(16, 185, 129, 0.1); color: #10b981; font-size: 1.5rem;">
+                        <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-bold">أسئلة الطلاب المطروحة</div>
+                        <h3 class="fw-bold m-0 text-success mt-0.5"><%= stats.studentQuestions %></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-4 d-flex align-items-center justify-content-center shadow-sm" style="width: 52px; height: 52px; background: rgba(245, 158, 11, 0.1); color: #f59e0b; font-size: 1.5rem;">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-bold">إجابات وتوجيهات الأستاذ</div>
+                        <h3 class="fw-bold m-0 text-warning mt-0.5"><%= stats.teacherReplies %></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-4 d-flex align-items-center justify-content-center shadow-sm" style="width: 52px; height: 52px; background: rgba(14, 165, 233, 0.1); color: #0ea5e9; font-size: 1.5rem;">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-bold">الدورات التعليمية النشطة</div>
+                        <h3 class="fw-bold m-0 text-info mt-0.5"><%= courses ? courses.length : 0 %></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter and Search Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3.5 mb-4 bg-white">
+        <form method="GET" action="/admin/comments" class="row g-3 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-funnel me-1"></i> المستوى الدراسي:</label>
+                <select name="level" class="form-select rounded-pill" onchange="this.form.submit()">
+                    <option value="all" <%= filters.level === 'all' ? 'selected' : '' %>>كل المستويات (1AS, 2AS, 3AS)</option>
+                    <option value="1" <%= filters.level === '1' ? 'selected' : '' %>>السنة الأولى ثانوي (1AS)</option>
+                    <option value="2" <%= filters.level === '2' ? 'selected' : '' %>>السنة الثانية ثانوي (2AS)</option>
+                    <option value="3" <%= filters.level === '3' ? 'selected' : '' %>>بكالوريا (3AS)</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-journal-text me-1"></i> الدورة التعليمية:</label>
+                <select name="course_id" class="form-select rounded-pill" onchange="this.form.submit()">
+                    <option value="all" <%= filters.course_id === 'all' ? 'selected' : '' %>>كافة الدورات</option>
+                    <% if (courses && courses.length > 0) { %>
+                        <% courses.forEach(c => { %>
+                            <option value="<%= c.id %>" <%= filters.course_id == c.id ? 'selected' : '' %>>
+                                [<%= c.level === '1' ? '1AS' : c.level === '2' ? '2AS' : '3AS' %>] <%= c.title %>
+                            </option>
+                        <% }) %>
+                    <% } %>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-search me-1"></i> بحث بالاسم أو السؤال:</label>
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control rounded-start-pill" placeholder="ابحث باسم الطالب، نص السؤال، أو عنوان الدرس..." value="<%= filters.search || '' %>">
+                    <button class="btn btn-primary rounded-end-pill px-3" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-1 text-center">
+                <a href="/admin/comments" class="btn btn-outline-secondary rounded-pill w-100 fw-bold" title="إعادة ضبط الفلاتر">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Questions Feed -->
+    <% if (comments && comments.length > 0) { %>
+        <div class="d-flex flex-column gap-3.5 mb-5">
+            <% comments.forEach((c, idx) => { %>
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white transition-all position-relative <%= c.user_role === 'admin' ? 'border-end border-primary border-4' : '' %>" style="transition: transform 0.2s ease, box-shadow 0.2s ease;">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <!-- User Meta -->
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm" 
+                                 style="width: 44px; height: 44px; font-size: 1.1rem; background: <%= c.user_role === 'admin' ? 'linear-gradient(135deg, #4f46e5, #7c3aed)' : 'linear-gradient(135deg, #0ea5e9, #0284c7)' %>;">
+                                <%= c.user_name ? c.user_name.charAt(0).toUpperCase() : '؟' %>
+                            </div>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="fw-bold text-dark fs-6"><%= c.user_name %></span>
+                                    <% if (c.user_role === 'admin') { %>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary px-2.5 py-1 rounded-pill fw-bold" style="font-size: 0.72rem;">الأستاذ (إدارة)</span>
+                                    <% } else { %>
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary px-2.5 py-1 rounded-pill fw-bold" style="font-size: 0.72rem;">طالب</span>
+                                        <span class="badge rounded-pill fw-bold" style="background: rgba(14, 165, 233, 0.12); color: #0284c7; font-size: 0.72rem;">
+                                            <%= c.course_level === '1' ? '1AS أولى ثانوي' : c.course_level === '2' ? '2AS ثانية ثانوي' : '3AS بكالوريا' %>
+                                        </span>
+                                    <% } %>
+                                </div>
+                                <div class="text-muted small mt-0.5 d-flex align-items-center gap-3" style="font-size: 0.78rem;">
+                                    <span><i class="bi bi-envelope me-1"></i> <%= c.user_email %></span>
+                                    <% if (c.user_phone) { %>
+                                        <span><i class="bi bi-telephone me-1"></i> <%= c.user_phone %></span>
+                                    <% } %>
+                                    <span dir="ltr"><i class="bi bi-clock me-1"></i> <%= new Date(c.created_at).toLocaleString('ar-DZ', { dateStyle: 'medium', timeStyle: 'short' }) %></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Course & Lesson Badge -->
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge rounded-pill bg-light text-secondary border px-3 py-1.5" style="font-size: 0.8rem;">
+                                <i class="bi bi-folder2-open text-primary me-1"></i> <%= c.course_title %>
+                            </span>
+                            <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-1.5" style="font-size: 0.8rem;">
+                                <i class="bi bi-play-btn me-1"></i> درس: <%= c.lesson_title %>
+                            </span>
+                            <a href="/student/course/<%= c.course_id %>#lesson-<%= c.lesson_id %>" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1" style="font-size: 0.78rem;" title="فتح صفحة الدرس كما يراها الطالب">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> معاينة الدرس
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Question Content Speech Bubble -->
+                    <div class="p-3.5 rounded-4 mb-3 <%= c.user_role === 'admin' ? 'bg-primary bg-opacity-5 border border-primary border-opacity-25' : 'bg-light border-0' %>" style="font-size: 0.95rem; line-height: 1.7; color: #1e293b;">
+                        <%= c.content %>
+                    </div>
+
+                    <!-- Action Bar & Instant Teacher Reply -->
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top flex-wrap gap-2">
+                        <button class="btn btn-sm btn-primary rounded-pill px-3.5 py-1.5 fw-bold shadow-sm" type="button" data-bs-toggle="collapse" data-bs-target="#replyBox-<%= c.id %>" aria-expanded="false">
+                            <i class="bi bi-reply-fill me-1"></i> الرد على الطالب كأستاذ
+                        </button>
+
+                        <form action="/admin/comments/delete/<%= c.id %>" method="POST" class="m-0" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف هذا التعليق نهائياً؟');">
+                            <input type="hidden" name="redirect_url" value="/admin/comments">
+                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1" style="font-size: 0.8rem;" title="حذف هذا التعليق">
+                                <i class="bi bi-trash3-fill me-1"></i> حذف
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Collapsible Quick Reply Form -->
+                    <div class="collapse mt-3" id="replyBox-<%= c.id %>">
+                        <div class="p-3 rounded-4 bg-light border">
+                            <h6 class="fw-bold mb-2 small text-primary d-flex align-items-center gap-1.5">
+                                <i class="bi bi-chat-left-quote"></i> كتابة توجيه أو رد بيداغوجي للأستاذ على درس (<%= c.lesson_title %>):
+                            </h6>
+                            <form action="/admin/comments/reply" method="POST">
+                                <input type="hidden" name="lesson_id" value="<%= c.lesson_id %>">
+                                <input type="hidden" name="student_id" value="<%= c.user_id %>">
+                                <input type="hidden" name="redirect_url" value="/admin/comments">
+                                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                <div class="mb-2">
+                                    <textarea name="content" class="form-control rounded-3" rows="2" placeholder="اكتب ردك وتوضيحك هنا... سيظهر للطالب في المنصة تحت الدرس مع شارة «الأستاذ» الرسمية." required></textarea>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" data-bs-toggle="collapse" data-bs-target="#replyBox-<%= c.id %>">إلغاء</button>
+                                    <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                                        <i class="bi bi-send-fill me-1"></i> إرسال الرد الفوري
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <!-- Empty State -->
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 72px; height: 72px; background: rgba(79, 70, 229, 0.08); color: #4f46e5; font-size: 2rem;">
+                <i class="bi bi-chat-square-text"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">لا توجد أسئلة أو استفسارات مطابقة</h5>
+            <p class="text-muted small mb-3" style="max-width: 450px; margin: 0 auto; line-height: 1.6;">
+                لم يتم العثور على أي أسئلة تطابق معايير البحث المحددة، أو لم يقم الطلاب بعد بطرح أي استفسارات في هذه الدروس.
+            </p>
+            <div>
+                <a href="/admin/comments" class="btn btn-sm btn-outline-primary rounded-pill px-4 py-2 fw-bold">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> عرض كافة الأسئلة
+                </a>
+            </div>
+        </div>
+    <% } %>
+
+</div>
+
+<%- include('../partials/admin_footer') %>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - الأستاذة بولقرون</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=1.6">
+    <style>
+        :root {
+            --font-cairo: 'Cairo', sans-serif;
+        }
+        body {
+            font-family: var(--font-cairo);
+            background: radial-gradient(circle at 10% 20%, #0f172a 0%, #1e1b4b 60%, #0f172a 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .success-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(30px);
+            border-radius: 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .btn-auth-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            font-weight: 800;
+            padding: 14px 32px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+            transition: all 0.3s ease;
+        }
+        .btn-auth-success:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.45);
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center p-3">
+
+<div class="container" style="max-width: 500px;">
+    <div class="card success-card p-4 p-md-5 text-dark text-center position-relative">
+
+        <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3 mt-3 mx-auto" style="width: 84px; height: 84px;">
+            <i class="bi bi-check-circle-fill fs-1 text-success"></i>
+        </div>
+
+        <h3 class="fw-extrabold text-dark mb-2">تم تفعيل الحساب بنجاح! 🎉</h3>
+        
+        <p class="text-secondary fs-6 mb-4">
+            تهانينا! تم تأكيد بريدك الإلكتروني بنجاح. أصبحت جاهزاً الآن للانطلاق والاستفادة من جميع الدروس والتمارين التفاعلية.
+        </p>
+
+        <a href="/login" class="btn btn-auth-success w-100 mb-3 fs-6">
+            <i class="bi bi-box-arrow-in-right me-2"></i> تسجيل الدخول الآن
+        </a>
+
+        <div class="border-top pt-3 mt-2">
+            <a href="/" class="text-muted small text-decoration-none fw-bold">
+                <i class="bi bi-house-door-fill me-1"></i> العودة للصفحة الرئيسية
+            </a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

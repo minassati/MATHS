@@ -1,0 +1,3722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="scroll-behavior: smooth;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --brand-primary: #1e40af;
+            --brand-accent: #2563eb;
+            --brand-gradient: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            --brand-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            --gold-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            --surface-bg: #f8fafc;
+            --surface-card: #ffffff;
+            --surface-card-subtle: #f1f5f9;
+            --border-color: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-light: #94a3b8;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --shadow-subtle: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+            --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-elevated: 0 20px 40px -15px rgba(30, 64, 175, 0.15), 0 0 0 1px rgba(30, 64, 175, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--surface-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Top Announcement Bar */
+        .top-announcement-bar {
+            background: linear-gradient(90deg, #090d16 0%, #1e3a8a 50%, #090d16 100%);
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 9px 20px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            z-index: 1001;
+        }
+        .announcement-badge {
+            background: var(--gold-gradient);
+            color: #ffffff;
+            padding: 2px 12px;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
+        }
+
+        /* Ultra-Premium Glass Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 9px 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 20px -5px rgba(15, 23, 42, 0.05);
+            white-space: nowrap;
+        }
+        .nav-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+            gap: 12px;
+            white-space: nowrap;
+        }
+
+        /* Brand Logo */
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            position: relative;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .brand-icon-box {
+            width: 40px;
+            height: 40px;
+            background: var(--brand-gradient);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.2rem;
+            box-shadow: 0 8px 16px -2px rgba(37, 99, 235, 0.35);
+            position: relative;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+        .brand-logo:hover .brand-icon-box {
+            transform: scale(1.05) rotate(5deg);
+        }
+        .brand-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--text-main);
+            line-height: 1.15;
+            letter-spacing: -0.4px;
+            white-space: nowrap;
+        }
+
+        /* Navigation Links Menu */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none;
+            background: transparent;
+            padding: 0;
+            border: none;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        @media (max-width: 1100px) {
+            .nav-menu { display: none; }
+        }
+        .nav-item {
+            position: relative;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .nav-link {
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 6px 12px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1.5px solid transparent;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .nav-portal-btn {
+            display: none !important;
+        }
+
+        /* Distinct Colors For Each Link */
+        .link-home {
+            background: #eff6ff;
+            color: #1e40af;
+            border-color: #dbeafe;
+        }
+        .link-home i { color: #2563eb; }
+        .link-home:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        .link-home:hover i { color: #ffffff; }
+
+        .link-features {
+            background: #fffbeb;
+            color: #b45309;
+            border-color: #fef3c7;
+        }
+        .link-features i { color: #d97706; }
+        .link-features:hover {
+            background: #d97706;
+            color: #ffffff;
+            border-color: #d97706;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+        }
+        .link-features:hover i { color: #ffffff; }
+
+        .link-explorer {
+            background: #f0fdf4;
+            color: #15803d;
+            border-color: #dcfce7;
+        }
+        .link-explorer i { color: #16a34a; }
+        .link-explorer:hover {
+            background: #16a34a;
+            color: #ffffff;
+            border-color: #16a34a;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+        }
+        .link-explorer:hover i { color: #ffffff; }
+
+        .link-pricing {
+            background: #faf5ff;
+            color: #7e22ce;
+            border-color: #f3e8ff;
+        }
+        .link-pricing i { color: #9333ea; }
+        .link-pricing:hover {
+            background: #9333ea;
+            color: #ffffff;
+            border-color: #9333ea;
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.25);
+        }
+        .link-pricing:hover i { color: #ffffff; }
+
+        .link-faq {
+            background: #fff1f2;
+            color: #be123c;
+            border-color: #ffe4e6;
+        }
+        .link-faq i { color: #e11d48; }
+        .link-faq:hover {
+            background: #e11d48;
+            color: #ffffff;
+            border-color: #e11d48;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+        }
+        .link-faq:hover i { color: #ffffff; }
+
+        .link-portal {
+            background: #f0fdfa;
+            color: #0f766e;
+            border-color: #ccfbf1;
+        }
+        .link-portal i { color: #0d9488; }
+        .link-portal:hover {
+            background: #0d9488;
+            color: #ffffff;
+            border-color: #0d9488;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+        }
+        .link-portal:hover i { color: #ffffff; }
+
+        /* Dropdown Menu */
+        .dropdown-menu-wrapper {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            padding-top: 10px;
+            display: none;
+            z-index: 1050;
+            animation: fadeInDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-item:hover .dropdown-menu-wrapper {
+            display: block;
+        }
+        .dropdown-box {
+            background: #ffffff;
+            border-radius: 18px;
+            border: 1.5px solid var(--border-color);
+            box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.12);
+            padding: 10px;
+            min-width: 270px;
+        }
+        .dropdown-item-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.15s ease;
+        }
+        .dropdown-item-link:hover {
+            background: #eff6ff;
+            color: var(--brand-primary);
+        }
+        .dropdown-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        /* Nav Actions (Buttons) */
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-primary {
+            background: var(--brand-gradient);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+        }
+        .btn-primary:hover {
+            background: var(--brand-gradient-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
+        }
+        .btn-ghost {
+            background: #ffffff;
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+        .btn-ghost:hover {
+            border-color: #93c5fd;
+            color: var(--brand-accent);
+            background: #eff6ff;
+        }
+        .btn-gold {
+            background: var(--gold-gradient);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(217, 119, 6, 0.4);
+        }
+
+        /* Mobile Hamburger & Drawer */
+        .mobile-toggle-btn {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+        @media (max-width: 1160px) {
+            .mobile-toggle-btn { display: inline-flex; }
+        }
+
+        .mobile-drawer {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 300px;
+            height: 100vh;
+            background: #ffffff;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.15);
+            z-index: 2100; /* ✅ FIX : au-dessus de l'overlay (1999) ET du navbar (1000) */
+            padding: 24px;
+            transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch; /* ✅ scroll natif iOS */
+            overscroll-behavior: contain; /* ✅ empêche le scroll de la page derrière */
+        }
+        .mobile-drawer.open {
+            right: 0;
+        }
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 300px;          /* ✅ FIX DEFINITIF : ne couvre PAS la zone du drawer (300px RTL) */
+            bottom: 0;
+            width: auto;           /* annule le width: 100vw */
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1999;
+            display: none;
+            pointer-events: none;
+            cursor: pointer;
+        }
+        .drawer-overlay.open {
+            display: block;
+            pointer-events: auto;
+        }
+        .drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 18px;
+        }
+        .drawer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .drawer-link-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 1.05rem;
+            background: #f8fafc;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+            position: relative; /* ✅ FIX : contexte d'empilement propre */
+            z-index: 1;          /* ✅ FIX : au-dessus de tout pseudo-élément parent */
+            -webkit-tap-highlight-color: rgba(37, 99, 235, 0.1); /* ✅ feedback tactile visible */
+            touch-action: manipulation; /* ✅ élimine le délai 300ms du double-tap */
+            cursor: pointer;
+        }
+        .drawer-link-item:hover {
+            background: #eff6ff;
+            color: var(--brand-primary);
+            border-color: #bfdbfe;
+        }
+
+        /* Ultra-Premium Hero Section with Physics Science Background */
+        .hero-section {
+            padding: 50px 24px 44px;
+            position: relative;
+            background: 
+                linear-gradient(135deg, rgba(248, 250, 252, 0.89) 0%, rgba(241, 245, 249, 0.83) 45%, rgba(235, 245, 255, 0.88) 100%),
+                url('/images/physics_hero_bg.jpg') center center / cover no-repeat;
+            border-bottom: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        .hero-bg-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .hero-circle-1 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+            top: -160px;
+            left: -120px;
+        }
+        .hero-circle-2 {
+            position: absolute;
+            width: 550px;
+            height: 550px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
+            top: 60px;
+            right: -160px;
+        }
+        .hero-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1.12fr 0.88fr;
+            gap: 36px;
+            align-items: center;
+        }
+        @media (max-width: 1020px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 32px;
+            }
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 50px;
+            padding: 5px 16px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #1e40af;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.10);
+            margin-bottom: 10px;
+            animation: pulse-border 3s infinite;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: #bfdbfe; }
+            50% { border-color: #3b82f6; box-shadow: 0 4px 16px rgba(37, 99, 235, 0.20); }
+        }
+        .hero-pill .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+        }
+
+        .hero-heading {
+            font-size: 2.85rem;
+            font-weight: 900;
+            line-height: 1.20;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+        @media (max-width: 768px) {
+            .hero-heading { font-size: 2.15rem; }
+        }
+        .hero-heading .gradient-text {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 35%, #0284c7 70%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-lead {
+            font-size: 1.05rem;
+            color: #475569;
+            line-height: 1.65;
+            margin-bottom: 18px;
+            font-weight: 600;
+            max-width: 650px;
+        }
+        @media (max-width: 1020px) {
+            .hero-lead { margin-left: auto; margin-right: auto; }
+        }
+
+        /* Micro Value Pills with Dedicated Colors */
+        .hero-micro-bullets {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 1020px) {
+            .hero-micro-bullets { justify-content: center; }
+        }
+        .micro-bullet-tag {
+            padding: 5px 13px;
+            border-radius: 50px;
+            font-size: 0.80rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: all 0.2s ease;
+        }
+        .micro-bullet-tag:hover {
+            transform: translateY(-2px);
+        }
+        .micro-bullet-tag.bullet-blue {
+            background: #eff6ff;
+            border: 1.5px solid #bfdbfe;
+            color: #1e40af;
+        }
+        .micro-bullet-tag.bullet-amber {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            color: #b45309;
+        }
+        .micro-bullet-tag.bullet-green {
+            background: #f0fdf4;
+            border: 1.5px solid #bbf7d0;
+            color: #15803d;
+        }
+        .micro-bullet-tag.bullet-purple {
+            background: #faf5ff;
+            border: 1.5px solid #e9d5ff;
+            color: #7e22ce;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+        @media (max-width: 1020px) {
+            .hero-cta-group { justify-content: center; }
+        }
+        .btn-hero-primary {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #4f46e5 100%);
+            color: #ffffff;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            box-shadow: 0 6px 20px -4px rgba(37, 99, 235, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-hero-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -4px rgba(37, 99, 235, 0.55);
+            color: #ffffff;
+        }
+        .btn-hero-secondary {
+            background: #f0fdf4;
+            color: #166534;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            border: 1.5px solid #bbf7d0;
+            box-shadow: 0 4px 12px rgba(22, 101, 52, 0.06);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-hero-secondary:hover {
+            border-color: #86efac;
+            color: #14532d;
+            background: #dcfce7;
+            transform: translateY(-2px);
+        }
+
+        .trust-badges-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        @media (max-width: 1020px) {
+            .trust-badges-row { justify-content: center; }
+        }
+        .trust-capsule {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 4px 11px;
+            border-radius: 50px;
+        }
+        .trust-capsule.cap-gold {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #b45309;
+        }
+        .trust-capsule.cap-blue {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+        .trust-capsule.cap-green {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #15803d;
+        }
+        .trust-capsule.cap-purple {
+            background: #faf5ff;
+            border: 1px solid #e9d5ff;
+            color: #7e22ce;
+        }
+
+        /* Mockup Paper & Suite Showcase */
+        .mockup-preview-wrap {
+            position: relative;
+            padding: 16px 8px;
+        }
+        .mockup-main-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: var(--radius-xl);
+            border: 1.5px solid rgba(203, 213, 225, 0.85);
+            padding: 20px 22px;
+            box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.9);
+            position: relative;
+            transform: perspective(1000px) rotateY(-3deg) rotateX(1.5deg);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .mockup-main-card:hover {
+            transform: perspective(1000px) rotateY(0deg) rotateX(0deg);
+            box-shadow: 0 20px 42px -10px rgba(30, 64, 175, 0.22);
+        }
+        @media (max-width: 1020px) {
+            .mockup-main-card { transform: none; }
+        }
+
+        /* Mockup Interactive Top Bar with distinct Tab Colors */
+        .mockup-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        .mockup-tab-pill {
+            flex: 1;
+            padding: 6px 8px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .mockup-tab-pill.active.tab-exam {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+        .mockup-tab-pill.active.tab-fiche {
+            background: #d97706;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+        }
+        .mockup-tab-pill.active.tab-tp {
+            background: #16a34a;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+        }
+
+        .mockup-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px dashed #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .mockup-title-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .mockup-exam-title {
+            font-size: 0.98rem;
+            font-weight: 900;
+            color: #1e40af;
+        }
+
+        .mockup-formula-box {
+            background: #0f172a;
+            border: 1.5px solid #1e293b;
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            font-family: 'Fira Code', Consolas, Monaco, monospace;
+            font-size: 0.82rem;
+            direction: ltr;
+            text-align: left;
+            color: #38bdf8;
+            line-height: 1.5;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
+            overflow-x: auto; /* ✅ FIX : évite débordement du code physique LTR sur mobile */
+            -webkit-overflow-scrolling: touch;
+            white-space: pre;
+        }
+        .mockup-formula-box .math-hl-var { color: #f472b6; font-weight: bold; }
+        .mockup-formula-box .math-hl-const { color: #4ade80; }
+        .mockup-formula-box .math-hl-op { color: #fbbf24; }
+        .mockup-formula-box .math-hl-arrow { color: #a78bfa; }
+
+        .mockup-grading-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .floating-feature-tag {
+            position: absolute;
+            padding: 9px 18px;
+            border-radius: 50px;
+            box-shadow: 0 14px 30px -4px rgba(15, 23, 42, 0.24);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            z-index: 10;
+            animation: float 4s ease-in-out infinite;
+        }
+        .floating-feature-tag.tag-1 {
+            top: 2px;
+            right: 0px;
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+        }
+        .floating-feature-tag.tag-2 {
+            bottom: 2px;
+            left: 0px;
+            background: linear-gradient(135deg, #b45309, #d97706);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            animation-delay: 2s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* Value Pillars Section */
+        .section-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 35px 24px 35px;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 55px;
+        }
+        .section-pill {
+            display: inline-block;
+            background: #eff6ff;
+            color: var(--brand-primary);
+            padding: 4px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+        .section-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            margin-bottom: 14px;
+        }
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 24px;
+        }
+        .pillar-card {
+            border-radius: var(--radius-xl);
+            padding: 32px 26px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .pillar-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 4px;
+            border-radius: 4px 4px 0 0;
+        }
+
+        /* 1. Theme Blue (Word Docs) */
+        .pillar-card.pillar-theme-blue {
+            background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1.5px solid #bfdbfe;
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.06);
+        }
+        .pillar-card.pillar-theme-blue::before { background: linear-gradient(90deg, #1e40af, #3b82f6); }
+        .pillar-card.pillar-theme-blue:hover {
+            transform: translateY(-6px);
+            border-color: #3b82f6;
+            box-shadow: 0 16px 32px -8px rgba(37, 99, 235, 0.22);
+        }
+        .pillar-card.pillar-theme-blue .pillar-title { color: #1e40af; }
+        .pillar-card.pillar-theme-blue .pillar-badge { background: #dbeafe; color: #1e40af; }
+
+        /* 2. Theme Amber (Mémorandums) */
+        .pillar-card.pillar-theme-amber {
+            background: linear-gradient(180deg, #ffffff 0%, #fffdf2 100%);
+            border: 1.5px solid #fde68a;
+            box-shadow: 0 4px 16px rgba(217, 119, 6, 0.06);
+        }
+        .pillar-card.pillar-theme-amber::before { background: linear-gradient(90deg, #b45309, #f59e0b); }
+        .pillar-card.pillar-theme-amber:hover {
+            transform: translateY(-6px);
+            border-color: #f59e0b;
+            box-shadow: 0 16px 32px -8px rgba(217, 119, 6, 0.22);
+        }
+        .pillar-card.pillar-theme-amber .pillar-title { color: #92400e; }
+        .pillar-card.pillar-theme-amber .pillar-badge { background: #fef3c7; color: #b45309; }
+
+        /* 3. Theme Green (TP & Lab) */
+        .pillar-card.pillar-theme-green {
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+            border: 1.5px solid #bbf7d0;
+            box-shadow: 0 4px 16px rgba(22, 163, 74, 0.06);
+        }
+        .pillar-card.pillar-theme-green::before { background: linear-gradient(90deg, #15803d, #22c55e); }
+        .pillar-card.pillar-theme-green:hover {
+            transform: translateY(-6px);
+            border-color: #22c55e;
+            box-shadow: 0 16px 32px -8px rgba(22, 163, 74, 0.22);
+        }
+        .pillar-card.pillar-theme-green .pillar-title { color: #166534; }
+        .pillar-card.pillar-theme-green .pillar-badge { background: #dcfce7; color: #15803d; }
+
+        /* 4. Theme Purple (Grilles de notation) */
+        .pillar-card.pillar-theme-purple {
+            background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);
+            border: 1.5px solid #e9d5ff;
+            box-shadow: 0 4px 16px rgba(147, 51, 234, 0.06);
+        }
+        .pillar-card.pillar-theme-purple::before { background: linear-gradient(90deg, #7e22ce, #a855f7); }
+        .pillar-card.pillar-theme-purple:hover {
+            transform: translateY(-6px);
+            border-color: #a855f7;
+            box-shadow: 0 16px 32px -8px rgba(147, 51, 234, 0.22);
+        }
+        .pillar-card.pillar-theme-purple .pillar-title { color: #6b21a8; }
+        .pillar-card.pillar-theme-purple .pillar-badge { background: #f3e8ff; color: #7e22ce; }
+
+        .pillar-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 18px;
+        }
+        .icon-blue { background: linear-gradient(135deg, #1e40af, #3b82f6); color: #ffffff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
+        .icon-amber { background: linear-gradient(135deg, #b45309, #f59e0b); color: #ffffff; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35); }
+        .icon-green { background: linear-gradient(135deg, #15803d, #22c55e); color: #ffffff; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35); }
+        .icon-purple { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #ffffff; box-shadow: 0 6px 16px rgba(147, 51, 234, 0.35); }
+
+        .pillar-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .pillar-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        .pillar-desc {
+            font-size: 0.95rem;
+            color: #475569;
+            line-height: 1.7;
+        }
+
+        /* Interactive Unit Explorer */
+        .explorer-section {
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 35px 24px 35px;
+        }
+        .unit-nav-pills {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 36px;
+            flex-wrap: wrap;
+        }
+        .unit-tab-btn {
+            padding: 11px 22px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        /* Unit 01 - Blue Sapphire */
+        .tab-unit-u1 {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1.5px solid #bfdbfe;
+        }
+        .tab-unit-u1 i { color: #2563eb; }
+        .tab-unit-u1:hover, .tab-unit-u1.active {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%) !important;
+            color: #ffffff !important;
+            border-color: #1e40af !important;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+            transform: translateY(-2px);
+        }
+        .tab-unit-u1:hover i, .tab-unit-u1.active i { color: #ffffff !important; }
+
+        /* Unit 02 - Amber / Orange */
+        .tab-unit-u2 {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1.5px solid #fde68a;
+        }
+        .tab-unit-u2 i { color: #d97706; }
+        .tab-unit-u2:hover, .tab-unit-u2.active {
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+            color: #ffffff !important;
+            border-color: #d97706 !important;
+            box-shadow: 0 6px 20px rgba(217, 119, 6, 0.35);
+            transform: translateY(-2px);
+        }
+        .tab-unit-u2:hover i, .tab-unit-u2.active i { color: #ffffff !important; }
+
+        /* Unit 03 - Emerald Green */
+        .tab-unit-u3 {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1.5px solid #bbf7d0;
+        }
+        .tab-unit-u3 i { color: #16a34a; }
+        .tab-unit-u3:hover, .tab-unit-u3.active {
+            background: linear-gradient(135deg, #15803d 0%, #16a34a 100%) !important;
+            color: #ffffff !important;
+            border-color: #15803d !important;
+            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.35);
+            transform: translateY(-2px);
+        }
+        .tab-unit-u3:hover i, .tab-unit-u3.active i { color: #ffffff !important; }
+
+        /* Unit 05 - Royal Purple */
+        .tab-unit-u4 {
+            background: #faf5ff;
+            color: #7e22ce;
+            border: 1.5px solid #e9d5ff;
+        }
+        .tab-unit-u4 i { color: #9333ea; }
+        .tab-unit-u4:hover, .tab-unit-u4.active {
+            background: linear-gradient(135deg, #7e22ce 0%, #9333ea 100%) !important;
+            color: #ffffff !important;
+            border-color: #7e22ce !important;
+            box-shadow: 0 6px 20px rgba(147, 51, 234, 0.35);
+            transform: translateY(-2px);
+        }
+        .tab-unit-u4:hover i, .tab-unit-u4.active i { color: #ffffff !important; }
+
+        .unit-showcase-box {
+            max-width: 960px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 34px;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+        }
+        .unit-box-blue {
+            border-color: #bfdbfe;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+        }
+        .unit-box-amber {
+            border-color: #fde68a;
+            background: linear-gradient(180deg, #ffffff 0%, #fffdf8 100%);
+        }
+        .unit-box-green {
+            border-color: #bbf7d0;
+            background: linear-gradient(180deg, #ffffff 0%, #f7fef9 100%);
+        }
+        .unit-box-purple {
+            border-color: #e9d5ff;
+            background: linear-gradient(180deg, #ffffff 0%, #faf8ff 100%);
+        }
+
+        .unit-showcase-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .unit-badge-tag {
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 5px 14px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .unit-badge-blue { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .unit-badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .unit-badge-green { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .unit-badge-purple { background: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+        .unit-grid-items {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 768px) {
+            .unit-grid-items { grid-template-columns: 1fr; }
+        }
+        .unit-item-row {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: transform 0.2s;
+        }
+        .unit-item-row:hover {
+            transform: translateX(-4px);
+            border-color: #93c5fd;
+        }
+
+        /* Time & Value Calculator */
+        .calculator-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            border-radius: var(--radius-xl);
+            padding: 46px 36px;
+            margin: 55px auto 0;
+            max-width: 1040px;
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 36px;
+            align-items: center;
+            box-shadow: var(--shadow-elevated);
+            position: relative;
+            overflow: hidden;
+        }
+        @media (max-width: 850px) {
+            .calculator-banner { grid-template-columns: 1fr; text-align: center; }
+        }
+        .calc-control-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 850px) {
+            .calc-control-group { justify-content: center; }
+        }
+        .calc-select {
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 1rem;
+            font-weight: 800;
+            outline: none;
+            background: #ffffff;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        .calc-display-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 28px 20px;
+            text-align: center;
+        }
+        .calc-big-stat {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: #fef08a;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        /* Pricing Section */
+        .pricing-section {
+            background: var(--surface-bg);
+            padding: 35px 24px 35px;
+            overflow: visible;
+        }
+        .pricing-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow: visible;
+        }
+        .pricing-cards-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px 30px;
+            align-items: stretch;
+            padding-top: 20px;
+            overflow: visible;
+        }
+        .pricing-plan-card {
+            flex: 1 1 340px;
+            max-width: 460px;
+            width: 100%;
+            background: var(--surface-card);
+            border-radius: var(--radius-xl);
+            padding: 38px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: var(--shadow-subtle);
+            border: 2px solid var(--border-color);
+            overflow: visible;
+        }
+        .pricing-plan-card:hover {
+            transform: translateY(-8px);
+        }
+
+        /* Pack 1: Blue Sapphire (3AS Pro) */
+        .pack-theme-blue {
+            border-color: #bfdbfe;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+        }
+        .pack-theme-blue:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 16px 36px -10px rgba(37, 99, 235, 0.22);
+        }
+        .pack-theme-blue .plan-type-pill {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #dbeafe;
+        }
+        .pack-theme-blue .price-amount {
+            color: #1e40af;
+        }
+        .pack-theme-blue .features-list li i {
+            color: #2563eb;
+        }
+        .pack-theme-blue .btn-plan-action {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+        }
+        .pack-theme-blue .btn-plan-action:hover {
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* Pack 2: Royal Purple (Full Secondary) */
+        .pack-theme-purple {
+            border-color: #ddd6fe;
+            background: linear-gradient(180deg, #ffffff 0%, #faf8ff 100%);
+        }
+        .pack-theme-purple:hover {
+            border-color: #8b5cf6;
+            box-shadow: 0 16px 36px -10px rgba(124, 58, 237, 0.22);
+        }
+        .pack-theme-purple .plan-type-pill {
+            background: #f5f3ff;
+            color: #6d28d9;
+            border: 1px solid #ede9fe;
+        }
+        .pack-theme-purple .price-amount {
+            color: #6d28d9;
+        }
+        .pack-theme-purple .features-list li i {
+            color: #7c3aed;
+        }
+        .pack-theme-purple .btn-plan-action {
+            background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(124, 58, 237, 0.3);
+        }
+        .pack-theme-purple .btn-plan-action:hover {
+            box-shadow: 0 10px 24px rgba(124, 58, 237, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* Pack 3: Luxury Gold VIP (Word Editable) */
+        .pack-theme-gold {
+            border-color: #fde68a;
+            background: linear-gradient(180deg, #ffffff 0%, #fffdf8 100%);
+        }
+        .pack-theme-gold:hover {
+            border-color: #f59e0b;
+            box-shadow: 0 16px 36px -10px rgba(217, 119, 6, 0.25);
+        }
+        .pack-theme-gold .plan-type-pill {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fef3c7;
+        }
+        .pack-theme-gold .price-amount {
+            color: #b45309;
+        }
+        .pack-theme-gold .features-list li i {
+            color: #d97706;
+        }
+        .pack-theme-gold .btn-plan-action {
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
+        }
+        .pack-theme-gold .btn-plan-action:hover {
+            box-shadow: 0 10px 24px rgba(217, 119, 6, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Fallback / Green Theme */
+        .pack-theme-green {
+            border-color: #a7f3d0;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fdfb 100%);
+        }
+        .pack-theme-green:hover {
+            border-color: #10b981;
+            box-shadow: 0 16px 36px -10px rgba(16, 185, 129, 0.22);
+        }
+        .pack-theme-green .plan-type-pill {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #d1fae5;
+        }
+        .pack-theme-green .price-amount {
+            color: #047857;
+        }
+        .pack-theme-green .features-list li i {
+            color: #10b981;
+        }
+        .pack-theme-green .btn-plan-action {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 6px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            z-index: 10;
+            letter-spacing: 0.2px;
+        }
+        .badge-blue { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+        .badge-purple { background: linear-gradient(135deg, #6d28d9, #9333ea); }
+        .badge-gold { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .badge-green { background: linear-gradient(135deg, #059669, #10b981); }
+
+        .plan-type-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+        .plan-header-title {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .plan-header-desc {
+            font-size: 0.90rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            min-height: 48px;
+            margin-bottom: 20px;
+        }
+        .price-tag-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .price-amount {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+        .price-currency {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .features-list {
+            list-style: none;
+            margin-bottom: 30px;
+            flex-grow: 1;
+        }
+        .features-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 0.94rem;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        /* =============================================
+           PAYMENT GUIDE & EXPLANATION (شرح طريقة الدفع)
+        ============================================= */
+        .payment-guide-wrapper {
+            margin-top: 55px;
+            padding: 38px 32px;
+            background: #ffffff;
+            border-radius: var(--radius-xl);
+            border: 1.5px solid var(--border-color);
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.05);
+            position: relative;
+        }
+
+        .payment-guide-header {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 34px;
+        }
+        .payment-guide-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 5px 16px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            border: 1px solid #dbeafe;
+        }
+        .payment-guide-title {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .payment-guide-subtitle {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        /* 3 Steps Row */
+        .payment-steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+            margin-bottom: 34px;
+            position: relative;
+        }
+        .step-card {
+            background: #f8fafc;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-4px);
+            border-color: #93c5fd;
+            background: #ffffff;
+            box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.12);
+        }
+        .step-card-badge {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 3px 12px;
+            border-radius: 50px;
+            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+        }
+        .step-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 14px;
+            margin-top: 4px;
+        }
+        .icon-blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        .icon-gold { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .icon-green { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+
+        .step-card-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .step-card-desc {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Payment Details Breakdown (2 Columns) */
+        .payment-methods-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 768px) {
+            .payment-methods-detail-grid { grid-template-columns: 1fr; }
+            .payment-guide-wrapper { padding: 24px 18px; }
+        }
+
+        .payment-detail-card {
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1.5px solid #cbd5e1;
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            position: relative;
+        }
+        .payment-detail-card.highlight-baridimob {
+            border-color: #93c5fd;
+            background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%);
+        }
+        .detail-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .detail-card-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .detail-card-badge {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 50px;
+        }
+        .badge-baridi { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .badge-ccp { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+        .account-number-box {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .account-digits {
+            font-family: 'SFMono-Regular', Consolas, monospace;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 1.2px;
+            direction: ltr;
+        }
+        .btn-copy-num {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-copy-num:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .detail-info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 0.84rem;
+            color: #334155;
+        }
+        .detail-info-list li {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .detail-info-list li i {
+            color: #2563eb;
+            font-size: 0.85rem;
+        }
+
+        /* Guarantees & Support Bar in Guide */
+        .guide-support-bar {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .guide-support-lead {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .guide-support-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.15);
+            color: #fde047;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .guide-support-text h4 {
+            font-size: 0.95rem;
+            font-weight: 900;
+            margin-bottom: 2px;
+        }
+        .guide-support-text p {
+            font-size: 0.80rem;
+            color: #cbd5e1;
+        }
+        .btn-direct-whatsapp {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+            transition: all 0.2s;
+        }
+        .btn-direct-whatsapp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(34, 197, 94, 0.45);
+        }
+
+        /* =============================================
+           ALREADY PURCHASED SUBSCRIPTION STATUS MODAL
+        ============================================= */
+        .sub-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .sub-modal-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+        .sub-modal-card {
+            background: #ffffff;
+            border-radius: var(--radius-xl);
+            max-width: 520px;
+            width: 100%;
+            border: 1.5px solid var(--border-color);
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
+            overflow: hidden;
+            transform: scale(0.92);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .sub-modal-overlay.show .sub-modal-card {
+            transform: scale(1);
+        }
+        .sub-modal-header {
+            padding: 28px 24px 20px;
+            text-align: center;
+            position: relative;
+            background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .btn-close-sub-modal {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: none;
+            color: #64748b;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .btn-close-sub-modal:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+        .sub-modal-icon-badge {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .modal-icon-active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+        }
+        .modal-icon-pending {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+        }
+        .sub-modal-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .sub-modal-body {
+            padding: 24px 28px;
+        }
+        .sub-modal-info-box {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            margin-bottom: 20px;
+        }
+        .sub-modal-plan-name {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #1e40af;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .sub-modal-desc {
+            font-size: 0.88rem;
+            color: #475569;
+            line-height: 1.55;
+        }
+        .sub-modal-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #059669;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .sub-modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .btn-modal-dashboard {
+            width: 100%;
+            padding: 13px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+            transition: all 0.2s;
+        }
+        .btn-modal-dashboard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+        }
+        .btn-modal-close {
+            width: 100%;
+            padding: 11px;
+            border-radius: 50px;
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 800;
+            font-size: 0.90rem;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-modal-close:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        /* FAQ Accordions with Distinct Pastel Themes */
+        .faq-section {
+            padding: 35px 24px 85px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .accordion-box {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .accordion-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        .accordion-header {
+            padding: 18px 22px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            user-select: none;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+        .faq-header-title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+        }
+        .faq-icon-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+        .accordion-box:hover .faq-icon-badge {
+            transform: scale(1.08);
+        }
+        .faq-toggle-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            background: #f1f5f9;
+            color: #64748b;
+            flex-shrink: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .accordion-content {
+            padding: 0 24px 22px 78px;
+            color: #475569;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .accordion-content { padding: 0 20px 18px; }
+            .faq-header-title-group { gap: 10px; }
+            .faq-icon-badge { width: 36px; height: 36px; font-size: 1rem; }
+        }
+        .accordion-box.active .accordion-content { display: block; }
+        .accordion-box.active .faq-toggle-circle {
+            transform: rotate(180deg);
+        }
+
+        /* 1. Theme Blue (Word editing) */
+        .faq-theme-blue {
+            border-color: #dbeafe;
+        }
+        .faq-theme-blue .faq-icon-badge {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1.5px solid #bfdbfe;
+        }
+        .faq-theme-blue:hover, .faq-theme-blue.active {
+            border-color: #93c5fd;
+        }
+        .faq-theme-blue.active {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+        }
+        .faq-theme-blue.active .accordion-header {
+            color: #1e40af;
+        }
+        .faq-theme-blue.active .faq-toggle-circle {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        /* 2. Theme Amber (Payments CCP & BaridiMob) */
+        .faq-theme-amber {
+            border-color: #fef3c7;
+        }
+        .faq-theme-amber .faq-icon-badge {
+            background: #fffbeb;
+            color: #d97706;
+            border: 1.5px solid #fde68a;
+        }
+        .faq-theme-amber:hover, .faq-theme-amber.active {
+            border-color: #fcd34d;
+        }
+        .faq-theme-amber.active {
+            background: linear-gradient(180deg, #ffffff 0%, #fffdf7 100%);
+        }
+        .faq-theme-amber.active .accordion-header {
+            color: #b45309;
+        }
+        .faq-theme-amber.active .faq-toggle-circle {
+            background: #d97706;
+            color: #ffffff;
+        }
+
+        /* 3. Theme Green (Updates & Weekly Bac) */
+        .faq-theme-green {
+            border-color: #dcfce7;
+        }
+        .faq-theme-green .faq-icon-badge {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1.5px solid #bbf7d0;
+        }
+        .faq-theme-green:hover, .faq-theme-green.active {
+            border-color: #86efac;
+        }
+        .faq-theme-green.active {
+            background: linear-gradient(180deg, #ffffff 0%, #f7fef9 100%);
+        }
+        .faq-theme-green.active .accordion-header {
+            color: #15803d;
+        }
+        .faq-theme-green.active .faq-toggle-circle {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        /* 4. Theme Purple (Multi-device access) */
+        .faq-theme-purple {
+            border-color: #f3e8ff;
+        }
+        .faq-theme-purple .faq-icon-badge {
+            background: #faf5ff;
+            color: #9333ea;
+            border: 1.5px solid #e9d5ff;
+        }
+        .faq-theme-purple:hover, .faq-theme-purple.active {
+            border-color: #d8b4fe;
+        }
+        .faq-theme-purple.active {
+            background: linear-gradient(180deg, #ffffff 0%, #faf8ff 100%);
+        }
+        .faq-theme-purple.active .accordion-header {
+            color: #7e22ce;
+        }
+        .faq-theme-purple.active .faq-toggle-circle {
+            background: #9333ea;
+            color: #ffffff;
+        }
+
+        /* 5. Theme Teal (Ministry Syllabus / 2026) */
+        .faq-theme-teal {
+            border-color: #ccfbf1;
+        }
+        .faq-theme-teal .faq-icon-badge {
+            background: #f0fdfa;
+            color: #0d9488;
+            border: 1.5px solid #99f6e4;
+        }
+        .faq-theme-teal:hover, .faq-theme-teal.active {
+            border-color: #5eead4;
+        }
+        .faq-theme-teal.active {
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+        }
+        .faq-theme-teal.active .accordion-header {
+            color: #0f766e;
+        }
+        .faq-theme-teal.active .faq-toggle-circle {
+            background: #0d9488;
+            color: #ffffff;
+        }
+
+        /* Premium Footer */
+        .site-footer {
+            background: #090e17;
+            color: #94a3b8;
+            padding: 65px 24px 30px;
+            border-top: 1px solid #1e293b;
+        }
+        .footer-grid {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 40px;
+            padding-bottom: 45px;
+            border-bottom: 1px solid #1e293b;
+        }
+        @media (max-width: 800px) {
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+        .footer-logo {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+        .footer-desc {
+            font-size: 0.90rem;
+            color: #64748b;
+            line-height: 1.7;
+            max-width: 400px;
+        }
+        .footer-col h4 {
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+        .footer-col ul {
+            list-style: none;
+        }
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+        .footer-col ul li a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.90rem;
+            transition: color 0.2s;
+        }
+        .footer-col ul li a:hover {
+            color: #3b82f6;
+        }
+        .footer-bottom {
+            max-width: 1240px;
+            margin: 26px auto 0;
+            text-align: center;
+            font-size: 0.82rem;
+            color: #64748b;
+        }
+
+        /* =============================================
+           UNIVERSAL RESPONSIVE ENGINE (DESKTOP, TABLET, MOBILE)
+        ============================================= */
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+        img, svg, canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* TABLET OPTIMIZATION (768px to 1024px) */
+        @media (max-width: 1024px) {
+            .section-container, .explorer-section, .pricing-section, .faq-section {
+                padding: 30px 20px;
+            }
+            .hero-section {
+                padding: 30px 20px 24px;
+            }
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 28px;
+            }
+            .hero-heading {
+                font-size: 2.1rem;
+                line-height: 1.25;
+            }
+            .hero-lead {
+                margin: 0 auto 20px;
+                max-width: 680px;
+                font-size: 0.98rem;
+            }
+            .hero-micro-bullets {
+                justify-content: center;
+                gap: 8px;
+            }
+            .hero-cta-group {
+                justify-content: center;
+            }
+            .trust-badges-row {
+                justify-content: center;
+                gap: 8px;
+            }
+            .mockup-preview-wrap {
+                max-width: 600px;
+                margin: 0 auto;
+                width: 100%;
+            }
+            .mockup-main-card {
+                transform: none;
+            }
+            .pillars-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 18px;
+            }
+            .unit-nav-pills {
+                display: flex;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 8px;
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+            }
+            .unit-nav-pills::-webkit-scrollbar { display: none; }
+            .unit-tab-btn {
+                flex-shrink: 0;
+                white-space: nowrap;
+            }
+            .calculator-banner {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding: 24px 20px;
+            }
+            .calc-control-group {
+                justify-content: center;
+            }
+            .payment-methods-detail-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 28px;
+            }
+        }
+
+        /* MOBILE OPTIMIZATION (max 767px) */
+        @media (max-width: 767px) {
+            .top-announcement-bar {
+                font-size: 0.72rem;
+                padding: 6px 12px;
+                gap: 6px;
+                flex-wrap: wrap;
+                line-height: 1.4;
+            }
+            .announcement-badge {
+                font-size: 0.68rem;
+                padding: 2px 8px;
+            }
+            .nav-container {
+                padding: 0 14px;
+                gap: 6px;
+            }
+            .brand-title {
+                font-size: 1.05rem;
+            }
+            .brand-icon-box {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            .nav-menu {
+                display: none;
+            }
+            .mobile-toggle-btn {
+                display: inline-flex;
+            }
+            .portal-btn-label {
+                display: none;
+            }
+            .btn-logout-icon {
+                display: none;
+            }
+            .nav-actions {
+                gap: 6px;
+            }
+            .nav-actions .btn {
+                padding: 6px 12px;
+                font-size: 0.80rem;
+            }
+
+            .hero-section {
+                padding: 20px 14px 16px;
+            }
+            .hero-pill {
+                font-size: 0.76rem;
+                padding: 4px 10px;
+                margin-bottom: 12px;
+            }
+            .hero-heading {
+                font-size: 1.65rem;
+                letter-spacing: -0.2px;
+                line-height: 1.3;
+            }
+            .hero-lead {
+                font-size: 0.88rem;
+                line-height: 1.6;
+                margin-bottom: 16px;
+            }
+            .hero-micro-bullets {
+                gap: 6px;
+                margin-bottom: 20px;
+            }
+            .micro-bullet-tag {
+                font-size: 0.72rem;
+                padding: 4px 9px;
+            }
+            .hero-cta-group {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                max-width: 320px;
+                margin: 0 auto 20px;
+            }
+            .btn-hero-primary, .btn-hero-secondary {
+                width: 100%;
+                justify-content: center;
+                padding: 12px 18px;
+                font-size: 0.90rem;
+            }
+            .trust-badges-row {
+                gap: 6px;
+                flex-wrap: wrap;
+            }
+            .trust-capsule {
+                font-size: 0.70rem;
+                padding: 3px 8px;
+            }
+
+            .mockup-preview-wrap {
+                max-width: 100%;
+                margin: 16px auto 0;
+            }
+            .floating-feature-tag {
+                display: none;
+            }
+            .mockup-main-card {
+                padding: 16px 12px;
+                border-radius: 16px;
+            }
+            .mockup-tabs-bar {
+                gap: 4px;
+                margin-bottom: 12px;
+            }
+            .mockup-tab-pill {
+                padding: 6px 8px;
+                font-size: 0.72rem;
+            }
+            .mockup-formula-box {
+                font-size: 0.76rem;
+                padding: 8px 10px;
+                line-height: 1.5;
+            }
+
+            .section-container, .explorer-section, .pricing-section, .faq-section {
+                padding: 24px 14px;
+            }
+            .section-title {
+                font-size: 1.45rem;
+                line-height: 1.3;
+            }
+            .section-subtitle {
+                font-size: 0.86rem;
+            }
+            .section-header {
+                margin-bottom: 24px;
+            }
+
+            .pillars-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .pillar-card {
+                padding: 20px 16px;
+                border-radius: 16px;
+            }
+            .pillar-title {
+                font-size: 1.08rem;
+            }
+            .pillar-desc {
+                font-size: 0.85rem;
+            }
+
+            .unit-showcase-box {
+                padding: 16px 12px;
+                border-radius: 16px;
+            }
+            .unit-showcase-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .unit-grid-items {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .pricing-cards-grid {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            .pricing-plan-card {
+                width: 100%;
+                max-width: 100%;
+                padding: 24px 18px;
+                border-radius: 18px;
+            }
+            .price-amount {
+                font-size: 2.3rem;
+            }
+            .pricing-cta-btn {
+                padding: 12px;
+                font-size: 0.94rem;
+            }
+            .payment-methods-detail-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .payment-guide-wrapper {
+                padding: 20px 14px;
+                border-radius: 16px;
+            }
+
+            .calc-big-stat {
+                font-size: 2.2rem;
+            }
+            .calc-display-card {
+                padding: 16px 12px;
+            }
+
+            .accordion-header {
+                padding: 14px 16px;
+                font-size: 0.90rem;
+            }
+            .accordion-content {
+                padding: 0 16px 14px;
+                font-size: 0.84rem;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .site-footer {
+                padding: 36px 14px 20px;
+            }
+            #scrollTopBtn {
+                bottom: 18px;
+                left: 14px;
+                width: 40px;
+                height: 40px;
+                font-size: 0.90rem;
+            }
+        }
+
+        /* EXTRA COMPACT MOBILE (max 380px) */
+        @media (max-width: 380px) {
+            .hero-heading {
+                font-size: 1.4rem;
+            }
+            .section-title {
+                font-size: 1.3rem;
+            }
+            .brand-title {
+                display: none;
+            }
+            .mobile-drawer {
+                width: 88vw;
+            }
+            .pricing-plan-card {
+                padding: 20px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Announcement Bar -->
+    <div class="top-announcement-bar">
+        <span class="announcement-badge"><i class="fa-solid fa-sparkles"></i> تحديث 2026</span>
+        <span>تمت إضافة مواضيع البكالوريا التجريبية والمذكرات الوزارية لكافة الوحدات (3AS / 2AS / 1AS)</span>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar" id="mainNavbar" aria-label="قائمة فضاء الأساتذة">
+        <div class="nav-container">
+            <!-- Brand Logo -->
+            <a href="/profs" class="brand-logo">
+                <div class="brand-icon-box">
+                    <i class="fa-solid fa-atom"></i>
+                </div>
+                <div class="brand-title">فضاء الأساتذة</div>
+            </a>
+
+            <!-- Navigation Links Menu (Desktop) -->
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/profs" class="nav-link link-home"><i class="fa-solid fa-house"></i> الرئيسية</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#features" class="nav-link link-features"><i class="fa-solid fa-wand-magic-sparkles"></i> المميزات</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#explorer" class="nav-link link-explorer">
+                        <i class="fa-solid fa-layer-group"></i> الموارد البيداغوجية <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; margin-right: 2px;"></i>
+                    </a>
+                    <div class="dropdown-menu-wrapper">
+                        <div class="dropdown-box">
+                            <a href="#explorer" onclick="showUnit('u1')" class="dropdown-item-link">
+                                <div class="dropdown-icon" style="background: #eff6ff; color: #2563eb;"><i class="fa-solid fa-flask"></i></div>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem;">الوحدة 01: المتابعة الزمنية</div>
+                                    <div style="font-size: 0.74rem; color: var(--text-muted);">فروض، مذكرات وبطاقات TP</div>
+                                </div>
+                            </a>
+                            <a href="#explorer" onclick="showUnit('u2')" class="dropdown-item-link">
+                                <div class="dropdown-icon" style="background: #fffbeb; color: #d97706;"><i class="fa-solid fa-atom"></i></div>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem;">الوحدة 02: التحولات النووية</div>
+                                    <div style="font-size: 0.74rem; color: var(--text-muted);">التناقص الإشعاعي وحساب الطاقات</div>
+                                </div>
+                            </a>
+                            <a href="#explorer" onclick="showUnit('u3')" class="dropdown-item-link">
+                                <div class="dropdown-icon" style="background: #f0fdf4; color: #16a34a;"><i class="fa-solid fa-bolt"></i></div>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem;">الوحدة 03: الظواهر الكهربائية</div>
+                                    <div style="font-size: 0.74rem; color: var(--text-muted);">RC و RL مع ملفات Word مفتوحة</div>
+                                </div>
+                            </a>
+                            <a href="#explorer" onclick="showUnit('u4')" class="dropdown-item-link">
+                                <div class="dropdown-icon" style="background: #faf5ff; color: #9333ea;"><i class="fa-solid fa-satellite"></i></div>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.88rem;">الوحدة 05: تطور جملة ميكانيكية</div>
+                                    <div style="font-size: 0.74rem; color: var(--text-muted);">قوانين نيوتن وحركة الكواكب</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#pricing" class="nav-link link-pricing"><i class="fa-solid fa-tags"></i> الباقات والأسعار</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#faq" class="nav-link link-faq"><i class="fa-solid fa-circle-question"></i> الأسئلة الشائعة</a>
+                </li>
+            </ul>
+
+            <!-- Nav Actions Buttons -->
+            <div class="nav-actions">
+                <!-- ✅ Lien منصة الطلاب toujours visible, même quand .nav-menu est caché -->
+                <a href="/" class="btn btn-ghost nav-portal-btn" title="الانتقال لمنصة دروس الطلاب">
+                    <i class="fa-solid fa-graduation-cap" style="color: #0d9488;"></i>
+                    <span class="portal-btn-label">منصة الطلاب</span>
+                </a>
+                <% if (isTeacherLoggedIn) { %>
+                    <a href="/profs/dashboard" class="btn btn-primary">
+                        <i class="fa-solid fa-folder-open"></i> لوحة التحكم
+                    </a>
+                    <a href="/profs/logout" class="btn btn-ghost btn-logout-icon" title="تسجيل الخروج">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                <% } else { %>
+                    <a href="/profs/login" class="btn btn-primary">
+                        <i class="fa-solid fa-user-lock"></i> تسجيل الدخول
+                    </a>
+                <% } %>
+
+                <!-- Mobile Hamburger Button -->
+                <button class="mobile-toggle-btn" id="mobileMenuBtn" onclick="toggleMobileDrawer()" aria-label="Open menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Drawer & Overlay -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMobileDrawer()"></div>
+    <div class="mobile-drawer" id="mobileDrawer">
+        <div>
+            <div class="drawer-header">
+                <div class="brand-logo">
+                    <div class="brand-icon-box" style="width: 38px; height: 38px; font-size: 1.1rem;">
+                        <i class="fa-solid fa-atom"></i>
+                    </div>
+                    <div class="brand-title" style="font-size: 1.15rem;">فضاء الأساتذة</div>
+                </div>
+                <button onclick="toggleMobileDrawer()" style="background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <ul class="drawer-links">
+                <li><a href="/profs" class="drawer-link-item link-home" onclick="toggleMobileDrawer()"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+                <li><a href="#features" class="drawer-link-item link-features" onclick="toggleMobileDrawer()"><i class="fa-solid fa-wand-magic-sparkles"></i> المميزات والخدمات</a></li>
+                <li><a href="#explorer" class="drawer-link-item link-explorer" onclick="toggleMobileDrawer()"><i class="fa-solid fa-layer-group"></i> استكشاف الموارد</a></li>
+                <li><a href="#pricing" class="drawer-link-item link-pricing" onclick="toggleMobileDrawer()"><i class="fa-solid fa-tags"></i> باقات الاشتراك والأسعار</a></li>
+                <li><a href="#faq" class="drawer-link-item link-faq" onclick="toggleMobileDrawer()"><i class="fa-solid fa-circle-question"></i> الأسئلة الشائعة</a></li>
+                <li><a href="/" class="drawer-link-item link-portal"><i class="fa-solid fa-graduation-cap"></i> بوابة دروس الطلاب</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <% if (isTeacherLoggedIn) { %>
+                <a href="/profs/dashboard" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">
+                    <i class="fa-solid fa-folder-open"></i> لوحة التحكم
+                </a>
+                <a href="/profs/logout" class="btn btn-ghost" style="width: 100%;">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل الخروج
+                </a>
+            <% } else { %>
+                <a href="/profs/register" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">
+                    <i class="fa-solid fa-user-plus"></i> إنشاء حساب جديد
+                </a>
+                <a href="/profs/login" class="btn btn-ghost" style="width: 100%;">
+                    <i class="fa-solid fa-user-lock"></i> تسجيل الدخول
+                </a>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="hero">
+        <div class="hero-bg-shapes">
+            <div class="hero-circle-1"></div>
+            <div class="hero-circle-2"></div>
+        </div>
+
+        <div class="hero-container">
+            <div>
+                <div class="hero-pill">
+                    <span class="pulse-dot"></span>
+                    <i class="fa-solid fa-square-root-variable" style="color: #2563eb;"></i>
+                    <span>المنصة البيداغوجية المتخصصة لأساتذة الرياضيات • تدرجات 2026/2027</span>
+                </div>
+
+                <h1 class="hero-heading">
+                    تحضير حصصك وفروضك<br>
+                    صار في غاية <span class="gradient-text">السهولة والاحترافية</span>
+                </h1>
+
+                <p class="hero-lead">
+                    حقيبتك البيداغوجية المتكاملة: مواضيع فروض واختبارات فصليّة مع سلالم التنقيط الدقيقة، مذكرات نموذجية موافقة للمنهاج الوزاري، وسلاسل تمارين محلولة بصيغة Word قابلة للتعديل 100%.
+                </p>
+
+                <!-- Micro Value Bullets with Dedicated Harmonious Colors -->
+                <div class="hero-micro-bullets">
+                    <div class="micro-bullet-tag bullet-blue">
+                        <i class="fa-solid fa-file-word" style="color: #2563eb; font-size: 1rem;"></i>
+                        <span>ملفات Word مفتوحة للتعديل</span>
+                    </div>
+                    <div class="micro-bullet-tag bullet-amber">
+                        <i class="fa-solid fa-clock" style="color: #d97706; font-size: 1rem;"></i>
+                        <span>توفير +9 ساعات أسبوعياً</span>
+                    </div>
+                    <div class="micro-bullet-tag bullet-green">
+                        <i class="fa-solid fa-square-root-variable" style="color: #16a34a; font-size: 1rem;"></i>
+                        <span>معادلات ومنحنيات بدقة عالية</span>
+                    </div>
+                    <div class="micro-bullet-tag bullet-purple">
+                        <i class="fa-solid fa-book-bookmark" style="color: #9333ea; font-size: 1rem;"></i>
+                        <span>مذكرات وسلالم تنقيط وزارية</span>
+                    </div>
+                </div>
+
+                <div class="hero-cta-group">
+                    <a href="#pricing" class="btn-hero-primary">
+                        <i class="fa-solid fa-bolt" style="color: #fde047;"></i> اختر باقتك وابدأ التحميل
+                    </a>
+                    <a href="#explorer" class="btn-hero-secondary">
+                        <i class="fa-solid fa-layer-group" style="color: #16a34a;"></i> استكشاف نماذج الموارد
+                    </a>
+                </div>
+
+                <div class="trust-badges-row">
+                    <div class="trust-capsule cap-gold">
+                        <i class="fa-solid fa-credit-card" style="color: #d97706;"></i> دفع فوري بريدي موب / CCP
+                    </div>
+                    <div class="trust-capsule cap-blue">
+                        <i class="fa-solid fa-file-word" style="color: #2563eb;"></i> صيغة Word مفتوحة
+                    </div>
+                    <div class="trust-capsule cap-green">
+                        <i class="fa-solid fa-map-location-dot" style="color: #16a34a;"></i> تغطية لـ 58 ولاية
+                    </div>
+                    <div class="trust-capsule cap-purple">
+                        <i class="fa-solid fa-bolt" style="color: #9333ea;"></i> تفعيل فوري للحساب
+                    </div>
+                </div>
+            </div>
+
+            <!-- Realistic Interactive Mockup Graphic (3-in-1 Suite) -->
+            <div class="mockup-preview-wrap">
+                <div class="floating-feature-tag tag-1">
+                    <i class="fa-solid fa-file-word" style="color: #60a5fa;"></i> صيغة Word .docx قابلة للتعديل
+                </div>
+                <div class="floating-feature-tag tag-2">
+                    <i class="fa-solid fa-shield-halved" style="color: #fde047;"></i> مطابق للتدرج السنوي الوزاري 2026
+                </div>
+
+                <div class="mockup-main-card">
+                    <!-- Interactive Tab Switcher inside Mockup -->
+                    <div class="mockup-tabs-bar">
+                        <button class="mockup-tab-pill tab-exam active" id="hero-tab-btn-exam" onclick="switchHeroMockup('exam')">
+                            <i class="fa-solid fa-file-lines"></i> فرض فصلي 3AS
+                        </button>
+                        <button class="mockup-tab-pill tab-fiche" id="hero-tab-btn-fiche" onclick="switchHeroMockup('fiche')">
+                            <i class="fa-solid fa-book-bookmark"></i> مذكرة بيداغوجية
+                        </button>
+                        <button class="mockup-tab-pill tab-tp" id="hero-tab-btn-tp" onclick="switchHeroMockup('tp')">
+                            <i class="fa-solid fa-compass-drafting"></i> عمل موجه (TD)
+                        </button>
+                    </div>
+
+                    <!-- View 1: Exam Paper -->
+                    <div id="hero-view-exam">
+                        <div class="mockup-header">
+                            <div>
+                                <div class="mockup-title-sub">الجمهورية الجزائرية الديمقراطية الشعبية - وزارة التربية</div>
+                                <div class="mockup-exam-title">الفرض الفصلي الأول في مادة الرياضيات</div>
+                            </div>
+                            <span style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 0.78rem;">3AS علوم / رياضيات</span>
+                        </div>
+
+                        <div style="font-size: 0.86rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
+                            التمرين الأول (07 نقاط): دراسة دالة أسية والمناقشة البيانية الوسيطية
+                        </div>
+
+                        <div class="mockup-formula-box">
+                            <span class="math-hl-var">f(x)</span> = (<span class="math-hl-const">2x - 1</span>)·e^(-x) + <span class="math-hl-const">x + 1</span><br>
+                            <span class="math-hl-var">f'(x)</span> = (<span class="math-hl-const">3 - 2x</span>)·e^(-x) + <span class="math-hl-op">1</span><br>
+                            <span class="math-hl-var">lim</span> [f(x) - (x + 1)] = 0  <span class="math-hl-arrow">⟶</span>  (Δ): y = x + 1 مقارب مائل
+                        </div>
+
+                        <div class="mockup-grading-row">
+                            <span><i class="fa-solid fa-calculator" style="color: #2563eb;"></i> سلم التنقيط: 07 ن / 06 ن / 07 ن</span>
+                            <span style="color: #15803d; font-weight: 800;"><i class="fa-solid fa-circle-check"></i> حل مفصل + شبكة تقويم</span>
+                        </div>
+                    </div>
+
+                    <!-- View 2: Pedagogical Lesson Note -->
+                    <div id="hero-view-fiche" style="display: none;">
+                        <div class="mockup-header">
+                            <div>
+                                <div class="mockup-title-sub">المستوى: 3AS • الميدان: التحليل الرياضي</div>
+                                <div class="mockup-exam-title" style="color: #b45309;">مذكرة بيداغوجية: الاستمرارية ومبرهنة القيم المتوسطة</div>
+                            </div>
+                            <span style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 0.78rem;">نموذج وزاري</span>
+                        </div>
+
+                        <div style="font-size: 0.86rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
+                            مؤشرات الكفاءة: إثبات وجود ووحدانية حل المعادلة f(x) = k على مجال [a, b]
+                        </div>
+
+                        <div class="mockup-formula-box">
+                            <span class="math-hl-var">f</span> مستمرة ورتيبة تماماً على المجال <span class="math-hl-const">[a, b]</span><br>
+                            <span class="math-hl-var">f(a) × f(b) &lt; 0</span> <span class="math-hl-arrow">⟶</span> ∃! α ∈ ]a, b[ : f(α) = 0<br>
+                            طريقة التنصيف لتعيين حصر للعدد <span class="math-hl-var">α</span> بسعة <span class="math-hl-op">10⁻²</span>
+                        </div>
+
+                        <div class="mockup-grading-row" style="background: #fffbeb; border-color: #fde68a; color: #b45309;">
+                            <span><i class="fa-solid fa-list-check" style="color: #d97706;"></i> المراحل: وضعية انطلاق ⟶ نشاط ⟶ استنتاج</span>
+                            <span style="color: #b45309; font-weight: 800;"><i class="fa-solid fa-check"></i> جاهزة للطباعة</span>
+                        </div>
+                    </div>
+
+                    <!-- View 3: TD Sheet -->
+                    <div id="hero-view-tp" style="display: none;">
+                        <div class="mockup-header">
+                            <div>
+                                <div class="mockup-title-sub">الأعمال الموجهة • تكنولوجيا الإعلام والاتصال</div>
+                                <div class="mockup-exam-title" style="color: #15803d;">بطاقة عمل موجه (TD): المحاكاة ببرمجية GeoGebra</div>
+                            </div>
+                            <span style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 0.78rem;">إدماج بيداغوجي</span>
+                        </div>
+
+                        <div style="font-size: 0.86rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
+                            الوسائل التعليمية: حاسوب، جهاز عرض، برمجية GeoGebra، ورقة عمل التلميذ
+                        </div>
+
+                        <div class="mockup-formula-box">
+                            <span class="math-hl-var">u_{n+1}</span> = <span class="math-hl-const">f(u_n)</span>  مع  <span class="math-hl-var">u_0 = 1</span><br>
+                            إنشاء الرسم السلمي وتخمين اتجاه التغير والتقارب نحو النهاية <span class="math-hl-const">L</span><br>
+                            البرهان بالتراجع على أن المتتالية محدودة ومتقاربة
+                        </div>
+
+                        <div class="mockup-grading-row" style="background: #f0fdf4; border-color: #bbf7d0; color: #15803d;">
+                            <span><i class="fa-solid fa-compass-drafting" style="color: #16a34a;"></i> ورقة التلميذ + الحل المفصل للأستاذ</span>
+                            <span style="color: #15803d; font-weight: 800;"><i class="fa-solid fa-file-word"></i> Word قابل للتعديل</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); padding-top: 10px; border-top: 1px solid var(--border-color);">
+                        <span><i class="fa-solid fa-pen-nib" style="color: #2563eb;"></i> قابل للتخصيص باسم ثانويتك وشعارها</span>
+                        <span style="color: #16a34a; font-weight: 800;"><i class="fa-solid fa-lock-open"></i> تحميل فوري غير محدود</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pillars / Benefits -->
+    <section class="section-container" id="features">
+        <div class="section-header">
+            <span class="section-pill">لماذا يختارنا الأساتذة؟</span>
+            <h2 class="section-title">كل ما تحتاجه لإدارة موسم دراسي ناجح</h2>
+            <p class="section-subtitle">حلول تربوية متكاملة مصممة خصيصاً لمساعدة أستاذ الرياضيات على تقديم أفضل ما لديه لطلابه دون إرهاق التحضير.</p>
+        </div>
+
+        <div class="pillars-grid">
+            <!-- 1. Theme Blue: Word Files -->
+            <div class="pillar-card pillar-theme-blue">
+                <div>
+                    <div class="pillar-icon-box icon-blue">
+                        <i class="fa-solid fa-file-word"></i>
+                    </div>
+                    <span class="pillar-badge"><i class="fa-solid fa-bolt"></i> ملفات مفتوحة .Docx</span>
+                    <h3 class="pillar-title">ملفات Word قابلة للتعديل</h3>
+                    <p class="pillar-desc">
+                        حمل جميع الفروض والاختبارات بصيغة Docx مفتوحة، وقم بتعديل الأسماء، الترويسة، وشعار الثانوية وإضافة أفكارك الخاصة بضغطة زر واحدة.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. Theme Amber: Pedagogical Notes -->
+            <div class="pillar-card pillar-theme-amber">
+                <div>
+                    <div class="pillar-icon-box icon-amber">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                    </div>
+                    <span class="pillar-badge"><i class="fa-solid fa-certificate"></i> منهاج 2026 رسمي</span>
+                    <h3 class="pillar-title">مذكرات بيداغوجية معتمدة</h3>
+                    <p class="pillar-desc">
+                        مذكرات وزارية تفصيلية جاهزة مطابقة للتدرجات السنوية الرسمية، تشمل مؤشرات الكفاءة، الوضعيات الانطلاقية وسير الأنشطة التعليمية.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. Theme Green: Practical Works TP -->
+            <div class="pillar-card pillar-theme-green">
+                <div>
+                    <div class="pillar-icon-box icon-green">
+                        <i class="fa-solid fa-flask-vial"></i>
+                    </div>
+                    <span class="pillar-badge"><i class="fa-solid fa-vial-circle-check"></i> تجارب وبروتوكولات</span>
+                    <h3 class="pillar-title">بطاقات الأعمال التطبيقية (TP)</h3>
+                    <p class="pillar-desc">
+                        بروتوكولات تجريبية واضحة، قوائم الوسائل المخبرية، جداول القياسات، وأوراق عمل التلاميذ الجاهزة للتوزيع المباشر في المخبر.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4. Theme Purple: Grading Schemes -->
+            <div class="pillar-card pillar-theme-purple">
+                <div>
+                    <div class="pillar-icon-box icon-purple">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <span class="pillar-badge"><i class="fa-solid fa-calculator"></i> تقويم دقيق ومنصف</span>
+                    <h3 class="pillar-title">سلالم تنقيط معيارية</h3>
+                    <p class="pillar-desc">
+                        شبكات تصحيح مفصلة بالكسور والنقاط الجزئية وفق المعايير الوزارية المعتمدة لتسهيل عملية التقويم وضمان العدالة في التصحيح.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Time Saving Calculator -->
+        <div class="calculator-banner">
+            <div>
+                <h3 style="font-size: 1.7rem; font-weight: 900; margin-bottom: 12px;">احسب الوقت الذي ستوفره أسبوعياً ⏱️</h3>
+                <p style="font-size: 1.05rem; opacity: 0.9; line-height: 1.6;">
+                    تنسيق المعادلات ورسم المنحنيات وكتابة المذكرات يستهلك ساعات ثمينة. اختر عدد أفواجك واكتشف كم ساعة ستسترجعها أسبوعياً:
+                </p>
+                <div class="calc-control-group">
+                    <label style="font-weight: 800;">عدد الأفواج التربوية:</label>
+                    <select id="classes_select" class="calc-select" onchange="calcHours()">
+                        <option value="2">فوجين (2)</option>
+                        <option value="3" selected>3 أفواج</option>
+                        <option value="4">4 أفواج</option>
+                        <option value="5">5 أفواج أو أكثر</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="calc-display-card">
+                <div style="font-size: 0.95rem; opacity: 0.9; margin-bottom: 4px;">توفير أسبوعي يقدر بـ:</div>
+                <div class="calc-big-stat" id="hours_saved">+9 ساعات</div>
+                <div style="font-size: 0.88rem; opacity: 0.85;">مخصصة لراحتك وتطوير طلبتك</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Resource Explorer -->
+    <section class="explorer-section" id="explorer">
+        <div class="section-header">
+            <span class="section-pill">عينات من المحتوى</span>
+            <h2 class="section-title">استكشف عينات من بنك الموارد حسب الوحدة</h2>
+            <p class="section-subtitle">إليك نماذج لما تحتويه مكتبتنا التعليمية لمختلف الوحدات الدراسية المقررة في المنهاج الرسمي.</p>
+        </div>
+
+        <div class="unit-nav-pills">
+            <button class="unit-tab-btn tab-unit-u1 active" data-unit="u1" onclick="showUnit('u1')">
+                <i class="fa-solid fa-flask"></i>
+                <span>الوحدة 01: المتابعة الزمنية</span>
+            </button>
+            <button class="unit-tab-btn tab-unit-u2" data-unit="u2" onclick="showUnit('u2')">
+                <i class="fa-solid fa-atom"></i>
+                <span>الوحدة 02: التحولات النووية</span>
+            </button>
+            <button class="unit-tab-btn tab-unit-u3" data-unit="u3" onclick="showUnit('u3')">
+                <i class="fa-solid fa-bolt"></i>
+                <span>الوحدة 03: الظواهر الكهربائية</span>
+            </button>
+            <button class="unit-tab-btn tab-unit-u4" data-unit="u4" onclick="showUnit('u4')">
+                <i class="fa-solid fa-satellite"></i>
+                <span>الوحدة 05: تطور جملة ميكانيكية</span>
+            </button>
+        </div>
+
+        <!-- Unit 1 -->
+        <div id="unit-box-u1" class="unit-showcase-box unit-box-blue">
+            <div class="unit-showcase-header">
+                <div>
+                    <h3 style="font-size: 1.3rem; font-weight: 900; color: #1e40af;"><i class="fa-solid fa-flask" style="color: #2563eb; margin-left: 6px;"></i> الوحدة 01: المتابعة الزمنية لتحول كيميائي في وسط مائي</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">المعايرة اللونية، قياس الناقلية، قياس ضغط وحجم الغاز، والعوامل الحركية</p>
+                </div>
+                <span class="unit-badge-tag unit-badge-blue"><i class="fa-solid fa-graduation-cap"></i> 3AS علوم / رياضيات / تقني</span>
+            </div>
+            <div class="unit-grid-items">
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-blue" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">فرض فصلي نموذجي + الحل المفصل</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">المعايرة اللونية وقياس الناقلية (PDF + DOCX)</div>
+                    </div>
+                </div>
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-amber" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">المذكرة الوزارية البيداغوجية الكاملة</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">تدرج الحصص والوضعيات الانطلاقية</div>
+                    </div>
+                </div>
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-green" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-flask"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">بطاقة مخبرية (TP الناقلية)</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">وثيقة التلميذ ووثيقة الأستاذ</div>
+                    </div>
+                </div>
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-purple" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">سلسلة تمارين الأفكار النموذجية</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">20 تمريناً متدرجاً مع الحلول الشاملة</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unit 2 -->
+        <div id="unit-box-u2" class="unit-showcase-box unit-box-amber" style="display: none;">
+            <div class="unit-showcase-header">
+                <div>
+                    <h3 style="font-size: 1.3rem; font-weight: 900; color: #b45309;"><i class="fa-solid fa-atom" style="color: #d97706; margin-left: 6px;"></i> الوحدة 02: التحولات النووية (النشاط الإشعاعي والانشطار والاندماج)</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">قانون التناقص الإشعاعي، مخطط سغري، حساب طاقة الربط والطاقة المحررة</p>
+                </div>
+                <span class="unit-badge-tag unit-badge-amber"><i class="fa-solid fa-graduation-cap"></i> 3AS علوم / رياضيات / تقني</span>
+            </div>
+            <div class="unit-grid-items">
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-blue" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">موضوع اختبار فصلي في النووي</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">تأريخ العينات + الطاقة المحررة مع سلم التنقيط</div>
+                    </div>
+                </div>
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-amber" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">مذكرة التناقص الإشعاعي</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">أنشطة وتطبيقات محاكاة رقمية</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unit 3 -->
+        <div id="unit-box-u3" class="unit-showcase-box unit-box-green" style="display: none;">
+            <div class="unit-showcase-header">
+                <div>
+                    <h3 style="font-size: 1.3rem; font-weight: 900; color: #15803d;"><i class="fa-solid fa-bolt" style="color: #16a34a; margin-left: 6px;"></i> الوحدة 03: الظواهر الكهربائية (ثنائي القطب RC و RL)</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">المعادلات التفاضلية، الحلول الأسية، ثوابت الزمن، ورواسم الاهتزاز المهبطي</p>
+                </div>
+                <span class="unit-badge-tag unit-badge-green"><i class="fa-solid fa-graduation-cap"></i> 3AS علوم / رياضيات / تقني</span>
+            </div>
+            <div class="unit-grid-items">
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-blue" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-file-word"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">فرض الكهرباء الفصلي (Word .docx)</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">قابل للتعديل كاملاً مع منحنيات عالية الدقة</div>
+                    </div>
+                </div>
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-green" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-flask"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">عمل مخبري: شحن وتفريغ مكثفة</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">طريقة المماس وتحديد ثابت الزمن τ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unit 4 -->
+        <div id="unit-box-u4" class="unit-showcase-box unit-box-purple" style="display: none;">
+            <div class="unit-showcase-header">
+                <div>
+                    <h3 style="font-size: 1.3rem; font-weight: 900; color: #7e22ce;"><i class="fa-solid fa-satellite" style="color: #9333ea; margin-left: 6px;"></i> الوحدة 05: تطور جملة ميكانيكية (قوانين نيوتن وحركة الكواكب)</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">السقوط الحقيقي والشاقولي، الأقمار الاصطناعية، حركة القذائف، والمستوي المائل</p>
+                </div>
+                <span class="unit-badge-tag unit-badge-purple"><i class="fa-solid fa-graduation-cap"></i> 3AS علوم / رياضيات / تقني</span>
+            </div>
+            <div class="unit-grid-items">
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-blue" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">امتحان بكالوريا تجريبي في الميكانيك</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">تمارين السقوط الشاقولي وحركة القذائف</div>
+                    </div>
+                </div>
+                <div class="unit-item-row">
+                    <div class="pillar-icon-box icon-amber" style="width: 44px; height: 44px; font-size: 1.2rem; margin: 0;">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.98rem;">مذكرة قوانين كبلر وقانون الجذب العام</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);">رسومات بيانية عالية الجودة</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing-section" id="pricing">
+        <div class="pricing-container">
+            <div class="section-header">
+                <span class="section-pill">استثمارك التربوي</span>
+                <h2 class="section-title">باقات الاشتراك السنوية للأساتذة</h2>
+                <p class="section-subtitle">اختر الباقة المناسبة لمستواك الدراسي واستفد من وصول غير محدود لكافة الوثائق طيلة العام.</p>
+            </div>
+
+            <div class="pricing-cards-grid">
+                <% plans.forEach(plan => { 
+                    let features = [];
+                    try { features = JSON.parse(plan.features_json); } catch(e) { features = []; }
+                    
+                    let themeClass = 'pack-theme-blue';
+                    let badgeClass = 'badge-blue';
+                    let icon = 'fa-solid fa-graduation-cap';
+                    let pillLabel = 'طور البكالوريا 3AS';
+
+                    if (plan.code === 'bac_pack' || plan.code === 'bac_pro' || plan.code === '3as' || plan.code === 'bac') {
+                        themeClass = 'pack-theme-blue';
+                        badgeClass = 'badge-blue';
+                        icon = 'fa-solid fa-graduation-cap';
+                        pillLabel = 'طور البكالوريا 3AS';
+                    } else if (plan.code === 'full_secondary' || plan.code === 'secondary') {
+                        themeClass = 'pack-theme-purple';
+                        badgeClass = 'badge-purple';
+                        icon = 'fa-solid fa-layer-group';
+                        pillLabel = 'الطور الثانوي الشامل (3AS + 2AS + 1AS)';
+                    } else if (plan.code === 'vip_editable' || plan.code === 'vip') {
+                        themeClass = 'pack-theme-gold';
+                        badgeClass = 'badge-gold';
+                        icon = 'fa-solid fa-crown';
+                        pillLabel = 'الباقة البلاتينية VIP';
+                    } else {
+                        themeClass = 'pack-theme-green';
+                        badgeClass = 'badge-green';
+                        icon = 'fa-solid fa-sparkles';
+                        pillLabel = 'باقة متخصصة';
+                    }
+
+                    const isCurrentPurchased = activeSub && (activeSub.plan_code === plan.code || activeSub.plan_id === plan.id);
+                    const isSubCurrentlyActive = isCurrentPurchased && activeSub.status === 'active';
+                    const isSubCurrentlyPending = isCurrentPurchased && activeSub.status === 'pending';
+                    const displayBadge = isSubCurrentlyActive ? 'باقتك الحالية المفعلة' : (isSubCurrentlyPending ? 'وصل الدفع قيد التدقيق' : (plan.badge || (plan.code === 'bac_pack' ? 'الأكثر طلباً' : (plan.code === 'full_secondary' ? 'توفير استثنائي' : 'VIP ملفات Word مفتوحة'))));
+                    const currentBadgeClass = isSubCurrentlyActive ? 'badge-green' : (isSubCurrentlyPending ? 'badge-gold' : badgeClass);
+                    // ✅ FIX SÉCURITÉ : expires_at formatté côté serveur pour éviter crash JS côté client
+                    let expiryFormatted = '';
+                    if (activeSub && activeSub.expires_at) {
+                        try {
+                            expiryFormatted = new Date(activeSub.expires_at).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' });
+                        } catch(e) {
+                            expiryFormatted = activeSub.expires_at;
+                        }
+                    }
+                %>
+                    <div class="pricing-plan-card <%= themeClass %>" style="<%= isSubCurrentlyActive ? 'border-color: #10b981; box-shadow: 0 0 0 2px #10b981, var(--shadow-subtle);' : (isSubCurrentlyPending ? 'border-color: #f59e0b; box-shadow: 0 0 0 2px #f59e0b, var(--shadow-subtle);' : '') %>">
+                        <% if (displayBadge) { %>
+                            <div class="popular-badge <%= currentBadgeClass %>">
+                                <i class="<%= isSubCurrentlyActive ? 'fa-solid fa-circle-check' : (isSubCurrentlyPending ? 'fa-solid fa-hourglass-half' : icon) %>"></i> <%= displayBadge %>
+                            </div>
+                        <% } %>
+
+                        <div>
+                            <div class="plan-type-pill">
+                                <i class="<%= icon %>"></i> <span><%= pillLabel %></span>
+                            </div>
+                            <h3 class="plan-header-title"><%= plan.title %></h3>
+                            <p class="plan-header-desc"><%= plan.description %></p>
+
+                            <div class="price-tag-wrap">
+                                <span class="price-amount"><%= Math.round(plan.price) %></span>
+                                <span class="price-currency">دج / موسم دراسي كامل</span>
+                            </div>
+
+                            <ul class="features-list">
+                                <% features.forEach(f => { %>
+                                    <li><i class="fa-solid fa-circle-check"></i> <span><%= f %></span></li>
+                                <% }) %>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <%
+                            // ✅ FIX XSS : données passées via data-* (échappés par EJS) au lieu de onclick inline
+                            %>
+                            <% if (isSubCurrentlyActive) { %>
+                                <button type="button"
+                                    class="btn btn-plan-action js-show-sub-modal"
+                                    data-plan-title="<%= plan.title %>"
+                                    data-status="active"
+                                    data-expiry="<%= expiryFormatted || 'طيلة الموسم الدراسي' %>"
+                                    style="width: 100%; padding: 14px; justify-content: center; background: linear-gradient(135deg, #059669, #10b981); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); cursor: pointer;">
+                                    <i class="fa-solid fa-circle-check"></i> باقتك مفعلة (انقر للتفاصيل)
+                                </button>
+                            <% } else if (isSubCurrentlyPending) { %>
+                                <button type="button"
+                                    class="btn btn-plan-action js-show-sub-modal"
+                                    data-plan-title="<%= plan.title %>"
+                                    data-status="pending"
+                                    data-expiry=""
+                                    style="width: 100%; padding: 14px; justify-content: center; background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); cursor: pointer;">
+                                    <i class="fa-solid fa-hourglass-half"></i> الوصل قيد المراجعة (انقر للتفاصيل)
+                                </button>
+                            <% } else if (isTeacherLoggedIn) { %>
+                                <% if (isSubActive) { %>
+                                    <a href="/profs/subscribe/<%= plan.code %>" class="btn btn-plan-action" style="width: 100%; padding: 14px; justify-content: center; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);">
+                                        <i class="fa-solid fa-arrow-up-right-dots"></i> ترقية إلى هذه الباقة
+                                    </a>
+                                <% } else { %>
+                                    <a href="/profs/subscribe/<%= plan.code %>" class="btn btn-plan-action" style="width: 100%; padding: 14px; justify-content: center;">
+                                        <i class="fa-solid fa-credit-card"></i> تفعيل هذه الباقة الآن
+                                    </a>
+                                <% } %>
+                            <% } else { %>
+                                <a href="/profs/register?plan=<%= plan.code %>" class="btn btn-plan-action" style="width: 100%; padding: 14px; justify-content: center;">
+                                    <i class="fa-solid fa-bolt"></i> التسجيل والاشتراك
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+
+            <!-- ============================================= -->
+            <!-- HOW TO PAY & ACTIVATE (شرح طريقة الدفع والتفعيل) -->
+            <!-- ============================================= -->
+            <div class="payment-guide-wrapper" id="how-to-pay">
+                <div class="payment-guide-header">
+                    <div class="payment-guide-pill">
+                        <i class="fa-solid fa-bolt" style="color: #f59e0b;"></i>
+                        <span>تفعيل فوري وسلس</span>
+                    </div>
+                    <h3 class="payment-guide-title">شرح طريقة الدفع وتفعيل الاشتراك في 3 خطوات بسيطة</h3>
+                    <p class="payment-guide-subtitle">
+                        نوفر لك أسهل وأسرع طرق الدفع المعتمدة في الجزائر مع تفعيل فوري ومطابقة سريعة لوصل التحويل طيلة الموسم الدراسي.
+                    </p>
+                </div>
+
+                <!-- 3 Visual Steps -->
+                <div class="payment-steps-grid">
+                    <!-- Step 1 -->
+                    <div class="step-card">
+                        <div class="step-card-badge">الخطوة 01</div>
+                        <div class="step-icon-wrap icon-blue">
+                            <i class="fa-solid fa-hand-pointer"></i>
+                        </div>
+                        <h4 class="step-card-title">1. اختر باقتك المفضلة</h4>
+                        <p class="step-card-desc">
+                            اختر إحدى الباقات السنوية أعلاه (طور البكالوريا 3AS، الثانوي الشامل، أو الباقة البلاتينية VIP لملفات Word)، واضغط على زر الاشتراك.
+                        </p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="step-card">
+                        <div class="step-card-badge">الخطوة 02</div>
+                        <div class="step-icon-wrap icon-gold">
+                            <i class="fa-solid fa-money-bill-transfer"></i>
+                        </div>
+                        <h4 class="step-card-title">2. حوّل الرسوم عبر BaridiMob أو CCP</h4>
+                        <p class="step-card-desc">
+                            قم بتحويل مبلغ الباقة عبر تطبيق <strong>بريدي موب</strong> (عبر رقم RIP) أو ادفع نقداً في أي مكتب بريد عبر حوالة <strong>CCP</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="step-card">
+                        <div class="step-card-badge">الخطوة 03</div>
+                        <div class="step-icon-wrap icon-green">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <h4 class="step-card-title">3. ارفع الوصل واستمتع بالتحميل</h4>
+                        <p class="step-card-desc">
+                            ارفع صورة الوصل أو لقطة شاشة من بريدي موب في صفحة تأكيد الدفع، ليتم تفعيل حسابك فورياً ومباشرة بدء تحميل الوثائق.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Payment Accounts Info Box -->
+                <div class="payment-methods-detail-grid">
+                    <!-- Method 1: BaridiMob -->
+                    <div class="payment-detail-card highlight-baridimob">
+                        <div class="detail-card-head">
+                            <div class="detail-card-title">
+                                <i class="fa-solid fa-mobile-screen-button" style="color: #2563eb;"></i>
+                                <span>1. تطبيق بريدي موب (BaridiMob)</span>
+                            </div>
+                            <span class="detail-card-badge badge-baridi">⚡ الأسرع وتفعيل فوري</span>
+                        </div>
+
+                        <div class="account-number-box">
+                            <div>
+                                <div style="font-size: 0.76rem; color: #64748b; font-weight: 800;">رقم الحساب البريدي الجاري RIP / RIB:</div>
+                                <div class="account-digits" id="rip_number_landing"><%= typeof baridimobRip !== 'undefined' && baridimobRip ? baridimobRip : '00799999002584912045' %></div>
+                            </div>
+                            <button type="button" class="btn-copy-num" onclick="copyLandingText('rip_number_landing', this)">
+                                <i class="fa-solid fa-copy"></i>
+                                <span>نسخ</span>
+                            </button>
+                        </div>
+
+                        <ul class="detail-info-list">
+                            <li><i class="fa-solid fa-check"></i> <span>صاحب الحساب: <strong><%= typeof ccpName !== 'undefined' && ccpName ? ccpName : 'BOULAKROUNE' %></strong></span></li>
+                            <li><i class="fa-solid fa-check"></i> <span>طريقة التحويل: اختر تحويل Virement في التطبيق وأدخل رقم RIP.</span></li>
+                            <li><i class="fa-solid fa-check"></i> <span>الاحتفاظ بلقطة شاشة للوصل ورفعها في صفحة الدفع.</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Method 2: CCP -->
+                    <div class="payment-detail-card">
+                        <div class="detail-card-head">
+                            <div class="detail-card-title">
+                                <i class="fa-solid fa-building-columns" style="color: #d97706;"></i>
+                                <span>2. الحساب البريدي الجاري (CCP)</span>
+                            </div>
+                            <span class="detail-card-badge badge-ccp">🏛️ حوالة بريدية عادية</span>
+                        </div>
+
+                        <div class="account-number-box">
+                            <div>
+                                <div style="font-size: 0.76rem; color: #64748b; font-weight: 800;">رقم الحساب CCP والمفتاح Clé:</div>
+                                <div class="account-digits" id="ccp_number_landing"><%= typeof ccpNumber !== 'undefined' && ccpNumber ? ccpNumber : '0025849120' %> Clé <%= typeof ccpKey !== 'undefined' && ccpKey ? ccpKey : '45' %></div>
+                            </div>
+                            <button type="button" class="btn-copy-num" onclick="copyLandingText('ccp_number_landing', this)">
+                                <i class="fa-solid fa-copy"></i>
+                                <span>نسخ</span>
+                            </button>
+                        </div>
+
+                        <ul class="detail-info-list">
+                            <li><i class="fa-solid fa-check"></i> <span>صاحب الحساب: <strong><%= typeof ccpName !== 'undefined' && ccpName ? ccpName : 'BOULAKROUNE' %></strong></span></li>
+                            <li><i class="fa-solid fa-check"></i> <span>طريقة الدفع: عبر أي مكتب بريد (البريد والمواصلات الجزائرية).</span></li>
+                            <li><i class="fa-solid fa-check"></i> <span>تصوير وصل الحوالة البريدية بوضوح ورفعه في المنصة.</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Support & Direct Assistance Bar -->
+                <div class="guide-support-bar">
+                    <div class="guide-support-lead">
+                        <div class="guide-support-icon">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <div class="guide-support-text">
+                            <h4>هل واجهتك أي صعوبة في الدفع أو ترغب في تفعيل فوري؟</h4>
+                            <p>فريق الدعم الفني والبيداغوجي متاح طيلة أيام الأسبوع لمرافقتك وتأكيد وصولاتكم في دقائق.</p>
+                        </div>
+                    </div>
+
+                    <a href="https://wa.me/213771611312?text=مرحبا%20أستاذ%20بولقرون،%20أريد%20الاستفسار%20حول%20الاشتراك%20في%20فضاء%20الأساتذة" target="_blank" rel="noopener noreferrer" class="btn-direct-whatsapp">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <span>تواصل مباشر عبر واتساب</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section" id="faq">
+        <div class="section-header">
+            <span class="section-pill"><i class="fa-solid fa-circle-question" style="color: #e11d48; margin-left: 5px;"></i> الأسئلة الشائعة</span>
+            <h2 class="section-title">كل ما ترغب في معرفته</h2>
+            <p class="section-subtitle">إجابات واضحة على أكثر الأسئلة تداولاً حول منصة وفضاء الأساتذة.</p>
+        </div>
+
+        <!-- 1. Question 1 (Word Editing - Blue) -->
+        <div class="accordion-box faq-theme-blue active">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="faq-header-title-group">
+                    <div class="faq-icon-badge">
+                        <i class="fa-solid fa-file-word"></i>
+                    </div>
+                    <span>كيف يمكنني تعديل ملفات الفروض والاختبارات؟</span>
+                </div>
+                <div class="faq-toggle-circle">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                بمجرد اشتراكك في الباقة البلاتينية VIP، يظهر لك زر تحميل مباشر بصيغة Word (.docx). يمكنك فتحه ببرنامج Microsoft Word أو LibreOffice والتعديل بحرية على التمارين، الأسماء، الترويسة وسلالم التنقيط بما يناسب تلاميذك.
+            </div>
+        </div>
+
+        <!-- 2. Question 2 (Payment - Amber) -->
+        <div class="accordion-box faq-theme-amber">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="faq-header-title-group">
+                    <div class="faq-icon-badge">
+                        <i class="fa-solid fa-credit-card"></i>
+                    </div>
+                    <span>ما هي طرق الدفع المتاحة لتفعيل الحساب؟</span>
+                </div>
+                <div class="faq-toggle-circle">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                نوفر الدفع السريع عبر تطبيق بريدي موب (BaridiMob) بالتحويل الفوري، أو عبر الحوالات البريدية في مكاتب البريد (CCP). بعد التحويل، تقوم برفع صورة الوصل ويتم تفعيل حسابك فورياً من قبل الإدارة.
+            </div>
+        </div>
+
+        <!-- 3. Question 3 (Weekly Updates - Green) -->
+        <div class="accordion-box faq-theme-green">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="faq-header-title-group">
+                    <div class="faq-icon-badge">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </div>
+                    <span>هل يتم إضافة وثائق ومواضيع جديدة خلال الموسم الدراسي؟</span>
+                </div>
+                <div class="faq-toggle-circle">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                نعم، يتم تحديث بنك الموارد أسبوعياً بفروض واختبارات حصرية جديدة، وسلاسل تمارين إضافية ومواضيع بكالوريا تجريبية بالتوازي مع تقدم المنهاج والتدرجات السنوية.
+            </div>
+        </div>
+
+        <!-- 4. Question 4 (Multi-device - Purple) -->
+        <div class="accordion-box faq-theme-purple">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="faq-header-title-group">
+                    <div class="faq-icon-badge">
+                        <i class="fa-solid fa-laptop-file"></i>
+                    </div>
+                    <span>هل يمكنني تصفح وتحميل الوثائق من الهاتف والكمبيوتر معاً؟</span>
+                </div>
+                <div class="faq-toggle-circle">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                نعم، المنصة متجاوبة بالكامل مع جميع الأجهزة (الهواتف الذكية، الأجهزة اللوحية والحواسيب). يمكنك تسجيل الدخول من أي جهاز وتحميل ملفاتك في أي وقت وبنقرة واحدة.
+            </div>
+        </div>
+
+        <!-- 5. Question 5 (Ministry Syllabus - Teal) -->
+        <div class="accordion-box faq-theme-teal">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="faq-header-title-group">
+                    <div class="faq-icon-badge">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <span>هل المذكرات والبطاقات مطابقة للمنهاج والتدرجات الوزارية الرسمية 2026؟</span>
+                </div>
+                <div class="faq-toggle-circle">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                نعم 100%، تم إعداد ومراجعة كافة المذكرات البيداغوجية وسلاسل الأعمال الموجهة بدقة متناهية وفق التدرجات السنوية المعتمدة من وزارة التربية الوطنية.
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">فضاء الأساتذة</div>
+                <p class="footer-desc">
+                    المنصة البيداغوجية المتخصصة لأساتذة مادة الرياضيات في التعليم الثانوي بالجزائر. نوفر لكم أفضل المذكرات، الفروض، وسلاسل التمارين الجاهزة للطباعة والتعديل.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4>روابط سريعة</h4>
+                <ul>
+                    <li><a href="#features">المميزات والخدمات</a></li>
+                    <li><a href="#explorer">استكشاف الموارد</a></li>
+                    <li><a href="#pricing">باقات الاشتراك</a></li>
+                    <li><a href="/profs/login">تسجيل دخول الأساتذة</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>الدعم والخدمات</h4>
+                <ul>
+                    <li><a href="/">بوابة دروس ومنصة الطلاب</a></li>
+                    <li><a href="#faq">الأسئلة الشائعة</a></li>
+                    <li><span style="color: #64748b; font-size: 0.9rem;">تفعيل سريع عبر BaridiMob و CCP</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            © 2026 فضاء الأساتذة - بنك الموارد البيداغوجية لمادة الرياضيات. جميع الحقوق محفوظة.
+        </div>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        function switchHeroMockup(viewKey) {
+            // Hide all hero views
+            const views = ['exam', 'fiche', 'tp'];
+            views.forEach(v => {
+                const el = document.getElementById('hero-view-' + v);
+                const btn = document.getElementById('hero-tab-btn-' + v);
+                if (el) el.style.display = (v === viewKey) ? 'block' : 'none';
+                if (btn) {
+                    if (v === viewKey) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                }
+            });
+        }
+
+        function showUnit(unitKey) {
+            document.querySelectorAll('.unit-showcase-box').forEach(box => box.style.display = 'none');
+            document.querySelectorAll('.unit-tab-btn').forEach(btn => btn.classList.remove('active'));
+            const target = document.getElementById('unit-box-' + unitKey);
+            if (target) target.style.display = 'block';
+            const activeBtn = document.querySelector(`.unit-tab-btn[data-unit="${unitKey}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        function calcHours() {
+            const num = parseInt(document.getElementById('classes_select').value) || 3;
+            const saved = num * 3;
+            document.getElementById('hours_saved').textContent = '+' + saved + ' ساعات';
+        }
+
+        function toggleAccordion(header) {
+            const box = header.parentElement;
+            box.classList.toggle('active');
+        }
+
+        function toggleMobileDrawer() {
+            const drawer = document.getElementById('mobileDrawer');
+            const overlay = document.getElementById('drawerOverlay');
+            if (drawer && overlay) {
+                drawer.classList.toggle('open');
+                overlay.classList.toggle('open');
+            }
+        }
+    </script>
+
+
+    <!-- ===== BOUTON RETOUR EN HAUT ===== -->
+    <button id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="رجوع إلى الأعلى" title="رجوع إلى الأعلى">
+        <i class="fa-solid fa-chevron-up"></i>
+    </button>
+    <style>
+        #scrollTopBtn {
+            position: fixed;
+            bottom: 32px;
+            left: 28px;
+            z-index: 999;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+            opacity: 0;
+            transform: translateY(16px) scale(0.85);
+            transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s;
+            pointer-events: none;
+        }
+        #scrollTopBtn.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        #scrollTopBtn:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            box-shadow: 0 10px 28px rgba(37,99,235,0.45);
+            transform: translateY(-2px) scale(1.06);
+        }
+        #scrollTopBtn:active {
+            transform: scale(0.94);
+        }
+    </style>
+    <script>
+        (function() {
+            const btn = document.getElementById('scrollTopBtn');
+            if (!btn) return;
+            let ticking = false;
+            window.addEventListener('scroll', function() {
+                if (!ticking) {
+                    requestAnimationFrame(function() {
+                        btn.classList.toggle('visible', window.scrollY > 320);
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }, { passive: true });
+        })();
+
+        // Copy Account number in landing payment guide
+        function copyLandingText(elementId, btn) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            
+            const text = el.textContent.trim();
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>تم النسخ!</span>';
+                btn.style.background = '#10b981';
+                btn.style.color = '#fff';
+                btn.style.borderColor = '#10b981';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.style.background = '';
+                    btn.style.color = '';
+                    btn.style.borderColor = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('Erreur copie:', err);
+            });
+        }
+
+        // =============================================
+        // SUBSCRIPTION STATUS MODAL FUNCTIONS
+        // ✅ FIX XSS : données lues depuis data-* (échappés par EJS) et non depuis onclick inline
+        // =============================================
+        function showSubStatusModal(planTitle, status, expiry) {
+            const modal = document.getElementById('subStatusModal');
+            const titleEl = document.getElementById('modalPlanTitle');
+            const descEl = document.getElementById('modalPlanDesc');
+            const iconBadge = document.getElementById('modalIconBadge');
+            const metaBox = document.getElementById('modalMetaBox');
+            const expiryText = document.getElementById('modalExpiryText');
+            const modalMainHeading = document.getElementById('modalMainHeading');
+
+            if (!modal) return;
+
+            // ✅ Safe: textContent ne permet pas l'injection HTML
+            titleEl.textContent = planTitle;
+
+            if (status === 'active') {
+                modalMainHeading.textContent = 'اشتراكك في هذه الباقة ساري المفعول 🚀';
+                iconBadge.className = 'sub-modal-icon-badge modal-icon-active';
+                iconBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                descEl.textContent = 'أنت مشترك بالفعل في هذه الباقة وجميع المذكرات والفروض وسلاسل التمارين مفتوحة لك للتحميل المباشر.';
+                metaBox.style.display = 'flex';
+                expiryText.textContent = expiry || 'طيلة الموسم الدراسي 2026';
+            } else {
+                modalMainHeading.textContent = 'وصل الدفع قيد المراجعة والتدقيق ⏳';
+                iconBadge.className = 'sub-modal-icon-badge modal-icon-pending';
+                iconBadge.innerHTML = '<i class="fa-solid fa-hourglass-half"></i>';
+                descEl.textContent = 'تم استلام وصل الدفع الخاص بك بنجاح، ويقوم فريق الإدارة بمطابقته وتفعيل حسابك في أقرب وقت.';
+                metaBox.style.display = 'none';
+            }
+
+            modal.style.display = 'flex';
+            requestAnimationFrame(() => { modal.classList.add('show'); });
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ✅ Event delegation sur .js-show-sub-modal — aucun inline onclick
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.js-show-sub-modal');
+            if (!btn) return;
+            const planTitle = btn.dataset.planTitle || '';
+            const status    = btn.dataset.status    || 'active';
+            const expiry    = btn.dataset.expiry    || '';
+            showSubStatusModal(planTitle, status, expiry);
+        });
+
+        function closeSubStatusModal() {
+            const modal = document.getElementById('subStatusModal');
+            if (!modal) return;
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }, 250);
+        }
+
+        // Close on ESC key or clicking outside card
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeSubStatusModal();
+        });
+    </script>
+
+    <!-- Subscription Status Modal Popup -->
+    <div class="sub-modal-overlay" id="subStatusModal" onclick="if(event.target === this) closeSubStatusModal()">
+        <div class="sub-modal-card" role="dialog" aria-modal="true">
+            <div class="sub-modal-header">
+                <button type="button" class="btn-close-sub-modal" onclick="closeSubStatusModal()" aria-label="إغلاق">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div id="modalIconBadge" class="sub-modal-icon-badge modal-icon-active">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 class="sub-modal-title" id="modalMainHeading">اشتراكك في هذه الباقة ساري المفعول 🚀</h3>
+            </div>
+
+            <div class="sub-modal-body">
+                <div class="sub-modal-info-box">
+                    <div class="sub-modal-plan-name">
+                        <i class="fa-solid fa-crown" style="color: #f59e0b;"></i>
+                        <span id="modalPlanTitle">اسم الباقة</span>
+                    </div>
+                    <div class="sub-modal-desc" id="modalPlanDesc">
+                        أنت مشترك بالفعل في هذه الباقة وجميع المذكرات والفروض وسلاسل التمارين مفتوحة لك للتحميل المباشر.
+                    </div>
+                    <div class="sub-modal-meta" id="modalMetaBox">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>صالح لغاية: <strong id="modalExpiryText">2026</strong></span>
+                    </div>
+                </div>
+
+                <div class="sub-modal-actions">
+                    <a href="/profs/dashboard" class="btn-modal-dashboard">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>الانتقال مباشرة إلى بنك الموارد والملفات</span>
+                    </a>
+                    <button type="button" class="btn-modal-close" onclick="closeSubStatusModal()">
+                        <span>إغلاق</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

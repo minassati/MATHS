@@ -1,0 +1,221 @@
+<%- include('../partials/admin_header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <div>
+        <h4 class="fw-bold mb-1 text-dark"><i class="bi bi-patch-question text-primary me-2"></i> إدارة الاختبارات</h4>
+        <p class="text-muted mb-0">درس: <%= lesson.title %> (دورة: <%= lesson.course_title %>)</p>
+    </div>
+    <a href="/admin/course/<%= lesson.course_id %>/add-lesson" class="btn btn-outline-secondary rounded-pill fw-bold">
+        <i class="bi bi-arrow-right me-1"></i> العودة للدرس
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Left column: Add Question Form -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-3">
+                <h6 class="fw-bold m-0 text-primary"><i class="bi bi-plus-circle me-1"></i> إضافة سؤال جديد</h6>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <form action="/admin/lesson/<%= lesson.id %>/quizzes/add" method="POST"><div class="mb-3">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        <label class="form-label fw-bold">نص السؤال</label>
+                        <textarea class="form-control" name="question" rows="3" required placeholder="أدخل نص السؤال هنا..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">الخيار (أ)</label>
+                        <input type="text" class="form-control" name="option_a" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">الخيار (ب)</label>
+                        <input type="text" class="form-control" name="option_b" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">الخيار (ج)</label>
+                        <input type="text" class="form-control" name="option_c" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">الخيار (د)</label>
+                        <input type="text" class="form-control" name="option_d" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold d-block mb-3">الإجابة الصحيحة</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="correct_option" id="correct_a" value="A" required>
+                                <label class="form-check-label" for="correct_a">الخيار (أ)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="correct_option" id="correct_b" value="B">
+                                <label class="form-check-label" for="correct_b">الخيار (ب)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="correct_option" id="correct_c" value="C">
+                                <label class="form-check-label" for="correct_c">الخيار (ج)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="correct_option" id="correct_d" value="D">
+                                <label class="form-check-label" for="correct_d">الخيار (د)</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold py-2">
+                        <i class="bi bi-save me-1"></i> حفظ السؤال
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column: Existing Questions List -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 rounded-4 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0 text-dark">
+                    <i class="bi bi-patch-question-fill me-2 text-warning"></i> الأسئلة الحالية
+                    <span class="badge bg-primary rounded-pill ms-2"><%= quizzes.length %></span>
+                </h5>
+            </div>
+            
+            <% if (quizzes.length > 0) { %>
+                <div class="d-flex flex-column gap-3">
+                    <% quizzes.forEach(function(quiz, index) { %>
+                        <div class="card border-0 shadow-sm rounded-4 border-start border-4 border-primary hover-shadow transition-all">
+                            <div class="card-body p-3">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h6 class="fw-bold mb-0 lh-base">
+                                        <span class="badge bg-light text-primary border rounded-circle p-2 me-2" style="width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;"><%= index + 1 %></span>
+                                        <%= quiz.question %>
+                                    </h6>
+                                    <div class="d-flex gap-2 ms-3 flex-shrink-0">
+                                        <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#editQuizModal<%= quiz.id %>">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                        <form action="/admin/quizzes/delete/<%= quiz.id %>" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا السؤال؟');"><button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <div class="p-2 border rounded-3 <%= quiz.correct_option === 'A' ? 'bg-success text-white border-success' : 'bg-light text-dark' %>">
+                                            <span class="fw-bold me-2">(أ)</span> <%= quiz.option_a %>
+                                            <% if (quiz.correct_option === 'A') { %> <i class="bi bi-check-circle-fill float-end mt-1"></i> <% } %>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-2 border rounded-3 <%= quiz.correct_option === 'B' ? 'bg-success text-white border-success' : 'bg-light text-dark' %>">
+                                            <span class="fw-bold me-2">(ب)</span> <%= quiz.option_b %>
+                                            <% if (quiz.correct_option === 'B') { %> <i class="bi bi-check-circle-fill float-end mt-1"></i> <% } %>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-2 border rounded-3 <%= quiz.correct_option === 'C' ? 'bg-success text-white border-success' : 'bg-light text-dark' %>">
+                                            <span class="fw-bold me-2">(ج)</span> <%= quiz.option_c %>
+                                            <% if (quiz.correct_option === 'C') { %> <i class="bi bi-check-circle-fill float-end mt-1"></i> <% } %>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-2 border rounded-3 <%= quiz.correct_option === 'D' ? 'bg-success text-white border-success' : 'bg-light text-dark' %>">
+                                            <span class="fw-bold me-2">(د)</span> <%= quiz.option_d %>
+                                            <% if (quiz.correct_option === 'D') { %> <i class="bi bi-check-circle-fill float-end mt-1"></i> <% } %>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Edit Quiz Modal -->
+                        <div class="modal fade" id="editQuizModal<%= quiz.id %>" tabindex="-1" aria-labelledby="editQuizModalLabel<%= quiz.id %>" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content rounded-4 border-0 shadow">
+                                    <div class="modal-header border-bottom-0 pb-0">
+                                        <h5 class="modal-title fw-bold text-dark" id="editQuizModalLabel<%= quiz.id %>">
+                                            <i class="bi bi-pencil-square text-warning me-2"></i> تعديل السؤال
+                                        </h5>
+                                        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body p-4">
+                                        <form action="/admin/quizzes/edit/<%= quiz.id %>" method="POST"><input type="hidden" name="lesson_id" value="<%= lesson.id %>">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                            
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">نص السؤال</label>
+                                                <textarea class="form-control" name="question" rows="3" required><%= quiz.question %></textarea>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">الخيار (أ)</label>
+                                                <input type="text" class="form-control" name="option_a" value="<%= quiz.option_a %>" required>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">الخيار (ب)</label>
+                                                <input type="text" class="form-control" name="option_b" value="<%= quiz.option_b %>" required>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">الخيار (ج)</label>
+                                                <input type="text" class="form-control" name="option_c" value="<%= quiz.option_c %>" required>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">الخيار (د)</label>
+                                                <input type="text" class="form-control" name="option_d" value="<%= quiz.option_d %>" required>
+                                            </div>
+                                            
+                                            <div class="mb-4">
+                                                <label class="form-label fw-bold d-block mb-3">الإجابة الصحيحة</label>
+                                                <div class="d-flex flex-wrap gap-3">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="correct_option" id="edit_correct_a_<%= quiz.id %>" value="A" <%= quiz.correct_option === 'A' ? 'checked' : '' %> required>
+                                                        <label class="form-check-label" for="edit_correct_a_<%= quiz.id %>">الخيار (أ)</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="correct_option" id="edit_correct_b_<%= quiz.id %>" value="B" <%= quiz.correct_option === 'B' ? 'checked' : '' %>>
+                                                        <label class="form-check-label" for="edit_correct_b_<%= quiz.id %>">الخيار (ب)</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="correct_option" id="edit_correct_c_<%= quiz.id %>" value="C" <%= quiz.correct_option === 'C' ? 'checked' : '' %>>
+                                                        <label class="form-check-label" for="edit_correct_c_<%= quiz.id %>">الخيار (ج)</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="correct_option" id="edit_correct_d_<%= quiz.id %>" value="D" <%= quiz.correct_option === 'D' ? 'checked' : '' %>>
+                                                        <label class="form-check-label" for="edit_correct_d_<%= quiz.id %>">الخيار (د)</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                                                <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                                                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">حفظ التغييرات</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                    <p class="mb-0 fs-5">لا توجد أسئلة مضافة حتى الآن</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+</div>
+
+<%- include('../partials/admin_footer') %>

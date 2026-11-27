@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .payment-card-visual {
+            background: linear-gradient(135deg, #0b1329 0%, #1e3a8a 50%, #0f172a 100%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+        }
+        .payment-card-visual::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, rgba(0,0,0,0) 70%);
+            top: -60px;
+            right: -60px;
+            pointer-events: none;
+        }
+        
+        .card-label {
+            color: #cbd5e1 !important;
+            font-size: 0.88rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .card-value-highlight {
+            color: #ffffff !important;
+            font-weight: 800;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .rip-code-badge {
+            color: #38bdf8 !important;
+            background: rgba(15, 23, 42, 0.85) !important;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            font-family: monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff !important;
+            padding: 0.35rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .copy-btn:hover {
+            background: #2563eb;
+            color: #ffffff !important;
+            border-color: #60a5fa;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .step-bubble {
+            width: 48px;
+            height: 48px;
+            background: #1e40af;
+            color: #ffffff;
+            font-size: 1.35rem;
+            font-weight: 800;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(30, 64, 175, 0.3);
+        }
+
+        .step-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: transform 0.2s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+        }
+
+        [data-theme="dark"] body {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+        }
+        [data-theme="dark"] .card, [data-theme="dark"] .step-card {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        [data-theme="dark"] .text-dark {
+            color: #f8fafc !important;
+        }
+        [data-theme="dark"] .text-secondary, [data-theme="dark"] .text-muted {
+            color: #cbd5e1 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <%- include('partials/public_header') %>
+
+    <div class="container py-5" style="margin-top: 80px; min-height: 80vh;">
+        
+        <!-- Header Title Banner -->
+        <div class="text-center mb-5">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-2 rounded-pill mb-3 fw-bold fs-6 border border-primary border-opacity-25">
+                <i class="bi bi-bank me-1"></i> معلومات وتفاصيل الحساب البريدي
+            </span>
+            <h1 class="display-6 fw-extrabold mb-3">الاشتراك عبر <span class="text-gradient">بريد الجزائر (CCP & BaridiMob)</span></h1>
+            <p class="text-secondary mx-auto fs-6" style="max-width: 680px; color: #475569;">
+                سدد قيمة باقة الاشتراك بسهولة عبر أقرب مكتب بريد (CCP) أو فوريّاً باستخدام تطبيق بريدي موب (BaridiMob).
+            </p>
+        </div>
+
+        <div class="row justify-content-center g-4">
+            <!-- Left Column: Visual BaridiMob & CCP Card -->
+            <div class="col-lg-5">
+                <div class="payment-card-visual p-4 text-white text-start mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-check fs-4 text-warning"></i>
+                            <span class="fw-bold text-uppercase tracking-wider fs-6 text-white">بريد الجزائر (Algérie Poste)</span>
+                        </div>
+                        <span class="badge bg-warning text-dark font-monospace fw-bold px-3 py-1">CCP & RIP</span>
+                    </div>
+                    
+                    <!-- Account Holder -->
+                    <div class="mb-4 bg-white bg-opacity-10 p-3 rounded-3 border border-white border-opacity-10">
+                        <label class="card-label d-block mb-1">صاحب الحساب البريدي (Nom & Prénom)</label>
+                        <span class="fs-5 card-value-highlight d-block"><%= typeof ccpName !== 'undefined' ? ccpName : 'BOULAKROUNE' %></span>
+                    </div>
+
+                    <!-- CCP Number & Key -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-7">
+                            <label class="card-label d-block mb-1">رقم الحساب (CCP)</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fs-4 card-value-highlight tracking-widest font-monospace" id="ccp-num"><%= typeof ccpNumber !== 'undefined' ? ccpNumber : '0025849120' %></span>
+                                <button onclick="copyToClipboard('ccp-num', 'تم نسخ رقم الحساب CCP')" class="copy-btn py-1 px-2"><i class="bi bi-clipboard me-1"></i> نسخ</button>
+                            </div>
+                        </div>
+                        <div class="col-5">
+                            <label class="card-label d-block mb-1">المفتاح (Clé)</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fs-4 card-value-highlight font-monospace" id="ccp-key"><%= typeof ccpKey !== 'undefined' ? ccpKey : '45' %></span>
+                                <button onclick="copyToClipboard('ccp-key', 'تم نسخ المفتاح')" class="copy-btn py-1 px-2"><i class="bi bi-clipboard"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIP BaridiMob Number -->
+                    <div class="pt-3 border-top border-secondary border-opacity-25">
+                        <label class="card-label d-block mb-2">رقم الهوية البريدية RIP (خاص بتطبيق BaridiMob)</label>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <code class="rip-code-badge flex-grow-1" id="ccp-rip"><%= typeof baridimobRip !== 'undefined' ? baridimobRip : '00799999002584912045' %></code>
+                            <button onclick="copyToClipboard('ccp-rip', 'تم نسخ رقم الـ RIP')" class="copy-btn py-2 px-3"><i class="bi bi-clipboard me-1"></i> نسخ الـ RIP</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Toast Alert -->
+                <div id="alert-toast" class="alert alert-success border-0 shadow-sm rounded-3 py-2 px-3 text-center d-none" style="font-size: 0.9rem;">
+                    <i class="bi bi-check-circle-fill me-1"></i> <span id="alert-toast-msg">تم النسخ بنجاح</span>
+                </div>
+
+                <!-- Support Box -->
+                <div class="p-3 bg-white rounded-4 border border-light shadow-sm text-start">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 fs-4">
+                            <i class="bi bi-headset"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-dark mb-1">هل تحتاج إلى مساعدة؟</h6>
+                            <p class="text-secondary small mb-0">إذا واجهتك أي صعوبة في عملية الدفع، يسعدنا التواصل معك مباشرة.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Step-by-Step Instructions -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 h-100 text-start bg-white">
+                    <h4 class="fw-extrabold text-dark mb-4 pb-3 border-bottom d-flex align-items-center gap-2">
+                        <i class="bi bi-check2-circle text-primary fs-3"></i>
+                        <span>خطوات تفعيل الاشتراك في 3 خطوات بسيطة</span>
+                    </h4>
+
+                    <div class="d-flex flex-column gap-3">
+                        <!-- Step 1 -->
+                        <div class="step-card d-flex gap-3 align-items-start">
+                            <div class="step-bubble">1</div>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1 fs-6">1. تسديد قيمة باقة الاشتراك</h5>
+                                <p class="text-secondary small mb-0" style="color: #475569; line-height: 1.6;">
+                                    توجه إلى أقرب مكتب بريد واملأ استمارة الدفع بالمبلغ المناسب، أو قم بالتحويل مباشرة عبر تطبيق **بريدي موب (BaridiMob)** لتوفير الوقت.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="step-card d-flex gap-3 align-items-start">
+                            <div class="step-bubble">2</div>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1 fs-6">2. الاحتفاظ بوصل العملية</h5>
+                                <p class="text-secondary small mb-0" style="color: #475569; line-height: 1.6;">
+                                    قم بتصوير وصل الدفع الورقي بوضوح باستخدام كاميرا الهاتف، أو احفظ لقطة الشاشة (Screenshot) لوصل التحويل الإلكتروني من تطبيق بريدي موب.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="step-card d-flex gap-3 align-items-start">
+                            <div class="step-bubble">3</div>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1 fs-6">3. رفع الوصل وتأكيد الطلب</h5>
+                                <p class="text-secondary small mb-0" style="color: #475569; line-height: 1.6;">
+                                    انتقل إلى قسم **إرسال وصل الدفع** في حسابك، وقم بإرفاق الصورة مع أدخال رقم الوصل ليتم مراجعته وتفعيل حسابك خلال دقائق معدودة.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Call to Action Buttons (Compact Size) -->
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <a href="/student/payment" class="btn btn-primary rounded-pill fw-bold px-3 py-2 btn-sm shadow-sm" style="font-size: 0.9rem;">
+                                <i class="bi bi-cloud-upload me-1"></i> إرسال وصل الدفع
+                            </a>
+                            <% if (!isLoggedIn) { %>
+                                <a href="/register" class="btn btn-outline-primary rounded-pill fw-bold px-3 py-2 btn-sm" style="font-size: 0.9rem;">
+                                    <i class="bi bi-person-plus me-1"></i> إنشاء حساب جديد
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+
+    <script>
+        function copyToClipboard(elementId, successMessage) {
+            const text = document.getElementById(elementId).innerText || document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text.trim()).then(() => {
+                const toast = document.getElementById('alert-toast');
+                const toastMsg = document.getElementById('alert-toast-msg');
+                toastMsg.innerText = successMessage;
+                toast.classList.remove('d-none');
+                
+                setTimeout(() => {
+                    toast.classList.add('d-none');
+                }, 2500);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

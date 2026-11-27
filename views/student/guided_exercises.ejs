@@ -1,0 +1,365 @@
+<%- include('../partials/student_header') %>
+
+
+<style>
+    .guided-hero-card {
+        background: linear-gradient(135deg, #0f172a 0%, #312e81 60%, #1e1b4b 100%);
+        border-radius: 24px;
+        color: #ffffff;
+        padding: 30px 26px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.35);
+    }
+    .guided-hero-card::after {
+        content: '';
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .exercise-card {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        padding: 24px;
+        transition: all 0.25s ease;
+    }
+    .exercise-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.07);
+    }
+    .hint-drawer {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px;
+        margin-top: 12px;
+        animation: fadeInDown 0.25s ease-out;
+    }
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .btn-hint {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        color: #334155;
+        border-radius: 50px;
+        padding: 8px 18px;
+        font-weight: 700;
+        font-size: 0.86rem;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-hint:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-color: #cbd5e1;
+    }
+    .btn-hint.active {
+        background: #e0e7ff;
+        border-color: #6366f1;
+        color: #4338ca;
+    }
+    .solution-drawer {
+        background: #f0fdf4;
+        border: 1.5px solid #86efac;
+        border-radius: 16px;
+        padding: 20px;
+        margin-top: 14px;
+        animation: fadeInDown 0.3s ease-out;
+    }
+    .badge-level-chip {
+        background: rgba(99, 102, 241, 0.1);
+        color: #4f46e5;
+        font-weight: 800;
+        font-size: 0.76rem;
+        padding: 4px 12px;
+        border-radius: 50px;
+    }
+    .badge-mastered {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.78rem;
+    }
+</style>
+
+<div class="container-fluid px-3 px-lg-4 py-3">
+
+    <!-- Hero Header -->
+    <div class="guided-hero-card mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.35);">
+                    <i class="fa-solid fa-stairs text-warning"></i>
+                    <span style="font-size: 0.8rem; font-weight: 800; color: #a5b4fc;">بيداغوجيا التدرج وحل المشكلات (Scaffolding)</span>
+                </div>
+                <h2 class="fw-black text-white mb-2" style="font-size: 1.7rem;">التمارين الموجهة ذات التلميحات التدريجية 💡</h2>
+                <p class="text-light opacity-75 mb-0" style="max-width: 720px; font-size: 0.95rem; line-height: 1.7;">
+                    إذا واجهت صعوبة في حل أي تمرين، <strong>لا تستسلم ولا تبحث مباشرة عن الحل الجاهز</strong>! استخدم "نظام التلميحات الذكي": خذ فكرة أولى، ثم خطة عمل خطوة بخطوة، وعند الانتهاء قارن صياغتك بالحل النموذجي وسلم التنقيط.
+                </p>
+            </div>
+            <!-- Filtre ou Badge de Niveau -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <% if (typeof isPrivileged !== 'undefined' && isPrivileged) { %>
+                    <div class="d-flex align-items-center gap-1.5 p-1 rounded-pill" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.15);">
+                        <a href="/student/guided-exercises?level=3" class="btn btn-sm <%= currentLevel === '3' ? 'btn-primary shadow-sm' : 'btn-link text-white text-decoration-none' %> rounded-pill px-3 py-1.5 fw-bold">
+                            بكالوريا (3AS)
+                        </a>
+                        <a href="/student/guided-exercises?level=2" class="btn btn-sm <%= currentLevel === '2' ? 'btn-primary shadow-sm' : 'btn-link text-white text-decoration-none' %> rounded-pill px-3 py-1.5 fw-bold">
+                            ثانية ثانوي (2AS)
+                        </a>
+                        <a href="/student/guided-exercises?level=1" class="btn btn-sm <%= currentLevel === '1' ? 'btn-primary shadow-sm' : 'btn-link text-white text-decoration-none' %> rounded-pill px-3 py-1.5 fw-bold">
+                            أولى ثانوي (1AS)
+                        </a>
+                    </div>
+                <% } else { %>
+                    <div class="d-inline-flex align-items-center gap-2.5 px-3.5 py-2 rounded-pill shadow-sm" style="background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(8px);">
+                        <i class="fa-solid fa-graduation-cap text-warning fs-5"></i>
+                        <span class="text-white fw-bold" style="font-size: 0.95rem;">
+                            <% if (currentLevel === '3') { %>
+                                المستوى الدراسي : <span class="text-warning">بكالوريا (3AS) 🎓</span>
+                            <% } else if (currentLevel === '2') { %>
+                                المستوى الدراسي : <span class="text-warning">ثانية ثانوي (2AS) 📘</span>
+                            <% } else { %>
+                                المستوى الدراسي : <span class="text-warning">أولى ثانوي (1AS) 📗</span>
+                            <% } %>
+                        </span>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+<%
+function renderFormattedExerciseText(rawText) {
+    if (!rawText) return '';
+    let lines = rawText.split('\n');
+    let html = '';
+    lines.forEach(line => {
+        let trimmed = line.trim();
+        if (!trimmed) {
+            html += '<div style="height: 6px;"></div>';
+            return;
+        }
+        // Badge élégant pour le barème officiel [X ن]
+        let processed = line.replace(/\[([0-9\.\,]+)\s*ن\]/g, '<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2.5 py-0.5 font-monospace fw-bold mx-1" style="font-size: 0.8rem;">$1 ن</span>');
+        
+        // Titres en gras **titre**
+        processed = processed.replace(/\*\*(.*?)\*\*/g, '<strong class="text-primary d-inline-block mt-2 mb-1">$1</strong>');
+        
+        // Puces avec tiret -
+        if (/^\s*-\s+/.test(trimmed)) {
+            let content = processed.replace(/^\s*-\s+/, '');
+            html += '<div class="d-flex align-items-start gap-2 my-1 ps-2" style="line-height: 1.8;"><span class="text-primary fw-bold">•</span><div>' + content + '</div></div>';
+        }
+        // Questions numérotées (1. ou 2. ou 3. ou أ) ou ب))
+        else if (/^([0-9]+\.|\([0-9]+\)|[أ-ي]\))\s+/.test(trimmed)) {
+            html += '<div class="my-2 p-2.5 rounded-3 bg-white border border-light-subtle shadow-xs" style="line-height: 1.85;">' + processed + '</div>';
+        } 
+        // Formule en bloc $$...$$
+        else if (/^\$\$.*\$\$$/.test(trimmed)) {
+            html += '<div class="my-2 text-center">' + processed + '</div>';
+        } 
+        // Paragraphe standard
+        else {
+            html += '<div class="my-1" style="line-height: 1.8;">' + processed + '</div>';
+        }
+    });
+    return html;
+}
+%>
+
+    <!-- Liste des Exercices Guidés -->
+    <div class="d-flex flex-column gap-4">
+        <% if (exercises && exercises.length > 0) { %>
+            <% exercises.forEach((ex, idx) => { %>
+                <% const isMastered = progressMap[ex.id] && progressMap[ex.id].status === 'completed'; %>
+                <div class="exercise-card" id="card-<%= ex.id %>">
+                    <!-- Entête Exercice -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge bg-dark text-white rounded-pill px-3 py-1.5 font-monospace fw-bold">تمرين <%= idx + 1 %></span>
+                            <span class="badge-level-chip"><%= ex.stream %></span>
+                            <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1 fw-bold"><%= ex.theme %></span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-sm <%= isMastered ? 'btn-success' : 'btn-outline-success' %> rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5" 
+                                    id="btn-toggle-<%= ex.id %>" onclick="toggleExerciseProgress('<%= ex.id %>')">
+                                <i class="fa-solid <%= isMastered ? 'fa-circle-check' : 'fa-check' %>"></i>
+                                <span id="status-text-<%= ex.id %>"><%= isMastered ? 'تمت إتقان الفكرة بنجاح 🎉' : 'تحديد كمتقن' %></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Titre & Énoncé Mathématique -->
+                    <h4 class="fw-bold text-dark mb-3"><%= ex.title %></h4>
+                    <div class="p-3.5 bg-light rounded-4 mb-4 border text-dark" style="font-size: 0.95rem; line-height: 1.8;">
+                        <%- renderFormattedExerciseText(ex.statement) %>
+                    </div>
+
+                    <!-- Barre des Boutons d'Indices -->
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <button type="button" class="btn-hint" id="btn-hint1-<%= ex.id %>" onclick="toggleHint('<%= ex.id %>', 1)">
+                            <i class="fa-solid fa-lightbulb text-warning"></i>
+                            <span>التلميح 1 : الفكرة المفتاحية</span>
+                        </button>
+                        <button type="button" class="btn-hint" id="btn-hint2-<%= ex.id %>" onclick="toggleHint('<%= ex.id %>', 2)">
+                            <i class="fa-solid fa-route text-primary"></i>
+                            <span>التلميح 2 : خطة العمل خطوة بخطوة</span>
+                        </button>
+                        <button type="button" class="btn-hint" id="btn-sol-<%= ex.id %>" onclick="toggleSolution('<%= ex.id %>')" style="border-color: #86efac; color: #15803d;">
+                            <i class="fa-solid fa-certificate text-success"></i>
+                            <span>الحل النموذجي وسلم التنقيط</span>
+                        </button>
+                    </div>
+
+                    <!-- Tiroir Indice 1 -->
+                    <div id="drawer-hint1-<%= ex.id %>" class="hint-drawer d-none">
+                        <div class="d-flex align-items-center gap-2 text-warning fw-bold mb-2">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <span>التلميح الأول (المفهوم والقانون الأساسي) :</span>
+                        </div>
+                        <div class="text-dark small" style="line-height: 1.8;">
+                            <%- renderFormattedExerciseText(ex.hint1) %>
+                        </div>
+                    </div>
+
+                    <!-- Tiroir Indice 2 -->
+                    <div id="drawer-hint2-<%= ex.id %>" class="hint-drawer d-none">
+                        <div class="d-flex align-items-center gap-2 text-primary fw-bold mb-2">
+                            <i class="fa-solid fa-route"></i>
+                            <span>التلميح الثاني (تسلسل خطوات الحل الرياضي) :</span>
+                        </div>
+                        <div class="text-dark small" style="line-height: 1.8;">
+                            <%- renderFormattedExerciseText(ex.hint2) %>
+                        </div>
+                    </div>
+
+                    <!-- Tiroir Solution Complète -->
+                    <div id="drawer-sol-<%= ex.id %>" class="solution-drawer d-none">
+                        <div class="d-flex align-items-center justify-content-between pb-2 mb-3 border-bottom border-success border-opacity-25">
+                            <div class="d-flex align-items-center gap-2 text-success fw-bold">
+                                <i class="fa-solid fa-square-check fs-5"></i>
+                                <span>الحل النموذجي المفصل مع سلم التنقيط الوزاري</span>
+                            </div>
+                            <span class="badge bg-success text-white rounded-pill px-3 py-1 font-monospace">العلامة الكاملة</span>
+                        </div>
+                        <div class="text-dark" style="font-size: 0.92rem; line-height: 1.8;">
+                            <%- renderFormattedExerciseText(ex.fullSolution) %>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="text-center py-5 bg-white rounded-4 border">
+                <i class="fa-solid fa-book-open text-muted fs-1 mb-2 d-block"></i>
+                <h5 class="fw-bold text-dark">لا توجد تمارين موجهة لهذا المستوى حالياً</h5>
+                <p class="text-muted small">يرجى اختيار مستوى دراسي آخر من الأعلى.</p>
+            </div>
+        <% } %>
+    </div>
+
+</div>
+
+<script>
+    function renderMathFormulas(targetElement) {
+        const root = targetElement || document.body;
+        if (window.renderMathInElement) {
+            try {
+                renderMathInElement(root, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '\\[', right: '\\]', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false}
+                    ],
+                    ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+                    throwOnError: false
+                });
+            } catch (err) {
+                console.warn('KaTeX render error:', err);
+            }
+        } else {
+            setTimeout(function() { renderMathFormulas(targetElement); }, 80);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        renderMathFormulas();
+        setTimeout(renderMathFormulas, 150);
+    });
+
+    function toggleHint(exId, hintNumber) {
+        const drawer = document.getElementById(`drawer-hint${hintNumber}-${exId}`);
+        const btn = document.getElementById(`btn-hint${hintNumber}-${exId}`);
+        if (!drawer) return;
+
+        if (drawer.classList.contains('d-none')) {
+            drawer.classList.remove('d-none');
+            btn.classList.add('active');
+            renderMathFormulas(drawer);
+        } else {
+            drawer.classList.add('d-none');
+            btn.classList.remove('active');
+        }
+    }
+
+    function toggleSolution(exId) {
+        const drawer = document.getElementById(`drawer-sol-${exId}`);
+        const btn = document.getElementById(`btn-sol-${exId}`);
+        if (!drawer) return;
+
+        if (drawer.classList.contains('d-none')) {
+            drawer.classList.remove('d-none');
+            btn.classList.add('active');
+            renderMathFormulas(drawer);
+        } else {
+            drawer.classList.add('d-none');
+            btn.classList.remove('active');
+        }
+    }
+
+    async function toggleExerciseProgress(exId) {
+        const btn = document.getElementById(`btn-toggle-${exId}`);
+        const statusText = document.getElementById(`status-text-${exId}`);
+        const isCurrentlyMastered = btn.classList.contains('btn-success');
+        const newStatus = isCurrentlyMastered ? 'in_progress' : 'completed';
+
+        try {
+            const res = await fetch('/student/guided-exercises/toggle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ exercise_id: exId, status: newStatus, hints_used: 1 })
+            });
+            const data = await res.json();
+            if (data.success) {
+                if (newStatus === 'completed') {
+                    btn.classList.remove('btn-outline-success');
+                    btn.classList.add('btn-success');
+                    statusText.textContent = 'تمت إتقان الفكرة بنجاح 🎉';
+                } else {
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-outline-success');
+                    statusText.textContent = 'تحديد كمتقن';
+                }
+            }
+        } catch (e) {
+            console.error('Error toggling progress:', e);
+        }
+    }
+</script>
+
+<%- include('../partials/student_footer') %>

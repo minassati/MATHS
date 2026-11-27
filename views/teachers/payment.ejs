@@ -1,0 +1,463 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | فضاء الأساتذة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/teachers-payment.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="checkout-topbar">
+        <div class="checkout-topbar-inner">
+            <a href="/profs" class="topbar-brand">
+                <div class="topbar-brand-icon">
+                    <i class="fa-solid fa-atom"></i>
+                </div>
+                <div>
+                    <div class="topbar-brand-text">فضاء الأساتذة</div>
+                </div>
+            </a>
+
+            <a href="/profs/plans" class="topbar-back-btn">
+                <i class="fa-solid fa-arrow-right"></i>
+                <span>العودة إلى الباقات</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="checkout-container">
+
+        <!-- Step Progress Bar -->
+        <div class="steps-progress-wrap">
+            <div class="steps-progress-grid">
+                <div class="steps-progress-line">
+                    <div class="steps-progress-line-fill"></div>
+                </div>
+
+                <div class="step-item completed">
+                    <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                    <span class="step-label">1. اختيار الباقة</span>
+                </div>
+
+                <div class="step-item active">
+                    <div class="step-circle"><i class="fa-solid fa-credit-card"></i></div>
+                    <span class="step-label">2. تحويل الرسوم والوصل</span>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-circle"><i class="fa-solid fa-bolt"></i></div>
+                    <span class="step-label">3. التفعيل الفوري</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error / Warning Messages -->
+        <% if (error) { %>
+            <div class="alert-box alert-danger">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>
+                    <% if (error === 'upload_failed') { %>
+                        تعذر رفع الملف، يرجى التأكد من اختيار صورة أو مستند PDF صالح والمحاولة مرة أخرى.
+                    <% } else if (error === 'csrf_invalid') { %>
+                        انتهت صلاحية الجلسة، يرجى تحديث الصفحة وإعادة إرسال الوصل.
+                    <% } else { %>
+                        <%= error %>
+                    <% } %>
+                </span>
+            </div>
+        <% } %>
+
+        <% 
+            let features = [];
+            try { 
+                features = typeof plan.features_json === 'string' ? JSON.parse(plan.features_json) : (plan.features_json || []); 
+            } catch(e) { features = []; }
+
+            let themePillClass = 'plan-sum-blue';
+            let planIcon = 'fa-graduation-cap';
+            let pillText = 'طور البكالوريا 3AS';
+
+            if (plan.code === 'bac_pack' || plan.code === '3as') {
+                themePillClass = 'plan-sum-blue';
+                planIcon = 'fa-graduation-cap';
+                pillText = 'طور البكالوريا 3AS';
+            } else if (plan.code === 'full_secondary' || plan.code === 'secondary') {
+                themePillClass = 'plan-sum-purple';
+                planIcon = 'fa-layer-group';
+                pillText = 'الطور الثانوي الشامل (1AS + 2AS + 3AS)';
+            } else if (plan.code === 'vip_editable' || plan.code === 'vip') {
+                themePillClass = 'plan-sum-gold';
+                planIcon = 'fa-crown';
+                pillText = 'الباقة البلاتينية VIP (ملفات Word)';
+            }
+        %>
+
+        <!-- Main Split Grid -->
+        <div class="checkout-grid">
+
+            <!-- ============================================= -->
+            <!-- LEFT COLUMN: ORDER SUMMARY                    -->
+            <!-- ============================================= -->
+            <div class="checkout-card">
+                <div class="summary-card-inner">
+                    <div class="plan-summary-badge <%= themePillClass %>">
+                        <i class="fa-solid <%= planIcon %>"></i>
+                        <span><%= pillText %></span>
+                    </div>
+
+                    <h1 class="plan-summary-title"><%= plan.title %></h1>
+                    <p class="plan-summary-desc"><%= plan.description %></p>
+
+                    <!-- Price Breakdown -->
+                    <div class="price-breakdown-box">
+                        <div class="breakdown-row">
+                            <span>مدة الاشتراك:</span>
+                            <strong>موسم دراسي كامل (2026)</strong>
+                        </div>
+                        <div class="breakdown-row">
+                            <span>نوع الترخيص:</span>
+                            <strong>استخدام تربوي وبيداغوجي كامل</strong>
+                        </div>
+                        <div class="breakdown-row total">
+                            <span>المبلغ الإجمالي للدفع:</span>
+                            <span class="total-amount"><%= Math.round(plan.price) %> <small style="font-size: 0.8rem; color: #64748b;">دج</small></span>
+                        </div>
+                    </div>
+
+                    <!-- Features Checklist -->
+                    <div class="summary-features-title">
+                        <i class="fa-solid fa-circle-check" style="color: #2563eb;"></i>
+                        <span>المزايا المضمنة في هذه الباقة:</span>
+                    </div>
+                    <ul class="summary-features-list">
+                        <% if (features.length > 0) { %>
+                            <% features.forEach(f => { %>
+                                <li><i class="fa-solid fa-circle-check"></i> <span><%= f %></span></li>
+                            <% }) %>
+                        <% } else { %>
+                            <li><i class="fa-solid fa-circle-check"></i> <span>وصول فوري لكافة المذكرات والفروض وسلاسل التمارين.</span></li>
+                            <li><i class="fa-solid fa-circle-check"></i> <span>تحميل مباشر دون قيود أو إعلانات طيلة الموسم.</span></li>
+                            <li><i class="fa-solid fa-circle-check"></i> <span>تحديثات مستمرة وتوافق تام مع المنهاج الوزاري.</span></li>
+                        <% } %>
+                    </ul>
+
+                    <!-- Teacher Capsule -->
+                    <div class="teacher-info-capsule">
+                        <div class="teacher-cap-avatar">
+                            <%= teacher.name ? teacher.name.charAt(0) : 'أ' %>
+                        </div>
+                        <div>
+                            <div class="teacher-cap-name"><%= teacher.name || 'الأستاذ المشترك' %></div>
+                            <div class="teacher-cap-sub"><%= teacher.email || 'حساب أستاذ مؤكد' %> • <%= teacher.school_name || 'التعليم الثانوي' %></div>
+                        </div>
+                    </div>
+
+                    <!-- Direct Support Info -->
+                    <div class="support-help-box" style="display: flex; flex-direction: column; gap: 10px; align-items: stretch;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="support-help-icon">
+                                <i class="fa-solid fa-headset"></i>
+                            </div>
+                            <div class="support-help-text">
+                                <strong>هل تحتاج لمساعدة أو تفعيل عاجل؟</strong>
+                                تواصل معنا مباشرة لتسريع مطابقة وصل الدفع.
+                            </div>
+                        </div>
+                        <a href="https://wa.me/213771611312?text=مرحبا%20أستاذ%20بولقرون،%20قمت%20بإرسال%20وصل%20دفع%20الاشتراك%20في%20فضاء%20الأساتذة" target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 50px; font-weight: 800; font-size: 0.82rem; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(34,197,94,0.3);">
+                            <i class="fa-brands fa-whatsapp" style="font-size: 1rem;"></i>
+                            <span>تواصل مباشر عبر واتساب</span>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ============================================= -->
+            <!-- RIGHT COLUMN: PAYMENT METHODS & RECEIPT FORM  -->
+            <!-- ============================================= -->
+            <div class="checkout-card">
+                <div class="form-card-header">
+                    <div class="form-header-title">
+                        <i class="fa-solid fa-wallet" style="color: #2563eb;"></i>
+                        <span>طريقة الدفع وتأكيد الحوالة</span>
+                    </div>
+                    <div class="form-header-sub">
+                        اختر وسيلة الدفع المفضلة لديك ثم ارفع صورة الوصل لتفعيل حسابك في دقائق.
+                    </div>
+                </div>
+
+                <div class="form-card-body">
+                    
+                    <!-- Step 1: Select Payment Method -->
+                    <div class="section-label">
+                        <span class="section-step-num">1</span>
+                        <span>اختر وسيلة التحويل المناسبة:</span>
+                    </div>
+
+                    <div class="payment-methods-selector">
+                        <!-- BaridiMob Option -->
+                        <div class="method-choice-card selected" id="methodCardBaridiMob" onclick="selectMethod('baridimob')">
+                            <div class="method-choice-top">
+                                <div class="method-choice-title">
+                                    <i class="fa-solid fa-mobile-screen-button" style="color: #2563eb;"></i>
+                                    <span>بريدي موب BaridiMob</span>
+                                </div>
+                                <div class="method-radio-dot"></div>
+                            </div>
+                            <span class="method-choice-badge badge-fast">⚡ الأسرع وتفعيل فوري</span>
+                        </div>
+
+                        <!-- CCP Option -->
+                        <div class="method-choice-card" id="methodCardCCP" onclick="selectMethod('ccp')">
+                            <div class="method-choice-top">
+                                <div class="method-choice-title">
+                                    <i class="fa-solid fa-building-columns" style="color: #d97706;"></i>
+                                    <span>حساب بريدي CCP</span>
+                                </div>
+                                <div class="method-radio-dot"></div>
+                            </div>
+                            <span class="method-choice-badge badge-classic">🏛️ حوالة بريدية عادية</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Account Details to transfer to -->
+                    <div class="section-label">
+                        <span class="section-step-num">2</span>
+                        <span>معلومات الحساب للتحويل:</span>
+                    </div>
+
+                    <!-- BaridiMob Details Box -->
+                    <div class="account-details-box" id="boxBaridiMob">
+                        <div class="account-row">
+                            <span class="account-label"><i class="fa-solid fa-barcode"></i> رقم الحساب البريدي الجاري RIP / RIB:</span>
+                        </div>
+                        <div class="account-value-wrap">
+                            <span class="account-number-text" id="baridimob_rip"><%= typeof baridimobRip !== 'undefined' ? baridimobRip : '00799999002584912045' %></span>
+                            <button type="button" class="btn-copy" onclick="copyText('baridimob_rip', this)">
+                                <i class="fa-solid fa-copy"></i>
+                                <span>نسخ</span>
+                            </button>
+                        </div>
+                        <div class="account-owner">
+                            <i class="fa-solid fa-user-check" style="color: #2563eb;"></i>
+                            <span>صاحب الحساب: <strong><%= typeof ccpName !== 'undefined' ? ccpName : 'BOULAKROUNE' %></strong></span>
+                        </div>
+                    </div>
+
+                    <!-- CCP Details Box -->
+                    <div class="account-details-box" id="boxCCP" style="display: none;">
+                        <div class="account-row">
+                            <span class="account-label"><i class="fa-solid fa-money-check-dollar"></i> رقم الحساب البريدي CCP والمفتاح Clé:</span>
+                        </div>
+                        <div class="account-value-wrap">
+                            <span class="account-number-text" id="ccp_number"><%= typeof ccpNumber !== 'undefined' ? ccpNumber : '0025849120' %> Clé <%= typeof ccpKey !== 'undefined' ? ccpKey : '45' %></span>
+                            <button type="button" class="btn-copy" onclick="copyText('ccp_number', this)">
+                                <i class="fa-solid fa-copy"></i>
+                                <span>نسخ</span>
+                            </button>
+                        </div>
+                        <div class="account-owner">
+                            <i class="fa-solid fa-user-check" style="color: #d97706;"></i>
+                            <span>صاحب الحساب: <strong><%= typeof ccpName !== 'undefined' ? ccpName : 'BOULAKROUNE' %></strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Receipt Upload Form -->
+                    <div class="section-label">
+                        <span class="section-step-num">3</span>
+                        <span>تأكيد العملية ورفع صورة الوصل:</span>
+                    </div>
+
+                    <form action="/profs/subscribe" method="POST" enctype="multipart/form-data" id="checkoutForm" onsubmit="handleSubmitState(this)">
+                        <input type="hidden" name="plan_id" value="<%= plan.id %>">
+                        <input type="hidden" name="plan_code" value="<%= plan.code %>">
+                        <input type="hidden" name="payment_method" id="selected_payment_method_input" value="baridimob">
+                        
+                        <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <% } %>
+
+                        <!-- Drag and drop zone -->
+                        <div class="form-group">
+                            <label class="form-label">صورة وصل التحويل أو لقطة شاشة من تطبيق بريدي موب <span style="color: #ef4444;">*</span></label>
+                            
+                            <div class="dropzone-box" id="dropzone" onclick="document.getElementById('receipt_file').click()">
+                                <div class="dropzone-icon-wrap">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <div class="dropzone-title">اضغط هنا لرفع الوصل أو اسحب الملف وأفلته</div>
+                                <div class="dropzone-sub">يدعم الصور بصيغة JPG, PNG أو ملفات PDF (الحد الأقصى 10MB)</div>
+                                <input type="file" name="receipt_image" id="receipt_file" accept="image/jpeg,image/png,image/webp,application/pdf" style="display: none;" onchange="handleFileSelected(this)" required>
+                            </div>
+
+                            <!-- Selected File Preview -->
+                            <div class="file-preview-card" id="filePreviewCard">
+                                <div class="file-preview-left">
+                                    <div class="file-preview-thumb">
+                                        <i class="fa-solid fa-file-invoice" id="previewIcon"></i>
+                                    </div>
+                                    <div>
+                                        <div class="file-preview-name" id="previewFileName">receipt.jpg</div>
+                                        <div class="file-preview-size" id="previewFileSize">1.2 MB</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-remove-file" onclick="removeSelectedFile()" title="إزالة الملف">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Reference / Transaction ID -->
+                        <div class="form-group">
+                            <label class="form-label">رقم المعاملة / رقم الحوالة (اختياري)</label>
+                            <input type="text" name="receipt_number" class="form-control" placeholder="مثال: 45892100">
+                        </div>
+
+                        <!-- Additional Notes -->
+                        <div class="form-group">
+                            <label class="form-label">ملاحظات إضافية (اختياري)</label>
+                            <textarea name="notes" class="form-control" rows="2" placeholder="أي تفاصيل ترغب في توضيحها لفريق الإدارة..."></textarea>
+                        </div>
+
+                        <!-- Submit CTA -->
+                        <button type="submit" class="btn-checkout-submit" id="submitBtn">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>تأكيد وإرسال الوصل للتفعيل الفوري</span>
+                        </button>
+
+                        <div class="checkout-trust-notice">
+                            <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i>
+                            <span>بياناتك محمية ومشفرة وفق أعلى معايير الأمان</span>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Interactive Client Scripts -->
+    <script>
+        // 1. Payment Method Selection
+        function selectMethod(method) {
+            const cardBaridiMob = document.getElementById('methodCardBaridiMob');
+            const cardCCP = document.getElementById('methodCardCCP');
+            const boxBaridiMob = document.getElementById('boxBaridiMob');
+            const boxCCP = document.getElementById('boxCCP');
+            const inputMethod = document.getElementById('selected_payment_method_input');
+
+            inputMethod.value = method;
+
+            if (method === 'baridimob') {
+                cardBaridiMob.classList.add('selected');
+                cardCCP.classList.remove('selected');
+                boxBaridiMob.style.display = 'block';
+                boxCCP.style.display = 'none';
+            } else {
+                cardCCP.classList.add('selected');
+                cardBaridiMob.classList.remove('selected');
+                boxCCP.style.display = 'block';
+                boxBaridiMob.style.display = 'none';
+            }
+        }
+
+        // 2. Copy to Clipboard with Tooltip feedback
+        function copyText(elementId, btn) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            
+            const text = el.textContent.trim();
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>تم النسخ!</span>';
+                btn.style.background = '#10b981';
+                btn.style.color = '#fff';
+                btn.style.borderColor = '#10b981';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.style.background = '';
+                    btn.style.color = '';
+                    btn.style.borderColor = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('Erreur copie presse-papier:', err);
+            });
+        }
+
+        // 3. File Selection & Drag & Drop
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('receipt_file');
+        const previewCard = document.getElementById('filePreviewCard');
+        const previewName = document.getElementById('previewFileName');
+        const previewSize = document.getElementById('previewFileSize');
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('dragover');
+            }, false);
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files && files.length > 0) {
+                fileInput.files = files;
+                handleFileSelected(fileInput);
+            }
+        });
+
+        function handleFileSelected(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                previewName.textContent = file.name;
+                previewSize.textContent = formatBytes(file.size);
+                
+                // Toggle displays
+                dropzone.style.display = 'none';
+                previewCard.style.display = 'flex';
+            }
+        }
+
+        function removeSelectedFile() {
+            fileInput.value = '';
+            dropzone.style.display = 'block';
+            previewCard.style.display = 'none';
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // 4. Form Submit Loading State
+        function handleSubmitState(form) {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري إرسال الوصل وتأكيد الطلب...</span>';
+            btn.style.opacity = '0.85';
+            btn.style.cursor = 'wait';
+        }
+    </script>
+</body>
+</html>

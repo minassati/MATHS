@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="<%= page.lang || 'ar' %>" dir="<%= (page.lang && page.lang === 'fr') ? 'ltr' : 'rtl' %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= page.seo_title || page.title %></title>
+    <% if (page.seo_description) { %><meta name="description" content="<%= page.seo_description %>"><% } %>
+    <% if (page.seo_keywords) { %><meta name="keywords" content="<%= page.seo_keywords %>"><% } %>
+    <meta property="og:title" content="<%= page.seo_title || page.title %>">
+    <% if (page.seo_description) { %><meta property="og:description" content="<%= page.seo_description %>"><% } %>
+    <!-- On inclut Bootstrap tel qu'utilisé dans le builder -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- KaTeX pour les formules mathématiques -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Styles globaux de la plateforme -->
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- Styles générés spécifiquement par GrapesJS pour cette page -->
+    <style>
+        <%- page.css %>
+    </style>
+</head>
+<body>
+    <!-- Header basique optionnel (peut être supprimé si le prof dessine son propre header dans le builder) -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary fs-3" href="/"><i class="bi bi-infinity text-primary"></i> <span class="text-gradient">الأستاذة بولقرون</span></a>
+            <div class="d-flex">
+                <a href="/login" class="btn btn-outline-primary fw-bold me-2 px-4 rounded-pill">تسجيل الدخول</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu HTML généré par GrapesJS -->
+    <%- page.html %>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+
+    <!-- Footer -->
+    <%- include('partials/footer') %>
+</body>
+</html>

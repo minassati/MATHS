@@ -1,0 +1,8 @@
+node_modules/
+public/
+views/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+test_output.*
+.env

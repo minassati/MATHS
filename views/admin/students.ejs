@@ -1,0 +1,2050 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    /* Ultra-Premium Admin Students Theme */
+    .students-hero-banner {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(30, 27, 75, 0.22);
+    }
+    .students-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.3) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .main-hub-tab-btn {
+        border-radius: 50px !important;
+        font-weight: 800 !important;
+        font-size: 1rem !important;
+        padding: 12px 28px !important;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        border: 2px solid transparent !important;
+    }
+    .main-hub-tab-btn.active {
+        background: linear-gradient(135deg, #4f46e5, #3730a3) !important;
+        color: #ffffff !important;
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35) !important;
+    }
+    .main-hub-tab-btn:not(.active) {
+        background-color: #f8fafc !important;
+        color: #475569 !important;
+        border-color: #e2e8f0 !important;
+    }
+    .main-hub-tab-btn:not(.active):hover {
+        background-color: #f1f5f9 !important;
+        color: #1e293b !important;
+        transform: translateY(-2px);
+    }
+
+    /* Filter Pills Custom Styling */
+    .filter-tab-pill {
+        border-radius: 50px !important;
+        font-weight: 700 !important;
+        font-size: 0.88rem !important;
+        padding: 8px 18px !important;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        border: 1.5px solid transparent !important;
+    }
+    .filter-tab-pill:hover {
+        transform: translateY(-2px);
+    }
+    .filter-tab-pill.active {
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3) !important;
+    }
+
+    .status-filter-btn {
+        border-radius: 50px !important;
+        font-weight: 700 !important;
+        font-size: 0.82rem !important;
+        padding: 6px 16px !important;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+    .status-filter-btn:hover {
+        transform: translateY(-2px);
+    }
+    .status-filter-btn.active {
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    /* Table Hover Glow */
+    .admin-students-table tbody tr {
+        transition: all 0.25s ease;
+    }
+    .admin-students-table tbody tr:hover {
+        background-color: rgba(99, 102, 241, 0.04) !important;
+        transform: scale(1.002);
+    }
+
+    .membership-stat-card {
+        border-radius: 20px !important;
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+    }
+    .membership-stat-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.18) !important;
+    }
+
+    /* Fix Bootstrap Dropdown clipping inside responsive tables */
+    .table-responsive {
+        overflow: visible !important;
+    }
+    .card.shadow-sm {
+        overflow: visible !important;
+    }
+
+    /* ============ Quick Activate Dropdown (scoped) ============ */
+    .quick-activate-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+    .quick-activate-wrapper.active {
+        z-index: 10050 !important;
+    }
+    tr.qa-row-active {
+        position: relative !important;
+        z-index: 10050 !important;
+    }
+    .btn-quick-activate {
+        background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+        color: #ffffff !important;
+        border: none !important;
+        transition: all 0.25s ease !important;
+    }
+    .btn-quick-activate:hover, .btn-quick-activate:focus {
+        background: linear-gradient(135deg, #4338ca, #4f46e5) !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4) !important;
+        transform: translateY(-1px);
+    }
+    .btn-subs-view {
+        background-color: rgba(16, 185, 129, 0.08) !important;
+        color: #059669 !important;
+        border: 1.5px solid rgba(16, 185, 129, 0.3) !important;
+        transition: all 0.2s ease-in-out !important;
+    }
+    .btn-subs-view:hover, .btn-subs-view:focus {
+        background-color: #059669 !important;
+        color: #ffffff !important;
+        border-color: #059669 !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important;
+    }
+    .quick-activate-panel {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        min-width: 200px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        border: 1px solid #e2e8f0;
+        padding: 12px;
+    }
+    .quick-activate-panel.open {
+        display: block;
+    }
+    .quick-activate-panel .qa-header {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #64748b;
+        text-align: center;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    .quick-activate-panel .qa-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 4px;
+        border-radius: 8px;
+        transition: background 0.15s ease;
+    }
+    .quick-activate-panel .qa-item:hover {
+        background: #f8fafc;
+    }
+    .quick-activate-panel .qa-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    /* Premium Pagination Custom Styles */
+    .pagination-custom .page-link {
+        color: #4f46e5;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin: 0 3px;
+        padding: 6px 12px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+        background-color: #ffffff;
+    }
+    .pagination-custom .page-item.active .page-link {
+        background: linear-gradient(135deg, #4f46e5, #3730a3);
+        border-color: #4f46e5;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+    }
+    .pagination-custom .page-link:hover {
+        background-color: #f1f5f9;
+        color: #3730a3;
+        border-color: #cbd5e1;
+    }
+    .pagination-custom .page-item.disabled .page-link {
+        color: #94a3b8;
+        background-color: #f8fafc;
+        border-color: #e2e8f0;
+        pointer-events: none;
+    }
+
+    /* Pulse animation for pending warnings */
+    @keyframes pulse-slow {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.05); opacity: 0.8; }
+    }
+    .animate-pulse {
+        animation: pulse-slow 2s infinite ease-in-out;
+    }
+</style>
+
+<%
+    const now = new Date();
+    const norm = l => String(l || '').replace(/[^0-9]/g, '');
+    const isSubActive = s => (!s.expires_at || new Date(s.expires_at) > now) && s.status !== 'cancelled';
+    const isSubExpired = s => s.expires_at && new Date(s.expires_at) <= now && s.status !== 'cancelled';
+
+    let totalActiveCount = 0;
+    let totalExpiredCount = 0;
+    let totalNoneCount = 0;
+
+    (students || []).forEach(st => {
+        const aSubs = (st.subs || []).filter(isSubActive);
+        const eSubs = (st.subs || []).filter(isSubExpired);
+        if (aSubs.length > 0) totalActiveCount++;
+        else if (eSubs.length > 0) totalExpiredCount++;
+        else totalNoneCount++;
+    });
+%>
+
+<div class="container-fluid p-0" dir="rtl">
+
+    <!-- Top Executive Header Banner -->
+    <div class="students-hero-banner text-white px-4 py-3.5 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
+                    <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-people-fill me-1"></i> إدارة حسابات النخبة
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-person-lines-fill me-1"></i> <%= students ? students.length : 0 %> طالب مسجل
+                    </span>
+                    <span class="badge rounded-pill px-3 py-1 small fw-bold" style="background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); font-size: 0.78rem;">
+                        <i class="bi bi-check-circle-fill me-1"></i> <span id="hero-active-count"><%= totalActiveCount %></span> اشتراك ساري
+                    </span>
+                    <span class="badge rounded-pill px-3 py-1 small fw-bold" style="background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); font-size: 0.78rem;">
+                        <i class="bi bi-clock-history me-1"></i> <span id="hero-expired-count"><%= totalExpiredCount %></span> منتهي الصلاحية
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">إدارة الطلاب وتفعيل الاشتراكات ��</h2>
+                <p class="mb-0 opacity-90 small" style="font-size: 0.88rem;">البحث الفوري، تفعيل الاشتراكات بنقرة واحدة، وتغيير كلمات المرور</p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" class="btn btn-outline-light rounded-pill fw-bold px-3 py-2 shadow-sm transition-all me-2" 
+                        data-bs-toggle="modal" data-bs-target="#manageGroupsModal">
+                    <i class="bi bi-collection-fill me-1"></i> إدارة المجموعات
+                </button>
+                <button type="button" class="btn text-white rounded-pill fw-bold px-4 py-2 shadow-sm transition-all" 
+                        style="background: linear-gradient(135deg, #10b981, #059669); border: none;"
+                        data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                    <i class="bi bi-person-plus-fill me-1"></i> إضافة طالب جديد
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <% if (typeof success !== 'undefined' && success === 'info_updated') { %>
+        <div class="alert alert-success border-0 shadow-sm rounded-4 p-3.5 mb-4 d-flex align-items-center gap-3" 
+             style="background: #ecfdf5; border-right: 5px solid #10b981 !important;">
+            <i class="bi bi-check-circle-fill fs-3 text-success"></i>
+            <div>
+                <h6 class="fw-extrabold text-success mb-0.5">تم تحديث بيانات الطالب بنجاح! 🎉</h6>
+                <p class="mb-0 text-muted small">تم تعديل الاسم واللقب ورقم الهاتف والولاية في سجل الطالب.</p>
+            </div>
+            <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <% if (typeof pendingPaymentsCount !== 'undefined' && pendingPaymentsCount > 0) { %>
+        <!-- Pending Payments Banner -->
+        <div class="alert alert-warning border-0 shadow-sm rounded-4 p-3.5 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3" 
+             style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-right: 5px solid #f59e0b !important;">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <div class="bg-warning bg-opacity-25 text-warning rounded-circle d-flex align-items-center justify-content-center animate-pulse" 
+                     style="width: 48px; height: 48px; min-width: 48px; color: #d97706 !important;">
+                    <i class="bi bi-hourglass-split fs-4"></i>
+                </div>
+                <div>
+                    <h6 class="fw-extrabold mb-0.5" style="color: #92400e;">طلبات تفعيل معلقة ⏳</h6>
+                    <p class="mb-0 text-secondary small" style="font-size: 0.85rem;">
+                        يوجد <strong><%= pendingPaymentsCount %></strong> طلب اشتراك (إثبات دفع بالبريد) في انتظار التفعيل المالي والتحقق من طرفك.
+                    </p>
+                </div>
+            </div>
+            <a href="/admin/payments" class="btn btn-warning text-dark fw-bold rounded-pill px-4 py-2 transition-all shadow-sm" 
+               style="background-color: #f59e0b; border: none; font-size: 0.85rem;">
+                <i class="bi bi-credit-card-2-front-fill me-1"></i> مراجعة الإثباتات والقبول ��
+            </a>
+        </div>
+    <% } %>
+
+    <!-- Pro Search & Filter Card (Même style pro que إدارة الأعضاء) -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1 text-dark">
+                    <i class="bi bi-funnel-fill text-primary me-2"></i>بحث وتصفية الطلاب والاشتراكات
+                </h5>
+                <p class="text-muted small mb-0">ابحث عن أي طالب أو صفي الحسابات بسرعة حسب المستوى الدراسي أو حالة التفعيل</p>
+            </div>
+
+            <!-- Instant Search Input -->
+            <div class="flex-grow-1" style="max-width: 450px;">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0 text-muted ms-2 rounded-start-pill pe-3">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="student-search-input" class="form-control bg-light border-0 py-2 rounded-end-pill text-dark" placeholder="بحث فوري باسم الطالب، البريد الإلكتروني، أو رقم الهاتف...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Level Filter Tabs -->
+        <div class="border-top pt-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2 flex-wrap" id="filter-tabs">
+                    <span class="text-muted small fw-bold me-1"><i class="bi bi-mortarboard-fill text-primary me-1"></i>المستوى الدراسي:</span>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold filter-tab-btn active" data-filter="all">
+                        الكل (<%= students ? students.length : 0 %>)
+                    </button>
+                    
+                    <div class="btn-group shadow-sm">
+                        <button type="button" class="btn btn-sm btn-outline-warning px-3 fw-bold filter-tab-btn" style="border-top-right-radius: 50rem; border-bottom-right-radius: 50rem;" data-filter="1">
+                            <i class="bi bi-1-circle-fill me-1"></i> الأولى ثانوي (1AS)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-warning dropdown-toggle dropdown-toggle-split" style="border-top-left-radius: 50rem; border-bottom-left-radius: 50rem;" data-bs-toggle="dropdown" aria-expanded="false"></button>
+                        <ul class="dropdown-menu border-0 shadow rounded-4 text-end">
+                            <li><a class="dropdown-item fw-bold group-filter-item" href="#" data-level="1" data-group="all">كل المجموعات (1AS)</a></li>
+                            <% if (typeof studentGroups !== 'undefined') { %>
+                                <% studentGroups.filter(g => g.level == 1).forEach(g => { %>
+                                    <li><a class="dropdown-item fw-bold group-filter-item" href="#" data-level="1" data-group="<%= g.id %>"><%= g.name %> <span class="badge bg-light text-dark ms-1"><%= students.filter(s => s.group_id === g.id).length %></span></a></li>
+                                <% }) %>
+                            <% } %>
+                        </ul>
+                    </div>
+
+                    <div class="btn-group shadow-sm">
+                        <button type="button" class="btn btn-sm btn-outline-success px-3 fw-bold filter-tab-btn" style="border-top-right-radius: 50rem; border-bottom-right-radius: 50rem;" data-filter="2">
+                            <i class="bi bi-2-circle-fill me-1"></i> الثانية ثانوي (2AS)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success dropdown-toggle dropdown-toggle-split" style="border-top-left-radius: 50rem; border-bottom-left-radius: 50rem;" data-bs-toggle="dropdown" aria-expanded="false"></button>
+                        <ul class="dropdown-menu border-0 shadow rounded-4 text-end">
+                            <li><a class="dropdown-item fw-bold group-filter-item" href="#" data-level="2" data-group="all">كل المجموعات (2AS)</a></li>
+                            <% if (typeof studentGroups !== 'undefined') { %>
+                                <% studentGroups.filter(g => g.level == 2).forEach(g => { %>
+                                    <li><a class="dropdown-item fw-bold group-filter-item" href="#" data-level="2" data-group="<%= g.id %>"><%= g.name %> <span class="badge bg-light text-dark ms-1"><%= students.filter(s => s.group_id === g.id).length %></span></a></li>
+                                <% }) %>
+                            <% } %>
+                        </ul>
+                    </div>
+
+                    <div class="btn-group shadow-sm">
+                        <button type="button" class="btn btn-sm btn-outline-primary px-3 fw-bold filter-tab-btn" style="border-top-right-radius: 50rem; border-bottom-right-radius: 50rem;" data-filter="3">
+                            <i class="bi bi-3-circle-fill me-1"></i> الثالثة ثانوي (3AS)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle dropdown-toggle-split" style="border-top-left-radius: 50rem; border-bottom-left-radius: 50rem;" data-bs-toggle="dropdown" aria-expanded="false"></button>
+                        <ul class="dropdown-menu border-0 shadow rounded-4 text-end">
+                            <li><a class="dropdown-item fw-bold group-filter-item" href="#" data-level="3" data-group="all">كل المجموعات (3AS)</a></li>
+                            <% if (typeof studentGroups !== 'undefined') { %>
+                                <% studentGroups.filter(g => g.level == 3).forEach(g => { %>
+                                    <li><a class="dropdown-item fw-bold group-filter-item" href="#" data-level="3" data-group="<%= g.id %>"><%= g.name %> <span class="badge bg-light text-dark ms-1"><%= students.filter(s => s.group_id === g.id).length %></span></a></li>
+                                <% }) %>
+                            <% } %>
+                        </ul>
+                    </div>
+
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold filter-tab-btn" data-filter="none">
+                        <i class="bi bi-dash-circle me-1"></i> بدون مستوى / غير محدد
+                    </button>
+                </div>
+            </div>
+
+            <!-- Subscription Status Filter Tabs (Filtres Combinés avec Niveaux) -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 mt-3 border-top">
+                <div class="d-flex align-items-center gap-2 flex-wrap" id="status-filter-tabs">
+                    <span class="text-muted small fw-bold me-1"><i class="bi bi-shield-check text-success me-1"></i>حالة الاشتراك:</span>
+                    <button type="button" class="btn btn-sm btn-dark rounded-pill px-3 fw-bold status-filter-btn active" data-status-filter="all">
+                        <i class="bi bi-collection-fill me-1"></i> كل الحالات (<%= students ? students.length : 0 %>)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold status-filter-btn" data-status-filter="active">
+                        <i class="bi bi-check-circle-fill me-1"></i> ساري المفعول (<span id="count-status-active"><%= totalActiveCount %></span>)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold status-filter-btn" data-status-filter="expired">
+                        <i class="bi bi-clock-history me-1"></i> منتهي الصلاحية (<span id="count-status-expired"><%= totalExpiredCount %></span>)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold status-filter-btn" data-status-filter="none">
+                        <i class="bi bi-dash-circle-fill me-1"></i> بدون اشتراك (<span id="count-status-none"><%= totalNoneCount %></span>)
+                    </button>
+                </div>
+                <div class="small text-muted fw-bold d-none d-md-block">
+                    <i class="bi bi-info-circle me-1 text-primary"></i> يمكنك الجمع بين الفلاتر (مثلاً: 3AS + منتهي الصلاحية)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Students Data Table -->
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
+        <div class="card-body p-0">
+            
+        <!-- Bulk Action Bar -->
+        <div id="bulkActionBar" class="bg-dark text-white p-3 rounded-4 shadow-lg mb-4 align-items-center justify-content-between transition-all" style="display: none; border-right: 5px solid #10b981;">
+            <div class="fw-bold d-flex align-items-center">
+                <i class="bi bi-check2-square fs-4 me-2 text-success"></i>
+                <div>
+                    <span id="selectedCount" class="badge bg-success fs-6 mx-1">0</span> 
+                    <span class="text-light">طلاب محددين (Étudiants sélectionnés)</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <select id="bulkGroupSelect" class="form-select border-0 shadow-sm fw-bold" style="min-width: 220px; color: #475569;">
+                    <option value="">-- اختر المجموعة (Choisir un groupe) --</option>
+                    <% if (typeof studentGroups !== 'undefined') { %>
+                        <% studentGroups.forEach(g => { %>
+                            <option value="<%= g.id %>"><%= g.name %> (<%= g.level %>AS)</option>
+                        <% }) %>
+                    <% } %>
+                    <option value="null" class="text-danger">-- إزالة من المجموعة (Retirer) --</option>
+                </select>
+                <button class="btn text-dark fw-bold px-4 shadow-sm transition-all" style="background: #10b981;" onclick="applyBulkGroup()">
+                    توزيع (Dispatcher) <i class="bi bi-arrow-left-circle-fill ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+<div class="table-responsive">
+                <table class="table align-middle m-0 admin-students-table">
+                    <thead class="bg-light text-nowrap">
+                        <tr class="align-middle" style="font-size: 0.85rem; border-bottom: 2px solid #e2e8f0;">
+                            <th class="px-3 py-3 text-dark fw-extrabold text-nowrap text-center" style="width: 50px;">
+                                <input type="checkbox" id="selectAllStudents" class="form-check-input" style="cursor: pointer; width: 18px; height: 18px;">
+                            </th>
+                            <th class="px-3 py-3 text-dark fw-extrabold text-nowrap"><i class="bi bi-person-fill text-primary me-1"></i> الطالب والولاية</th>
+                            <th class="px-3 py-3 text-dark fw-extrabold text-nowrap"><i class="bi bi-envelope-fill text-primary me-1"></i> البريد والهاتف</th>
+                            <th class="px-3 py-3 text-dark fw-extrabold text-center text-nowrap"><i class="bi bi-people-fill text-primary me-1"></i> الفوج / المجموعة</th>
+                            <th class="px-3 py-3 text-dark fw-extrabold text-center text-nowrap"><i class="bi bi-credit-card-2-front-fill text-primary me-1"></i> الاشتراكات المفعلة</th>
+                            <th class="px-3 py-3 text-dark fw-extrabold text-center text-nowrap">⚡ التفعيل السريع</th>
+                            <th class="px-3 py-3 text-dark fw-extrabold text-end text-nowrap" style="min-width: 170px;">⚙️ الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-table-body" class="text-nowrap" style="font-size: 0.86rem;">
+                        <% if (students && students.length > 0) { %>
+                            <% students.forEach(function(student) { %>
+                                <% 
+                                    const activeSubs = (student.subs || []).filter(isSubActive);
+                                    const expiredSubs = (student.subs || []).filter(isSubExpired);
+
+                                    const sub1 = activeSubs.find(s => norm(s.level) === '1');
+                                    const sub2 = activeSubs.find(s => norm(s.level) === '2');
+                                    const sub3 = activeSubs.find(s => norm(s.level) === '3');
+                                    const activeLevels = Array.from(new Set(activeSubs.map(s => norm(s.level)).filter(Boolean)));
+                                    const expiredLevels = Array.from(new Set(expiredSubs.map(s => norm(s.level)).filter(Boolean)));
+
+                                    let subStatus = 'none';
+                                    let studentFilterLevels = [];
+
+                                    if (activeSubs.length > 0) {
+                                        subStatus = 'active';
+                                        studentFilterLevels = activeLevels;
+                                    } else if (expiredSubs.length > 0) {
+                                        subStatus = 'expired';
+                                        studentFilterLevels = expiredLevels.length > 0 ? expiredLevels : (student.level ? [norm(student.level)].filter(Boolean) : []);
+                                    } else {
+                                        subStatus = 'none';
+                                        if (student.level) {
+                                            const cleanLvl = norm(student.level);
+                                            if (cleanLvl) studentFilterLevels = [cleanLvl];
+                                        }
+                                    }
+                                %>
+                                <tr class="student-row align-middle border-bottom" data-levels="<%= studentFilterLevels.length > 0 ? studentFilterLevels.join(',') : 'none' %>" data-sub-status="<%= subStatus %>" data-group="<%= student.group_id || '' %>">
+                                    <!-- 0. Selection Checkbox -->
+                                    <td class="px-3 py-2.5 text-center text-nowrap">
+                                        <input type="checkbox" class="form-check-input student-checkbox" data-id="<%= student.id %>" data-name="<%= student.name %>" data-email="<%= student.email %>" style="cursor: pointer; width: 17px; height: 17px;">
+                                    </td>
+                                    <!-- 1. Student Name & Wilaya -->
+                                    <td class="px-3 py-2.5 text-nowrap">
+                                        <div>
+                                            <div class="d-flex align-items-center gap-1.5">
+                                                <span class="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill" style="font-size: 0.7rem; padding: 2px 6px;">#<%= student.id %></span>
+                                                <strong class="text-dark student-name" style="font-size: 0.84rem; font-weight: 700;"><%= student.name %></strong>
+                                            </div>
+                                            <% if (student.wilaya) { %>
+                                                <span class="badge bg-light text-secondary border rounded-pill mt-0.5" style="font-size: 0.68rem; padding: 2px 7px;"><i class="bi bi-geo-alt-fill text-danger me-1"></i><%= student.wilaya %></span>
+                                            <% } %>
+                                        </div>
+                                    </td>
+
+                                    <!-- 2. Email & Phone -->
+                                    <td class="px-3 py-2.5 text-secondary student-email text-nowrap">
+                                        <div class="fw-bold text-dark mb-0.5" style="font-size: 0.82rem;"><i class="bi bi-envelope-fill text-primary me-1"></i><%= student.email %></div>
+                                        <% if (student.phone) { %>
+                                            <div class="text-muted" dir="ltr" style="font-size: 0.78rem;"><i class="bi bi-telephone-fill me-1 text-success"></i><%= student.phone %></div>
+                                        <% } %>
+                                    </td>
+                                    <td class="px-3 py-2.5 align-middle text-center">
+                                        <div class="d-flex align-items-center justify-content-center gap-2">
+                                            <% 
+                                                let groupName = "بدون مجموعة";
+                                                if (student.group_id && typeof studentGroups !== 'undefined') {
+                                                    const g = studentGroups.find(g => g.id === student.group_id);
+                                                    if (g) groupName = g.name;
+                                                }
+                                            %>
+                                            <span class="badge bg-secondary rounded-pill" id="badge-group-<%= student.id %>"><%= groupName %></span>
+                                            <button class="btn btn-sm btn-outline-secondary rounded-circle" style="width:24px; height:24px; padding:0; display:flex; align-items:center; justify-content:center;" onclick="editStudentGroup(<%= student.id %>, <%= student.group_id || 'null' %>)">
+                                                <i class="bi bi-pencil" style="font-size: 0.7rem;"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <!-- 3. Active Subscriptions Badges -->
+                                    <td class="px-3 py-2.5 text-center text-nowrap" id="subs-cell-<%= student.id %>">
+                                        <% if (activeSubs.length > 0) { %>
+                                            <% if (activeSubs.length === 1) { %>
+                                                <% const singleSub = activeSubs[0]; const sNorm = norm(singleSub.level); %>
+                                                <% if (sNorm === '1') { %>
+                                                    <span class="badge rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="background-color: rgba(249, 115, 22, 0.12); color: #ea580c; border: 1.5px solid rgba(249, 115, 22, 0.35); font-size: 0.78rem;">
+                                                        <i class="bi bi-1-circle-fill me-1"></i> الأولى ثانوي (1AS)
+                                                    </span>
+                                                    <div class="text-success fw-semibold mt-0.5" style="font-size: 0.69rem;"><i class="bi bi-calendar-check me-1"></i> ساري حتى: <%= singleSub.expires_at ? new Date(singleSub.expires_at).toLocaleDateString('ar-DZ') : 'مفتوح' %></div>
+                                                <% } else if (sNorm === '2') { %>
+                                                    <span class="badge rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="background-color: rgba(16, 185, 129, 0.12); color: #059669; border: 1.5px solid rgba(16, 185, 129, 0.35); font-size: 0.78rem;">
+                                                        <i class="bi bi-2-circle-fill me-1"></i> الثانية ثانوي (2AS)
+                                                    </span>
+                                                    <div class="text-success fw-semibold mt-0.5" style="font-size: 0.69rem;"><i class="bi bi-calendar-check me-1"></i> ساري حتى: <%= singleSub.expires_at ? new Date(singleSub.expires_at).toLocaleDateString('ar-DZ') : 'مفتوح' %></div>
+                                                <% } else if (sNorm === '3') { %>
+                                                    <span class="badge rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="background-color: rgba(109, 40, 217, 0.12); color: #6d28d9; border: 1.5px solid rgba(109, 40, 217, 0.35); font-size: 0.78rem;">
+                                                        <i class="bi bi-mortarboard-fill me-1"></i> البكالوريا (3AS)
+                                                    </span>
+                                                    <div class="text-success fw-semibold mt-0.5" style="font-size: 0.69rem;"><i class="bi bi-calendar-check me-1"></i> ساري حتى: <%= singleSub.expires_at ? new Date(singleSub.expires_at).toLocaleDateString('ar-DZ') : 'مفتوح' %></div>
+                                                <% } else { %>
+                                                    <span class="badge bg-primary rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="font-size: 0.78rem;">
+                                                        <i class="bi bi-check-circle-fill me-1"></i> <%= singleSub.level %>
+                                                    </span>
+                                                    <div class="text-success fw-semibold mt-0.5" style="font-size: 0.69rem;"><i class="bi bi-calendar-check me-1"></i> ساري حتى: <%= singleSub.expires_at ? new Date(singleSub.expires_at).toLocaleDateString('ar-DZ') : 'مفتوح' %></div>
+                                                <% } %>
+                                            <% } else { %>
+                                                <div class="quick-activate-wrapper">
+                                                    <button class="btn btn-sm btn-subs-view rounded-pill px-3 py-1 fw-bold shadow-sm" type="button" onclick="toggleQuickPanel(this)" style="font-size: 0.76rem;">
+                                                        <i class="bi bi-credit-card-2-front-fill me-1"></i> <%= activeSubs.length %> اشتراكات مفعلة
+                                                    </button>
+                                                    <div class="quick-activate-panel text-start" style="min-width: 220px;">
+                                                        <div class="qa-header"><i class="bi bi-shield-check text-success me-1"></i> الاشتراكات المفعلة</div>
+                                                        <% if (sub1) { %>
+                                                            <div class="qa-item py-1.5 px-2 border-bottom">
+                                                                <span class="badge rounded-pill px-2 py-1 fw-bold" style="background-color: rgba(249, 115, 22, 0.12); color: #ea580c; border: 1px solid rgba(249, 115, 22, 0.3); font-size: 0.72rem;">
+                                                                    <i class="bi bi-1-circle-fill me-1"></i> الأولى ثانوي (1AS)
+                                                                </span>
+                                                                <small class="text-muted fw-semibold" style="font-size: 0.68rem;">
+                                                                    <%= sub1.expires_at ? new Date(sub1.expires_at).toLocaleDateString('ar-DZ') : 'مفتوح' %>
+                                                                </small>
+                                                            </div>
+                                                        <% } %>
+                                                        <% if (sub2) { %>
+                                                            <div class="qa-item py-1.5 px-2 border-bottom">
+                                                                <span class="badge rounded-pill px-2 py-1 fw-bold" style="background-color: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.72rem;">
+                                                                    <i class="bi bi-2-circle-fill me-1"></i> الثانية ثانوي (2AS)
+                                                                </span>
+                                                                <small class="text-muted fw-semibold" style="font-size: 0.68rem;">
+                                                                    <%= sub2.expires_at ? new Date(sub2.expires_at).toLocaleDateString('ar-DZ') : 'مفتوح' %>
+                                                                </small>
+                                                            </div>
+                                                        <% } %>
+                                                        <% if (sub3) { %>
+                                                            <div class="qa-item py-1.5 px-2">
+                                                                <span class="badge rounded-pill px-2 py-1 fw-bold" style="background-color: rgba(109, 40, 217, 0.12); color: #6d28d9; border: 1px solid rgba(109, 40, 217, 0.3); font-size: 0.72rem;">
+                                                                    <i class="bi bi-mortarboard-fill me-1"></i> البكالوريا (3AS)
+                                                                </span>
+                                                                <small class="text-muted fw-semibold" style="font-size: 0.68rem;">
+                                                                    <%= sub3.expires_at ? new Date(sub3.expires_at).toLocaleDateString('ar-DZ') : 'مفتوح' %>
+                                                                </small>
+                                                            </div>
+                                                        <% } %>
+                                                    </div>
+                                                </div>
+                                            <% } %>
+                                        <% } else if (expiredSubs.length > 0) { %>
+                                            <% 
+                                                const primaryExp = expiredSubs[0];
+                                                const eNorm = norm(primaryExp.level) || (norm(student.level) || '3');
+                                                const expDate = primaryExp.expires_at ? new Date(primaryExp.expires_at) : null;
+                                                const expDateStr = expDate && !isNaN(expDate.getTime()) ? expDate.toLocaleDateString('ar-DZ') : '';
+                                                let expName = 'اشتراك منتهي';
+                                                if (eNorm === '1') expName = 'الأولى ثانوي (1AS)';
+                                                else if (eNorm === '2') expName = 'الثانية ثانوي (2AS)';
+                                                else if (eNorm === '3') expName = 'البكالوريا (3AS)';
+                                            %>
+                                            <div class="d-inline-block">
+                                                <span class="badge rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="background-color: #fee2e2; color: #b91c1c; border: 1.5px solid #fca5a5; font-size: 0.78rem;">
+                                                    <i class="bi bi-clock-history me-1"></i> <%= expName %> - منتهي
+                                                </span>
+                                                <% if (expDateStr) { %>
+                                                    <div class="text-danger fw-semibold mt-0.5" style="font-size: 0.69rem;">
+                                                        <i class="bi bi-calendar-x me-1"></i> انتهى في: <%= expDateStr %>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                        <% } else { %>
+                                            <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.72rem;">
+                                                <i class="bi bi-dash-circle me-1 text-secondary"></i> بدون اشتراك
+                                            </span>
+                                        <% } %>
+                                    </td>
+
+                                    <!-- 4. Quick Level Activation Dropdown -->
+                                    <td class="px-3 py-2.5 text-center text-nowrap">
+                                        <div class="quick-activate-wrapper">
+                                            <button class="btn btn-sm btn-quick-activate rounded-pill px-3 py-1 fw-bold shadow-sm" type="button" onclick="toggleQuickPanel(this)" style="font-size: 0.76rem;">
+                                                <i class="bi bi-lightning-charge-fill me-1" style="color: #fbbf24;"></i> تفعيل
+                                            </button>
+                                            <div class="quick-activate-panel" id="qa-panel-<%= student.id %>">
+                                                <div class="qa-header">⚡ الاشتراكات السريعة</div>
+                                                <!-- 1AS -->
+                                                <div class="qa-item d-flex justify-content-between align-items-center w-100 mb-1" onclick="event.stopPropagation();">
+                                                    <label class="qa-label mb-0" for="sub_toggle_<%= student.id %>_1" style="color: #ea580c; font-weight: 700; cursor: pointer;">
+                                                        <i class="bi bi-1-circle-fill me-1"></i> الأولى ثانوي (1AS)
+                                                    </label>
+                                                    <div class="form-check form-switch m-0">
+                                                        <input class="form-check-input sub-toggle m-0" type="checkbox" id="sub_toggle_<%= student.id %>_1" autocomplete="off" style="cursor:pointer; width:34px; height:18px; border-color:#ea580c;" data-user="<%= student.id %>" data-level="1" <%= sub1 ? 'checked' : '' %>>
+                                                    </div>
+                                                </div>
+                                                <!-- 2AS -->
+                                                <div class="qa-item d-flex justify-content-between align-items-center w-100 mb-1" onclick="event.stopPropagation();">
+                                                    <label class="qa-label mb-0" for="sub_toggle_<%= student.id %>_2" style="color: #059669; font-weight: 700; cursor: pointer;">
+                                                        <i class="bi bi-2-circle-fill me-1"></i> الثانية ثانوي (2AS)
+                                                    </label>
+                                                    <div class="form-check form-switch m-0">
+                                                        <input class="form-check-input sub-toggle m-0" type="checkbox" id="sub_toggle_<%= student.id %>_2" autocomplete="off" style="cursor:pointer; width:34px; height:18px; border-color:#059669;" data-user="<%= student.id %>" data-level="2" <%= sub2 ? 'checked' : '' %>>
+                                                    </div>
+                                                </div>
+                                                <!-- 3AS -->
+                                                <div class="qa-item d-flex justify-content-between align-items-center w-100 mb-1" onclick="event.stopPropagation();">
+                                                    <label class="qa-label mb-0" for="sub_toggle_<%= student.id %>_3" style="color: #4f46e5; font-weight: 700; cursor: pointer;">
+                                                        <i class="bi bi-mortarboard-fill me-1"></i> البكالوريا (3AS)
+                                                    </label>
+                                                    <div class="form-check form-switch m-0">
+                                                        <input class="form-check-input sub-toggle m-0" type="checkbox" id="sub_toggle_<%= student.id %>_3" autocomplete="off" style="cursor:pointer; width:34px; height:18px; border-color:#4f46e5;" data-user="<%= student.id %>" data-level="3" <%= sub3 ? 'checked' : '' %>>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- 5. Management Actions -->
+                                    <td class="px-3 py-2.5 text-end text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 me-1 fw-bold shadow-sm" style="font-size: 0.76rem;" data-bs-toggle="modal" data-bs-target="#editInfoModal<%= student.id %>" title="تعديل بيانات الطالب (الاسم، الهاتف، الولاية)">
+                                            <i class="bi bi-pencil-square me-1"></i> تعديل
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-info text-white rounded-pill px-2.5 py-1 me-1 fw-bold shadow-sm border-0" style="font-size: 0.76rem; background: linear-gradient(135deg, #0284c7, #0369a1);" onclick="openQuickEmailModal('<%= student.id %>', '<%= (student.name || '').replace(/'/g, '\\\'') %>', '<%= student.email %>')" title="إرسال بريد إلكتروني">
+                                            <i class="bi bi-envelope-fill me-1"></i> مراسلة
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-warning text-dark rounded-pill px-3 py-1 me-1 fw-bold shadow-sm border-0" style="font-size: 0.76rem;" data-bs-toggle="modal" data-bs-target="#changePasswordModal<%= student.id %>" title="تغيير كلمة المرور">
+                                            <i class="bi bi-key-fill me-1"></i> كلمة المرور
+                                        </button>
+                                        <button type="button" onclick="confirmDeleteStudent('<%= student.id %>', this, '<%= student.email %>')" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold shadow-sm" style="font-size: 0.76rem;" title="حذف الحساب" data-student-name="<%= student.name %>">
+                                            <i class="bi bi-trash-fill"></i> حذف
+                                        </button>
+                                        <form id="delete-form-<%= student.id %>" action="/admin/student/delete/<%= student.id %>" method="POST" class="d-none">
+                                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr id="no-results-row">
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-person-x display-4 d-block mb-3 opacity-25"></i>
+                                    لا يوجد طلاب مسجلين حتى الآن.
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination Controls -->
+            <div id="students-pagination-container" class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-4 border-top bg-light bg-opacity-30 d-none">
+                <div class="text-muted small">
+                    يتم عرض <span id="pagination-showing-count" class="fw-bold">0</span> من أصل <span id="pagination-total-count" class="fw-bold">0</span> طالب
+                </div>
+                <nav aria-label="Page navigation" class="m-0">
+                    <ul class="pagination pagination-custom pagination-sm m-0 justify-content-center" id="students-pagination-list">
+                        <!-- Pagination buttons will be inserted here dynamically -->
+                    </ul>
+                </nav>
+            </div>
+    </div>
+
+    <!-- Floating Batch Actions Bar -->
+    <div id="batchActionsBar" class="position-fixed bottom-0 start-50 translate-middle-x mb-4 bg-white border border-secondary border-opacity-25 rounded-pill shadow-lg px-4 py-3 align-items-center justify-content-between gap-4 d-none" style="z-index: 1040; min-width: 450px; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary rounded-pill px-2.5 py-1.5 fw-bold" id="selectedCountBadge">0</span>
+            <span class="fw-bold text-dark small">طلاب محددين</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <select id="batchActionSelect" class="form-select form-select-sm rounded-pill fw-bold text-dark px-3 py-1.5" style="width: auto; cursor: pointer;">
+                <option value="">-- اختر إجراءً جماعياً --</option>
+                <option value="email_selected" class="text-primary fw-bold">�� مراسلة بريدية للطلاب المحددين</option>
+                <option value="subscribe_1">✔️ تفعيل المستوى 1 (1AS)</option>
+                <option value="subscribe_2">✔️ تفعيل المستوى 2 (2AS)</option>
+                <option value="subscribe_3">✔️ تفعيل المستوى 3 (3AS)</option>
+                <option value="unsubscribe_all">❌ إلغاء تفعيل كل المستويات</option>
+                <option value="delete" class="text-danger fw-bold">��️ حذف الحسابات المحددة</option>
+            </select>
+            <button type="button" id="applyBatchActionButton" class="btn btn-sm btn-primary rounded-pill px-4 py-1.5 fw-bold shadow-sm">تطبيق</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Render Student Modals Outside Table to Avoid HTML Validation & Layout Errors -->
+<% if (students && students.length > 0) { %>
+    <% students.forEach(function(student) { %>
+        <!-- Edit Student Info Modal for Student ID: <%= student.id %> -->
+        <div class="modal fade text-start" id="editInfoModal<%= student.id %>" tabindex="-1" aria-labelledby="editInfoModalLabel<%= student.id %>" aria-hidden="true" dir="rtl">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden position-relative">
+                    <div class="position-absolute top-0 start-0 w-100" style="height: 5px; background: linear-gradient(90deg, #3b82f6, #06b6d4);"></div>
+                    <div class="modal-header border-0 pb-0 pt-4 px-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(59, 130, 246, 0.12); color: #2563eb;">
+                                <i class="bi bi-person-gear fs-5"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">تعديل بيانات الطالب</h5>
+                                <div class="small text-muted">الطالب: <strong class="text-dark"><%= student.name %></strong> (#<%= student.id %> - <%= student.email %>)</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form action="/admin/student/edit/<%= student.id %>" method="POST">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        <div class="modal-body p-4">
+                            <!-- الاسم واللقب الكامل -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-dark small mb-1">
+                                    <i class="bi bi-person-fill text-primary me-1"></i> الاسم واللقب الكامل <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-card-text text-primary"></i></span>
+                                    <input type="text" name="name" class="form-control bg-light border-0 fw-bold" required value="<%= student.name || '' %>" placeholder="مثال: ماريا سيوار شيحة">
+                                </div>
+                                <div class="form-text text-muted small mt-1">يُشترط إدخال الاسم واللقب معاً بشكل سليم لكي يظهر في الشهادات واللوائح.</div>
+                            </div>
+
+                            <!-- رقم الهاتف -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-dark small mb-1">
+                                    <i class="bi bi-telephone-fill text-primary me-1"></i> رقم الهاتف
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-phone text-muted"></i></span>
+                                    <input type="tel" name="phone" class="form-control bg-light border-0" value="<%= student.phone || '' %>" placeholder="05XXXXXXXX / 06XXXXXXXX">
+                                </div>
+                            </div>
+
+                            <!-- الولاية -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-dark small mb-1">
+                                    <i class="bi bi-geo-alt-fill text-primary me-1"></i> الولاية
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-geo-alt text-muted"></i></span>
+                                    <input type="text" name="wilaya" class="form-control bg-light border-0" value="<%= student.wilaya || '' %>" placeholder="مثال: الجزائر، وهران، قسنطينة...">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light border-top-0 px-4 py-3">
+                            <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                                <i class="bi bi-check2-circle me-1"></i> حفظ التعديلات
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Password Modal for Student ID: <%= student.id %> -->
+        <div class="modal fade" id="changePasswordModal<%= student.id %>" tabindex="-1" aria-labelledby="changePasswordModalLabel<%= student.id %>" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header bg-warning bg-opacity-10 border-bottom-0">
+                        <h5 class="modal-title fw-bold text-dark" id="changePasswordModalLabel<%= student.id %>">
+                            <i class="bi bi-key-fill me-2 text-warning"></i> تغيير كلمة مرور الطالب: <%= student.name %> (#<%= student.id %>)
+                        </h5>
+                        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form action="/admin/student/change-password/<%= student.id %>" method="POST">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        <div class="modal-body p-4 text-start">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-dark">كلمة المرور الجديدة</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-lock-fill text-warning"></i></span>
+                                    <input type="password" name="new_password" class="form-control bg-light border-0" required minlength="6" placeholder="اكتب كلمة مرور جديدة">
+                                </div>
+                                <div class="form-text text-muted mt-2"><i class="bi bi-info-circle me-1"></i> الحد الأدنى لطول كلمة المرور هو 6 أحرف.</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light border-top-0">
+                            <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                            <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold text-dark shadow-sm">حفظ كلمة المرور</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <% }); %>
+<% } %>
+
+<!-- Modal Ajouter Étudiant -->
+<div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <div class="modal-header bg-primary bg-opacity-10 border-bottom-0">
+        <h5 class="modal-title fw-extrabold text-primary" id="addStudentModalLabel"><i class="bi bi-person-plus-fill me-2"></i> إضافة طالب جديد</h5>
+        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="/admin/student/add" method="POST">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><div class="modal-body p-4 text-start">
+              <div class="row g-2 mb-3">
+                  <div class="col-6">
+                      <label class="form-label fw-bold text-dark small">الاسم (Prénom) <span class="text-danger">*</span></label>
+                      <div class="input-group">
+                          <span class="input-group-text bg-light border-0"><i class="bi bi-person-fill text-primary"></i></span>
+                          <input type="text" name="first_name" class="form-control bg-light border-0" required placeholder="الاسم الشخصي">
+                      </div>
+                  </div>
+                  <div class="col-6">
+                      <label class="form-label fw-bold text-dark small">اللقب (Nom) <span class="text-danger">*</span></label>
+                      <div class="input-group">
+                          <span class="input-group-text bg-light border-0"><i class="bi bi-person-fill text-primary"></i></span>
+                          <input type="text" name="last_name" class="form-control bg-light border-0" required placeholder="اللقب العائلي">
+                      </div>
+                  </div>
+              </div>
+              <div class="mb-3">
+                  <label class="form-label fw-bold text-dark small">البريد الإلكتروني</label>
+                  <div class="input-group">
+                      <span class="input-group-text bg-light border-0"><i class="bi bi-envelope-fill text-primary"></i></span>
+                      <input type="email" name="email" class="form-control bg-light border-0" required placeholder="ahmed@example.com">
+                  </div>
+              </div>
+              <div class="mb-3">
+                  <label class="form-label fw-bold text-dark small">كلمة المرور الإبتدائية</label>
+                  <div class="input-group">
+                      <span class="input-group-text bg-light border-0"><i class="bi bi-lock-fill text-primary"></i></span>
+                      <input type="password" name="password" class="form-control bg-light border-0" required minlength="6" placeholder="******">
+                  </div>
+              </div>
+              <div class="row g-2">
+                  <div class="col-md-6 mb-3">
+                      <label class="form-label fw-bold text-dark small">الولاية (اختياري)</label>
+                      <div class="input-group">
+                          <span class="input-group-text bg-light border-0"><i class="bi bi-geo-alt-fill text-danger"></i></span>
+                          <input type="text" name="wilaya" class="form-control bg-light border-0" placeholder="مثال: الجزائر">
+                      </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                      <label class="form-label fw-bold text-dark small">رقم الهاتف (اختياري)</label>
+                      <div class="input-group">
+                          <span class="input-group-text bg-light border-0"><i class="bi bi-telephone-fill text-success"></i></span>
+                          <input type="text" name="phone" class="form-control bg-light border-0" placeholder="05XXXXXXXX">
+                      </div>
+                  </div>
+              </div>
+          </div>
+          <div class="modal-footer bg-light border-top-0">
+              <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إلغاء</button>
+              <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">إضافة الطالب</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Quick Email to Student -->
+<div class="modal fade" id="quickStudentEmailModal" tabindex="-1" aria-labelledby="quickStudentEmailModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <div class="modal-header text-white border-0 py-3" style="background: linear-gradient(135deg, #0f172a, #0284c7);">
+        <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-white bg-opacity-20 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <i class="bi bi-envelope-fill text-white"></i>
+            </div>
+            <div>
+                <h5 class="modal-title fw-bold text-white mb-0" id="quickStudentEmailModalLabel">إرسال بريد إلكتروني لطالب</h5>
+                <small class="text-white text-opacity-75" id="quickStudentEmailSubtitle">مراسلة مباشرة وسريعة</small>
+            </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form id="quickStudentEmailForm" onsubmit="submitQuickStudentEmail(event)">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+        <input type="hidden" name="sendMode" value="single">
+        <input type="hidden" name="student_id" id="quickEmailStudentId">
+        <input type="hidden" name="is_ajax" value="true">
+
+        <div class="modal-body p-4 text-start" dir="rtl">
+            <!-- Student info chip -->
+            <div class="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-light border mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-primary rounded-pill px-2.5 py-1 fw-bold" id="quickEmailStudentBadge">طالب</span>
+                    <strong class="text-dark" id="quickEmailStudentName">اسم الطالب</strong>
+                </div>
+                <div class="text-muted small" dir="ltr" id="quickEmailStudentEmail">email@example.com</div>
+            </div>
+
+            <!-- Quick Template Chips -->
+            <div class="mb-3">
+                <label class="form-label fw-bold text-dark small mb-1"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> نماذج وقوالب جاهزة :</label>
+                <div class="d-flex flex-wrap gap-1.5">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2.5" style="font-size: 0.75rem;" onclick="applyQuickModalTemplate('live_reminder')">�� بث مباشر</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2.5" style="font-size: 0.75rem;" onclick="applyQuickModalTemplate('excellence')">⭐ تهنئة بالتميز</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2.5" style="font-size: 0.75rem;" onclick="applyQuickModalTemplate('attendance_alert')">⚠️ تنبيه بالنشاط</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2.5" style="font-size: 0.75rem;" onclick="applyQuickModalTemplate('homework_feedback')">�� ملاحظات الواجب</button>
+                </div>
+            </div>
+
+            <!-- Subject -->
+            <div class="mb-3">
+                <label class="form-label fw-bold text-dark small">موضوع الرسالة (Subject) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="bi bi-tag-fill text-primary"></i></span>
+                    <input type="text" name="subject" id="quickEmailSubject" class="form-control bg-light border-0" required placeholder="موضوع البريد الإلكتروني...">
+                </div>
+            </div>
+
+            <!-- Header Title -->
+            <div class="mb-3">
+                <label class="form-label fw-bold text-dark small">العنوان الترحيبي الداخلي <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="bi bi-type-h1 text-primary"></i></span>
+                    <input type="text" name="messageTitle" id="quickEmailTitle" class="form-control bg-light border-0" required placeholder="العنوان الداخلي للرسالة...">
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="mb-2">
+                <label class="form-label fw-bold text-dark small">نص ومحتوى الرسالة <span class="text-danger">*</span></label>
+                <textarea name="messageBody" id="quickEmailBody" class="form-control bg-light border-0" rows="5" required placeholder="اكتب رسالتك للطالب هنا..."></textarea>
+            </div>
+        </div>
+
+        <div class="modal-footer bg-light border-top-0 d-flex justify-content-between">
+            <a href="#" id="openFullEmailEditorBtn" class="btn btn-sm btn-link text-decoration-none text-muted">
+                <i class="bi bi-box-arrow-up-right me-1"></i> فتح في المحرر الشامل
+            </a>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="quickEmailSubmitBtn">
+                    <i class="bi bi-send-fill me-1.5"></i> إرسال البريد الآن
+                </button>
+            </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+    // Pagination variables
+    let currentPage = 1;
+    const itemsPerPage = 30;
+
+    // Real-time Student Search & Level Filter Engine (Paginated with Combined Status Filters)
+    function filterStudents() {
+        const searchInput = document.getElementById('student-search-input');
+        const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const activeTabEl = document.querySelector('#filter-tabs .filter-tab-btn.active');
+        const activeTab = activeTabEl ? activeTabEl.getAttribute('data-filter') : 'all';
+        const activeStatusEl = document.querySelector('#status-filter-tabs .status-filter-btn.active');
+        const activeStatus = activeStatusEl ? activeStatusEl.getAttribute('data-status-filter') : 'all';
+        const rows = Array.from(document.querySelectorAll('.student-row'));
+        
+        // 1. Filter rows based on search, level active tab, and status active tab
+        const matchedRows = [];
+        rows.forEach(row => {
+            const name = row.querySelector('.student-name') ? row.querySelector('.student-name').textContent.toLowerCase() : '';
+            const email = row.querySelector('.student-email') ? row.querySelector('.student-email').textContent.toLowerCase() : '';
+            const rowLevels = row.getAttribute('data-levels') ? row.getAttribute('data-levels').split(',') : [];
+            const rowStatus = row.getAttribute('data-sub-status') || 'none';
+
+            const matchesSearch = name.includes(searchQuery) || email.includes(searchQuery);
+
+            const rowGroup = row.getAttribute('data-group') || '';
+            const activeGroup = window.currentActiveGroup || 'all';
+            let matchesGroup = (activeGroup === 'all' || rowGroup === activeGroup);
+
+            let matchesLevel = false;
+            if (activeGroup !== 'all') {
+                // Si un groupe spécifique est sélectionné, on affiche tous les membres de ce groupe
+                matchesLevel = true;
+            } else if (activeTab === 'all') {
+                matchesLevel = true;
+            } else if (activeTab === 'none') {
+                matchesLevel = (row.getAttribute('data-levels') === 'none');
+            } else {
+                matchesLevel = rowLevels.includes(activeTab);
+            }
+
+            let matchesStatus = false;
+            if (activeStatus === 'all') {
+                matchesStatus = true;
+            } else {
+                matchesStatus = (rowStatus === activeStatus);
+            }
+
+            if (matchesSearch && matchesLevel && matchesGroup && matchesStatus) {
+                matchedRows.push(row);
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const totalMatched = matchedRows.length;
+        const totalPages = Math.ceil(totalMatched / itemsPerPage) || 1;
+
+        // 2. Adjust currentPage if it goes out of bounds
+        if (currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+        if (currentPage < 1) {
+            currentPage = 1;
+        }
+
+        // 3. Paginate matched rows (only show elements for current page)
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+
+        matchedRows.forEach((row, index) => {
+            if (index >= startIndex && index < endIndex) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // 4. Update no-results alert
+        const noResultsRow = document.getElementById('no-results-row');
+        if (noResultsRow) {
+            if (totalMatched === 0 && rows.length > 0) {
+                noResultsRow.classList.remove('d-none');
+            } else {
+                noResultsRow.classList.add('d-none');
+            }
+        }
+
+        // 5. Update pagination summary text
+        const showingCountEl = document.getElementById('pagination-showing-count');
+        const totalCountEl = document.getElementById('pagination-total-count');
+        if (showingCountEl && totalCountEl) {
+            const endShow = Math.min(endIndex, totalMatched);
+            const startShow = totalMatched === 0 ? 0 : startIndex + 1;
+            showingCountEl.textContent = `${startShow} - ${endShow}`;
+            totalCountEl.textContent = totalMatched;
+        }
+
+        // 6. Render pagination controls
+        renderPaginationControls(totalPages);
+    }
+
+    // Render page buttons dynamically
+    function renderPaginationControls(totalPages) {
+        const paginationList = document.getElementById('students-pagination-list');
+        const paginationContainer = document.getElementById('students-pagination-container');
+        if (!paginationList || !paginationContainer) return;
+
+        paginationList.innerHTML = '';
+
+        if (totalPages <= 1) {
+            paginationContainer.classList.add('d-none');
+            return;
+        } else {
+            paginationContainer.classList.remove('d-none');
+        }
+
+        // Button: Previous page
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+        prevLi.innerHTML = `
+            <a class="page-link" href="#" aria-label="Previous" onclick="changePage(${currentPage - 1}); return false;">
+                <span aria-hidden="true">&laquo; السابق</span>
+            </a>
+        `;
+        paginationList.appendChild(prevLi);
+
+        // Calculate visible page range (show max 5 buttons)
+        let startPage = Math.max(1, currentPage - 2);
+        let endPage = Math.min(totalPages, currentPage + 2);
+
+        if (startPage > 1) {
+            const firstLi = document.createElement('li');
+            firstLi.className = `page-item`;
+            firstLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(1); return false;">1</a>`;
+            paginationList.appendChild(firstLi);
+
+            if (startPage > 2) {
+                const dotsLi = document.createElement('li');
+                dotsLi.className = `page-item disabled`;
+                dotsLi.innerHTML = `<span class="page-link">...</span>`;
+                paginationList.appendChild(dotsLi);
+            }
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            const pageLi = document.createElement('li');
+            pageLi.className = `page-item ${currentPage === i ? 'active' : ''}`;
+            pageLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${i}); return false;">${i}</a>`;
+            paginationList.appendChild(pageLi);
+        }
+
+        if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+                const dotsLi = document.createElement('li');
+                dotsLi.className = `page-item disabled`;
+                dotsLi.innerHTML = `<span class="page-link">...</span>`;
+                paginationList.appendChild(dotsLi);
+            }
+
+            const lastLi = document.createElement('li');
+            lastLi.className = `page-item`;
+            lastLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${totalPages}); return false;">${totalPages}</a>`;
+            paginationList.appendChild(lastLi);
+        }
+
+        // Button: Next page
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+        nextLi.innerHTML = `
+            <a class="page-link" href="#" aria-label="Next" onclick="changePage(${currentPage + 1}); return false;">
+                <span aria-hidden="true">التالي &raquo;</span>
+            </a>
+        `;
+        paginationList.appendChild(nextLi);
+    }
+
+    // Switch between pages
+    function changePage(page) {
+        currentPage = page;
+        
+        // Reset select all and row checkboxes on page change
+        const selectAllCheckbox = document.getElementById('selectAllStudents');
+        if (selectAllCheckbox) {
+            selectAllCheckbox.checked = false;
+        }
+        document.querySelectorAll('.student-checkbox').forEach(cb => cb.checked = false);
+        if (typeof updateBatchBar === 'function') {
+            updateBatchBar();
+        }
+
+        filterStudents();
+        
+        // Smooth scroll to top of card container
+        const tableCard = document.getElementById('students-table-body').closest('.card');
+        if (tableCard) {
+            tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+
+    // Helper to reset selections when filter changes
+    function resetSelections() {
+        const selectAllCheckbox = document.getElementById('selectAllStudents');
+        if (selectAllCheckbox) {
+            selectAllCheckbox.checked = false;
+        }
+        document.querySelectorAll('.student-checkbox').forEach(cb => cb.checked = false);
+        if (typeof updateBatchBar === 'function') {
+            updateBatchBar();
+        }
+    }
+
+    // Attach Search Input Event Listener
+    document.getElementById('student-search-input').addEventListener('input', function() {
+        currentPage = 1;
+        resetSelections();
+        filterStudents();
+    });
+
+    // Prise en charge de la recherche directe via URL (?q= ou ?search=)
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialQuery = urlParams.get('q') || urlParams.get('search');
+    if (initialQuery) {
+        const searchInput = document.getElementById('student-search-input');
+        if (searchInput) {
+            searchInput.value = initialQuery;
+            filterStudents();
+        }
+    }
+
+    // Attach Filter Tab Pill Click Listeners
+    document.querySelectorAll('#filter-tabs .filter-tab-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            currentPage = 1;
+            resetSelections();
+
+            document.querySelectorAll('#filter-tabs .filter-tab-btn').forEach(btn => {
+                const flt = btn.dataset.filter;
+                btn.classList.remove('active', 'btn-primary', 'btn-warning', 'btn-success', 'btn-secondary');
+                const outlineClass = flt === '1' ? 'btn-outline-warning' : (flt === '2' ? 'btn-outline-success' : (flt === '3' ? 'btn-outline-primary' : (flt === 'none' ? 'btn-outline-secondary' : 'btn-outline-primary')));
+                if (flt === 'all') btn.classList.add('btn-outline-primary');
+                else btn.classList.add(outlineClass);
+            });
+
+            const currentFlt = this.dataset.filter;
+            this.classList.remove('btn-outline-primary', 'btn-outline-warning', 'btn-outline-success', 'btn-outline-secondary');
+            const activeClass = currentFlt === '1' ? 'btn-warning' : (currentFlt === '2' ? 'btn-success' : (currentFlt === '3' ? 'btn-primary' : (currentFlt === 'none' ? 'btn-secondary' : 'btn-primary')));
+            this.classList.add('active', activeClass);
+            try { sessionStorage.setItem('adminStudents_activeTab', currentFlt); } catch(e) {}
+            filterStudents();
+        });
+    });
+
+    // Attach Status Filter Pill Click Listeners
+    document.querySelectorAll('#status-filter-tabs .status-filter-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            currentPage = 1;
+            resetSelections();
+
+            document.querySelectorAll('#status-filter-tabs .status-filter-btn').forEach(btn => {
+                const sFlt = btn.dataset.statusFilter;
+                btn.classList.remove('active', 'btn-dark', 'btn-success', 'btn-danger', 'btn-secondary');
+                const outlineClass = sFlt === 'active' ? 'btn-outline-success' : (sFlt === 'expired' ? 'btn-outline-danger' : (sFlt === 'none' ? 'btn-outline-secondary' : 'btn-outline-dark'));
+                btn.classList.add(outlineClass);
+            });
+
+            const currentSFlt = this.dataset.statusFilter;
+            this.classList.remove('btn-outline-dark', 'btn-outline-success', 'btn-outline-danger', 'btn-outline-secondary');
+            const activeClass = currentSFlt === 'active' ? 'btn-success' : (currentSFlt === 'expired' ? 'btn-danger' : (currentSFlt === 'none' ? 'btn-secondary' : 'btn-dark'));
+            this.classList.add('active', activeClass);
+            try { sessionStorage.setItem('adminStudents_statusFilter', currentSFlt); } catch(e) {}
+            filterStudents();
+        });
+    });
+
+    // Recalculate status counts dynamically
+    function updateStatusCounts() {
+        let active = 0, expired = 0, none = 0;
+        document.querySelectorAll('.student-row').forEach(row => {
+            const st = row.getAttribute('data-sub-status') || 'none';
+            if (st === 'active') active++;
+            else if (st === 'expired') expired++;
+            else none++;
+        });
+        const cActive = document.getElementById('count-status-active');
+        const cExpired = document.getElementById('count-status-expired');
+        const cNone = document.getElementById('count-status-none');
+        const hActive = document.getElementById('hero-active-count');
+        const hExpired = document.getElementById('hero-expired-count');
+        if (cActive) cActive.textContent = active;
+        if (cExpired) cExpired.textContent = expired;
+        if (cNone) cNone.textContent = none;
+        if (hActive) hActive.textContent = active;
+        if (hExpired) hExpired.textContent = expired;
+    }
+
+    function updateStudentSubCell(userId, activeLevels, expiresAt) {
+        const cell = document.getElementById(`subs-cell-${userId}`);
+        if (!cell) return;
+
+        if (!activeLevels || activeLevels.length === 0) {
+            cell.innerHTML = `
+                <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.72rem;">
+                    <i class="bi bi-dash-circle me-1 text-secondary"></i> بدون اشتراك
+                </span>
+            `;
+        } else if (activeLevels.length === 1) {
+            const lvl = String(activeLevels[0]);
+            const dateStr = expiresAt ? new Date(expiresAt).toLocaleDateString('ar-DZ') : 'مفتوح';
+            if (lvl === '1') {
+                cell.innerHTML = `
+                    <span class="badge rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="background-color: rgba(249, 115, 22, 0.12); color: #ea580c; border: 1.5px solid rgba(249, 115, 22, 0.35); font-size: 0.78rem;">
+                        <i class="bi bi-1-circle-fill me-1"></i> الأولى ثانوي (1AS)
+                    </span>
+                    <div class="text-success fw-semibold mt-0.5" style="font-size: 0.69rem;"><i class="bi bi-calendar-check me-1"></i> ساري حتى: ${dateStr}</div>
+                `;
+            } else if (lvl === '2') {
+                cell.innerHTML = `
+                    <span class="badge rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="background-color: rgba(16, 185, 129, 0.12); color: #059669; border: 1.5px solid rgba(16, 185, 129, 0.35); font-size: 0.78rem;">
+                        <i class="bi bi-2-circle-fill me-1"></i> الثانية ثانوي (2AS)
+                    </span>
+                    <div class="text-success fw-semibold mt-0.5" style="font-size: 0.69rem;"><i class="bi bi-calendar-check me-1"></i> ساري حتى: ${dateStr}</div>
+                `;
+            } else if (lvl === '3') {
+                cell.innerHTML = `
+                    <span class="badge rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="background-color: rgba(109, 40, 217, 0.12); color: #6d28d9; border: 1.5px solid rgba(109, 40, 217, 0.35); font-size: 0.78rem;">
+                        <i class="bi bi-mortarboard-fill me-1"></i> البكالوريا (3AS)
+                    </span>
+                    <div class="text-success fw-semibold mt-0.5" style="font-size: 0.69rem;"><i class="bi bi-calendar-check me-1"></i> ساري حتى: ${dateStr}</div>
+                `;
+            } else {
+                cell.innerHTML = `
+                    <span class="badge bg-primary rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="font-size: 0.78rem;">
+                        <i class="bi bi-check-circle-fill me-1"></i> ${lvl}
+                    </span>
+                    <div class="text-success fw-semibold mt-0.5" style="font-size: 0.69rem;"><i class="bi bi-calendar-check me-1"></i> ساري حتى: ${dateStr}</div>
+                `;
+            }
+        } else {
+            cell.innerHTML = `
+                <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="font-size: 0.78rem;">
+                    <i class="bi bi-credit-card-2-front-fill me-1"></i> ${activeLevels.length} اشتراكات مفعلة
+                </span>
+            `;
+        }
+    }
+
+    function showQuickToast(message, isError = false) {
+        let toast = document.getElementById('quick-activate-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'quick-activate-toast';
+            toast.style.cssText = 'position:fixed; bottom:28px; left:50%; transform:translateX(-50%); z-index:99999; padding:10px 24px; border-radius:50rem; font-weight:700; font-size:0.86rem; box-shadow:0 8px 30px rgba(0,0,0,0.22); transition:all 0.3s ease; display:flex; align-items:center; gap:8px; pointer-events:none; opacity:0;';
+            document.body.appendChild(toast);
+        }
+        toast.style.backgroundColor = isError ? '#ef4444' : '#10b981';
+        toast.style.color = '#ffffff';
+        toast.innerHTML = `<i class="bi bi-${isError ? 'exclamation-circle-fill' : 'check-circle-fill'}"></i> ${message}`;
+        toast.style.opacity = '1';
+
+        clearTimeout(window._toastTimeout);
+        window._toastTimeout = setTimeout(() => {
+            if (toast) toast.style.opacity = '0';
+        }, 2600);
+    }
+
+    // Toggle activation/deactivation in-place (no reload, instant feedback)
+    document.querySelectorAll('.sub-toggle').forEach(toggle => {
+        toggle.addEventListener('change', async function(e) {
+            e.stopPropagation();
+            const userId = this.getAttribute('data-user');
+            const level = this.getAttribute('data-level');
+            const isChecking = this.checked;
+            const action = isChecking ? 'add' : 'remove';
+
+            const userToggles = [
+                document.getElementById(`sub_toggle_${userId}_1`),
+                document.getElementById(`sub_toggle_${userId}_2`),
+                document.getElementById(`sub_toggle_${userId}_3`)
+            ].filter(Boolean);
+
+            userToggles.forEach(t => t.disabled = true);
+
+            try {
+                const response = await fetch(`/admin/student/${userId}/subscribe`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'no-cache'
+                    },
+                    body: JSON.stringify({ level: level, action: action })
+                });
+
+                const data = await response.json();
+
+                if (!data || !data.success) {
+                    this.checked = !isChecking;
+                    showQuickToast(data && data.error ? data.error : 'حدث خطأ أثناء تحديث الاشتراك.', true);
+                } else {
+                    const activeLevels = data.activeLevels || [];
+                    
+                    // Update all switches for this student
+                    const t1 = document.getElementById(`sub_toggle_${userId}_1`);
+                    const t2 = document.getElementById(`sub_toggle_${userId}_2`);
+                    const t3 = document.getElementById(`sub_toggle_${userId}_3`);
+                    if (t1) t1.checked = activeLevels.includes('1');
+                    if (t2) t2.checked = activeLevels.includes('2');
+                    if (t3) t3.checked = activeLevels.includes('3');
+
+                    // Update row data-levels and data-sub-status for filtering
+                    const row = this.closest('tr.student-row');
+                    if (row) {
+                        row.setAttribute('data-levels', activeLevels.length > 0 ? activeLevels.join(',') : level);
+                        row.setAttribute('data-sub-status', activeLevels.length > 0 ? 'active' : 'none');
+                    }
+
+                    // Update Subscriptions cell
+                    updateStudentSubCell(userId, activeLevels, data.expires_at);
+
+                    // Recalculate status counts and update UI
+                    updateStatusCounts();
+                    filterStudents();
+
+                    // Show success feedback
+                    showQuickToast(data.message || (isChecking ? 'تم التفعيل بنجاح' : 'تم إلغاء التفعيل'));
+                }
+            } catch (error) {
+                console.error('Subscription toggle error:', error);
+                this.checked = !isChecking;
+                showQuickToast('حدث خطأ أثناء الاتصال بالخادم.', true);
+            } finally {
+                userToggles.forEach(t => t.disabled = false);
+            }
+        });
+    });
+
+    // ============ Quick Activate Panel Toggle ============
+    function toggleQuickPanel(btn) {
+        event.stopPropagation();
+        const panel = btn.nextElementSibling;
+        const wrapper = btn.closest('.quick-activate-wrapper');
+        const tr = btn.closest('tr');
+        const isOpen = panel.classList.contains('open');
+
+        // Close all other open panels first
+        document.querySelectorAll('.quick-activate-panel.open').forEach(p => p.classList.remove('open'));
+        document.querySelectorAll('.quick-activate-wrapper.active').forEach(w => w.classList.remove('active'));
+        document.querySelectorAll('tr.qa-row-active').forEach(r => r.classList.remove('qa-row-active'));
+
+        // Toggle current
+        if (!isOpen) {
+            if (tr) tr.classList.add('qa-row-active');
+            if (wrapper) wrapper.classList.add('active');
+            panel.classList.add('open');
+        }
+    }
+
+    // Close quick-activate panels when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.quick-activate-wrapper')) {
+            document.querySelectorAll('.quick-activate-panel.open').forEach(p => p.classList.remove('open'));
+            document.querySelectorAll('.quick-activate-wrapper.active').forEach(w => w.classList.remove('active'));
+            document.querySelectorAll('tr.qa-row-active').forEach(r => r.classList.remove('qa-row-active'));
+        }
+    });
+
+    function confirmDeleteStudent(studentId, button, studentEmail) {
+        const studentName = button.getAttribute('data-student-name');
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'هل أنت متأكد من حذف هذا الطالب نهائياً؟',
+                html: `
+                    <div class="text-start dir-rtl">
+                        <div class="alert alert-danger border-0 small py-2 mb-3 rounded-3">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>تحذير هام:</strong> سيتم إلغاء جميع اشتراكاته وسجلاته بالمنصة فوراً.
+                        </div>
+                        <div class="p-3 bg-light rounded-3 small">
+                            <div class="mb-1"><strong>اسم الطالب:</strong> ${studentName}</div>
+                            <div><strong>البريد الإلكتروني:</strong> <span dir="ltr">${studentEmail}</span></div>
+                        </div>
+                    </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: '<i class="bi bi-trash-fill me-1"></i> نعم، تأكيد الحذف النهائي',
+                cancelButtonText: '<i class="bi bi-x-circle me-1"></i> إلغاء والتراجع',
+                customClass: {
+                    popup: 'rounded-4 border-0 shadow-lg p-4',
+                    title: 'fw-bold text-dark fs-5',
+                    confirmButton: 'btn btn-danger rounded-pill px-4 py-2.5 fw-bold me-2 shadow-sm',
+                    cancelButton: 'btn btn-secondary rounded-pill px-4 py-2.5 fw-bold shadow-sm'
+                },
+                buttonsStyling: false,
+                reverseButtons: true,
+                background: '#ffffff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.getElementById(`delete-form-${studentId}`);
+                    if (form) form.submit();
+                }
+            });
+        } else {
+            if (confirm(`هل أنت متأكد من حذف الطالب ${studentName} (${studentEmail})؟`)) {
+                const form = document.getElementById(`delete-form-${studentId}`);
+                if (form) form.submit();
+            }
+        }
+    }
+
+    // Select all checkboxes handler
+    const selectAllCheckbox = document.getElementById('selectAllStudents');
+    const studentCheckboxes = document.querySelectorAll('.student-checkbox');
+    const batchActionsBar = document.getElementById('batchActionsBar');
+    const selectedCountBadge = document.getElementById('selectedCountBadge');
+    const applyBatchActionButton = document.getElementById('applyBatchActionButton');
+    const batchActionSelect = document.getElementById('batchActionSelect');
+
+    function updateBatchBar() {
+        const checkedBoxes = document.querySelectorAll('.student-checkbox:checked');
+        const count = checkedBoxes.length;
+        
+        if (count > 0) {
+            selectedCountBadge.textContent = count;
+            batchActionsBar.classList.remove('d-none');
+            batchActionsBar.classList.add('d-flex');
+        } else {
+            batchActionsBar.classList.remove('d-flex');
+            batchActionsBar.classList.add('d-none');
+        }
+    }
+
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            // Uniquement pour les lignes visibles (pour respecter le filtre de recherche/niveau)
+            const visibleRows = Array.from(document.querySelectorAll('.student-row')).filter(r => r.style.display !== 'none');
+            visibleRows.forEach(row => {
+                const cb = row.querySelector('.student-checkbox');
+                if (cb) cb.checked = selectAllCheckbox.checked;
+            });
+            updateBatchBar();
+        });
+    }
+
+    studentCheckboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+            // Mettre à jour l'état de la case maître
+            const checkedCount = document.querySelectorAll('.student-checkbox:checked').length;
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = (checkedCount === studentCheckboxes.length);
+            }
+            updateBatchBar();
+        });
+    });
+
+    if (applyBatchActionButton) {
+        applyBatchActionButton.addEventListener('click', function() {
+            const action = batchActionSelect.value;
+            if (!action) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'تنبيه',
+                        text: 'يرجى تحديد الإجراء المطلوب.',
+                        confirmButtonText: 'حسناً',
+                        customClass: {
+                            popup: 'rounded-4 border-0 shadow-lg p-4',
+                            confirmButton: 'btn btn-warning text-dark rounded-pill px-4 fw-bold'
+                        },
+                        buttonsStyling: false
+                    });
+                } else {
+                    alert('يرجى تحديد الإجراء المطلوب.');
+                }
+                return;
+            }
+
+            const checkedBoxes = document.querySelectorAll('.student-checkbox:checked');
+            const studentIds = Array.from(checkedBoxes).map(cb => cb.getAttribute('data-id'));
+
+            if (studentIds.length === 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'تنبيه',
+                        text: 'لم يتم تحديد أي طالب.',
+                        confirmButtonText: 'حسناً',
+                        customClass: {
+                            popup: 'rounded-4 border-0 shadow-lg p-4',
+                            confirmButton: 'btn btn-warning text-dark rounded-pill px-4 fw-bold'
+                        },
+                        buttonsStyling: false
+                    });
+                } else {
+                    alert('لم يتم تحديد أي طالب.');
+                }
+                return;
+            }
+
+            if (action === 'email_selected') {
+                window.location.href = '/admin/send-email?ids=' + encodeURIComponent(studentIds.join(','));
+                return;
+            }
+
+            const isDelete = (action === 'delete');
+            const title = isDelete 
+                ? 'هل أنت متأكد من حذف الطلاب المحددين نهائياً؟'
+                : 'هل أنت متأكد من تطبيق هذا الإجراء الجماعي؟';
+
+            let actionText = '';
+            if (action === 'delete') actionText = 'حذف الحسابات المحددة نهائياً مع كافة بياناتهم';
+            else if (action === 'subscribe_1') actionText = 'تفعيل المستوى الأول (1AS) للطلاب المحددين';
+            else if (action === 'subscribe_2') actionText = 'تفعيل المستوى الثاني (2AS) للطلاب المحددين';
+            else if (action === 'subscribe_3') actionText = 'تفعيل المستوى الثالث (3AS) للطلاب المحددين';
+            else if (action === 'unsubscribe_all') actionText = 'إلغاء تفعيل كافة الاشتراكات والمستويات للطلاب المحددين';
+
+            const htmlContent = `
+                <div class="text-start dir-rtl">
+                    ${isDelete ? `
+                    <div class="alert alert-danger border-0 small py-2 mb-3 rounded-3">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>تحذير هام:</strong> سيتم حذف حسابات الطلاب وكل سجلاتهم واشتراكاتهم بالمنصة فوراً.
+                    </div>
+                    ` : `
+                    <div class="alert alert-primary border-0 small py-2 mb-3 rounded-3">
+                        <i class="bi bi-info-circle-fill me-1"></i> <strong>ملاحظة:</strong> سيتم تطبيق الإجراء المختار على جميع الطلاب المحددين دفعة واحدة.
+                    </div>
+                    `}
+                    <div class="p-3 bg-light rounded-3 small">
+                        <div class="mb-1.5"><strong>عدد الطلاب المحددين:</strong> ${studentIds.length} طالب</div>
+                        <div><strong>الإجراء المطلوب:</strong> <span class="badge bg-secondary rounded-pill">${actionText}</span></div>
+                    </div>
+                </div>
+            `;
+
+            const executeBatchAction = () => {
+                applyBatchActionButton.disabled = true;
+                
+                const csrfInput = document.querySelector('input[name="_csrf"]');
+                const csrfToken = csrfInput ? csrfInput.value : '';
+
+                fetch('/admin/students/batch', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({ 
+                        studentIds: studentIds, 
+                        action: action,
+                        _csrf: csrfToken 
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    applyBatchActionButton.disabled = false;
+                    if (data.success) {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'تم بنجاح',
+                                text: data.message || 'تم تنفيذ الإجراء بنجاح.',
+                                confirmButtonText: 'حسناً',
+                                customClass: {
+                                    popup: 'rounded-4 border-0 shadow-lg p-4',
+                                    confirmButton: 'btn btn-primary rounded-pill px-4 fw-bold'
+                                },
+                                buttonsStyling: false
+                            }).then(() => {
+                                window.location.reload();
+                            });
+                        } else {
+                            alert(data.message || 'تم تنفيذ الإجراء بنجاح.');
+                            window.location.reload();
+                        }
+                    } else {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'خطأ',
+                                text: data.error || 'حدث خطأ أثناء تطبيق الإجراء.',
+                                confirmButtonText: 'إغلاق',
+                                customClass: {
+                                    popup: 'rounded-4 border-0 shadow-lg p-4',
+                                    confirmButton: 'btn btn-danger rounded-pill px-4 fw-bold'
+                                },
+                                buttonsStyling: false
+                            });
+                        } else {
+                            alert(data.error || 'حدث خطأ أثناء تطبيق الإجراء.');
+                        }
+                    }
+                })
+                .catch(error => {
+                    applyBatchActionButton.disabled = false;
+                    console.error('Error:', error);
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'خطأ في الشبكة',
+                            text: 'حدث خطأ أثناء الاتصال بالخادم.',
+                            confirmButtonText: 'إغلاق',
+                            customClass: {
+                                popup: 'rounded-4 border-0 shadow-lg p-4',
+                                confirmButton: 'btn btn-danger rounded-pill px-4 fw-bold'
+                            },
+                            buttonsStyling: false
+                        });
+                    } else {
+                        alert('حدث خطأ في الشبكة.');
+                    }
+                });
+            };
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: title,
+                    html: htmlContent,
+                    icon: isDelete ? 'warning' : 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: isDelete ? '#ef4444' : '#4f46e5',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: isDelete ? '<i class="bi bi-trash-fill me-1"></i> نعم، تأكيد الحذف' : '<i class="bi bi-check-circle-fill me-1"></i> نعم، تأكيد التطبيق',
+                    cancelButtonText: '<i class="bi bi-x-circle me-1"></i> إلغاء والتراجع',
+                    customClass: {
+                        popup: 'rounded-4 border-0 shadow-lg p-4',
+                        title: 'fw-bold text-dark fs-5',
+                        confirmButton: `btn ${isDelete ? 'btn-danger' : 'btn-primary'} rounded-pill px-4 py-2.5 fw-bold me-2 shadow-sm`,
+                        cancelButton: 'btn btn-secondary rounded-pill px-4 py-2.5 fw-bold shadow-sm'
+                    },
+                    buttonsStyling: false,
+                    reverseButtons: true,
+                    background: '#ffffff'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        executeBatchAction();
+                    }
+                });
+            } else {
+                if (confirm(isDelete ? `هل أنت متأكد من حذف الطلاب المحددين (${studentIds.length} طالب) نهائياً؟` : `هل أنت متأكد من تطبيق هذا الإجراء الجماعي على ${studentIds.length} طالب؟`)) {
+                    executeBatchAction();
+                }
+            }
+        });
+    }
+
+    // ============ Quick Student Email Modal Handlers ============
+    function openQuickEmailModal(studentId, studentName, studentEmail) {
+        document.getElementById('quickEmailStudentId').value = studentId;
+        document.getElementById('quickEmailStudentName').textContent = studentName;
+        document.getElementById('quickEmailStudentEmail').textContent = studentEmail;
+        document.getElementById('quickStudentEmailSubtitle').textContent = `مراسلة مباشرة إلى ${studentName}`;
+        document.getElementById('openFullEmailEditorBtn').href = `/admin/send-email?student_id=${studentId}`;
+
+        // Reset fields
+        document.getElementById('quickEmailSubject').value = '';
+        document.getElementById('quickEmailTitle').value = '';
+        document.getElementById('quickEmailBody').value = '';
+
+        const modal = new bootstrap.Modal(document.getElementById('quickStudentEmailModal'));
+        modal.show();
+    }
+
+    function applyQuickModalTemplate(type) {
+        const tmpls = {
+            live_reminder: {
+                subject: 'تذكير بحصة البث المباشر �� - أكاديمية الرياضيات',
+                title: 'تذكير هام بموعد حصة المباشر (Zoom Live)',
+                body: `نحيطك علماً بأن حصة البث المباشر التفاعلية ستنطلق اليوم.\nيرجى الدخول إلى المنصة وتجهيز أسئلتك للمشاركة الفعالة!`
+            },
+            excellence: {
+                subject: 'تهنئة بالتميز والنتائج المشرفة ⭐ - أكاديمية الرياضيات',
+                title: 'هنيئاً لك هذا المستوى والتألق الدراسي!',
+                body: `يسر الأستاذة بولقرون أن يتقدم إليك بخالص التهاني والتقدير على مجهوداتك ونتائجك الممتازة في المنصة.\nاستمر في هذا العطاء نحو العلامة الكاملة 20/20!`
+            },
+            attendance_alert: {
+                subject: 'تنبيه بخصوص المتابعة والنشاط بالمنصة ⚠️',
+                title: 'ملاحظة هامة حول استمرارية المراجعة والنشاط',
+                body: `لاحظنا تراجع وتيرة نشاطك في المنصة خلال الأيام الأخيرة.\nندعوك لتسجيل الدخول واستكمال التمارين والكويزات لضمان التفوق.`
+            },
+            homework_feedback: {
+                subject: 'ملاحظات وتوجيهات حول حلول الواجبات ��',
+                title: 'توجيهات لتحسين المنهجية وصياغة البراهين',
+                body: `تم الاطلاع على إجاباتك في الواجبات الأخيرة.\nيرجى مراجعة الحل النموذجي بالمنصة للتركيز على تنظيم الخطوات الحسابية.`
+            }
+        };
+        const t = tmpls[type];
+        if (t) {
+            document.getElementById('quickEmailSubject').value = t.subject;
+            document.getElementById('quickEmailTitle').value = t.title;
+            document.getElementById('quickEmailBody').value = t.body;
+        }
+    }
+
+    function submitQuickStudentEmail(event) {
+        event.preventDefault();
+        const form = document.getElementById('quickStudentEmailForm');
+        const submitBtn = document.getElementById('quickEmailSubmitBtn');
+        const studentId = document.getElementById('quickEmailStudentId').value;
+        const subject = document.getElementById('quickEmailSubject').value.trim();
+        const messageTitle = document.getElementById('quickEmailTitle').value.trim();
+        const messageBody = document.getElementById('quickEmailBody').value.trim();
+        const csrfInput = form.querySelector('input[name="_csrf"]');
+        const csrfToken = csrfInput ? csrfInput.value : '';
+
+        if (!subject || !messageTitle || !messageBody) {
+            alert('جميع الحقول مطلوبة.');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1.5" role="status" aria-hidden="true"></span> جاري الإرسال...';
+
+        fetch('/admin/send-email', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                sendMode: 'single',
+                student_id: studentId,
+                subject: subject,
+                messageTitle: messageTitle,
+                messageBody: messageBody,
+                is_ajax: 'true',
+                _csrf: csrfToken
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-send-fill me-1.5"></i> إرسال البريد الآن';
+
+            const modalEl = document.getElementById('quickStudentEmailModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+
+            if (data.success) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم إرسال البريد بنجاح! ��',
+                        text: data.message || 'وصل البريد إلى صندوق الطالب بنجاح.',
+                        confirmButtonText: 'ممتاز',
+                        customClass: {
+                            popup: 'rounded-4 border-0 shadow-lg p-4',
+                            confirmButton: 'btn btn-primary rounded-pill px-4 fw-bold'
+                        },
+                        buttonsStyling: false
+                    });
+                } else {
+                    alert('تم إرسال البريد بنجاح!');
+                }
+            } else {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'فشل الإرسال',
+                        text: data.error || 'حدث خطأ أثناء إرسال البريد.',
+                        confirmButtonText: 'إغلاق',
+                        customClass: {
+                            popup: 'rounded-4 border-0 shadow-lg p-4',
+                            confirmButton: 'btn btn-danger rounded-pill px-4 fw-bold'
+                        },
+                        buttonsStyling: false
+                    });
+                } else {
+                    alert(data.error || 'حدث خطأ أثناء إرسال البريد.');
+                }
+            }
+        })
+        .catch(err => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-send-fill me-1.5"></i> إرسال البريد الآن';
+            console.error('Email send error:', err);
+            alert('حدث خطأ في الاتصال بالخادم.');
+        });
+    }
+
+    // Initial pagination and tab/group restoration on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        window.currentActiveGroup = 'all';
+        
+        document.querySelectorAll('.group-filter-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const level = item.getAttribute('data-level');
+                const group = item.getAttribute('data-group');
+                window.currentActiveGroup = group;
+                try { sessionStorage.setItem('adminStudents_activeGroup', group); } catch(e) {}
+                
+                // Trigger level tab click to reset pagination and base filters
+                const mainBtn = document.querySelector(`.filter-tab-btn[data-filter="${level}"]`);
+                if (mainBtn) mainBtn.click();
+                
+                // Apply group filtering via main filter function
+                if (typeof filterStudents === 'function') filterStudents();
+                
+                // Highlight the selected item in the dropdown
+                document.querySelectorAll(`.group-filter-item[data-level="${level}"]`).forEach(i => i.classList.remove('bg-light', 'text-primary'));
+                item.classList.add('bg-light', 'text-primary');
+            });
+        });
+
+        // Reset currentActiveGroup when a main tab is explicitly clicked by user
+        document.querySelectorAll('#filter-tabs .filter-tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (e.isTrusted) { // Only if clicked by human, not by script
+                    window.currentActiveGroup = 'all';
+                    try { sessionStorage.removeItem('adminStudents_activeGroup'); } catch(e) {}
+                    document.querySelectorAll('.group-filter-item').forEach(i => i.classList.remove('bg-light', 'text-primary'));
+                    if (typeof filterStudents === 'function') filterStudents();
+                }
+            });
+        });
+
+        // Restore saved tab, group, or status filter from sessionStorage if available
+        let restored = false;
+        try {
+            const savedGroup = sessionStorage.getItem('adminStudents_activeGroup');
+            const savedTab = sessionStorage.getItem('adminStudents_activeTab');
+            const savedStatus = sessionStorage.getItem('adminStudents_statusFilter');
+
+            if (savedGroup && savedGroup !== 'all') {
+                const groupItem = document.querySelector(`.group-filter-item[data-group="${savedGroup}"]`);
+                if (groupItem) {
+                    groupItem.click();
+                    restored = true;
+                }
+            } else if (savedTab && savedTab !== 'all') {
+                const mainBtn = document.querySelector(`.filter-tab-btn[data-filter="${savedTab}"]`);
+                if (mainBtn) {
+                    mainBtn.click();
+                    restored = true;
+                }
+            }
+
+            if (savedStatus && savedStatus !== 'all') {
+                const statusBtn = document.querySelector(`.status-filter-btn[data-status-filter="${savedStatus}"]`);
+                if (statusBtn) {
+                    statusBtn.click();
+                    restored = true;
+                }
+            }
+        } catch(e) {}
+
+        if (!restored) {
+            filterStudents();
+        }
+    });
+
+</script>
+
+
+<!-- Modal Manage Groups -->
+<div class="modal fade" id="manageGroupsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title fw-bold"><i class="bi bi-collection-fill me-2"></i> إدارة المجموعات</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4 text-start">
+        <form action="/admin/groups" method="POST" class="mb-4">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+            <div class="row g-2">
+                <div class="col-6">
+                    <input type="text" name="name" class="form-control" placeholder="اسم المجموعة (مثال: الفوج 1)" required>
+                </div>
+                <div class="col-4">
+                    <select name="level" class="form-select" required>
+                        <option value="1">1AS</option>
+                        <option value="2">2AS</option>
+                        <option value="3">3AS</option>
+                    </select>
+                </div>
+                <div class="col-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus"></i></button>
+                </div>
+            </div>
+        </form>
+        <hr>
+        <ul class="list-group">
+            <% if (typeof studentGroups !== 'undefined' && studentGroups.length > 0) { %>
+                <% studentGroups.forEach(g => { %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong><%= g.name %></strong> <span class="badge bg-light text-dark border ms-2"><i class="bi bi-people-fill text-secondary"></i> <%= students.filter(s => s.group_id === g.id).length %> طلاب</span>
+                            <span class="badge bg-info ms-2"><%= g.level %>AS</span>
+                        </div>
+                        <form action="/admin/groups/delete/<%= g.id %>" method="POST" class="m-0" onsubmit="return confirm('تأكيد الحذف؟');">
+                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </li>
+                <% }) %>
+            <% } else { %>
+                <li class="list-group-item text-center text-muted">لا توجد مجموعات</li>
+            <% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Edit Student Group -->
+<div class="modal fade" id="editStudentGroupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold text-dark"><i class="bi bi-people-fill me-2"></i> تغيير المجموعة</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-3 text-start">
+        <input type="hidden" id="editStudentGroupIdUser">
+        <select class="form-select mb-3" id="editStudentGroupSelect">
+            <option value="">-- بدون مجموعة --</option>
+            <% if (typeof studentGroups !== 'undefined') { %>
+                <% studentGroups.forEach(g => { %>
+                    <option value="<%= g.id %>"><%= g.name %> (<%= g.level %>AS)</option>
+                <% }) %>
+            <% } %>
+        </select>
+        <button type="button" class="btn btn-success w-100 fw-bold" onclick="saveStudentGroup()">حفظ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function editStudentGroup(userId, currentGroupId) {
+    document.getElementById('editStudentGroupIdUser').value = userId;
+    document.getElementById('editStudentGroupSelect').value = currentGroupId || '';
+    new bootstrap.Modal(document.getElementById('editStudentGroupModal')).show();
+}
+
+function saveStudentGroup() {
+    const userId = document.getElementById('editStudentGroupIdUser').value;
+    const groupId = document.getElementById('editStudentGroupSelect').value;
+    
+    // Instead of directly querying csrf that might not exist in the DOM, we can send without it if it's disabled, or fetch it.
+    // Let's use fetch safely.
+    const csrfInput = document.querySelector('input[name="_csrf"]');
+    const csrf = csrfInput ? csrfInput.value : '';
+    
+    fetch('/admin/student/' + userId + '/group', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ group_id: groupId || null, _csrf: csrf })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(data.success) {
+            window.location.reload();
+        } else {
+            alert('حدث خطأ');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert('حدث خطأ');
+    });
+}
+</script>
+
+<%- include('../partials/admin_footer') %>

@@ -1,0 +1,301 @@
+<%
+    const isUserAdmin = (typeof isAdmin !== 'undefined' && isAdmin) || false;
+    const roomTitle = (typeof live !== 'undefined' && live && live.title) ? live.title : ((typeof title !== 'undefined' && title) ? title : 'غرفة البث المباشر');
+    const roomLevel = (typeof live !== 'undefined' && live && live.level) ? live.level : null;
+    const userDisplayName = (typeof userName !== 'undefined' && userName) ? userName : 'مستخدم';
+    const activeRoomId = (typeof roomId !== 'undefined' && roomId) ? roomId : '';
+    const exitUrl = (typeof returnUrl !== 'undefined' && returnUrl) ? returnUrl : (isUserAdmin ? '/admin/lives' : '/student/dashboard');
+    const directJitsiUrl = `https://meet.jit.si/${activeRoomId}#userInfo.displayName=${encodeURIComponent(userDisplayName)}`;
+%>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= roomTitle %> | أستاذة بولقرون</title>
+    <!-- Bootstrap 5 RTL CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at top center, #1e1b4b 0%, #0f172a 50%, #090d16 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        /* Top Navigation Bar */
+        .live-room-navbar {
+            height: 64px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 100;
+        }
+        .live-pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            animation: liveDotPulse 1.8s infinite;
+        }
+        @keyframes liveDotPulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        /* Main Launcher Container */
+        .launch-wrapper {
+            min-height: calc(100vh - 64px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+        }
+        .launch-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 28px;
+            padding: 2.75rem 2.25rem;
+            max-width: 640px;
+            width: 100%;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6), 0 0 40px rgba(124, 58, 237, 0.18);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .launch-card::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.25) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .launch-card::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: -100px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.25) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        /* Big CTA Button */
+        .btn-launch-instant {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: #ffffff !important;
+            border: none;
+            padding: 1.1rem 2.25rem;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border-radius: 9999px;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.45);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            text-decoration: none;
+        }
+        .btn-launch-instant:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 16px 40px rgba(245, 158, 11, 0.6);
+            background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%);
+        }
+        /* Feature Pill Badges */
+        .feature-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 0.6rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+        }
+        /* Progress Bar */
+        .progress-countdown-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+            overflow: hidden;
+            margin: 1.5rem 0 1rem;
+        }
+        .progress-countdown-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #10b981, #f59e0b);
+            transition: width 2s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation Bar -->
+    <header class="live-room-navbar">
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <span class="live-pulse-dot"></span>
+                <span class="badge rounded-pill bg-danger text-white fw-bold px-2.5 py-1" style="font-size: 0.75rem;">
+                    بث مباشر عالي الدقة HD
+                </span>
+            </div>
+            <div class="d-none d-md-flex align-items-center gap-2 text-truncate" style="max-width: 440px;">
+                <span class="fw-bold text-white" style="font-size: 0.95rem;">
+                    <%= roomTitle %>
+                </span>
+                <% if (roomLevel) { %>
+                    <% const lvlMap = { '1': '1AS أولى ثانوي', '2': '2AS ثانية ثانوي', '3': '3AS بكالوريا', 'live': 'حصة فردية' }; %>
+                    <span class="badge rounded-pill bg-primary bg-opacity-25 border border-primary text-info fw-bold" style="font-size: 0.72rem;">
+                        <%= lvlMap[roomLevel] || roomLevel %>
+                    </span>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <!-- User Info Badge -->
+            <div class="d-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1);">
+                <i class="bi bi-person-circle text-info" style="font-size: 0.95rem;"></i>
+                <span class="text-white fw-bold small d-none d-sm-inline" style="font-size: 0.82rem;"><%= userDisplayName %></span>
+                <% if (isUserAdmin) { %>
+                    <span class="badge bg-warning text-dark fw-bold px-1.5 py-0.5" style="font-size: 0.65rem;">مشرف</span>
+                <% } %>
+            </div>
+
+            <!-- Leave / Back Button -->
+            <a href="<%= exitUrl %>" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 0.8rem;">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>خروج</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="launch-wrapper">
+        <div class="launch-card">
+            <!-- Icon Pulsing -->
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-lg" style="width: 82px; height: 82px; background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(124, 58, 237, 0.3)); border: 2px solid rgba(255, 255, 255, 0.15); color: #fbbf24; font-size: 2.4rem;">
+                <i class="bi bi-camera-video-fill"></i>
+            </div>
+
+            <h3 class="fw-bold text-white mb-2" style="font-size: 1.45rem;">
+                <%= roomTitle %>
+            </h3>
+            <p class="text-white-50 small mb-4" style="line-height: 1.6; font-size: 0.88rem;">
+                مرحباً بك <strong class="text-white"><%= userDisplayName %></strong> في قاعة البث المباشر التفاعلية. تم تفعيل بروتوكول البث المباشر عالي السرعة (HD) مع إلغاء كافة القيود الزمنية (Zero-Limits).
+            </p>
+
+            <!-- Highlights -->
+            <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
+                <div class="feature-pill">
+                    <i class="bi bi-infinity text-warning"></i>
+                    <span>مدة غير محدودة (بدون قيود 5 دقائق)</span>
+                </div>
+                <div class="feature-pill">
+                    <i class="bi bi-mic-fill text-success"></i>
+                    <span>صوت وصورة HD عالي الوضوح</span>
+                </div>
+                <div class="feature-pill">
+                    <i class="bi bi-phone-fill text-info"></i>
+                    <span>يدعم كل الحواسيب والهواتف الذكية</span>
+                </div>
+            </div>
+
+            <!-- Countdown Bar -->
+            <div class="progress-countdown-bar">
+                <div id="countdownFill" class="progress-countdown-fill"></div>
+            </div>
+            <div class="d-flex align-items-center justify-content-between text-muted small mb-3 px-1" style="font-size: 0.78rem;">
+                <span id="countdownStatus">جاري توجيهك تلقائياً إلى قاعة البث...</span>
+                <span id="countdownText" class="fw-bold text-warning">2 ثوانٍ</span>
+            </div>
+
+            <!-- Instant Join CTA Button -->
+            <a href="<%= directJitsiUrl %>" id="btnDirectJoin" class="btn-launch-instant mb-3">
+                <i class="bi bi-rocket-takeoff-fill fs-5"></i>
+                <span>دخول البث المباشر الآن 🔴</span>
+            </a>
+
+            <!-- Helper Note -->
+            <div class="d-flex align-items-center justify-content-center gap-2">
+                <button type="button" class="btn btn-link text-white-50 btn-sm text-decoration-none small p-0" id="btnCancelAutoRedirect" onclick="cancelRedirect()">
+                    <i class="bi bi-pause-circle me-1"></i> إيقاف التحويل التلقائي والدخول يدوياً
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const targetUrl = "<%- directJitsiUrl %>";
+        let remainingSeconds = 2;
+        let redirectTimer = null;
+        let isRedirectCancelled = false;
+
+        function updateCountdown() {
+            if (isRedirectCancelled) return;
+            const textEl = document.getElementById('countdownText');
+            if (textEl) {
+                textEl.innerText = remainingSeconds + ' ثوانٍ';
+            }
+            if (remainingSeconds <= 0) {
+                window.location.href = targetUrl;
+            } else {
+                remainingSeconds--;
+                redirectTimer = setTimeout(updateCountdown, 1000);
+            }
+        }
+
+        function cancelRedirect() {
+            isRedirectCancelled = true;
+            if (redirectTimer) clearTimeout(redirectTimer);
+            const statusEl = document.getElementById('countdownStatus');
+            const textEl = document.getElementById('countdownText');
+            const cancelBtn = document.getElementById('btnCancelAutoRedirect');
+            const fillEl = document.getElementById('countdownFill');
+            
+            if (statusEl) statusEl.innerText = "تم إيقاف التحويل التلقائي. اضغط على الزر للدخول عند رغبتك.";
+            if (textEl) textEl.style.display = 'none';
+            if (fillEl) fillEl.style.width = '0%';
+            if (cancelBtn) cancelBtn.style.display = 'none';
+        }
+
+        // Start countdown on load
+        document.addEventListener("DOMContentLoaded", function() {
+            const fillEl = document.getElementById('countdownFill');
+            if (fillEl) {
+                setTimeout(() => { fillEl.style.width = '0%'; }, 50);
+            }
+            redirectTimer = setTimeout(updateCountdown, 1000);
+        });
+    </script>
+</body>
+</html>

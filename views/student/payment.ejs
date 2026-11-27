@@ -1,0 +1,359 @@
+<%- include('../partials/student_header') %>
+
+<!-- Ultra-Premium Student Payment Hero Banner -->
+<div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm text-white position-relative" 
+     style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); border-right: 6px solid #10b981 !important;">
+    
+    <!-- Background Glow Spheres -->
+    <div class="position-absolute" style="top: -60px; right: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(16, 185, 129, 0.4) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+    <div class="position-absolute" style="bottom: -60px; left: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(245, 158, 11, 0.3) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+
+    <div class="card-body p-4 p-md-4 position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-wallet2 me-1"></i> Payment Receipt Proof
+                    </span>
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        تفعيل فوري بعد التحقق ⚡
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">إرسال وتأكيد إثبات الدفع 💳</h2>
+                <p class="mb-0 opacity-90 small text-white" style="font-size: 0.88rem;">إرفاق صورة وصل البريد CCP أو تحويل BaridiMob لتأكيد الاشتراك وتفعيل الحساب</p>
+            </div>
+
+            <div>
+                <a href="/student" class="btn btn-light rounded-pill fw-bold px-4 py-2 text-primary shadow-sm transition-all" style="font-size: 0.88rem;">
+                    <i class="bi bi-arrow-right me-1"></i> العودة للوحة التحكم
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <% if (success == '1') { %>
+            <div class="alert alert-success rounded-4 border-0 shadow-sm p-4 text-center mb-4">
+                <i class="bi bi-check-circle-fill display-4 text-success mb-3 d-block"></i>
+                <h4 class="fw-bold">تم إرسال إثبات الدفع بنجاح!</h4>
+                <p class="mb-0 text-muted">سيتم مراجعة طلبك من قبل الإدارة وتفعيل اشتراكك في أقرب وقت ممكن.</p>
+                <div class="mt-3">
+                    <a href="/student" class="btn btn-primary rounded-pill px-4">العودة للرئيسية</a>
+                </div>
+            </div>
+        <% } else { %>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-danger rounded-4 border-0 shadow-sm p-4 text-start mb-4">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-exclamation-triangle-fill fs-4 text-danger"></i>
+                        <h5 class="fw-bold mb-0">خطأ في إرسال الطلب</h5>
+                    </div>
+                    <% if (error === 'duplicate_receipt') { %>
+                        <p class="mb-0 text-muted"><strong>رقم العملية/الوصل هذا مستخدم بالفعل!</strong> لقد تم إرسال طلب دفع يحمل هذا الرقم من قبل. لمنع انتحال الهوية وتكرار استخدام الوصل، يرجى إدخال الرقم الفريد الصحيح المكتوب على وصل الدفع الخاص بك.</p>
+                    <% } else if (error === 'missing_image') { %>
+                        <p class="mb-0 text-muted">يرجى إرفاق صورة واضحة لوصل الدفع الخاص بك كإثبات للعملية.</p>
+                    <% } else if (error === 'plan_full') { %>
+                        <p class="mb-0 text-muted"><strong>عذراً، لقد اكتمل الحد الأقصى للمشتركين في هذا الطور التعليمي!</strong> لم يعد بإمكاننا استقبال طلبات دفع إضافية لهذا المستوى حالياً للحفاظ على المتابعة الدقيقة للطلاب المشتركين.</p>
+                    <% } else { %>
+                        <p class="mb-0 text-muted">حدث خطأ أثناء معالجة طلبك. يرجى مراجعة البيانات والمحاولة مرة أخرى.</p>
+                    <% } %>
+                </div>
+            <% } %>
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                <!-- Info Section CCP & BaridiMob -->
+                <div class="mb-5 p-4 rounded-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); border: 1px solid rgba(255, 255, 255, 0.15); color: white;">
+                    <div class="d-flex align-items-center justify-content-between mb-4 border-bottom border-secondary border-opacity-25 pb-2">
+                        <h5 class="fw-bold mb-0 text-white"><i class="bi bi-bank text-warning me-2"></i> معلومات الدفع البريدي (CCP & BaridiMob)</h5>
+                        <span class="badge bg-warning text-dark font-monospace fw-bold">Algérie Poste</span>
+                    </div>
+                    <div class="row g-3 text-start">
+                        <div class="col-md-6">
+                            <label class="small text-slate-300 d-block mb-1" style="color: #cbd5e1 !important; font-weight: 600;">صاحب الحساب البريدي (Nom & Prénom)</label>
+                            <span class="fw-extrabold text-white fs-5 d-block"><%= typeof ccpName !== 'undefined' ? ccpName : 'BOULAKROUNE' %></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small text-slate-300 d-block mb-1" style="color: #cbd5e1 !important; font-weight: 600;">رقم الحساب (CCP) والمفتاح (Clé)</label>
+                            <div class="d-flex align-items-center justify-content-between bg-dark bg-opacity-50 p-2 px-3 rounded-3 border border-secondary border-opacity-25" dir="ltr">
+                                <span class="fw-extrabold text-white fs-4 font-monospace" style="letter-spacing: 1.5px;"><%= typeof ccpNumber !== 'undefined' ? ccpNumber : '0025849120' %></span>
+                                <span class="badge bg-primary text-white font-monospace fs-6">Clé: <%= typeof ccpKey !== 'undefined' ? ccpKey : '45' %></span>
+                            </div>
+                        </div>
+                        <div class="col-12 mt-3 pt-3 border-top border-secondary border-opacity-25">
+                            <label class="small text-slate-300 d-block mb-2" style="color: #cbd5e1 !important; font-weight: 600;">رقم الهوية البريدية RIP (خاص بالتحويل عبر BaridiMob)</label>
+                            <div class="d-flex align-items-center justify-content-between bg-dark bg-opacity-75 p-2 px-3 rounded-3 border border-secondary border-opacity-50">
+                                <code class="fw-bold text-info fs-6 font-monospace" id="student-rip-code" style="letter-spacing: 1.5px;"><%= typeof baridimobRip !== 'undefined' ? baridimobRip : '00799999002584912045' %></code>
+                                <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('student-rip-code').textContent.trim()); alert('تم نسخ رقم الـ RIP بنجاح');" class="btn btn-sm btn-outline-light rounded-pill px-3 py-1 font-monospace">
+                                    <i class="bi bi-clipboard me-1"></i> نسخ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mb-4">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 28px;">
+                        <i class="bi bi-cloud-arrow-up-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">قم برفع صورة الوصل لإثبات العملية</h5>
+                    <p class="text-muted small">يرجى دفع مستحقات الاشتراك عبر أحد الخيارات أعلاه، ثم ملء الحقول ورفع وصل الدفع الخاص بك لتفعيل باقتك فوراً.</p>
+                </div>
+                
+                <form action="/student/payment?_csrf=<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark fs-6 mb-2">
+                            <i class="bi bi-layers-fill me-1 text-primary"></i> اختر المستوى (الباقة) التي دفعت ثمنها <span class="text-danger">*</span>
+                        </label>
+                        <select name="course_level" id="course_level_select" class="form-select form-select-lg shadow-sm rounded-3 border-2" required onchange="updatePaymentTierAndPrice()">
+                            <option value="" disabled selected>-- اضغط هنا لاختيار المستوى أو الباقة --</option>
+                            <% if (typeof plans !== 'undefined' && plans && plans.length > 0) { %>
+                                <% plans.forEach(plan => { %>
+                                    <% 
+                                        const isSubscribed = typeof activeSubLevels !== 'undefined' && activeSubLevels && activeSubLevels.includes(plan.level.toString()); 
+                                        const isFull = typeof fullLevels !== 'undefined' && fullLevels && fullLevels.includes(plan.level.toString()); 
+                                        
+                                        let planLabel = '';
+                                        if (plan.level == 'live') {
+                                            planLabel = '🔴 اشتراك البث المباشر (Direct Lives)';
+                                        } else if (plan.level == '1') {
+                                            planLabel = '📚 السنة الأولى ثانوي (1AS)';
+                                        } else if (plan.level == '2') {
+                                            planLabel = '📚 السنة الثانية ثانوي (2AS)';
+                                        } else if (plan.level == '3') {
+                                            planLabel = '🎓 السنة الثالثة ثانوي (3AS - البكالوريا)';
+                                        } else {
+                                            planLabel = plan.description || ('مستوى ' + plan.level);
+                                        }
+                                    %>
+
+                                    <option value="<%= plan.level %>" data-price="<%= plan.price %>" <%= isSubscribed ? 'disabled' : (isFull ? 'disabled' : '') %>>
+                                        <%= planLabel %> 
+                                        <% if (isSubscribed) { %>
+                                            (أنت مشترك حالياً 🟢)
+                                        <% } else if (isFull) { %>
+                                            (ممتلئ - التسجيل مغلق 🔒)
+                                        <% } %>
+                                    </option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <!-- Default Hidden Tier Input -->
+                    <input type="hidden" name="tier" id="payment_tier_select" value="gold">
+
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-4 mb-md-0">
+                            <label class="form-label fw-bold text-dark">المبلغ المدفوع (د.ج) <span class="text-danger">*</span></label>
+                            <input type="number" id="payment_amount_input" name="amount" class="form-control form-control-lg shadow-sm" placeholder="مثال: 1000" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark">طريقة الدفع <span class="text-danger">*</span></label>
+                            <select name="payment_method" class="form-select form-select-lg shadow-sm" required>
+                                <option value="BaridiMob">بريدي موب (BaridiMob)</option>
+                                <option value="CCP">حوالة بريدية (CCP)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">رقم العملية / وصل الدفع (الرقم الفريد للوصل) <span class="text-danger">*</span></label>
+                        <input type="text" name="receipt_number" class="form-control shadow-sm" placeholder="أدخل رقم العملية أو المعاملة المدون على الوصل" required>
+                        <div class="form-text text-muted mt-2">رقم تعريفي فريد للعملية يمنع تكرار استخدام الوصل من قبل طالب آخر.</div>
+                    </div>
+
+                    <div class="mb-4 p-4 rounded-4 bg-light border">
+                        <label class="form-label fw-bold text-dark d-flex align-items-center justify-content-between">
+                            <span><i class="bi bi-ticket-perforated text-primary me-2"></i> هل لديك كود تخفيض (Promo Code)؟</span>
+                            <span class="badge bg-primary bg-opacity-10 text-primary small">اختياري</span>
+                        </label>
+                        <div class="input-group mb-2">
+                            <input type="text" id="couponCodeInput" name="coupon_code" class="form-control text-uppercase font-monospace shadow-sm" placeholder="أدخل الكود هنا (مثال: PROMO2026)">
+                            <button type="button" id="applyCouponBtn" class="btn btn-outline-primary px-4 fw-bold">تطبيق التخفيض</button>
+                        </div>
+                        <div id="couponMessage" class="small mt-2" style="display:none;"></div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="form-label fw-bold text-dark">صورة وصل الدفع <span class="text-danger">*</span></label>
+                        <input class="form-control shadow-sm" type="file" name="receipt" accept="image/*" required>
+                        <div class="form-text text-muted mt-2">يرجى التأكد من أن الصورة واضحة وتظهر بها كافة تفاصيل العملية.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold shadow-sm py-3 fs-5">
+                        <i class="bi bi-send-fill me-2"></i> إرسال الطلب
+                    </button>
+                </form>
+            </div>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const couponBtn = document.getElementById('applyCouponBtn');
+                    const couponInput = document.getElementById('couponCodeInput');
+                    const couponMsg = document.getElementById('couponMessage');
+                    const amountInput = document.querySelector('input[name="amount"]');
+                    const levelSelect = document.querySelector('select[name="course_level"]');
+
+                    if (couponBtn) {
+                        couponBtn.addEventListener('click', function() {
+                            const code = couponInput.value.trim();
+                            const currentAmount = parseFloat(amountInput.value) || 0;
+
+                            if (!code) {
+                                couponMsg.className = 'small mt-2 text-danger fw-bold';
+                                couponMsg.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i> يرجى كتابة كود التخفيض أولاً.';
+                                couponMsg.style.display = 'block';
+                                return;
+                            }
+
+                            couponBtn.disabled = true;
+                            couponBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> جاري التحقق...';
+
+                            fetch('/student/apply-coupon', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ code: code, amount: currentAmount })
+                            })
+                            .then(res => res.json())
+                            .then(data => {
+                                couponBtn.disabled = false;
+                                couponBtn.innerHTML = 'تطبيق التخفيض';
+                                couponMsg.style.display = 'block';
+
+                                if (data.valid) {
+                                    couponMsg.className = 'small mt-2 text-success fw-bold p-2 bg-success bg-opacity-10 rounded-3 border border-success border-opacity-25';
+                                    couponMsg.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> ' + data.message + ' (المبلغ الجديد: ' + data.finalAmount + ' دج)';
+                                    amountInput.value = data.finalAmount;
+                                } else {
+                                    couponMsg.className = 'small mt-2 text-danger fw-bold p-2 bg-danger bg-opacity-10 rounded-3 border border-danger border-opacity-25';
+                                    couponMsg.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i> ' + (data.message || 'كود غير صالح');
+                                }
+                            })
+                            .catch(err => {
+                                couponBtn.disabled = false;
+                                couponBtn.innerHTML = 'تطبيق التخفيض';
+                                couponMsg.className = 'small mt-2 text-danger fw-bold';
+                                couponMsg.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i> حدث خطأ أثناء الاتصال بالخادم.';
+                                couponMsg.style.display = 'block';
+                            });
+                        });
+                    }
+                });
+            </script>
+
+        <% } %>
+
+        <!-- Payment History Section -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mt-5">
+            <h5 class="fw-bold text-dark mb-4 text-start"><i class="bi bi-clock-history text-secondary me-2"></i> سجل طلبات الدفع السابقة</h5>
+            
+            <% if (typeof locals.paymentHistory !== 'undefined' && locals.paymentHistory && locals.paymentHistory.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-start">
+                        <thead>
+                            <tr class="small text-muted">
+                                <th>المستوى</th>
+                                <th>رقم الوصل</th>
+                                <th>المبلغ</th>
+                                <th>طريقة الدفع</th>
+                                <th>تاريخ الإرسال</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% locals.paymentHistory.forEach(history => { %>
+                                <tr>
+                                    <td class="fw-bold small">
+                                        <% 
+                                            const studentPaymentStyles = {
+                                                '1': 'background-color: rgba(249, 115, 22, 0.15); color: #ea580c;',
+                                                '2': 'background-color: rgba(16, 185, 129, 0.15); color: #059669;',
+                                                '3': 'background-color: rgba(109, 40, 217, 0.15); color: #6d28d9;',
+                                                'live': 'background-color: rgba(239, 68, 68, 0.15); color: #dc2626;'
+                                            };
+                                        %>
+                                        <span class="badge rounded-pill fw-bold" style="<%= studentPaymentStyles[history.course_level] || 'background-color: #f1f5f9; color: #64748b;' %>">
+                                            <%= history.course_level === '1' ? 'أولى ثانوي' : (history.course_level === '2' ? 'ثانية ثانوي' : history.course_level === 'live' ? 'بث مباشر' : 'بكالوريا') %>
+                                        </span>
+                                    </td>
+                                    <td class="small text-muted fw-semibold">
+                                        <%= history.receipt_number || '—' %>
+                                    </td>
+                                    <td class="fw-bold text-success small"><%= history.amount %> د.ج</td>
+                                    <td>
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary small"><%= history.payment_method %></span>
+                                    </td>
+                                    <td class="small text-muted" dir="ltr">
+                                        <%= new Date(history.created_at).toLocaleDateString('ar-DZ') %>
+                                    </td>
+                                    <td>
+                                        <% if (history.status === 'pending') { %>
+                                            <span class="badge bg-warning text-dark small"><i class="bi bi-hourglass-split me-1"></i> قيد المراجعة</span>
+                                        <% } else if (history.status === 'approved') { %>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge bg-success small"><i class="bi bi-check-circle-fill me-1"></i> تم التفعيل</span>
+                                                <a href="/student/invoice/<%= history.id %>" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill fw-bold" style="font-size: 0.75rem;"><i class="bi bi-printer-fill"></i> الفاتورة</a>
+                                            </div>
+                                        <% } else { %>
+                                            <span class="badge bg-danger small"><i class="bi bi-x-circle-fill me-1"></i> مرفوض</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="text-center py-4 text-muted small">
+                    <i class="bi bi-info-circle display-6 d-block mb-3 opacity-25"></i>
+                    لا توجد لديك طلبات دفع سابقة.
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+    const paymentTierPricesMap = {
+        '1': { silver: 1500, gold: 2000, vip: 3000 },
+        '2': { silver: 1800, gold: 2500, vip: 3500 },
+        '3': { silver: 2500, gold: 3500, vip: 5000 },
+        'live': { silver: 1000, gold: 1000, vip: 1000 }
+    };
+
+    function updatePaymentTierAndPrice() {
+        const levelSelect = document.getElementById('course_level_select');
+        const amountInput = document.getElementById('payment_amount_input');
+        
+        if (!levelSelect || !amountInput) return;
+        
+        if (levelSelect.selectedIndex >= 0) {
+            const opt = levelSelect.options[levelSelect.selectedIndex];
+            const price = opt ? opt.getAttribute('data-price') : null;
+            if (price) amountInput.value = price;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const lvlParam = urlParams.get('level');
+        const tierParam = urlParams.get('tier');
+
+        if (lvlParam) {
+            const levelSelect = document.getElementById('course_level_select');
+            if (levelSelect) levelSelect.value = lvlParam;
+        }
+
+        if (tierParam) {
+            const tierSelect = document.getElementById('payment_tier_select');
+            if (tierSelect) tierSelect.value = tierParam;
+        }
+
+        updatePaymentTierAndPrice();
+    });
+</script>
+
+<%- include('../partials/student_footer') %>

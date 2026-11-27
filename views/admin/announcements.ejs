@@ -1,0 +1,159 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    .announcements-hero-banner {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(30, 27, 75, 0.22);
+    }
+    .announcements-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -60px; left: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(6, 182, 212, 0.35) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- Top Executive Header Banner -->
+    <div class="announcements-hero-banner text-white px-4 py-3.5 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-megaphone-fill me-1"></i> Announcements Broadcaster
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        <%= announcements ? announcements.length : 0 %> إعلان منشور
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">إعلانات الأستاذ والتنبيهات 📢</h2>
+                <p class="mb-0 opacity-90 small" style="font-size: 0.88rem;">نشر البيانات، المواعيد، الإرشادات والتنبيهات الهامة لجميع الطلاب أو حسب المستوى الدراسي</p>
+            </div>
+        </div>
+    </div>
+
+<div class="row g-4">
+    <!-- Add Announcement Form -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-4">
+                <h5 class="fw-bold m-0 text-primary"><i class="bi bi-plus-circle me-2"></i> نشر إعلان جديد</h5>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <form action="/admin/announcements" method="POST">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><div class="mb-3">
+                        <label class="form-label fw-bold">عنوان الإعلان</label>
+                        <input type="text" name="title" class="form-control" required placeholder="مثال: هام لطلاب البكالوريا">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">المستوى الدراسي المستهدف</label>
+                        <select name="level" class="form-select">
+                            <option value="">كل المستويات (عام)</option>
+                            <option value="1">السنة الأولى ثانوي</option>
+                            <option value="2">السنة الثانية ثانوي</option>
+                            <option value="3">البكالوريا</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">نص الإعلان</label>
+                        <textarea name="content" class="form-control" rows="5" required placeholder="اكتب تفاصيل الإعلان هنا..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm">نشر الإعلان</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcements List -->
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 rounded-4 p-4">
+            <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-collection-play-fill me-2 text-primary"></i> الإعلانات المنشورة</h5>
+            <div class="d-flex flex-column gap-3">
+                <% if (announcements && announcements.length > 0) { %>
+                    <% announcements.forEach(function(ann) { %>
+                        <div class="card border-0 bg-light rounded-3 shadow-none p-3 position-relative">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-1"><%= ann.title %></h6>
+                                    <% 
+                                        const annStyles = {
+                                            '1': 'background-color: rgba(249, 115, 22, 0.15); color: #ea580c;',
+                                            '2': 'background-color: rgba(16, 185, 129, 0.15); color: #059669;',
+                                            '3': 'background-color: rgba(109, 40, 217, 0.15); color: #6d28d9;'
+                                        };
+                                    %>
+                                    <span class="badge rounded-pill fw-bold" style="<%= ann.level ? annStyles[ann.level] : 'background-color: #f1f5f9; color: #64748b;' %>">
+                                        <%= ann.level === '1' ? 'أولى ثانوي' : ann.level === '2' ? 'ثانية ثانوي' : ann.level === '3' ? 'بكالوريا' : 'عام لكل الطلاب' %>
+                                    </span>
+                                </div>
+                                <form id="deleteAnnForm<%= ann.id %>" action="/admin/announcement/delete/<%= ann.id %>" method="POST">
+                                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                    <button type="button" onclick="confirmDeleteAnnouncement(event, 'deleteAnnForm<%= ann.id %>', this)" class="btn btn-sm btn-outline-danger rounded-circle p-1" title="حذف الإعلان" data-ann-title="<%= ann.title %>">
+                                        <i class="bi bi-trash" style="font-size: 0.85rem;"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <p class="text-muted small mb-0"><%= ann.content %></p>
+                            <small class="text-muted d-block mt-2" dir="ltr" style="text-align: right;">
+                                <i class="bi bi-clock"></i> <%= new Date(ann.created_at).toLocaleString('ar-DZ') %>
+                            </small>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-megaphone-fill display-3 d-block mb-3 opacity-25"></i>
+                        لا توجد إعلانات منشورة حتى الآن.
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SweetAlert2 for Premium Confirmation Popups -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function confirmDeleteAnnouncement(event, formId, button) {
+        event.preventDefault();
+        const form = document.getElementById(formId);
+        const annTitle = button.getAttribute('data-ann-title');
+        
+        Swal.fire({
+            title: 'حذف الإعلان',
+            html: `
+                <div class="text-center py-2">
+                    <p class="fs-6 text-dark fw-bold mb-3">هل تريد حذف هذا الإعلان؟</p>
+                    <div class="p-2.5 bg-light rounded-3 text-muted small border d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-megaphone-fill text-danger fs-5"></i>
+                        <span class="fw-bold text-dark">${annTitle}</span>
+                    </div>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="bi bi-trash-fill me-1"></i> نعم، حذف الإعلان',
+            cancelButtonText: 'إلغاء',
+            customClass: {
+                popup: 'rounded-4 border-0 shadow-lg',
+                confirmButton: 'btn btn-danger rounded-pill px-4 me-2 fw-bold shadow-sm',
+                cancelButton: 'btn btn-secondary rounded-pill px-4 fw-bold shadow-sm'
+            },
+            buttonsStyling: false,
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    }
+</script>
+
+<%- include('../partials/admin_footer') %>

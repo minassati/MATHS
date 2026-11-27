@@ -1,0 +1,37 @@
+# ==============================================================================
+# SÉCURITÉ UPLOADS - PROTECTION CONTRE L'EXÉCUTION DE SCRIPTS (LITESPEED / APACHE)
+# ==============================================================================
+
+# 1. Désactiver l'exécution du moteur PHP dans le répertoire des uploads
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# 2. Interdire l'exécution CGI et le listing de répertoire
+Options -ExecCGI -Indexes
+
+# 3. Supprimer tout gestionnaire de script exécutable
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .asp .aspx .sh .py .rb
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .asp .aspx .sh .py .rb
+
+# 4. Bloquer l'accès direct à toute extension de script exécutable
+<FilesMatch "(?i)\.(php|phtml|php3|php4|php5|php7|php8|phps|cgi|pl|asp|aspx|sh|bash|py|rb|exe|cmd|bat|vbs|js|mjs|cjs|jar|war|htaccess|htpasswd)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 5. Forcer le traitement des fichiers comme de simples téléchargements/fichiers statiques
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

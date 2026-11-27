@@ -1,0 +1,1133 @@
+<%- include('../partials/admin_header') %>
+
+<%
+    const courseList = (typeof courses !== 'undefined' && Array.isArray(courses)) ? courses : [];
+    const totalCourses = courseList.length;
+    const totalLessons = courseList.reduce((acc, c) => acc + (parseInt(c.lessonCount) || 0), 0);
+    const as1Count = courseList.filter(c => String(c.level) === '1').length;
+    const as2Count = courseList.filter(c => String(c.level) === '2').length;
+    const bacCount = courseList.filter(c => String(c.level) === '3').length;
+%>
+
+<style>
+    /* ==========================================================
+       COURSES MANAGEMENT ULTRA-PREMIUM STYLES (HORIZON SUITE)
+       ========================================================== */
+
+    /* Hero Banner Executive */
+    .courses-hero-banner {
+        background: linear-gradient(135deg, #090d16 0%, #0f172a 40%, #1e1b4b 80%, #312e81 100%);
+        border-radius: 26px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.35), 0 0 40px rgba(99, 102, 241, 0.12);
+    }
+    .courses-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -70px;
+        left: -70px;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.38) 0%, rgba(99, 102, 241, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .courses-hero-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        right: 15%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    /* KPI Mini Chips in Banner */
+    .hero-kpi-chip {
+        background: rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 18px;
+        padding: 10px 18px;
+        transition: all 0.25s ease;
+    }
+    .hero-kpi-chip:hover {
+        background: rgba(255, 255, 255, 0.12);
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Glass Cards Base */
+    .admin-luxury-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid rgba(226, 232, 240, 0.85);
+        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 4px 6px -2px rgba(15, 23, 42, 0.02);
+        transition: all 0.25s ease;
+    }
+
+    /* Form Controls Executive */
+    .luxury-input-group label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .luxury-input-control {
+        border-radius: 14px;
+        border: 1.5px solid #e2e8f0;
+        background-color: #f8fafc;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #0f172a;
+        transition: all 0.2s ease;
+    }
+    .luxury-input-control:focus {
+        background-color: #ffffff;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+        outline: none;
+    }
+
+    /* Submit Button Clean */
+    .btn-radiant-primary {
+        background: #0f172a;
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 12px 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-radiant-primary:hover {
+        background: #1e293b;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.15);
+    }
+    .btn-radiant-primary:active {
+        transform: translateY(0);
+    }
+
+    /* Filter Segment Capsules Clean */
+    .course-filter-container {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 6px;
+        display: inline-flex;
+        gap: 6px;
+    }
+    .course-filter-btn {
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 0.88rem;
+        font-weight: 700;
+        padding: 8px 16px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+    .course-filter-btn:hover {
+        color: #0f172a;
+        background: rgba(226, 232, 240, 0.6);
+    }
+    /* Filter Base State with Level Colors */
+    .course-filter-btn[data-filter="all"] { color: #475569; }
+    
+    .course-filter-btn[data-filter="1"] { color: #d97706; }
+    .course-filter-btn[data-filter="1"] .filter-count-badge { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+    
+    .course-filter-btn[data-filter="2"] { color: #047857; }
+    .course-filter-btn[data-filter="2"] .filter-count-badge { background: rgba(16, 185, 129, 0.15); color: #047857; }
+    
+    .course-filter-btn[data-filter="3"] { color: #6d28d9; }
+    .course-filter-btn[data-filter="3"] .filter-count-badge { background: rgba(139, 92, 246, 0.15); color: #6d28d9; }
+
+    /* Filter Active States with Level Colors */
+    .course-filter-btn.active[data-filter="all"] {
+        background: #ffffff !important; color: #0f172a !important; box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+    }
+    .course-filter-btn.active[data-filter="1"] {
+        background: #fffbeb !important; color: #d97706 !important; border: 1px solid #fef3c7 !important; box-shadow: 0 1px 3px rgba(217,119,6,0.15) !important;
+    }
+    .course-filter-btn.active[data-filter="1"] .filter-count-badge { background: #fde68a !important; color: #b45309 !important; }
+
+    .course-filter-btn.active[data-filter="2"] {
+        background: #ecfdf5 !important; color: #047857 !important; border: 1px solid #d1fae5 !important; box-shadow: 0 1px 3px rgba(4,120,87,0.15) !important;
+    }
+    .course-filter-btn.active[data-filter="2"] .filter-count-badge { background: #a7f3d0 !important; color: #047857 !important; }
+
+    .course-filter-btn.active[data-filter="3"] {
+        background: #f5f3ff !important; color: #6d28d9 !important; border: 1px solid #ede9fe !important; box-shadow: 0 1px 3px rgba(109,40,217,0.15) !important;
+    }
+    .course-filter-btn.active[data-filter="3"] .filter-count-badge { background: #ddd6fe !important; color: #5b21b6 !important; }
+
+    .filter-count-badge {
+        font-size: 0.72rem;
+        padding: 2px 7px;
+        border-radius: 20px;
+        background: rgba(0, 0, 0, 0.05);
+        font-weight: 700;
+    }
+    .course-filter-btn.active[data-filter="all"] .filter-count-badge {
+        background: rgba(0, 0, 0, 0.08);
+        color: #0f172a;
+    }
+
+    /* ==========================================================
+       ULTRA-PREMIUM COURSE CARDS REDESIGN
+       ========================================================== */
+    .course-card-luxury {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        padding: 1.35rem 1.35rem 1.2rem;
+    }
+    
+    /* Top luminous accent ribbon */
+    .course-card-luxury::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        transition: all 0.3s ease;
+    }
+
+    /* Watermark decoration */
+    .course-card-watermark {
+        position: absolute;
+        bottom: -15px;
+        right: -15px;
+        font-size: 6rem;
+        line-height: 1;
+        opacity: 0.035;
+        pointer-events: none;
+        transition: all 0.3s ease;
+        z-index: 0;
+    }
+    .course-card-luxury:hover .course-card-watermark {
+        opacity: 0.06;
+        transform: scale(1.05) rotate(-5deg);
+    }
+
+    /* Level Accent Variations - Light Mode */
+    .course-card-luxury[data-level-badge="1"] {
+        border-color: rgba(245, 158, 11, 0.22);
+        background: linear-gradient(170deg, #ffffff 0%, #fffdfa 60%, #fffbeb 100%);
+    }
+    .course-card-luxury[data-level-badge="1"]::before {
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+    .course-card-luxury[data-level-badge="1"]:hover {
+        transform: translateY(-5px);
+        border-color: rgba(245, 158, 11, 0.45);
+        box-shadow: 0 20px 32px -8px rgba(245, 158, 11, 0.18), 0 6px 14px -3px rgba(245, 158, 11, 0.08);
+    }
+
+    .course-card-luxury[data-level-badge="2"] {
+        border-color: rgba(16, 185, 129, 0.22);
+        background: linear-gradient(170deg, #ffffff 0%, #fafffd 60%, #ecfdf5 100%);
+    }
+    .course-card-luxury[data-level-badge="2"]::before {
+        background: linear-gradient(90deg, #10b981, #34d399);
+    }
+    .course-card-luxury[data-level-badge="2"]:hover {
+        transform: translateY(-5px);
+        border-color: rgba(16, 185, 129, 0.45);
+        box-shadow: 0 20px 32px -8px rgba(16, 185, 129, 0.18), 0 6px 14px -3px rgba(16, 185, 129, 0.08);
+    }
+
+    .course-card-luxury[data-level-badge="3"] {
+        border-color: rgba(139, 92, 246, 0.22);
+        background: linear-gradient(170deg, #ffffff 0%, #fcfaff 60%, #f5f3ff 100%);
+    }
+    .course-card-luxury[data-level-badge="3"]::before {
+        background: linear-gradient(90deg, #8b5cf6, #c084fc);
+    }
+    .course-card-luxury[data-level-badge="3"]:hover {
+        transform: translateY(-5px);
+        border-color: rgba(139, 92, 246, 0.45);
+        box-shadow: 0 20px 32px -8px rgba(139, 92, 246, 0.2), 0 6px 14px -3px rgba(139, 92, 246, 0.1);
+    }
+
+    /* Course Card Level Badges */
+    .course-level-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        padding: 5px 12px;
+        border-radius: 30px;
+        letter-spacing: -0.01em;
+        transition: all 0.2s ease;
+    }
+    .badge-level-1 {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        color: #b45309;
+        border: 1px solid #fde68a;
+        box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);
+    }
+    .badge-level-2 {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);
+    }
+    .badge-level-3 {
+        background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+        color: #6d28d9;
+        border: 1px solid #ddd6fe;
+        box-shadow: 0 2px 6px rgba(139, 92, 246, 0.15);
+    }
+
+    /* Action Buttons (Edit / Delete) - Glass Squircle */
+    .btn-action-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        font-size: 0.88rem;
+        background: #f8fafc;
+        color: #64748b;
+        cursor: pointer;
+    }
+    .btn-action-edit:hover {
+        background: #e0e7ff;
+        color: #4338ca;
+        border-color: #c7d2fe;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(99, 102, 241, 0.18);
+    }
+    .btn-action-delete:hover {
+        background: #fee2e2;
+        color: #dc2626;
+        border-color: #fca5a5;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.18);
+    }
+
+    /* Card Meta Chips Row */
+    .course-card-meta-row {
+        position: relative;
+        z-index: 1;
+    }
+    .meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        padding: 5px 11px;
+        border-radius: 8px;
+        font-weight: 600;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+    }
+    .meta-pill i { font-size: 0.85rem; }
+    .meta-pill strong { color: #0f172a; font-weight: 700; }
+    .meta-pill-lessons {
+        background: #f1f5f9;
+        border-color: #e2e8f0;
+        color: #475569;
+    }
+    .meta-pill-lessons i { color: #3b82f6; }
+    .meta-pill-id {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        color: #64748b;
+    }
+
+    /* Primary Manage CTA Button Ultra-Premium */
+    .btn-manage-lessons {
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 12px;
+        padding: 9px 18px;
+        font-weight: 800;
+        font-size: 0.88rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        text-decoration: none;
+        position: relative;
+        z-index: 1;
+        letter-spacing: -0.01em;
+    }
+    .btn-manage-lessons .arrow-icon {
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        font-size: 1rem;
+    }
+    
+    /* Manage Button Level 1 (Amber / Gold) */
+    .course-card-luxury[data-level-badge="1"] .btn-manage-lessons {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+        box-shadow: 0 4px 14px rgba(217, 119, 6, 0.28) !important;
+    }
+    .course-card-luxury[data-level-badge="1"] .btn-manage-lessons:hover {
+        background: linear-gradient(135deg, #fbbf24 0%, #b45309 100%) !important;
+        box-shadow: 0 8px 22px rgba(217, 119, 6, 0.42) !important;
+        transform: translateY(-2px);
+    }
+    .course-card-luxury[data-level-badge="1"] .btn-manage-lessons:hover .arrow-icon {
+        transform: translateX(-5px);
+    }
+
+    /* Manage Button Level 2 (Emerald / Green) */
+    .course-card-luxury[data-level-badge="2"] .btn-manage-lessons {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28) !important;
+    }
+    .course-card-luxury[data-level-badge="2"] .btn-manage-lessons:hover {
+        background: linear-gradient(135deg, #34d399 0%, #047857 100%) !important;
+        box-shadow: 0 8px 22px rgba(5, 150, 105, 0.42) !important;
+        transform: translateY(-2px);
+    }
+    .course-card-luxury[data-level-badge="2"] .btn-manage-lessons:hover .arrow-icon {
+        transform: translateX(-5px);
+    }
+
+    /* Manage Button Level 3 (Royal Indigo / Purple) */
+    .course-card-luxury[data-level-badge="3"] .btn-manage-lessons {
+        background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
+        box-shadow: 0 4px 14px rgba(109, 40, 217, 0.3) !important;
+    }
+    .course-card-luxury[data-level-badge="3"] .btn-manage-lessons:hover {
+        background: linear-gradient(135deg, #a78bfa 0%, #5b21b6 100%) !important;
+        box-shadow: 0 8px 22px rgba(109, 40, 217, 0.45) !important;
+        transform: translateY(-2px);
+    }
+    .course-card-luxury[data-level-badge="3"] .btn-manage-lessons:hover .arrow-icon {
+        transform: translateX(-5px);
+    }
+
+    /* Search Bar */
+    .courses-search-wrapper { position: relative; min-width: 260px; }
+    .courses-search-input {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px 36px 8px 16px;
+        font-size: 0.88rem;
+        color: #0f172a;
+        width: 100%;
+        transition: all 0.2s ease;
+    }
+    .courses-search-input:focus {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(226,232,240,0.5);
+    }
+    .courses-search-icon {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        pointer-events: none;
+        font-size: 0.95rem;
+    }
+
+    /* Pro Tip Banner Clean */
+    .pedagogical-tip-card {
+        background: #fef2f2;
+        border: 1px solid #fee2e2;
+        border-left: 4px solid #ef4444;
+        border-radius: 8px;
+        padding: 12px 16px;
+    }
+
+    /* ==========================================================
+       COURSES MANAGEMENT DARK MODE OVERRIDES ([data-theme="dark"])
+       ========================================================== */
+    [data-theme="dark"] .admin-luxury-card {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 14px 35px -10px rgba(0, 0, 0, 0.5) !important;
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .luxury-input-group label {
+        color: #cbd5e1 !important;
+    }
+
+    [data-theme="dark"] .luxury-input-control {
+        background-color: #0f172a !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .luxury-input-control:focus {
+        background-color: #0f172a !important;
+        border-color: #818cf8 !important;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25) !important;
+    }
+
+    [data-theme="dark"] .luxury-input-control::placeholder {
+        color: #64748b !important;
+    }
+
+    [data-theme="dark"] .course-filter-container {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-theme="dark"] .course-filter-btn {
+        color: #94a3b8 !important;
+    }
+
+    [data-theme="dark"] .course-filter-btn:hover {
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-theme="dark"] .course-filter-btn.active[data-filter="all"] {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45) !important;
+    }
+
+    [data-theme="dark"] .filter-count-badge {
+        background: rgba(255, 255, 255, 0.15) !important;
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .course-card-luxury {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 10px 28px -5px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    [data-theme="dark"] .course-card-luxury[data-level-badge="1"] {
+        background: linear-gradient(170deg, #111a2e 0%, #161e33 60%, rgba(245, 158, 11, 0.05) 100%) !important;
+        border-color: rgba(245, 158, 11, 0.25) !important;
+    }
+    [data-theme="dark"] .course-card-luxury[data-level-badge="2"] {
+        background: linear-gradient(170deg, #111a2e 0%, #161e33 60%, rgba(16, 185, 129, 0.05) 100%) !important;
+        border-color: rgba(16, 185, 129, 0.25) !important;
+    }
+    [data-theme="dark"] .course-card-luxury[data-level-badge="3"] {
+        background: linear-gradient(170deg, #111a2e 0%, #161e33 60%, rgba(139, 92, 246, 0.05) 100%) !important;
+        border-color: rgba(139, 92, 246, 0.25) !important;
+    }
+
+    [data-theme="dark"] .course-card-luxury:hover {
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(99, 102, 241, 0.15) !important;
+    }
+
+    [data-theme="dark"] .course-card-luxury h6.text-dark {
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .course-card-watermark {
+        opacity: 0.04;
+    }
+    [data-theme="dark"] .course-card-luxury:hover .course-card-watermark {
+        opacity: 0.08;
+    }
+
+    [data-theme="dark"] .meta-pill {
+        background: #18233a !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .meta-pill strong {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .meta-pill-lessons {
+        background: #1e293b !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .meta-pill-id {
+        background: #18233a !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        color: #94a3b8 !important;
+    }
+
+    [data-theme="dark"] .badge-level-1 {
+        background: rgba(245, 158, 11, 0.15) !important;
+        color: #fbbf24 !important;
+        border-color: rgba(245, 158, 11, 0.3) !important;
+    }
+
+    [data-theme="dark"] .badge-level-2 {
+        background: rgba(16, 185, 129, 0.15) !important;
+        color: #34d399 !important;
+        border-color: rgba(16, 185, 129, 0.3) !important;
+    }
+
+    [data-theme="dark"] .badge-level-3 {
+        background: rgba(139, 92, 246, 0.15) !important;
+        color: #c084fc !important;
+        border-color: rgba(139, 92, 246, 0.3) !important;
+    }
+
+    [data-theme="dark"] .btn-action-circle {
+        background: #18233a !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .btn-action-edit:hover {
+        background: rgba(99, 102, 241, 0.25) !important;
+        color: #a5b4fc !important;
+        border-color: rgba(99, 102, 241, 0.4) !important;
+    }
+    [data-theme="dark"] .btn-action-delete:hover {
+        background: rgba(239, 68, 68, 0.25) !important;
+        color: #fca5a5 !important;
+        border-color: rgba(239, 68, 68, 0.4) !important;
+    }
+
+    [data-theme="dark"] .courses-search-input {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .courses-search-input:focus {
+        background: #0f172a !important;
+        border-color: #818cf8 !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+    }
+
+    [data-theme="dark"] .pedagogical-tip-card {
+        background: rgba(239, 68, 68, 0.1) !important;
+        border-color: rgba(239, 68, 68, 0.25) !important;
+        border-left: 4px solid #ef4444 !important;
+    }
+
+    [data-theme="dark"] .pedagogical-tip-text,
+    [data-theme="dark"] .pedagogical-tip-text strong {
+        color: #fca5a5 !important;
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- ========================================== -->
+    <!-- 1. TOP EXECUTIVE HERO BANNER               -->
+    <!-- ========================================== -->
+    <div class="courses-hero-banner text-white px-4 py-4 px-md-5 py-md-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-4 z-3 position-relative">
+            <!-- Left Info (Title & Description) -->
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <span class="badge rounded-pill fw-bold px-3 py-1.5" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 0.78rem;">
+                        <i class="bi bi-stars me-1"></i> جناح الإدارة البيداغوجية
+                    </span>
+                    <span class="badge rounded-pill fw-bold px-3 py-1.5" style="background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.78rem;">
+                        <i class="bi bi-shield-check me-1"></i> وضع المشرف العام
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1.5 text-white" style="font-size: 1.95rem; line-height: 1.25; letter-spacing: -0.5px;">
+                    إدارة المقررات والدورات التعليمية 📚
+                </h2>
+                <p class="mb-0 text-white-50" style="font-size: 0.92rem; max-width: 650px;">
+                    تنظيم الفصول والوحدات الدراسية، إضافة الدروس التفاعلية، رفع وثائق الـ PDF والفيديوهات وإسناد الاختبارات.
+                </p>
+            </div>
+
+            <!-- Right KPI Chips -->
+            <div class="d-flex align-items-center gap-2.5 flex-wrap">
+                <div class="hero-kpi-chip d-flex align-items-center gap-3">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(59, 130, 246, 0.2); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                        <i class="bi bi-collection-play-fill"></i>
+                    </div>
+                    <div>
+                        <div class="fw-extrabold text-white" style="font-size: 1.35rem; line-height: 1.1;"><%= totalCourses %></div>
+                        <div class="text-white-50" style="font-size: 0.75rem; font-weight: 600;">دورة تعليمية</div>
+                    </div>
+                </div>
+
+                <div class="hero-kpi-chip d-flex align-items-center gap-3">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(16, 185, 129, 0.2); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                        <i class="bi bi-play-circle-fill"></i>
+                    </div>
+                    <div>
+                        <div class="fw-extrabold text-white" style="font-size: 1.35rem; line-height: 1.1;"><%= totalLessons %></div>
+                        <div class="text-white-50" style="font-size: 0.75rem; font-weight: 600;">درساً ومحتوى</div>
+                    </div>
+                </div>
+
+                <div class="hero-kpi-chip d-flex align-items-center gap-3">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(168, 85, 247, 0.2); color: #c084fc; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <div>
+                        <div class="fw-extrabold text-white" style="font-size: 1.35rem; line-height: 1.1;"><%= bacCount %></div>
+                        <div class="text-white-50" style="font-size: 0.75rem; font-weight: 600;">دورات البكالوريا</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. MAIN WORKSPACE ROW                      -->
+    <!-- ========================================== -->
+    <div class="row g-4">
+        <!-- ====================================== -->
+        <!-- FORM COLUMN: ADD NEW COURSE            -->
+        <!-- ====================================== -->
+        <div class="col-xl-4 col-lg-5 col-12">
+            <div class="admin-luxury-card mb-4 overflow-hidden position-sticky" style="top: 20px;">
+                <!-- Card Header -->
+                <div class="p-4 border-bottom bg-white d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.4);">
+                            <i class="bi bi-journal-plus"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold m-0 text-dark" style="font-size: 1.08rem;">إضافة دورة جديدة</h5>
+                            <span class="text-muted small" style="font-size: 0.78rem;">إنشاء مقرر تعليمي جديد للطلاب</span>
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fw-bold px-2.5 py-1" style="font-size: 0.74rem;">
+                        جديد
+                    </span>
+                </div>
+
+                <!-- Form Body -->
+                <div class="p-4 bg-white">
+                    <!-- Pedagogical Helper Tip -->
+                    <div class="p-3 mb-3.5 pedagogical-tip-card">
+                        <div class="d-flex align-items-start gap-2.5">
+                            <i class="bi bi-lightbulb-fill text-danger fs-5 mt-0.5"></i>
+                            <div class="small pedagogical-tip-text" style="line-height: 1.5; font-size: 0.82rem; color: #dc2626 !important; font-weight: 600;">
+                                <strong style="color: #b91c1c !important;">إرشاد بيداغوجي:</strong> بعد إنشاء الدورة، انقر على زر <strong style="color: #991b1b !important;">«إدارة الدروس»</strong> لرفع الفيديوهات، ملفات PDF، وإنشاء اختبارات كويز تفاعلية للطلاب.
+                            </div>
+                        </div>
+                    </div>
+
+                    <form action="/admin/add-course" method="POST">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        
+                        <!-- Title Field -->
+                        <div class="mb-3.5 luxury-input-group">
+                            <label for="courseTitle">
+                                <i class="bi bi-card-heading text-primary"></i> عنوان الدورة التعليمية
+                            </label>
+                            <input type="text" id="courseTitle" name="title" class="form-control luxury-input-control" required placeholder="مثال: الدوال العددية والنهايات" autocomplete="off">
+                        </div>
+
+                        <!-- Academic Level Field -->
+                        <div class="mb-3.5 luxury-input-group">
+                            <label for="courseLevel">
+                                <i class="bi bi-mortarboard text-primary"></i> المستوى الدراسي
+                            </label>
+                            <select id="courseLevel" name="level" class="form-select luxury-input-control">
+                                <option value="1">⚡ السنة الأولى ثانوي (1AS)</option>
+                                <option value="2">🌱 السنة الثانية ثانوي (2AS)</option>
+                                <option value="3" selected>🎓 السنة الثالثة ثانوي - البكالوريا (3AS)</option>
+                            </select>
+                        </div>
+
+                        <!-- Description Field -->
+                        <div class="mb-4 luxury-input-group">
+                            <label for="courseDescription">
+                                <i class="bi bi-card-text text-primary"></i> وصف الدورة والمحاور
+                            </label>
+                            <textarea id="courseDescription" name="description" class="form-control luxury-input-control" rows="3" placeholder="أدخل نبذة مختصرة عن محتوى الدورة، المحاور الأساسية والتمارين المقترحة..."></textarea>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-radiant-primary w-100">
+                            <span>إنشاء وحفظ الدورة</span>
+                            <i class="bi bi-check2-circle fs-5"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====================================== -->
+        <!-- COURSES LIST COLUMN                    -->
+        <!-- ====================================== -->
+        <div class="col-xl-8 col-lg-7 col-12">
+            <div class="admin-luxury-card p-4">
+                <!-- Section Header with Search and Stats -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3.5 gap-3">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div style="width: 38px; height: 38px; border-radius: 12px; background: #e0e7ff; color: #4338ca; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+                            <i class="bi bi-collection-play-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-extrabold m-0 text-dark" style="font-size: 1.12rem;">الدورات والمقررات الحالية</h5>
+                            <span class="text-muted small" style="font-size: 0.8rem;">استعراض وتعديل الدورات والتحكم في الدروس</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Instant Search Bar -->
+                    <div class="courses-search-wrapper">
+                        <i class="bi bi-search courses-search-icon"></i>
+                        <input type="text" id="courseSearchInput" class="courses-search-input" placeholder="بحث سريع في أسماء الدورات..." autocomplete="off">
+                    </div>
+                </div>
+
+                <!-- Level Filter Segmented Capsule Row -->
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4 pb-1">
+                    <div class="course-filter-container" id="courseFilterTabs">
+                        <button type="button" class="course-filter-btn active" data-filter="all">
+                            <i class="bi bi-grid-fill"></i>
+                            <span>الكل</span>
+                            <span class="filter-count-badge"><%= totalCourses %></span>
+                        </button>
+                        <button type="button" class="course-filter-btn" data-filter="1">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                            <span>أولى ثانوي</span>
+                            <span class="filter-count-badge"><%= as1Count %></span>
+                        </button>
+                        <button type="button" class="course-filter-btn" data-filter="2">
+                            <i class="bi bi-stars"></i>
+                            <span>ثانية ثانوي</span>
+                            <span class="filter-count-badge"><%= as2Count %></span>
+                        </button>
+                        <button type="button" class="course-filter-btn" data-filter="3">
+                            <i class="bi bi-mortarboard-fill"></i>
+                            <span>بكالوريا</span>
+                            <span class="filter-count-badge"><%= bacCount %></span>
+                        </button>
+                    </div>
+
+                    <div class="text-muted small fw-bold" id="visibleCoursesIndicator" style="font-size: 0.82rem;">
+                        عرض <span id="visibleCountNumber" class="text-primary fw-extrabold"><%= totalCourses %></span> من أصل <%= totalCourses %> دورة
+                    </div>
+                </div>
+
+                <!-- Course Cards Grid -->
+                <div class="row g-3.5" id="coursesGrid">
+                    <% if (courseList && courseList.length > 0) { %>
+                        <% courseList.forEach(function(course) { %>
+                            <% 
+                                const levelStr = String(course.level || '3');
+                                let levelName = 'بكالوريا (3AS)';
+                                let levelBadgeClass = 'badge-level-3';
+                                let levelIcon = 'bi-mortarboard-fill';
+                                
+                                if (levelStr === '1') {
+                                    levelName = 'أولى ثانوي (1AS)';
+                                    levelBadgeClass = 'badge-level-1';
+                                    levelIcon = 'bi-lightning-charge-fill';
+                                } else if (levelStr === '2') {
+                                    levelName = 'ثانية ثانوي (2AS)';
+                                    levelBadgeClass = 'badge-level-2';
+                                    levelIcon = 'bi-stars';
+                                }
+                            %>
+                            <div class="col-xl-6 col-12 course-card-item" data-level="<%= levelStr %>" data-title="<%= (course.title || '').toLowerCase() %>" data-desc="<%= (course.description || '').toLowerCase() %>">
+                                <div class="course-card-luxury" data-level-badge="<%= levelStr %>">
+                                    <!-- Decorative Academic Watermark -->
+                                    <div class="course-card-watermark">
+                                        <i class="bi <%= levelIcon %>"></i>
+                                    </div>
+
+                                    <!-- Top Card Row: Level Badge & Quick Actions -->
+                                    <div class="d-flex justify-content-between align-items-center mb-3 position-relative" style="z-index: 1;">
+                                        <span class="course-level-pill <%= levelBadgeClass %>">
+                                            <i class="bi <%= levelIcon %>"></i>
+                                            <%= levelName %>
+                                        </span>
+
+                                        <!-- Edit / Delete Quick Action Buttons -->
+                                        <div class="d-flex align-items-center gap-1.5">
+                                            <button type="button" class="btn btn-action-circle btn-action-edit" data-bs-toggle="modal" data-bs-target="#editCourseModal<%= course.id %>" title="تعديل بيانات الدورة">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </button>
+                                            <form id="deleteCourseForm<%= course.id %>" action="/admin/course/delete/<%= course.id %>" method="POST" class="d-inline m-0">
+                                                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                <button type="button" onclick="confirmDeleteCourse(event, 'deleteCourseForm<%= course.id %>', this)" class="btn btn-action-circle btn-action-delete" title="حذف الدورة" data-course-title="<%= course.title %>">
+                                                    <i class="bi bi-trash3-fill"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <!-- Course Info Body -->
+                                    <div class="mb-3 position-relative" style="z-index: 1;">
+                                        <h6 class="fw-extrabold text-dark mb-1.5" style="font-size: 1.08rem; line-height: 1.4;" title="<%= course.title %>">
+                                            <%= course.title %>
+                                        </h6>
+                                        <p class="text-muted small mb-0" style="font-size: 0.84rem; line-height: 1.55; min-height: 42px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                            <%= course.description && course.description.trim() ? course.description : 'دورة تعليمية مخصصة لتمارين، ملخصات وفيديوهات شرح الرياضيات.' %>
+                                        </p>
+                                    </div>
+
+                                    <!-- Card Meta Chips Row (Lessons KPI & ID) -->
+                                    <div class="course-card-meta-row d-flex align-items-center gap-2 mb-3 flex-wrap">
+                                        <div class="meta-pill meta-pill-lessons">
+                                            <i class="bi bi-collection-play-fill"></i>
+                                            <span><strong><%= course.lessonCount || 0 %></strong> دروس ومحاور</span>
+                                        </div>
+                                        <div class="meta-pill meta-pill-id">
+                                            <i class="bi bi-fingerprint"></i>
+                                            <span>معرّف #<%= course.id %></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bottom Action Row -->
+                                    <div class="pt-2.5 border-top d-flex justify-content-between align-items-center gap-2 flex-wrap position-relative" style="z-index: 1; border-color: rgba(226, 232, 240, 0.7) !important;">
+                                        <span class="text-muted small fw-bold d-inline-flex align-items-center gap-1" style="font-size: 0.75rem;">
+                                            <i class="bi bi-shield-check text-success"></i>
+                                            <span>دورة نشطة</span>
+                                        </span>
+                                        <a href="/admin/course/<%= course.id %>/add-lesson" class="btn-manage-lessons">
+                                            <span>إدارة الدروس والمحتوى</span>
+                                            <i class="bi bi-arrow-left arrow-icon"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="col-12 text-center py-5" id="noCoursesPlaceholder">
+                            <div style="width: 80px; height: 80px; border-radius: 50%; background: #f1f5f9; display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 2.2rem; margin-bottom: 16px;">
+                                <i class="bi bi-journal-x"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-1">لا توجد أي دورات تعليمية حالياً</h5>
+                            <p class="text-muted small">ابدأ الآن بإضافة أول دورة دراسية عبر النموذج في الجانب الأيمن.</p>
+                        </div>
+                    <% } %>
+
+                    <!-- Empty Filter Placeholder (shown when filter or search has 0 results) -->
+                    <div class="col-12 text-center py-5 d-none" id="emptyFilterPlaceholder">
+                        <div style="width: 80px; height: 80px; border-radius: 50%; background: #fef3c7; display: inline-flex; align-items: center; justify-content: center; color: #d97706; font-size: 2.2rem; margin-bottom: 16px;">
+                            <i class="bi bi-search"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-1">لم يتم العثور على أية نتائج</h5>
+                        <p class="text-muted small mb-3">لا توجد دورات تطابق معايير التصفية أو البحث المحدد.</p>
+                        <button type="button" class="btn btn-outline-primary rounded-pill px-4 btn-sm fw-bold" id="resetFilterBtn">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> إعادة ضبط التصفية
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- EDIT COURSE MODALS (RENDERED AT ROOT LEVEL)    -->
+<!-- ============================================== -->
+<% if (courseList && courseList.length > 0) { %>
+    <% courseList.forEach(function(course) { %>
+        <% const levelStr = String(course.level || '3'); %>
+        <div class="modal fade" id="editCourseModal<%= course.id %>" tabindex="-1" aria-labelledby="editCourseModalLabel<%= course.id %>" aria-hidden="true" dir="rtl">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <!-- Modal Header -->
+                    <div class="modal-header px-4 py-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2.5">
+                            <div style="width: 38px; height: 38px; border-radius: 10px; background: #e0e7ff; color: #4338ca; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                                <i class="bi bi-pencil-square"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark m-0" id="editCourseModalLabel<%= course.id %>" style="font-size: 1.05rem;">
+                                    تعديل بيانات الدورة
+                                </h5>
+                                <span class="text-muted small" style="font-size: 0.78rem;">#<%= course.id %> - <%= course.title %></span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Modal Form -->
+                    <form action="/admin/course/edit/<%= course.id %>" method="POST">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        <div class="modal-body p-4 text-start">
+                            <div class="mb-3.5 luxury-input-group">
+                                <label class="form-label">
+                                    <i class="bi bi-card-heading text-primary"></i> عنوان الدورة التعليمية
+                                </label>
+                                <input type="text" name="title" class="form-control luxury-input-control" required value="<%= course.title %>" placeholder="مثال: الدوال العددية والنهايات...">
+                            </div>
+                            <div class="mb-3.5 luxury-input-group">
+                                <label class="form-label">
+                                    <i class="bi bi-mortarboard text-primary"></i> المستوى الدراسي
+                                </label>
+                                <select name="level" class="form-select luxury-input-control">
+                                    <option value="1" <%= levelStr === '1' ? 'selected' : '' %>>⚡ السنة الأولى ثانوي (1AS)</option>
+                                    <option value="2" <%= levelStr === '2' ? 'selected' : '' %>>🌱 السنة الثانية ثانوي (2AS)</option>
+                                    <option value="3" <%= levelStr === '3' ? 'selected' : '' %>>🎓 البكالوريا (3AS)</option>
+                                </select>
+                            </div>
+                            <div class="mb-2 luxury-input-group">
+                                <label class="form-label">
+                                    <i class="bi bi-card-text text-primary"></i> وصف وملاحظات الدورة
+                                </label>
+                                <textarea name="description" class="form-control luxury-input-control" rows="3" placeholder="أدخل ملخصاً أو وصفاً موجزاً للدورة..."><%= course.description || '' %></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer px-4 py-3 bg-light border-top d-flex justify-content-between align-items-center">
+                            <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal" style="font-size: 0.88rem;">إلغاء</button>
+                            <button type="submit" class="btn btn-radiant-primary rounded-pill px-4 py-2 d-inline-flex align-items-center gap-2" style="font-size: 0.88rem;">
+                                <span>حفظ التعديلات</span>
+                                <i class="bi bi-check-lg"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <% }); %>
+<% } %>
+
+<!-- ============================================== -->
+<!-- JAVASCRIPT: FILTERING & INSTANT SEARCH         -->
+<!-- ============================================== -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const tabButtons = document.querySelectorAll("#courseFilterTabs button");
+        const searchInput = document.getElementById("courseSearchInput");
+        const courseItems = document.querySelectorAll(".course-card-item");
+        const emptyPlaceholder = document.getElementById("emptyFilterPlaceholder");
+        const basePlaceholder = document.getElementById("noCoursesPlaceholder");
+        const visibleCountNumber = document.getElementById("visibleCountNumber");
+        const resetFilterBtn = document.getElementById("resetFilterBtn");
+
+        let currentFilter = "all";
+        let currentSearch = "";
+
+        function applyFilters() {
+            let visibleCount = 0;
+
+            courseItems.forEach(item => {
+                const itemLevel = item.getAttribute("data-level");
+                const itemTitle = (item.getAttribute("data-title") || "").toLowerCase();
+                const itemDesc = (item.getAttribute("data-desc") || "").toLowerCase();
+
+                const matchesFilter = (currentFilter === "all" || itemLevel === currentFilter);
+                const matchesSearch = !currentSearch || itemTitle.includes(currentSearch) || itemDesc.includes(currentSearch);
+
+                if (matchesFilter && matchesSearch) {
+                    item.classList.remove("d-none");
+                    visibleCount++;
+                } else {
+                    item.classList.add("d-none");
+                }
+            });
+
+            if (visibleCountNumber) {
+                visibleCountNumber.textContent = visibleCount;
+            }
+
+            // Handle Empty States
+            if (visibleCount === 0) {
+                if (basePlaceholder) basePlaceholder.classList.add("d-none");
+                if (emptyPlaceholder) emptyPlaceholder.classList.remove("d-none");
+            } else {
+                if (basePlaceholder && courseItems.length > 0) basePlaceholder.classList.add("d-none");
+                if (emptyPlaceholder) emptyPlaceholder.classList.add("d-none");
+            }
+        }
+
+        // Tab Filter Click
+        tabButtons.forEach(btn => {
+            btn.addEventListener("click", function() {
+                tabButtons.forEach(b => b.classList.remove("active"));
+                this.classList.add("active");
+                currentFilter = this.getAttribute("data-filter");
+                applyFilters();
+            });
+        });
+
+        // Instant Search Input
+        if (searchInput) {
+            searchInput.addEventListener("input", function() {
+                currentSearch = this.value.trim().toLowerCase();
+                applyFilters();
+            });
+        }
+
+        // Reset Filter Button
+        if (resetFilterBtn) {
+            resetFilterBtn.addEventListener("click", function() {
+                if (searchInput) searchInput.value = "";
+                currentSearch = "";
+                currentFilter = "all";
+                tabButtons.forEach(b => b.classList.remove("active"));
+                const allBtn = document.querySelector('#courseFilterTabs button[data-filter="all"]');
+                if (allBtn) allBtn.classList.add("active");
+                applyFilters();
+            });
+        }
+    });
+</script>
+
+<!-- SweetAlert2 for Premium Confirmation Popups -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function confirmDeleteCourse(event, formId, button) {
+        event.preventDefault();
+        const form = document.getElementById(formId);
+        const courseTitle = button.getAttribute('data-course-title') || 'هذه الدورة';
+        
+        Swal.fire({
+            title: 'تأكيد حذف الدورة',
+            html: `
+                <div class="text-center py-2">
+                    <p class="fs-6 text-dark fw-bold mb-3">هل أنت متأكد من حذف هذه الدورة بالكامل وجميع دروسها ومحتوياتها؟</p>
+                    <div class="p-3 bg-light rounded-3 text-muted small border d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-journal-x text-danger fs-4"></i>
+                        <span class="fw-extrabold text-dark fs-6">${courseTitle}</span>
+                    </div>
+                    <p class="text-danger small mt-2 mb-0">⚠️ هذا الإجراء سيحذف كذلك كافة ملفات الـ PDF والروابط المرتبطة.</p>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: '<i class="bi bi-trash3-fill me-1"></i> نعم، تأكيد الحذف النهائي',
+            cancelButtonText: 'إلغاء',
+            customClass: {
+                popup: 'rounded-4 border-0 shadow-lg',
+                confirmButton: 'btn btn-danger rounded-pill px-4 me-2 fw-bold shadow-sm',
+                cancelButton: 'btn btn-secondary rounded-pill px-4 fw-bold shadow-sm'
+            },
+            buttonsStyling: false,
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    }
+</script>
+
+<%- include('../partials/admin_footer') %>

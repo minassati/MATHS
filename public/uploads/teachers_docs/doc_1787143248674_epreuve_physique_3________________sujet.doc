@@ -1,0 +1,161 @@
+﻿
+            <html xmlns:o='urn:schemas-microsoft-com:office:office'
+                  xmlns:w='urn:schemas-microsoft-com:office:word'
+                  xmlns='http://www.w3.org/TR/REC-html40'>
+            <head>
+            <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+            <meta name="ProgId" content="Word.Document">
+            <meta name="Generator" content="Microsoft Word 15">
+            <meta name="Originator" content="Microsoft Word 15">
+            <title>اختبار الفصل الأول في مادة العلوم الفيزيائية</title>
+            <!--[if gte mso 9]>
+            <xml>
+              <w:WordDocument>
+                <w:View>Print</w:View>
+                <w:Zoom>100</w:Zoom>
+                <w:DoNotOptimizeForBrowser/>
+              </w:WordDocument>
+            </xml>
+            <![endif]-->
+            <style>
+              @page {
+                size: 21cm 29.7cm; /* A4 */
+                margin: 1.5cm 1.5cm 1.5cm 1.5cm;
+                mso-header-margin: 35.4pt;
+                mso-footer-margin: 35.4pt;
+                mso-paper-source: 0;
+              }
+              body {
+                font-family: 'Arial', 'Traditional Arabic', 'Cairo', sans-serif;
+                direction: rtl;
+                text-align: right;
+                font-size: 11.5pt;
+                line-height: 1.6;
+                color: #000000;
+                background: #ffffff;
+              }
+              .exercise-card {
+                margin-bottom: 16pt;
+                border-bottom: 1.5pt dashed #475569;
+                padding-bottom: 12pt;
+              }
+              .exercise-header-line {
+                background-color: #f1f5f9;
+                border-right: 5pt solid #1e3a8a;
+                padding: 4pt 8pt;
+                font-weight: bold;
+                font-size: 12pt;
+                margin-bottom: 8pt;
+              }
+              .exercise-score-badge {
+                float: left;
+                background-color: #0f172a;
+                color: #ffffff;
+                padding: 2pt 6pt;
+                font-size: 9.5pt;
+                font-weight: bold;
+              }
+              .exercise-text {
+                font-size: 11pt;
+                line-height: 1.7;
+                margin-bottom: 10pt;
+                text-align: justify;
+              }
+              .question-tree {
+                padding-right: 10pt;
+              }
+              .question-row {
+                margin-bottom: 6pt;
+                font-size: 11pt;
+                line-height: 1.6;
+              }
+              .q-point {
+                color: #dc2626;
+                font-weight: bold;
+                font-size: 10pt;
+                margin-right: 4pt;
+              }
+              .sol-step-box {
+                background-color: #f8fafc;
+                border: 1pt solid #e2e8f0;
+                padding: 8pt 12pt;
+                margin-bottom: 12pt;
+              }
+            </style>
+            </head>
+            <body lang="AR-DZ" dir="RTL">
+            
+            <table class="exam-header" style="width:100%; border:2pt solid #000000; border-collapse:collapse; margin-bottom:14pt; text-align:center;">
+                <tr>
+                    <td colspan="4" style="border-bottom:none; padding:4pt; font-size:12.5pt; font-weight:bold; color:#0f172a; text-align:center;">الجمهورية الجزائرية الديمقراطية الشعبية</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="border-top:none; border-bottom:1.5pt solid #000000; padding:2pt 4pt; font-size:11pt; font-weight:bold; color:#334155; text-align:center;">وزارة التربية الوطنية</td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="text-align:right; border-right:none; border-bottom:1pt solid #cbd5e1; padding:4pt 8pt; font-size:10pt; font-weight:bold;">مديرية التربية - ثانوية الامتياز النموذجية</td>
+                    <td colspan="2" style="text-align:left; border-left:none; border-bottom:1pt solid #cbd5e1; padding:4pt 8pt; font-size:10pt; font-weight:bold;">الموسم الدراسي: 2025 / 2026</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#f1f5f9; padding:8pt; font-size:13pt; font-weight:bold; text-align:center; text-decoration:underline;">اختبار الفصل الأول في مادة العلوم الفيزيائية</td>
+                </tr>
+                <tr>
+                    <td style="width:25%; border:1pt solid #94a3b8; padding:4pt; text-align:center; font-size:10pt;">الشعبة: <strong>علوم تجريبية</strong></td>
+                    <td style="width:25%; border:1pt solid #94a3b8; padding:4pt; text-align:center; font-size:10pt;">المستوى: <strong>3 ثانوي بكالوريا</strong></td>
+                    <td style="width:25%; border:1pt solid #94a3b8; padding:4pt; text-align:center; font-size:10pt;">المدة: <strong>02 ساعة</strong></td>
+                    <td style="width:25%; border:1pt solid #94a3b8; padding:4pt; text-align:center; font-size:10pt;">الأستاذ: <strong>الأستاذ قابوش صابر</strong></td>
+                </tr>
+            </table>
+                    <div class="exercise-card">
+                        <div class="exercise-header-line">
+                            <span>التمرين الأول: المتابعة الزمنية عن طريق قياس الناقلية النوعية</span>
+                            <span class="exercise-score-badge">08 نقاط</span>
+                        </div>
+                        <div class="exercise-text">
+                            نغمر عند اللحظة <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">t = 0</span> صفيحة من معدن الزنك <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">Zn<sub>(s)</sub></span> كتلتها <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">m = 1.308 g</span> في كأس بيشر يحتوي على حجم <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">V = 100 mL</span> من محلول حمض كلور الماء <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">(H<sub>3O</sub><sup>+</sup><sub>(aq)</sub> + Cl<sup>-</sup><sub>(aq)</sub>)</span> تركيزه المولي <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">C = 0.40 mol/L</span>.<br>
+                            نتابع تطور التفاعل عن طريق قياس الناقلية النوعية <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">σ(t)</span> للمزيج التفاعلي عند درجة حرارة ثابتة <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">25^°C</span>.<br>
+                            المعادلة المنمذجة للتحول الكيميائي الحادث هي:
+                            <div class="formula-box">
+                                <div style="text-align: center; direction: ltr; margin: 10pt auto; padding: 6pt 12pt; background-color: #f8fafc; border: 1pt solid #cbd5e1; font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 12pt; font-weight: bold; color: #0f172a;"><span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', serif; unicode-bidi: embed;">Zn<sub>(s)</sub> + 2 H<sub>3O</sub><sup>+</sup><sub>(aq)</sub> ⟶ Zn<sup>2+</sup><sub>(aq)</sub> + H<sub>2(g)</sub> + 2 H<sub>2O</sub><sub>(l)</sub></span></div>
+                            </div>
+                        </div>
+                        <div class="question-tree">
+                            <div class="question-row"><strong>1.</strong> بين أن التحول الحادث هو تحول أكسدة - إرجاع مع تحديد الثنائيتين <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">(Ox/Red)</span> المشاركتين في التفاعل. <span class="q-point">[01.00 ن]</span></div>
+                            <div class="question-row"><strong>2.</strong> أنشئ جدولاً لتقدم التفاعل، ثم حدد التقدم الأعظمي <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">x<sub>max</sub></span> والمتفاعل المحد. <span class="q-point">[01.50 ن]</span></div>
+                            <div class="question-row"><strong>3.</strong> بين أن عبارة الناقلية النوعية للمزيج عند اللحظة <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">t</span> تُكتب بالشكل: <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">σ(t) = 17.04 - 430 · x(t)</span> بالوحدات الدولية. <span class="q-point">[02.00 ن]</span></div>
+                            <div class="question-row"><strong>4.</strong> عرّف زمن نصف التفاعل <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">t<sub>1/2</sub></span>، ثم احسب قيمة الناقلية <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">σ(t<sub>1/2</sub>)</span> واستنتج قيمته بيانياً. <span class="q-point">[01.50 ن]</span></div>
+                            <div class="question-row"><strong>5.</strong> احسب السرعة الحجمية لاختفاء شوارد الهيدرونيوم <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">H<sub>3O</sub><sup>+</sup></span> عند اللحظة <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">t = 0 min</span>. <span class="q-point">[02.00 ن]</span></div>
+                        </div>
+                    </div>
+
+                    <div class="exercise-card">
+                        <div class="exercise-header-line">
+                            <span>التمرين الثاني: دراسة تفكك الماء الأكسجيني والمعايرة اللونية</span>
+                            <span class="exercise-score-badge">12 نقطة</span>
+                        </div>
+                        <div class="exercise-text">
+                            الماء الأكسجيني <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">H<sub>2O</sub><sub>2</sub></span> مطهر طبي شائع الاستعمال. يتفكك ذاتياً ببطء شديد وفق تفاعل تام معادلته:
+                            <div class="formula-box">
+                                <div style="text-align: center; direction: ltr; margin: 10pt auto; padding: 6pt 12pt; background-color: #f8fafc; border: 1pt solid #cbd5e1; font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 12pt; font-weight: bold; color: #0f172a;"><span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', serif; unicode-bidi: embed;">2 H<sub>2O</sub><sub>2(aq)</sub> ⟶ 2 H<sub>2O</sub><sub>(l)</sub> + O<sub>2(g)</sub></span></div>
+                            </div>
+                            لمتابعة هذا التفكك عند درجة حرارة <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">30^°C</span> وفي وجود وسيط كيميائي مناسب (شوارد الحديد الثالث <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">Fe<sup>3+</sup></span>)، نأخذ في لحظات زمنية مختلفة عينات متساوية حجم كل منها <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">V<sub>0</sub> = 10 mL</span>، ونبردها بالماء والجليد، ثم نعاير الماء الأكسجيني المتبقي بمحلول برمنغنات البوتاسيوم <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">(K<sup>+</sup> + MnO<sub>4</sub><sup>-</sup>)</span> المحمض تركيزه المولي <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">C<sub>1</sub> = 0.02 mol/L</span>.
+                        </div>
+                        <div class="question-tree">
+                            <div class="question-row"><strong>1.</strong> ما الفائدة من إضافة الماء البارد والجليد قبل كل عملية معايرة؟ ما اسم هذه العملية؟ <span class="q-point">[01.50 ن]</span></div>
+                            <div class="question-row"><strong>2.</strong> اكتب معادلة تفاعل الأكسدة والإرجاع الحادث أثناء المعايرة علماً أن الثنائيتين هما: <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">(MnO<sub>4</sub><sup>-</sup> / Mn<sup>2+</sup>)</span> و <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">(O<sub>2</sub> / H<sub>2O</sub><sub>2</sub>)</span>. <span class="q-point">[02.00 ن]</span></div>
+                            <div class="question-row"><strong>3.</strong> عرّف نقطة التكافؤ، واشرح كيف يتم التعرف عليها تجريبياً أثناء التجربة. <span class="q-point">[01.50 ن]</span></div>
+                            <div class="question-row"><strong>4.</strong> بين أن التركيز المولي للماء الأكسجيني المتبقي يُعطى بالعلاقة: <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">[H<sub>2O</sub><sub>2</sub>]<sub>t</sub> = \frac{5 · C<sub>1</sub> · V<sub>E</sub>}{2 · V<sub>0</sub>}</span>. <span class="q-point">[02.50 ن]</span></div>
+                            <div class="question-row"><strong>5.</strong> فسر مجهرياً تناقص سرعة التفاعل مع مرور الزمن بالاعتماد على نظرية التصادمات الفعالة. <span class="q-point">[02.00 ن]</span></div>
+                            <div class="question-row"><strong>6.</strong> كيف تؤثر زيادة درجة الحرارة على زمن نصف التفاعل <span dir="ltr" style="font-family: 'Cambria Math', 'Times New Roman', 'Arial', serif; font-size: 11.5pt; font-weight: bold; color: #1e3a8a; display: inline-block; unicode-bidi: embed;">t<sub>1/2</sub></span>؟ علل إجابتك. <span class="q-point">[02.50 ن]</span></div>
+                        </div>
+                    </div>
+                
+            <table style="width:100%; border-top:1.5pt solid #000000; margin-top:18pt; padding-top:4pt; font-size:9.5pt; font-weight:bold;">
+                <tr>
+                    <td style="text-align:right; width:30%;">الصفحة 1 من 1</td>
+                    <td style="text-align:center; width:40%; font-style:italic;">« إن سر النجاح هو الثبات على الهدف والعمل الدؤوب » — بالتوفيق للجميع</td>
+                    <td style="text-align:left; width:30%;">الأستاذ: الأستاذ قابوش صابر</td>
+                </tr>
+            </table>
+            </body>
+            </html>

@@ -1,0 +1,1342 @@
+<%- include('../partials/student_header') %>
+
+<style>
+    /* Subscription Status Card Styles & Dynamic Hover Physics */
+    .subscription-status-card {
+        background-color: #f8f9fa;
+        border-color: #e2e8f0 !important;
+        transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                    box-shadow 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                    border-color 0.3s ease, 
+                    border-left-width 0.3s ease !important;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .sub-active-1 { background-color: rgba(249, 115, 22, 0.05) !important; border-color: rgba(249, 115, 22, 0.3) !important; }
+    .sub-active-2 { background-color: rgba(16, 185, 129, 0.05) !important; border-color: rgba(16, 185, 129, 0.3) !important; }
+    .sub-active-3 { background-color: rgba(139, 92, 246, 0.05) !important; border-color: rgba(139, 92, 246, 0.3) !important; }
+
+    /* Ultra-Smooth Mouse Hover Animations */
+    .subscription-status-card:hover {
+        transform: translateY(-6px) scale(1.02);
+    }
+    
+    /* Level 1 (1AS): Orange Hover Glow */
+    .subscription-status-card.sub-level-1:hover, .sub-active-1:hover {
+        border-left-width: 8px !important;
+        border-color: #f97316 !important;
+        box-shadow: 0 14px 30px -4px rgba(249, 115, 22, 0.3), 0 6px 12px -4px rgba(249, 115, 22, 0.15) !important;
+    }
+
+    /* Level 2 (2AS): Green Hover Glow */
+    .subscription-status-card.sub-level-2:hover, .sub-active-2:hover {
+        border-left-width: 8px !important;
+        border-color: #10b981 !important;
+        box-shadow: 0 14px 30px -4px rgba(16, 185, 129, 0.3), 0 6px 12px -4px rgba(16, 185, 129, 0.15) !important;
+    }
+
+    /* Level 3 (3AS BAC): Purple Hover Glow */
+    .subscription-status-card.sub-level-3:hover, .sub-active-3:hover {
+        border-left-width: 8px !important;
+        border-color: #8b5cf6 !important;
+        box-shadow: 0 14px 30px -4px rgba(139, 92, 246, 0.3), 0 6px 12px -4px rgba(139, 92, 246, 0.15) !important;
+    }
+
+    /* Inactive Hover Effect */
+    .sub-inactive:hover {
+        border-left-width: 8px !important;
+        box-shadow: 0 14px 28px -4px rgba(15, 23, 42, 0.12), 0 6px 12px -4px rgba(15, 23, 42, 0.06) !important;
+    }
+    
+    .subscription-status-card .badge,
+    .subscription-status-card .btn {
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+    .subscription-status-card:hover .badge,
+    .subscription-status-card:hover .btn {
+        transform: scale(1.06);
+    }
+
+    /* Dark Mode overrides */
+    [data-theme="dark"] .subscription-status-card {
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    [data-theme="dark"] .sub-inactive {
+        background-color: #0f172a !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .sub-active-1 { background-color: rgba(249, 115, 22, 0.15) !important; }
+    [data-theme="dark"] .sub-active-2 { background-color: rgba(16, 185, 129, 0.15) !important; }
+    [data-theme="dark"] .sub-active-3 { background-color: rgba(139, 92, 246, 0.15) !important; }
+    
+    [data-theme="dark"] .card {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .text-dark {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .text-muted {
+        color: #94a3b8 !important;
+    }
+</style>
+
+<!-- Ultra-Premium Student Welcome Hero Banner -->
+<div class="card border-0 rounded-4 mb-4 shadow-sm text-white position-relative" 
+     style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); border-right: 6px solid #6366f1 !important;">
+    
+    <!-- Background Glow Spheres (Strictly clipped in background layer) -->
+    <div class="position-absolute top-0 start-0 w-100 h-100 overflow-hidden rounded-4" style="pointer-events: none; z-index: 1;">
+        <div class="position-absolute" style="top: -60px; right: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, rgba(0,0,0,0) 70%); border-radius: 50%;"></div>
+        <div class="position-absolute" style="bottom: -60px; left: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, rgba(0,0,0,0) 70%); border-radius: 50%;"></div>
+    </div>
+
+    <div class="card-body p-4 p-md-5 position-relative" style="z-index: 2;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-4">
+            
+            <!-- Left Info Section -->
+            <div class="d-flex align-items-center gap-3.5 flex-wrap">
+                <!-- Avatar Circle with Glow -->
+                <div class="bg-white bg-opacity-20 text-white rounded-circle d-flex align-items-center justify-content-center shadow-lg border border-white border-opacity-30" 
+                     style="width: 68px; height: 68px; font-weight: 900; font-size: 1.8rem; background: linear-gradient(135deg, rgba(255,255,255,0.25), rgba(255,255,255,0.08)); text-shadow: 0 2px 10px rgba(0,0,0,0.3);">
+                    <% if (typeof studentUser !== 'undefined' && studentUser.role === 'admin') { %>
+                        <i class="bi bi-person-badge-fill text-warning" style="font-size: 2.2rem;"></i>
+                    <% } else { %>
+                        <%= typeof studentUser !== 'undefined' && studentUser.name ? studentUser.name.charAt(0).toUpperCase() : 'ط' %>
+                    <% } %>
+                </div>
+
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                        <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1 small shadow-sm" style="font-size: 0.78rem;">
+                            <i class="bi bi-stars me-1"></i> فضاء التلميذ المتفوق
+                        </span>
+                        <% if (typeof studentUser !== 'undefined' && studentUser.wilaya) { %>
+                            <span class="badge bg-white bg-opacity-20 text-white border border-white border-opacity-25 rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i> <%= studentUser.wilaya %>
+                            </span>
+                        <% } %>
+                    </div>
+
+                    <h2 class="display-6 fw-extrabold mb-1 text-white" style="line-height: 1.25; font-size: 1.9rem; text-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+                        مرحباً بك، <span class="text-warning"><%= typeof studentUser !== 'undefined' ? studentUser.name : 'طالب' %></span>! 👋
+                    </h2>
+                    <p class="mb-0 opacity-90 small text-white" style="font-size: 0.9rem;">
+                        واصل رحلة التعلم والتفوق مع دورات التمارين الشاملة والبثوث المباشرة 🚀
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Actions & Notifications -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="/student/profile" class="btn btn-light rounded-pill fw-bold px-3.5 py-2 text-primary shadow-sm transition-all" style="font-size: 0.88rem;">
+                    <i class="bi bi-person-gear me-1"></i> الملف الشخصي
+                </a>
+
+                <!-- Interactive Notification Bell Dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-white shadow-sm border-0 rounded-circle position-relative d-flex align-items-center justify-content-center p-0" 
+                            id="headerNotificationDropdown" 
+                            data-bs-toggle="dropdown" 
+                            aria-expanded="false" 
+                            style="width: 44px; height: 44px; font-size: 1.25rem; background: #ffffff; border: 1.5px solid rgba(239, 68, 68, 0.3) !important;" 
+                            title="التنبيهات والإشعارات">
+                        <i class="bi bi-bell-fill text-danger"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light d-none" id="dashboard-notif-badge">
+                            0
+                        </span>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 p-3 text-end" 
+                         aria-labelledby="headerNotificationDropdown" 
+                         style="width: 350px; max-width: 90vw; z-index: 1060; box-shadow: 0 15px 35px rgba(0,0,0,0.2) !important;">
+                        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom">
+                            <h6 class="fw-bold m-0 text-dark d-flex align-items-center gap-1.5" style="font-size: 0.9rem;">
+                                <i class="bi bi-bell-fill text-danger me-1"></i> التنبيهات والإشعارات
+                            </h6>
+                            <a href="/student/notifications" class="text-primary text-decoration-none small fw-bold" style="font-size: 0.8rem;">عرض الكل ←</a>
+                        </div>
+                        <div id="header-notif-list-container" class="py-1">
+                            <div class="text-center text-muted py-3 small">جاري تحميل الإشعارات...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        fetch('/student/api/notifications')
+            .then(res => res.json())
+            .then(data => {
+                const badge = document.getElementById('dashboard-notif-badge');
+                const listContainer = document.getElementById('header-notif-list-container');
+
+                if (data && data.unreadCount > 0) {
+                    if (badge) {
+                        badge.textContent = data.unreadCount;
+                        badge.classList.remove('d-none');
+                    }
+                }
+
+                if (data && data.notifications && data.notifications.length > 0) {
+                    let html = '';
+                    data.notifications.slice(0, 5).forEach(n => {
+                        const isTeacher = n.title && n.title.includes('الأستاذ');
+                        const icon = n.type === 'success' ? 'bi-check-circle-fill text-success' : (n.type === 'warning' ? 'bi-exclamation-triangle-fill text-danger' : 'bi-info-circle-fill text-primary');
+                        const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString('ar-DZ') : '';
+                        html += `
+                            <a href="${n.link || '/student/notifications'}" 
+                               onclick="fetch('/student/api/notifications/read/${n.id}', { method: 'POST' }).catch(()=>{})"
+                               class="dropdown-item p-2.5 rounded-3 text-wrap mb-1.5 transition-all d-block ${n.is_read ? 'opacity-75 bg-white' : 'bg-light border border-primary border-opacity-10'}" 
+                               style="white-space: normal !important; text-decoration: none;">
+                                <div class="d-flex align-items-start gap-2.5">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-0.5" style="width: 34px; height: 34px; background: ${isTeacher ? 'rgba(79, 70, 229, 0.12)' : 'rgba(16, 185, 129, 0.12)'}; color: ${isTeacher ? '#4f46e5' : '#10b981'}; font-size: 1.05rem;">
+                                        <i class="bi ${icon}"></i>
+                                    </div>
+                                    <div class="flex-grow-1" style="min-width: 0;">
+                                        <div class="fw-bold small text-dark mb-0.5 d-flex justify-content-between align-items-center gap-1">
+                                            <span class="text-truncate">${n.title}</span>
+                                            ${dateStr ? `<span class="text-muted fw-normal flex-shrink-0" style="font-size: 0.7rem;"><i class="bi bi-clock me-0.5"></i> ${dateStr}</span>` : ''}
+                                        </div>
+                                        <div class="text-secondary small" style="font-size: 0.78rem; line-height: 1.45; word-break: break-word; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${n.message}</div>
+                                    </div>
+                                </div>
+                            </a>
+                        `;
+                    });
+                    if (listContainer) listContainer.innerHTML = html;
+                } else {
+                    if (listContainer) {
+                        listContainer.innerHTML = '<div class="text-center text-muted py-3 small">لا توجد إشعارات حالياً</div>';
+                    }
+                }
+            })
+            .catch(console.error);
+    });
+</script>
+
+<% if (typeof query !== 'undefined' && query.disabled_feature) { %>
+    <!-- Notice: Disabled Feature by Admin -->
+    <div class="alert border-0 rounded-4 shadow-sm p-3.5 mb-4 d-flex align-items-center gap-3" style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-right: 5px solid #ef4444 !important;">
+        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; background: rgba(239, 68, 68, 0.15); color: #dc2626; font-size: 1.35rem;">
+            <i class="bi bi-pause-circle-fill"></i>
+        </div>
+        <div>
+            <h6 class="fw-bold text-dark mb-1">هذه الميزة غير متوفرة حالياً</h6>
+            <p class="text-secondary small mb-0">
+                خاصية (<strong><%= query.disabled_feature %></strong>) معطلة مؤقتاً من قِبل إدارة الأكاديمية لأغراض الصيانة والتحديث. ستكون متاحة مجدداً قريباً.
+            </p>
+        </div>
+    </div>
+<% } %>
+
+<% if (typeof hasPendingPayment !== 'undefined' && hasPendingPayment) { %>
+    <!-- Notice: Payment receipt pending admin review -->
+    <div class="alert border-0 rounded-4 shadow-sm p-3.5 p-md-4 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-right: 5px solid #f59e0b !important;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background: rgba(245, 158, 11, 0.2); color: #b45309; font-size: 1.4rem;">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold text-dark mb-1">وصل الدفع الخاص بك قيد التحقق والمراجعة</h6>
+                <p class="text-secondary small mb-0">
+                    تم استلام وصل الدفع بنجاح وهو قيد المراجعة والتدقيق من طرف الإدارة. سيتم تفعيل وصولك لكافة الأقسام والمحتويات التعليمية فور التأكيد.
+                </p>
+            </div>
+        </div>
+        <div>
+            <a href="/student/subscription" class="btn btn-warning rounded-pill px-3.5 py-2 fw-bold text-dark shadow-sm text-nowrap">
+                <i class="bi bi-clock-history me-1"></i> متابعة حالة الوصل
+            </a>
+        </div>
+    </div>
+<% } else if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+    <!-- Notice: Unpaid account / No active subscription -->
+    <div class="alert border-0 rounded-4 shadow-sm p-3.5 p-md-4 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3" style="background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%); border-right: 5px solid #3b82f6 !important;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background: rgba(59, 130, 246, 0.18); color: #1d4ed8; font-size: 1.4rem;">
+                <i class="bi bi-lock-fill"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold text-dark mb-1">فعل اشتراكك لتفتح كامل الميزات التعليمية المتقدمة</h6>
+                <p class="text-secondary small mb-0">
+                    الوصول إلى الفيديوهات، البث المباشر، تمارين البكالوريا الموجهة ذات التلميحات التدريجية، والمساعد الذكي مخصص للمشتركين.
+                </p>
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/student/payment" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm text-nowrap">
+                <i class="bi bi-credit-card-2-front me-1"></i> تفعيل الاشتراك الآن
+            </a>
+            <a href="/student/subscription" class="btn btn-outline-primary rounded-pill px-3.5 py-2 fw-bold text-nowrap">
+                تفاصيل الباقات
+            </a>
+        </div>
+    </div>
+<% } %>
+
+<!-- Subscription Details & Gamification Section -->
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom">
+        <h5 class="fw-bold text-dark m-0"><i class="bi bi-shield-check text-primary me-2 ms-1"></i> حالة الاشتراكات وفترات الصلاحية</h5>
+        
+        <!-- Gamification Streak Badge 🔥 -->
+        <div class="d-inline-flex align-items-center rounded-pill px-3 py-1.5 border shadow-sm" id="user-streak-container" 
+             style="background: linear-gradient(135deg, #fffbe6 0%, #fef3c7 100%); border-color: #f59e0b !important; font-size: 0.88rem;">
+            <span class="me-1 fw-bold text-dark"><i class="bi bi-fire text-warning me-1"></i>سلسلة الدراسة:</span>
+            <strong id="user-streak-count" class="text-danger fs-6 mx-1">1</strong>
+            <span class="ms-1 fw-bold text-secondary">أيام متتالية</span>
+        </div>
+    </div>
+    <div class="row g-4">
+        <% 
+            const levelsList = [
+                { id: '1', name: 'السنة الأولى ثانوي', icon: 'bi-1-circle-fill', color: '#f97316', grad: 'linear-gradient(135deg, #f97316, #ea580c)', light: '#fff7ed' },
+                { id: '2', name: 'السنة الثانية ثانوي', icon: 'bi-2-circle-fill', color: '#10b981', grad: 'linear-gradient(135deg, #10b981, #059669)', light: '#ecfdf5' },
+                { id: '3', name: 'السنة الثالثة ثانوي (البكالوريا)', icon: 'bi-3-circle-fill', color: '#8b5cf6', grad: 'linear-gradient(135deg, #8b5cf6, #6d28d9)', light: '#f5f3ff' }
+            ];
+            levelsList.forEach(function(levelItem) {
+                const sub = (typeof activeSubs !== 'undefined' && activeSubs) ? activeSubs.find(s => s.level == levelItem.id) : null;
+        %>
+            <div class="col-md-6 col-lg-4">
+                <div class="premium-sub-card position-relative overflow-hidden p-4 rounded-4 bg-white" 
+                     style="box-shadow: 0 10px 30px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.05); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-top: 5px solid <%= levelItem.color %>;">
+                    
+                    <!-- Background Glow -->
+                    <div class="position-absolute rounded-circle" style="width: 150px; height: 150px; background: <%= levelItem.color %>; filter: blur(70px); opacity: 0.15; top: -50px; right: -50px; pointer-events: none;"></div>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="icon-wrap rounded-circle d-flex align-items-center justify-content-center ms-3 shadow-sm" style="width: 52px; height: 52px; background: <%= levelItem.light %>; color: <%= levelItem.color %>; font-size: 1.6rem; border: 2px solid #ffffff;">
+                            <i class="bi <%= levelItem.icon %>"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold m-0 mb-1" style="color: #1e293b; font-size: 1.1rem;"><%= levelItem.name %></h6>
+                            <% if (sub) { %>
+                                <span class="badge rounded-pill px-3 py-1" style="background: <%= levelItem.grad %>; font-size: 0.75rem; box-shadow: 0 2px 8px <%= levelItem.color %>60;"><i class="bi bi-shield-check me-1"></i> نشط</span>
+                            <% } else { %>
+                                <span class="badge bg-light text-secondary border rounded-pill px-3 py-1" style="font-size: 0.75rem;"><i class="bi bi-lock-fill me-1"></i> غير نشط</span>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <% if (sub) { %>
+                        <div class="info-box p-3 rounded-4 mb-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-secondary small fw-bold"><i class="bi bi-calendar-event ms-1 text-primary"></i> بداية الاشتراك:</span>
+                                <span class="text-dark small fw-bold"><%= sub.created_at ? new Date(sub.created_at).toLocaleDateString('ar-DZ') : 'غير محدد' %></span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-secondary small fw-bold"><i class="bi bi-calendar-check ms-1 text-success"></i> نهاية الاشتراك:</span>
+                                <span class="text-dark small fw-bold"><%= sub.expires_at ? new Date(sub.expires_at).toLocaleDateString('ar-DZ') : 'مفتوح' %></span>
+                            </div>
+                        </div>
+                        <a href="/student/payment?level=<%= levelItem.id %>" class="btn text-white w-100 rounded-pill fw-bold shadow py-2.5 premium-btn-hover" style="background: <%= levelItem.grad %>; border: none; font-size: 0.95rem;">
+                            <i class="bi bi-arrow-repeat me-1"></i> تجديد الاشتراك
+                        </a>
+                    <% } else { %>
+                        <div class="info-box p-3 rounded-4 mb-4 text-center d-flex align-items-center justify-content-center" style="background: #f8fafc; border: 1px dashed #cbd5e1; min-height: 80px;">
+                            <p class="text-muted small m-0 fw-bold"><i class="bi bi-info-circle ms-1 text-secondary"></i> لا يوجد اشتراك مفعل لهذا الطور التعليمي.</p>
+                        </div>
+                        <a href="/student/payment?level=<%= levelItem.id %>" class="btn text-white w-100 rounded-pill fw-bold shadow py-2.5 premium-btn-hover position-relative overflow-hidden" style="background: <%= levelItem.grad %>; border: none; font-size: 1rem;">
+                            <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> تفعيل الباقة الآن
+                            <div class="btn-shine position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent); transform: translateX(-100%); transition: transform 0.6s;"></div>
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        <% }); %>
+    </div>
+    <style>
+        .premium-sub-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+            border-color: rgba(0,0,0,0.08) !important;
+        }
+        .premium-btn-hover {
+            transition: all 0.3s ease;
+        }
+        .premium-btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important;
+            filter: brightness(1.05);
+        }
+        .premium-btn-hover:hover .btn-shine {
+            transform: translateX(100%) !important;
+        }
+    </style>
+</div>
+
+<!-- Referral Program Promo Banner -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 text-white position-relative" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6);">
+    <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3 position-relative" style="z-index: 1;">
+        <div class="text-start">
+            <h5 class="fw-bold mb-1"><i class="bi bi-gift-fill me-2"></i> برنامج دعوة الأصدقاء والإحالات! ✉️</h5>
+            <p class="mb-0 opacity-90 small">شارك رابط إحالتك الفريد مع زملائك في الدراسة وادعهم للتسجيل بالمنصة للتعلم سوياً ومتابعة تقدمهم!</p>
+        </div>
+        <a href="/student/profile" class="btn btn-light text-primary rounded-pill fw-bold px-4 shadow-sm"><i class="bi bi-person-plus-fill me-1"></i> ابدأ بدعوة أصدقائك الآن</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <!-- Stat 1: Active Subscriptions -->
+    <div class="col-md-3">
+        <div class="card admin-stat-card border-0 shadow-sm h-100 p-3.5">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <p class="text-success mb-1 fw-bold small">اشتراكاتك النشطة</p>
+                    <h3 class="fw-extrabold text-success m-0"><%= activeSubsCount || 0 %></h3>
+                </div>
+                <div class="stat-icon bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; font-size: 24px;">
+                    <i class="bi bi-play-btn-fill"></i>
+                </div>
+            </div>
+            <div class="mt-auto pt-3">
+                <a href="/student/my-courses" class="btn btn-sm btn-outline-success rounded-pill fw-bold w-100">تصفح دوراتك <i class="bi bi-arrow-left ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 2: Learning Progress -->
+    <div class="col-md-3">
+        <div class="card admin-stat-card border-0 shadow-sm h-100 p-3.5">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <p class="text-warning mb-1 fw-bold small">تقدمك الدراسي</p>
+                    <% const progressPct = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0; %>
+                    <h3 class="fw-extrabold text-warning m-0"><%= progressPct %>%</h3>
+                </div>
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; font-size: 24px;">
+                    <i class="bi bi-trophy-fill"></i>
+                </div>
+            </div>
+            <div class="mt-auto pt-2">
+                <div class="progress rounded-pill mb-1" style="height: 6px; background-color: #e9ecef;">
+                    <div class="progress-bar rounded-pill bg-warning" role="progressbar" style="width: <%= progressPct %>%" aria-valuenow="<%= progressPct %>" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <span class="text-muted small" style="font-size: 0.75rem;"><%= completedLessons %> من <%= totalLessons %> درس</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stat 3: Available Courses in Store -->
+    <div class="col-md-3">
+        <div class="card admin-stat-card border-0 shadow-sm h-100 p-3.5">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <p class="text-primary mb-1 fw-bold small">إجمالي الدورات</p>
+                    <h3 class="fw-extrabold text-primary m-0"><%= totalCourses || 0 %></h3>
+                </div>
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; font-size: 24px;">
+                    <i class="bi bi-shop"></i>
+                </div>
+            </div>
+            <div class="mt-auto pt-3">
+                <a href="/student/store" class="btn btn-sm btn-primary rounded-pill fw-bold w-100 text-white">متجر الدورات <i class="bi bi-arrow-left ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 4: Flashcards & AI Revision -->
+    <div class="col-md-3">
+        <div class="card admin-stat-card border-0 shadow-sm h-100 p-3.5" style="background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%); border: 1px solid rgba(99,102,241,0.2) !important;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <p class="mb-1 fw-bold small" style="color: #4f46e5;">البطاقات التعليمية 🧠</p>
+                    <h3 class="fw-extrabold m-0" style="color: #312e81;">Flashcards</h3>
+                </div>
+                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; font-size: 24px; background: rgba(79,70,229,0.12); color: #4f46e5;">
+                    <i class="bi bi-stack"></i>
+                </div>
+            </div>
+            <div class="mt-auto pt-3">
+                <a href="/student/flashcards" class="btn btn-sm text-white rounded-pill fw-bold w-100 shadow-sm" style="background-color: #4f46e5;">تدرب بالبطاقات <i class="bi bi-arrow-left ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- PÔLE D'EXCELLENCE PÉDAGOGIQUE (أركان التميز البيداغوجي والمنهجي) -->
+<% 
+    const showMethodology = typeof features === 'undefined' || features.feature_methodology !== false;
+    const showGuided = typeof features === 'undefined' || features.feature_guided_exercises !== false;
+    const showGeogebra = typeof features === 'undefined' || features.feature_geogebra !== false;
+    const showCompetencies = typeof features === 'undefined' || features.feature_competencies !== false;
+    const showPedagogySection = showMethodology || showGuided || showGeogebra || showCompetencies;
+%>
+
+<% if (showPedagogySection) { %>
+<!-- ========================================================= -->
+<!-- SECTION: EXCELLENCE PÉDAGOGIQUE ET MÉTHODOLOGIE           -->
+<!-- ========================================================= -->
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white" style="border-right: 6px solid #10b981 !important;">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom">
+        <div>
+            <div class="d-inline-flex align-items-center gap-1.5 px-3 py-1 rounded-pill mb-1" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25);">
+                <i class="bi bi-mortarboard-fill text-success"></i>
+                <span style="font-size: 0.78rem; font-weight: 800; color: #059669;">ديداكتيك ومنهجية الرياضيات</span>
+            </div>
+            <h4 class="fw-extrabold text-dark mt-1 mb-0"><i class="bi bi-lightbulb-fill text-warning me-1"></i> أركان التميز البيداغوجي والمنهجي 📐✨</h4>
+        </div>
+        <span class="text-muted small fw-bold">أدوات مخصصة للتحضير الفعّال ونيل العلامة الكاملة</span>
+    </div>
+
+    <div class="row g-3">
+        <!-- Module 1: Méthodologie -->
+        <% if (showMethodology) { %>
+        <div class="col-md-6 col-lg-3">
+            <a href="/student/methodology" class="text-decoration-none">
+                <div class="p-3.5 rounded-4 h-100 transition-all hover-lift" style="background: #f0fdf4; border: 1.5px solid #bbf7d0;">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            <i class="bi bi-patch-check-fill"></i>
+                        </div>
+                        <span class="badge bg-success rounded-pill px-2.5 py-1 small fw-bold">معايير رسمية</span>
+                    </div>
+                    <h6 class="fw-extrabold text-dark mb-1">منهجية صياغة البرهان</h6>
+                    <p class="text-muted small mb-0" style="font-size: 0.78rem; line-height: 1.5;">فخاخ البكالوريا، سلم التنقيط الوزاري، ومقارنة الصياغة الناقصة بالنموذجية.</p>
+                </div>
+            </a>
+        </div>
+        <% } %>
+
+        <!-- Module 2: Guided Exercises -->
+        <% if (showGuided) { %>
+        <div class="col-md-6 col-lg-3">
+            <a href="/student/guided-exercises" class="text-decoration-none">
+                <div class="p-3.5 rounded-4 h-100 transition-all hover-lift" style="background: #eef2ff; border: 1.5px solid #c7d2fe;">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: #e0e7ff; color: #4f46e5; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            <i class="bi bi-stairs"></i>
+                        </div>
+                        <span class="badge rounded-pill px-2.5 py-1 small fw-bold text-white" style="background: #4f46e5;">حل متدرج</span>
+                    </div>
+                    <h6 class="fw-extrabold text-dark mb-1">تمارين موجهة بإشارات</h6>
+                    <p class="text-muted small mb-0" style="font-size: 0.78rem; line-height: 1.5;">تلميحات ذكية خطوة بخطوة للحل الذاتي بدون استسلام أو حرق الحل.</p>
+                </div>
+            </a>
+        </div>
+        <% } %>
+
+        <!-- Module 3: GeoGebra Lab -->
+        <% if (showGeogebra) { %>
+        <div class="col-md-6 col-lg-3">
+            <a href="/student/geogebra-lab" class="text-decoration-none">
+                <div class="p-3.5 rounded-4 h-100 transition-all hover-lift" style="background: #eff6ff; border: 1.5px solid #bfdbfe;">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: #dbeafe; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            <i class="bi bi-compass"></i>
+                        </div>
+                        <span class="badge rounded-pill px-2.5 py-1 small fw-bold text-white" style="background: #2563eb;">محاكاة ديناميكية</span>
+                    </div>
+                    <h6 class="fw-extrabold text-dark mb-1">مختبر جيوجبرا التفاعلي</h6>
+                    <p class="text-muted small mb-0" style="font-size: 0.78rem; line-height: 1.5;">راسم الدوال، حركة المماس، تمثيل المتتاليات، وهندسة الفضاء 3D.</p>
+                </div>
+            </a>
+        </div>
+        <% } %>
+
+        <!-- Module 4: Competencies Tree -->
+        <% if (showCompetencies) { %>
+        <div class="col-md-6 col-lg-3">
+            <a href="/student/competencies" class="text-decoration-none">
+                <div class="p-3.5 rounded-4 h-100 transition-all hover-lift" style="background: #faf5ff; border: 1.5px solid #e9d5ff;">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: #f3e8ff; color: #9333ea; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            <i class="bi bi-diagram-3-fill"></i>
+                        </div>
+                        <span class="badge rounded-pill px-2.5 py-1 small fw-bold text-white" style="background: #9333ea;">تشخيص ذاتي</span>
+                    </div>
+                    <h6 class="fw-extrabold text-dark mb-1">شجرة الكفاءات والرادار</h6>
+                    <p class="text-muted small mb-0" style="font-size: 0.78rem; line-height: 1.5;">تقييم المكتسبات القبلية، رصد نقاط الضعف، ومعالجة الثغرات فوراً.</p>
+                </div>
+            </a>
+        </div>
+        <% } %>
+    </div>
+</div>
+<% } %>
+
+<% const canAccessStudyPlan = (typeof hasActiveSubscription !== 'undefined' && hasActiveSubscription) || (typeof studentUser !== 'undefined' && (studentUser.role === 'admin' || studentUser.role === 'teacher')); %>
+
+<% if (canAccessStudyPlan) { %>
+<!-- ========================================================= -->
+<!-- INTERACTIVE WEEKLY STUDY PLANNER (جدول المذاكرة الأسبوعي) -->
+<!-- ========================================================= -->
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white" style="border-right: 6px solid #8b5cf6 !important;">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-purple bg-opacity-10 text-purple rounded-pill px-3 py-1 small fw-bold" style="color: #8b5cf6; background: rgba(139, 92, 246, 0.1);">
+                    <i class="bi bi-calendar-week-fill me-1"></i> تخطيط النجاح والامتياز
+                </span>
+                <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1 small" id="scheduleTodayBadge">اليوم: الأحد</span>
+            </div>
+            <h4 class="fw-extrabold text-dark mt-1 mb-0"><i class="bi bi-calendar2-check-fill text-primary me-2"></i> جدول المذاكرة الأسبوعي التفاعلي 🗓️✨</h4>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm" onclick="showDailyStudyReminder(true)" title="عرض ملخص تذكير مهام اليوم">
+                <i class="bi bi-bell-fill text-warning me-1"></i> تذكير اليوم
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm" onclick="openAddTaskModal()">
+                <i class="bi bi-plus-circle-fill me-1"></i> إضافة مهمة دراسية
+            </button>
+        </div>
+    </div>
+
+    <!-- Day Selector Pills (Dimanche -> Samedi) -->
+    <div class="d-flex gap-2 overflow-auto py-2 mb-3 day-selector-bar" style="scrollbar-width: thin;">
+        <% 
+            const daysNames = [
+                { id: 0, ar: 'الأحد', short: 'أحد' },
+                { id: 1, ar: 'الإثنين', short: 'إثنين' },
+                { id: 2, ar: 'الثلاثاء', short: 'ثلاثاء' },
+                { id: 3, ar: 'الأربعاء', short: 'أربعاء' },
+                { id: 4, ar: 'الخميس', short: 'خميس' },
+                { id: 5, ar: 'الجمعة', short: 'جمعة' },
+                { id: 6, ar: 'السبت', short: 'سبت' }
+            ];
+        %>
+        <% daysNames.forEach(function(day) { %>
+            <button type="button" class="btn btn-day-pill rounded-4 py-2 px-3.5 border flex-grow-1 text-center transition-all" 
+                    id="dayPill-<%= day.id %>" onclick="selectScheduleDay(<%= day.id %>)">
+                <div class="fw-extrabold fs-6 mb-0 day-title"><%= day.ar %></div>
+                <small class="badge rounded-pill bg-light text-secondary border mt-1 task-count-badge" id="dayBadge-<%= day.id %>">0 مهام</small>
+            </button>
+        <% }); %>
+    </div>
+
+    <!-- Daily Tasks Container -->
+    <div class="p-3.5 rounded-4 bg-light border" id="scheduleTasksContainer" style="min-height: 180px;">
+        <div class="text-center py-4 text-muted" id="scheduleEmptyState">
+            <i class="bi bi-clipboard2-check display-5 d-block mb-2 text-secondary opacity-50"></i>
+            <h6 class="fw-bold text-dark">لا توجد مهام دراسية مجدولة لهذا اليوم.</h6>
+            <p class="small text-muted mb-3">اضغط على زر "إضافة مهمة دراسية" لبدء تنظيم وقتك ومراجعة دروس الرياضيات!</p>
+            <button type="button" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold shadow-sm" onclick="openAddTaskModal()">
+                <i class="bi bi-plus-lg me-1"></i> إضافة مهمة الآن
+            </button>
+        </div>
+        <div class="d-flex flex-column gap-2.5 d-none" id="scheduleTaskList"></div>
+    </div>
+</div>
+<% } else { %>
+<!-- ========================================================= -->
+<!-- LOCKED STUDY PLANNER (مخصص حصرياً للمشتركين)             -->
+<!-- ========================================================= -->
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white position-relative overflow-hidden" style="border-right: 6px solid #f59e0b !important;">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill px-3 py-1 small fw-bold" style="background: rgba(245, 158, 11, 0.15); color: #b45309;">
+                    <i class="bi bi-lock-fill me-1"></i> ميزة حصرية للمشتركين
+                </span>
+                <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1 small">تخطيط أسبوعي</span>
+            </div>
+            <h4 class="fw-extrabold text-muted mt-1 mb-0">
+                <i class="bi bi-calendar2-check-fill text-warning me-2"></i> جدول المذاكرة الأسبوعي التفاعلي 🗓️✨
+            </h4>
+        </div>
+        <div>
+            <span class="badge bg-warning bg-opacity-20 text-dark border border-warning rounded-pill px-3 py-2 fw-bold">
+                <i class="bi bi-shield-lock-fill me-1 text-warning"></i> يتطلب اشتراكاً مفعلاً
+            </span>
+        </div>
+    </div>
+
+    <!-- Teaser Layout with Lock Overlay -->
+    <div class="position-relative rounded-4 p-3.5 text-center overflow-hidden" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); min-height: 250px;">
+        <!-- Simulated Blurred Schedule -->
+        <div class="opacity-25" style="filter: blur(3.5px); pointer-events: none; user-select: none;">
+            <div class="d-flex gap-2 mb-3 overflow-hidden">
+                <span class="btn btn-outline-secondary rounded-4 py-2 px-3 flex-grow-1">الأحد (3 مهام)</span>
+                <span class="btn btn-outline-secondary rounded-4 py-2 px-3 flex-grow-1">الإثنين (2 مهام)</span>
+                <span class="btn btn-outline-secondary rounded-4 py-2 px-3 flex-grow-1">الثلاثاء (4 مهام)</span>
+                <span class="btn btn-outline-secondary rounded-4 py-2 px-3 flex-grow-1">الأربعاء (1 مهام)</span>
+            </div>
+            <div class="p-3 bg-white rounded-3 shadow-xs mb-2 text-start">
+                <i class="bi bi-check-circle-fill text-success me-2"></i> 18:00 - 19:30 | مراجعة درس الدوال العددية والاشتقاقية
+            </div>
+            <div class="p-3 bg-white rounded-3 shadow-xs mb-2 text-start">
+                <i class="bi bi-hourglass-split text-warning me-2"></i> 20:00 - 21:00 | حل تمرين المتتاليات بالبرهان بالتراجع
+            </div>
+            <div class="p-3 bg-white rounded-3 shadow-xs text-start">
+                <i class="bi bi-mortarboard-fill text-danger me-2"></i> 17:00 - 18:30 | حل موضوع بكالوريا تجريبي في الدوال الأسية
+            </div>
+        </div>
+
+        <!-- Lock Action Box (Centered) -->
+        <div class="position-absolute top-50 start-50 translate-middle w-100 px-3" style="max-width: 540px; z-index: 5;">
+            <div class="p-4 rounded-4 shadow-sm bg-white border border-warning border-opacity-50">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 52px; height: 52px; background: rgba(245, 158, 11, 0.15); color: #d97706; font-size: 1.6rem;">
+                    <i class="bi bi-lock-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-1">جدول المذاكرة الأسبوعي متاح حصرياً للمشتركين</h5>
+                <p class="text-secondary small mb-3" style="line-height: 1.6;">
+                    خطّط لأسبوعك الدراسي بذكاء، وزّع مهام مراجعة الرياضيات، واحصل على تذكيرات يومية وتتبع معدل إنجازك لضمان التفوق والحصول على العلامة الكاملة.
+                </p>
+                <% if (typeof hasPendingPayment !== 'undefined' && hasPendingPayment) { %>
+                    <div class="badge bg-warning bg-opacity-20 text-dark border border-warning px-3 py-2 rounded-pill fw-bold mb-2">
+                        <i class="bi bi-clock-history me-1"></i> وصل الدفع قيد المراجعة - سيتم فتح الجدول فور تأكيد الإدارة
+                    </div>
+                <% } else { %>
+                    <div class="d-flex gap-2 justify-content-center flex-wrap">
+                        <a href="/student/payment" class="btn btn-primary rounded-pill px-4 py-2.5 fw-bold shadow-sm text-nowrap">
+                            <i class="bi bi-credit-card-2-front me-1"></i> تفعيل الاشتراك لفتح جدول المذاكرة
+                        </a>
+                        <a href="/student/subscription" class="btn btn-outline-primary rounded-pill px-3 py-2.5 fw-bold text-nowrap">
+                            تفاصيل الباقات
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<% if (canAccessStudyPlan) { %>
+<!-- Modal: Add Study Task -->
+<div class="modal fade" id="addTaskModal" tabindex="-1" aria-labelledby="addTaskModalLabel" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-dark" id="addTaskModalLabel"><i class="bi bi-calendar-plus text-primary me-2"></i> إضافة مهمة لجدول المذاكرة</h5>
+                <button type="button" class="btn-close m-0" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="studyPlanForm" onsubmit="handleStudyPlanSubmit(event)">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-dark">اليوم المستهدف:</label>
+                        <select class="form-select rounded-3 border-2" id="planDaySelect" required>
+                            <option value="0">الأحد</option>
+                            <option value="1">الإثنين</option>
+                            <option value="2">الثلاثاء</option>
+                            <option value="3">الأربعاء</option>
+                            <option value="4">الخميس</option>
+                            <option value="5">الجمعة</option>
+                            <option value="6">السبت</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-dark">الفترة الزمنية المخصصة:</label>
+                        <input type="text" class="form-control rounded-3 border-2" id="planTimeSlot" placeholder="مثال: 18:00 - 19:30 أو ساعتان بعد العشاء" required value="18:00 - 19:30">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-dark">موضوع المهمة / الدرس:</label>
+                        <input type="text" class="form-control rounded-3 border-2" id="planTopic" placeholder="مثال: مراجعة الدالة الأسية + حل تمرين بكالوريا تجريبي" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-dark">نوع النشاط:</label>
+                        <select class="form-select rounded-3 border-2" id="planTaskType">
+                            <option value="lesson">📖 مشاهدة وتلخيص درس</option>
+                            <option value="exercises">✍️ حل سلسلة تمارين وتطبيقات</option>
+                            <option value="bac_blanc">🎓 محاكاة موضوع بكالوريا تجريبي</option>
+                            <option value="flashcards">🧠 مراجعة القوانين بالبطاقات (Flashcards)</option>
+                            <option value="live">🎥 حضور حصة البث المباشر</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button" class="btn btn-light rounded-pill px-4 fw-bold text-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold text-white shadow-sm" id="saveTaskBtn">
+                            <i class="bi bi-check-lg me-1"></i> حفظ المهمة
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-day-pill {
+        background: #ffffff;
+        color: #1e293b;
+        border-color: #e2e8f0 !important;
+        cursor: pointer;
+    }
+    .btn-day-pill:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1 !important;
+        transform: translateY(-2px);
+    }
+    .btn-day-pill.active-day {
+        background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+        color: #ffffff !important;
+        border-color: #4f46e5 !important;
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35) !important;
+    }
+    .btn-day-pill.active-day .task-count-badge {
+        background: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+    }
+    .study-task-item {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        transition: all 0.25s ease;
+    }
+    .study-task-item:hover {
+        transform: translateX(-4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .study-task-item.is-done {
+        background: rgba(16, 185, 129, 0.06);
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+    .study-task-item.is-done .task-title {
+        text-decoration: line-through;
+        color: #64748b;
+    }
+</style>
+
+<script>
+    const INITIAL_STUDY_PLANS = <%- JSON.stringify(typeof studyPlans !== 'undefined' ? studyPlans : []) %>;
+    let studentStudyPlans = [...INITIAL_STUDY_PLANS];
+    let selectedDayIndex = new Date().getDay(); // Default to today's day of week
+
+    const typeIcons = {
+        lesson: { icon: 'bi-journal-text', color: 'text-primary', badge: 'درس', bg: 'bg-primary' },
+        exercises: { icon: 'bi-pencil-square', color: 'text-warning', badge: 'تمارين', bg: 'bg-warning' },
+        bac_blanc: { icon: 'bi-mortarboard-fill', color: 'text-danger', badge: 'بكالوريا', bg: 'bg-danger' },
+        flashcards: { icon: 'bi-stack', color: 'text-info', badge: 'بطاقات', bg: 'bg-info' },
+        live: { icon: 'bi-broadcast', color: 'text-danger', badge: 'مباشر', bg: 'bg-danger' }
+    };
+
+    function selectScheduleDay(dayId) {
+        selectedDayIndex = dayId;
+        document.querySelectorAll('.btn-day-pill').forEach(btn => btn.classList.remove('active-day'));
+        const activeBtn = document.getElementById(`dayPill-${dayId}`);
+        if (activeBtn) activeBtn.classList.add('active-day');
+        renderDayTasks();
+    }
+
+    function updateDayBadges() {
+        for (let i = 0; i <= 6; i++) {
+            const count = studentStudyPlans.filter(p => p.day_of_week === i).length;
+            const badge = document.getElementById(`dayBadge-${i}`);
+            if (badge) {
+                badge.textContent = `${count} ${count === 1 ? 'مهمة' : 'مهام'}`;
+            }
+        }
+    }
+
+    function renderDayTasks() {
+        const tasksForDay = studentStudyPlans.filter(p => p.day_of_week === selectedDayIndex);
+        const container = document.getElementById('scheduleTaskList');
+        const emptyState = document.getElementById('scheduleEmptyState');
+
+        if (tasksForDay.length === 0) {
+            emptyState.classList.remove('d-none');
+            container.classList.add('d-none');
+            container.innerHTML = '';
+            return;
+        }
+
+        emptyState.classList.add('d-none');
+        container.classList.remove('d-none');
+
+        let html = '';
+        tasksForDay.forEach(task => {
+            const meta = typeIcons[task.task_type] || typeIcons.lesson;
+            const isDone = !!task.is_completed;
+
+            html += `
+                <div class="study-task-item rounded-3 p-3 d-flex align-items-center justify-content-between gap-3 ${isDone ? 'is-done' : ''}" id="taskItem-${task.id}">
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" class="btn btn-sm ${isDone ? 'btn-success' : 'btn-outline-secondary'} rounded-circle p-0 d-flex align-items-center justify-content-center" 
+                                style="width: 32px; height: 32px;" onclick="toggleTaskCompletion(${task.id})" title="${isDone ? 'إلغاء الإنجاز' : 'تحديد كمكتمل'}">
+                            <i class="bi ${isDone ? 'bi-check-lg' : 'bi-circle'} fs-6"></i>
+                        </button>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                <span class="badge ${meta.bg} bg-opacity-10 ${meta.color} rounded-pill px-2.5 py-0.5 small fw-bold">
+                                    <i class="bi ${meta.icon} me-1"></i> ${meta.badge}
+                                </span>
+                                <span class="badge bg-light text-muted border rounded-pill px-2 py-0.5 small">
+                                    <i class="bi bi-clock me-1"></i> ${task.time_slot}
+                                </span>
+                            </div>
+                            <h6 class="fw-bold mb-0 text-dark task-title">${task.subject_topic}</h6>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-link text-danger p-1" onclick="deleteStudyTask(${task.id})" title="حذف المهمة">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function openAddTaskModal() {
+        document.getElementById('planDaySelect').value = selectedDayIndex;
+        const modal = new bootstrap.Modal(document.getElementById('addTaskModal'));
+        modal.show();
+    }
+
+    async function handleStudyPlanSubmit(e) {
+        e.preventDefault();
+        const saveBtn = document.getElementById('saveTaskBtn');
+        saveBtn.disabled = true;
+
+        const payload = {
+            day_of_week: document.getElementById('planDaySelect').value,
+            time_slot: document.getElementById('planTimeSlot').value,
+            subject_topic: document.getElementById('planTopic').value,
+            task_type: document.getElementById('planTaskType').value
+        };
+
+        try {
+            const res = await fetch('/student/study-plan/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.success && data.task) {
+                studentStudyPlans.push(data.task);
+                updateDayBadges();
+                renderDayTasks();
+                document.getElementById('planTopic').value = '';
+                const modalEl = document.getElementById('addTaskModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+
+                if (window.Swal) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تمت إضافة المهمة بنجاح! 🎯',
+                        text: 'تم جدولة المهمة في خطتك الدراسية لهذا اليوم.',
+                        timer: 2000,
+                        showConfirmButton: false,
+                        timerProgressBar: true,
+                        background: '#ffffff',
+                        customClass: { popup: 'rounded-4 shadow-lg' }
+                    });
+                }
+            } else {
+                if (window.Swal) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'تنبيه',
+                        text: data.error || 'تعذر حفظ المهمة.',
+                        confirmButtonText: 'حسناً',
+                        confirmButtonColor: '#4f46e5',
+                        customClass: { popup: 'rounded-4' }
+                    });
+                } else {
+                    alert(data.error || 'تعذر حفظ المهمة.');
+                }
+            }
+        } catch (err) {
+            console.error('Error saving study plan:', err);
+            if (window.Swal) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'خطأ في الاتصال',
+                    text: 'حدث خطأ أثناء الاتصال بالخادم، يرجى المحاولة ثانية.',
+                    confirmButtonText: 'حسناً',
+                    confirmButtonColor: '#4f46e5',
+                    customClass: { popup: 'rounded-4' }
+                });
+            } else {
+                alert('حدث خطأ أثناء الاتصال بالخادم.');
+            }
+        } finally {
+            saveBtn.disabled = false;
+        }
+    }
+
+    async function toggleTaskCompletion(taskId) {
+        try {
+            const res = await fetch(`/student/study-plan/${taskId}/toggle`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const data = await res.json();
+            if (data.success) {
+                const task = studentStudyPlans.find(t => t.id === taskId);
+                if (task) {
+                    task.is_completed = data.is_completed;
+                    renderDayTasks();
+                    if (data.is_completed && window.Swal) {
+                        const Toast = Swal.mixin({
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 2500,
+                            timerProgressBar: true
+                        });
+                        Toast.fire({
+                            icon: 'success',
+                            title: 'أحسنت! أتممت هذه المهمة بنجاح ⚡'
+                        });
+                    }
+                }
+            }
+        } catch (err) {
+            console.error('Toggle error:', err);
+        }
+    }
+
+    async function deleteStudyTask(taskId) {
+        if (!window.Swal) {
+            if (!confirm('هل تريد بالتأكيد حذف هذه المهمة من جدولك؟')) return;
+            executeDeleteTask(taskId);
+            return;
+        }
+
+        const result = await Swal.fire({
+            title: 'حذف المهمة الدراسية؟',
+            text: 'هل أنت متأكد من رغبتك في إزالة هذه المهمة من جدولك الأسبوعي؟',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: '<i class="bi bi-trash3-fill me-1"></i> نعم، حذف المهمة',
+            cancelButtonText: 'إلغاء التراجع',
+            reverseButtons: true,
+            background: '#ffffff',
+            customClass: {
+                popup: 'rounded-4 shadow-lg p-4',
+                title: 'fw-bold text-dark fs-5',
+                confirmButton: 'rounded-pill px-4 py-2 fw-bold',
+                cancelButton: 'rounded-pill px-4 py-2 fw-bold'
+            }
+        });
+
+        if (result.isConfirmed) {
+            executeDeleteTask(taskId);
+        }
+    }
+
+    async function executeDeleteTask(taskId) {
+        try {
+            const res = await fetch(`/student/study-plan/${taskId}/delete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const data = await res.json();
+            if (data.success) {
+                studentStudyPlans = studentStudyPlans.filter(t => t.id !== taskId);
+                updateDayBadges();
+                renderDayTasks();
+
+                if (window.Swal) {
+                    const Toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 2000,
+                        timerProgressBar: true
+                    });
+                    Toast.fire({
+                        icon: 'info',
+                        title: 'تم حذف المهمة من جدولك الأسبوعي'
+                    });
+                }
+            }
+        } catch (err) {
+            console.error('Delete error:', err);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        selectScheduleDay(selectedDayIndex);
+        updateDayBadges();
+        
+        // Update today badge text
+        const dayNamesMap = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const badge = document.getElementById('scheduleTodayBadge');
+        if (badge) badge.textContent = `اليوم: ${dayNamesMap[selectedDayIndex]}`;
+
+        // Auto-show reminder on first visit of the day if there are tasks
+        setTimeout(() => {
+            const hasSeenReminder = sessionStorage.getItem('seen_today_study_reminder');
+            if (!hasSeenReminder) {
+                showDailyStudyReminder(false);
+                sessionStorage.setItem('seen_today_study_reminder', 'true');
+            }
+        }, 1200);
+    });
+
+    function showDailyStudyReminder(isManual = true) {
+        if (!window.Swal) return;
+        const dayNamesMap = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const todayTasks = studentStudyPlans.filter(p => p.day_of_week === selectedDayIndex);
+        const dayName = dayNamesMap[selectedDayIndex];
+
+        if (todayTasks.length === 0) {
+            if (isManual) {
+                Swal.fire({
+                    title: `مهام يوم ${dayName}`,
+                    html: `
+                        <div class="py-3 text-center">
+                            <div class="mb-3">
+                                <span style="font-size: 3.5rem;">🎉</span>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">لا توجد مهام دراسية مجدولة لليوم!</h5>
+                            <p class="text-muted small mb-0">يمكنك الاستفادة من الوقت لمراجعة الدروس السابقة أو إضافة مهمة جديدة لجدولك.</p>
+                        </div>
+                    `,
+                    confirmButtonText: 'إضافة مهمة جديدة الآن ➕',
+                    confirmButtonColor: '#4f46e5',
+                    showCancelButton: true,
+                    cancelButtonText: 'حسناً، فهمت',
+                    cancelButtonColor: '#94a3b8',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'rounded-4 shadow-lg p-4',
+                        confirmButton: 'rounded-pill px-4 py-2 fw-bold',
+                        cancelButton: 'rounded-pill px-4 py-2 fw-bold'
+                    }
+                }).then((res) => {
+                    if (res.isConfirmed) {
+                        openAddTaskModal();
+                    }
+                });
+            }
+            return;
+        }
+
+        const completedCount = todayTasks.filter(t => t.is_completed).length;
+        const pendingCount = todayTasks.length - completedCount;
+
+        let tasksListHtml = '<div class="d-flex flex-column gap-2 text-end my-3" style="max-height: 240px; overflow-y: auto;">';
+        todayTasks.forEach(task => {
+            const meta = typeIcons[task.task_type] || typeIcons.lesson;
+            const isDone = !!task.is_completed;
+            tasksListHtml += `
+                <div class="p-2.5 rounded-3 border d-flex align-items-center justify-content-between gap-2" 
+                     style="background: ${isDone ? 'rgba(16, 185, 129, 0.08)' : '#f8fafc'}; border-color: ${isDone ? 'rgba(16, 185, 129, 0.3)' : '#e2e8f0'} !important;">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi ${isDone ? 'bi-check-circle-fill text-success' : 'bi-hourglass-split text-warning'} fs-5"></i>
+                        <div>
+                            <div class="fw-bold small ${isDone ? 'text-decoration-line-through text-muted' : 'text-dark'}">${task.subject_topic}</div>
+                            <small class="text-muted" style="font-size: 0.72rem;"><i class="bi bi-clock me-1"></i> ${task.time_slot}</small>
+                        </div>
+                    </div>
+                    <span class="badge ${meta.bg} bg-opacity-10 ${meta.color} rounded-pill px-2 py-0.5" style="font-size: 0.7rem;">
+                        ${meta.badge}
+                    </span>
+                </div>
+            `;
+        });
+        tasksListHtml += '</div>';
+
+        Swal.fire({
+            title: `<i class="bi bi-bell-fill text-warning me-2"></i> تذكير مهام يوم ${dayName} 🗓️`,
+            html: `
+                <div class="text-end">
+                    <p class="text-muted small mb-2">لديك <strong>${todayTasks.length} مهام</strong> مجدولة لهذا اليوم (${pendingCount} متبقية، ${completedCount} مكتملة):</p>
+                    ${tasksListHtml}
+                    <div class="p-2.5 rounded-3 bg-primary bg-opacity-10 text-primary small fw-bold text-center mt-2 border border-primary border-opacity-25">
+                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i> تنظيم الوقت والالتزام هو سر العلامة الكاملة 20/20 في الرياضيات! 📐✨
+                    </div>
+                </div>
+            `,
+            confirmButtonText: '<i class="bi bi-check2-circle me-1"></i> سأبدأ المذاكرة الآن 🚀',
+            confirmButtonColor: '#4f46e5',
+            showCancelButton: true,
+            cancelButtonText: 'إغلاق التذكير',
+            cancelButtonColor: '#64748b',
+            reverseButtons: true,
+            customClass: {
+                popup: 'rounded-4 shadow-lg p-4',
+                title: 'fw-bold text-dark fs-5',
+                confirmButton: 'rounded-pill px-4 py-2.5 fw-bold',
+                cancelButton: 'rounded-pill px-4 py-2.5 fw-bold'
+            }
+        });
+    }
+</script>
+<% } %>
+
+<!-- Announcements & Lives Row -->
+<div class="row g-4 mb-5">
+    <!-- Announcements Column -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            <h5 class="fw-bold text-dark mb-4"><i class="bi bi-megaphone-fill text-primary me-2"></i> إعلانات الأستاذ 📢</h5>
+            <div class="d-flex flex-column gap-3">
+                <% if (announcements && announcements.length > 0) { %>
+                    <% announcements.forEach(function(ann) { %>
+                        <div class="p-3 bg-light rounded-3 position-relative border-start border-primary border-3 announcement-item transition-all" 
+                             data-id="<%= ann.id %>" 
+                             style="transition: all 0.3s ease; cursor: pointer;">
+                            <span class="badge bg-danger rounded-pill position-absolute top-0 end-0 m-3 d-none unread-badge" style="font-size: 0.7rem;">جديد</span>
+                            <h6 class="fw-bold text-dark mb-2 me-4"><%= ann.title %></h6>
+                            <p class="text-secondary small mb-0"><%= ann.content %></p>
+                            <small class="text-muted d-block mt-2" dir="ltr" style="text-align: right;">
+                                <i class="bi bi-clock"></i> <%= new Date(ann.created_at).toLocaleString('ar-DZ', { dateStyle: 'short', timeStyle: 'short' }) %>
+                            </small>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-megaphone display-4 d-block mb-3 opacity-25"></i>
+                        لا توجد إعلانات جديدة حالياً.
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const readAnnouncements = JSON.parse(localStorage.getItem('read_announcements') || '[]');
+            
+            document.querySelectorAll('.announcement-item').forEach(item => {
+                const annId = item.getAttribute('data-id');
+                const unreadBadge = item.querySelector('.unread-badge');
+                
+                if (!readAnnouncements.includes(annId)) {
+                    // Mark as unread: reddish background and border
+                    item.style.setProperty('background-color', 'rgba(239, 68, 68, 0.05)', 'important');
+                    item.style.setProperty('border-left-color', '#ef4444', 'important');
+                    if (unreadBadge) unreadBadge.classList.remove('d-none');
+                }
+                
+                item.addEventListener('click', function() {
+                    if (!readAnnouncements.includes(annId)) {
+                        readAnnouncements.push(annId);
+                        localStorage.setItem('read_announcements', JSON.stringify(readAnnouncements));
+                        
+                        // Reset style immediately
+                        item.style.setProperty('background-color', '', '');
+                        item.style.setProperty('border-left-color', '', '');
+                        if (unreadBadge) {
+                            unreadBadge.classList.add('d-none');
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+
+    <!-- Live Classes Column -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            <h5 class="fw-bold text-dark mb-4"><i class="bi bi-broadcast-pin text-danger me-2"></i> مواعيد البث المباشر القادمة 🎥</h5>
+            <div class="d-flex flex-column gap-3">
+                <% if (lives && lives.length > 0) { %>
+                    <% lives.forEach(function(live) { %>
+                        <% const isLiveActive = new Date(live.scheduled_at).getTime() <= Date.now(); %>
+                        <div class="p-3 bg-light rounded-3 border-start border-danger border-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1"><%= live.title %></h6>
+                                <p class="text-muted small mb-2"><%= live.description %></p>
+                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                    <span class="badge bg-danger bg-opacity-10 text-danger small">
+                                        <i class="bi bi-calendar-event"></i> <%= new Date(live.scheduled_at).toLocaleString('ar-DZ') %>
+                                    </span>
+                                    <!-- Live Countdown Badge -->
+                                    <span class="badge <%= isLiveActive ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger' %> small countdown-wrapper" data-time="<%= live.scheduled_at %>" id="countdown-<%= live.id %>">
+                                        <i class="bi <%= isLiveActive ? 'bi-play-circle-fill' : 'bi-hourglass-split' %> me-1"></i>
+                                        <span>جاري حساب الوقت...</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <a href="<%= live.live_url %>" target="_blank" id="join-btn-<%= live.id %>" 
+                               class="btn btn-sm btn-danger fw-bold rounded-pill px-3 shadow-sm <%= !isLiveActive ? 'disabled' : '' %>"
+                               style="<%= !isLiveActive ? 'pointer-events: none; opacity: 0.5;' : '' %>">
+                                <i class="bi bi-play-fill"></i> دخول البث
+                            </a>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-camera-video-off display-4 d-block mb-3 opacity-25"></i>
+                        لا توجد حصص بث مباشر مجدولة حالياً.
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="card-body p-5 text-center bg-white position-relative">
+        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: url('/images/math_bg.webp') center/cover; opacity: 0.05; z-index: 0;"></div>
+        <div class="position-relative" style="z-index: 1;">
+            <i class="bi bi-rocket-takeoff-fill display-1 text-primary mb-3"></i>
+            <h3 class="fw-bold mb-3">استعد للتفوق في الرياضيات!</h3>
+            <p class="text-muted fs-5 mx-auto" style="max-width: 600px;">
+                المنصة توفر لك كل ما تحتاجه للنجاح. ابدأ الآن بمشاهدة الدروس وحل التمارين. نحن هنا لدعمك في كل خطوة.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateCountdowns() {
+        const countdownElements = document.querySelectorAll('.countdown-wrapper');
+        countdownElements.forEach(elem => {
+            const liveId = elem.id.replace('countdown-', '');
+            const scheduledTime = new Date(elem.getAttribute('data-time')).getTime();
+            const now = new Date().getTime();
+            const diff = scheduledTime - now;
+            
+            const span = elem.querySelector('span');
+            const icon = elem.querySelector('i');
+            const joinBtn = document.getElementById(`join-btn-${liveId}`);
+            
+            if (diff <= 0) {
+                elem.classList.remove('bg-danger', 'bg-opacity-10', 'text-danger');
+                elem.classList.add('bg-success', 'bg-opacity-10', 'text-success');
+                if (icon) icon.className = 'bi bi-play-circle-fill me-1';
+                span.innerText = 'البث المباشر متوفر الآن!';
+                
+                if (joinBtn) {
+                    joinBtn.classList.remove('disabled');
+                    joinBtn.style.pointerEvents = 'auto';
+                    joinBtn.style.opacity = '1';
+                }
+            } else {
+                elem.classList.add('bg-danger', 'bg-opacity-10', 'text-danger');
+                elem.classList.remove('bg-success', 'bg-opacity-10', 'text-success');
+                if (icon) icon.className = 'bi bi-hourglass-split me-1';
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                let countdownStr = '';
+                if (days > 0) countdownStr += `${days} يوم و `;
+                if (hours > 0 || days > 0) countdownStr += `${hours} ساعة و `;
+                countdownStr += `${minutes} د و ${seconds} ث`;
+                
+                span.innerText = countdownStr;
+                
+                if (joinBtn) {
+                    joinBtn.classList.add('disabled');
+                    joinBtn.style.pointerEvents = 'none';
+                    joinBtn.style.opacity = '0.5';
+                }
+            }
+        });
+    }
+    
+    // Update every second
+    setInterval(updateCountdowns, 1000);
+    // Initial call
+    updateCountdowns();
+</script>
+
+<%- include('../partials/student_footer') %>

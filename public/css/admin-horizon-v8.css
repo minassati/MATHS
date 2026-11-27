@@ -1,0 +1,754 @@
+/**
+ * MATHS-BOULAKROUNE - HORIZON ROYAL & CERAMIC LUXURY
+ * Ultra-Premium Executive Suite (Soft Tactile + High-Contrast Jewelry Accents)
+ * Direction: Fond Nacré/Minéral, Verre Givré HD, Liserés d'Or et Saphir, Profondeur Sublime
+ */
+
+:root {
+    --horizon-font: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* Light Theme: Nacre Impériale & Verre Céramique */
+    --horizon-bg: #f3f6fa;
+    --horizon-sidebar-bg: linear-gradient(180deg, #f6f8fb 0%, #eef3f9 100%);
+    --horizon-surface: #ffffff;
+    --horizon-surface-card: #ffffff;
+    --horizon-surface-pressed: #e9eef5;
+    
+    --horizon-text-main: #0c121e;
+    --horizon-text-secondary: #334155;
+    --horizon-text-muted: #64748b;
+
+    /* Precious Gemstone Accents */
+    --horizon-sapphire: #1d4ed8;
+    --horizon-sapphire-vivid: #2563eb;
+    --horizon-sapphire-glow: rgba(37, 99, 235, 0.28);
+    --horizon-sapphire-bg: rgba(37, 99, 235, 0.08);
+
+    --horizon-emerald: #059669;
+    --horizon-emerald-vivid: #10b981;
+    --horizon-emerald-glow: rgba(16, 185, 129, 0.28);
+    --horizon-emerald-bg: rgba(16, 185, 129, 0.08);
+
+    --horizon-gold: #d97706;
+    --horizon-gold-vivid: #f59e0b;
+    --horizon-gold-glow: rgba(245, 158, 11, 0.28);
+    --horizon-gold-bg: rgba(245, 158, 11, 0.08);
+
+    --horizon-amethyst: #7c3aed;
+    --horizon-amethyst-vivid: #8b5cf6;
+    --horizon-amethyst-glow: rgba(124, 58, 237, 0.28);
+    --horizon-amethyst-bg: rgba(124, 58, 237, 0.08);
+
+    --horizon-ruby: #e11d48;
+    --horizon-ruby-glow: rgba(225, 29, 72, 0.28);
+
+    /* Royal Ambient Multi-Tier Shadows */
+    --horizon-shadow-subtle: 0 2px 8px rgba(12, 18, 30, 0.04), 0 1px 2px rgba(12, 18, 30, 0.02);
+    --horizon-shadow-card: 0 10px 25px -4px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+    --horizon-shadow-hover: 0 20px 35px -6px rgba(15, 23, 42, 0.12), 0 8px 16px -4px rgba(15, 23, 42, 0.06);
+    --horizon-shadow-inset: inset 2px 2px 5px rgba(15, 23, 42, 0.06), inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+
+    --horizon-border: rgba(148, 163, 184, 0.25);
+    --horizon-border-highlight: rgba(255, 255, 255, 0.85);
+
+    --horizon-radius: 20px;
+    --horizon-radius-sm: 14px;
+    --horizon-radius-pill: 9999px;
+    --horizon-sidebar-width: 260px;
+    --horizon-sidebar-width-collapsed: 78px;
+}
+
+[data-theme="dark"] {
+    /* Dark Theme: Saphir Minéral Sombre & Nuit Royale */
+    --horizon-bg: #090d16;
+      --horizon-sidebar-bg: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+    --horizon-surface: #0f172a;
+    --horizon-surface-card: #131d33;
+    --horizon-surface-pressed: #0a0f1d;
+
+    --horizon-text-main: #f8fafc;
+    --horizon-text-secondary: #94a3b8;
+    --horizon-text-muted: #64748b;
+
+    --horizon-sapphire-bg: rgba(59, 130, 246, 0.15);
+    --horizon-emerald-bg: rgba(16, 185, 129, 0.15);
+    --horizon-gold-bg: rgba(245, 158, 11, 0.15);
+    --horizon-amethyst-bg: rgba(139, 92, 246, 0.15);
+
+    --horizon-shadow-subtle: 0 4px 14px rgba(0, 0, 0, 0.45);
+    --horizon-shadow-card: 0 14px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+    --horizon-shadow-hover: 0 24px 50px rgba(0, 0, 0, 0.75), 0 0 25px rgba(37, 99, 235, 0.2);
+    --horizon-shadow-inset: inset 2px 2px 5px rgba(0, 0, 0, 0.6), inset -2px -2px 5px rgba(255, 255, 255, 0.05);
+
+    --horizon-border: rgba(255, 255, 255, 0.08);
+    --horizon-border-highlight: rgba(255, 255, 255, 0.12);
+}
+
+/* ==========================================================================
+   GLOBAL CANVAS & BACKGROUND
+   ========================================================================== */
+body.admin-body {
+    background-color: var(--horizon-bg) !important;
+    color: var(--horizon-text-main) !important;
+    font-family: var(--horizon-font) !important;
+    letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   SIDEBAR: ROYAL COMMAND RAIL
+   ========================================================================== */
+aside.admin-sidebar {
+    background: var(--horizon-surface) !important;
+    border-left: 1px solid var(--horizon-border) !important;
+    width: var(--horizon-sidebar-width) !important;
+    min-width: var(--horizon-sidebar-width) !important;
+    max-width: var(--horizon-sidebar-width) !important;
+    box-shadow: 4px 0 25px rgba(0, 0, 0, 0.05) !important;
+    padding: 1.35rem 1rem !important;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+                min-width 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+                max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+                padding 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative;
+    z-index: 1030;
+}
+
+main.admin-content {
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    min-width: 0;
+}
+
+.sidebar-brand {
+    border-bottom: 1px solid var(--horizon-border) !important;
+    padding-bottom: 1.35rem !important;
+    margin-bottom: 1.35rem !important;
+}
+
+.horizon-brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #38bdf8 100%);
+    box-shadow: 0 8px 20px var(--horizon-sapphire-glow);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    margin-bottom: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.horizon-brand-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--horizon-text-main);
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.horizon-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.85rem;
+    background: var(--horizon-surface-pressed);
+    border-radius: var(--horizon-radius-pill);
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--horizon-text-secondary);
+    margin-top: 0.45rem;
+    border: 1px solid var(--horizon-border);
+}
+
+.horizon-pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--horizon-emerald-vivid);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    animation: royalPulse 2s infinite;
+}
+
+@keyframes royalPulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Categories */
+.sidebar-horizon-category {
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    color: var(--horizon-text-muted) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 0.9rem 0.5rem 0.35rem 0.5rem !important;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sidebar-horizon-category::after {
+    content: '';
+    flex-grow: 1;
+    height: 1px;
+    background: var(--horizon-border);
+}
+
+/* Navigation Links */
+.admin-sidebar .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    padding: 0.65rem 0.95rem !important;
+    border-radius: var(--horizon-radius-sm) !important;
+    color: var(--horizon-text-secondary) !important;
+    font-weight: 700 !important;
+    font-size: 0.88rem !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    transform: none !important;
+}
+
+.admin-sidebar .nav-link i {
+    font-size: 1.05rem !important;
+    color: var(--horizon-text-muted) !important;
+    transition: all 0.2s ease !important;
+}
+
+/* ==========================================================================
+   SECTION-SPECIFIC VIBRANT HOVER ACCENTS (LUXURY SECTION COLORS)
+   ========================================================================== */
+
+/* Category Labels with Colored Gem Indicator */
+.sidebar-horizon-category.cat-blue::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #2563eb; box-shadow: 0 0 8px rgba(37,99,235,0.7); display: inline-block; flex-shrink: 0; }
+.sidebar-horizon-category.cat-emerald::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.7); display: inline-block; flex-shrink: 0; }
+.sidebar-horizon-category.cat-purple::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #7c3aed; box-shadow: 0 0 8px rgba(124,58,237,0.7); display: inline-block; flex-shrink: 0; }
+.sidebar-horizon-category.cat-amber::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.7); display: inline-block; flex-shrink: 0; }
+
+/* Section 1 Hover: Sapphire Cobalt (#2563eb) */
+.nav-section-blue .nav-link:hover {
+    color: #1d4ed8 !important;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(56, 189, 248, 0.08)) !important;
+    border-color: rgba(37, 99, 235, 0.35) !important;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.15) !important;
+    transform: translateX(-4px) !important;
+}
+.nav-section-blue .nav-link:hover i {
+    color: #2563eb !important;
+    transform: scale(1.22) !important;
+    filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.45));
+}
+
+/* Section 2 Hover: Emerald Mint (#10b981) */
+.nav-section-emerald .nav-link:hover {
+    color: #047857 !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(52, 211, 153, 0.08)) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15) !important;
+    transform: translateX(-4px) !important;
+}
+.nav-section-emerald .nav-link:hover i {
+    color: #10b981 !important;
+    transform: scale(1.22) !important;
+    filter: drop-shadow(0 2px 6px rgba(16, 185, 129, 0.45));
+}
+
+/* Section 3 Hover: Royal Amethyst (#7c3aed) */
+.nav-section-purple .nav-link:hover {
+    color: #6d28d9 !important;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(167, 139, 250, 0.08)) !important;
+    border-color: rgba(124, 58, 237, 0.35) !important;
+    box-shadow: 0 4px 15px rgba(124, 58, 237, 0.15) !important;
+    transform: translateX(-4px) !important;
+}
+.nav-section-purple .nav-link:hover i {
+    color: #7c3aed !important;
+    transform: scale(1.22) !important;
+    filter: drop-shadow(0 2px 6px rgba(124, 58, 237, 0.45));
+}
+
+/* Section 4 Hover: Imperial Gold (#f59e0b) */
+.nav-section-amber .nav-link:hover {
+    color: #b45309 !important;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(251, 191, 36, 0.08)) !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15) !important;
+    transform: translateX(-4px) !important;
+}
+.nav-section-amber .nav-link:hover i {
+    color: #f59e0b !important;
+    transform: scale(1.22) !important;
+    filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.45));
+}
+
+/* Dark Mode Hover Adjustments for Ultra-High Contrast */
+[data-theme="dark"] .nav-section-blue .nav-link:hover {
+    color: #60a5fa !important;
+    background: rgba(37, 99, 235, 0.22) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+}
+[data-theme="dark"] .nav-section-emerald .nav-link:hover {
+    color: #34d399 !important;
+    background: rgba(16, 185, 129, 0.22) !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+}
+[data-theme="dark"] .nav-section-purple .nav-link:hover {
+    color: #c084fc !important;
+    background: rgba(124, 58, 237, 0.22) !important;
+    border-color: rgba(192, 132, 252, 0.45) !important;
+}
+[data-theme="dark"] .nav-section-amber .nav-link:hover {
+    color: #fbbf24 !important;
+    background: rgba(245, 158, 11, 0.22) !important;
+    border-color: rgba(251, 191, 36, 0.45) !important;
+}
+
+/* Active State (Ceramic Soft Raised Pill) */
+.admin-sidebar .nav-link.active-blue,
+.admin-sidebar .nav-link.active-green,
+.admin-sidebar .nav-link.active-indigo,
+.admin-sidebar .nav-link.active-purple,
+.admin-sidebar .nav-link.active-amber,
+.admin-sidebar .nav-link.active-rose,
+.admin-sidebar .nav-link.active-cyan {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(56, 189, 248, 0.08)) !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12) !important;
+    border: 1px solid rgba(37, 99, 235, 0.35) !important;
+    color: var(--horizon-sapphire-vivid) !important;
+    font-weight: 800 !important;
+}
+
+.admin-sidebar .nav-link.active-blue i,
+.admin-sidebar .nav-link.active-green i,
+.admin-sidebar .nav-link.active-indigo i,
+.admin-sidebar .nav-link.active-purple i,
+.admin-sidebar .nav-link.active-amber i,
+.admin-sidebar .nav-link.active-rose i,
+.admin-sidebar .nav-link.active-cyan i {
+    color: var(--horizon-sapphire-vivid) !important;
+}
+
+/* ==========================================================================
+   COLLAPSIBLE SIDEBAR: SLEEK COMPACT RAIL & FLOATING JEWEL LABELS
+   ========================================================================== */
+
+/* Toggle Buttons in Brand Header */
+.sidebar-toggle-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    color: var(--horizon-text-muted) !important;
+}
+
+.sidebar-toggle-btn:hover {
+    background: var(--horizon-surface-pressed) !important;
+    color: var(--horizon-sapphire-vivid) !important;
+    transform: scale(1.1);
+}
+
+.theme-toggle-btn {
+    transition: all 0.2s ease !important;
+}
+
+.theme-toggle-btn:hover {
+    transform: rotate(20deg) scale(1.1);
+}
+
+/* Collapsed Sidebar Layout */
+html.sidebar-collapsed aside.admin-sidebar {
+    width: var(--horizon-sidebar-width-collapsed) !important;
+    min-width: var(--horizon-sidebar-width-collapsed) !important;
+    max-width: var(--horizon-sidebar-width-collapsed) !important;
+    padding: 1.2rem 0.5rem !important;
+    align-items: center !important;
+}
+
+/* Collapsed Header Branding */
+html.sidebar-collapsed .sidebar-brand {
+    padding-bottom: 0.9rem !important;
+    margin-bottom: 0.9rem !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+
+html.sidebar-collapsed .sidebar-brand .horizon-brand-title,
+html.sidebar-collapsed .sidebar-brand .horizon-brand-pill {
+    display: none !important;
+}
+
+html.sidebar-collapsed .horizon-brand-icon {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 1.25rem !important;
+    margin-top: 2rem !important;
+    margin-bottom: 0.3rem !important;
+}
+
+html.sidebar-collapsed .sidebar-toggle-btn {
+    position: static !important;
+    margin: 0 auto 0.4rem auto !important;
+}
+
+html.sidebar-collapsed .theme-toggle-btn {
+    display: none !important;
+}
+
+html.sidebar-collapsed #adminNotifDropdown {
+    display: none !important;
+}
+
+/* Collapsed Category Separator (Clean Dot Line) */
+html.sidebar-collapsed .sidebar-horizon-category {
+    font-size: 0 !important;
+    padding: 0.6rem 0 !important;
+    justify-content: center !important;
+    text-indent: -9999px;
+}
+
+html.sidebar-collapsed .sidebar-horizon-category::before {
+    margin: 0 auto !important;
+}
+
+html.sidebar-collapsed .sidebar-horizon-category::after {
+    display: none !important;
+}
+
+/* Collapsed Navigation Items */
+html.sidebar-collapsed .admin-sidebar .sidebar-nav {
+    width: 100% !important;
+    align-items: center !important;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-item {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    position: relative;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-link {
+    width: 46px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    position: relative;
+    border-radius: 12px !important;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-link span:not(.badge) {
+    display: none !important;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-link i {
+    font-size: 1.25rem !important;
+    margin: 0 !important;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-link .badge {
+    position: absolute !important;
+    top: 4px !important;
+    left: 4px !important;
+    padding: 3px 5px !important;
+    font-size: 0.6rem !important;
+}
+
+/* Tooltip on hover when collapsed (RTL Flyout Label) */
+@media (min-width: 992px) {
+    html.sidebar-collapsed .admin-sidebar .nav-item:hover::after {
+        content: attr(data-label);
+        position: absolute;
+        right: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 800;
+        padding: 0.45rem 0.95rem;
+        border-radius: 8px;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 1060;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        animation: tooltipPop 0.15s ease-out forwards;
+    }
+
+    [data-theme="dark"] html.sidebar-collapsed .admin-sidebar .nav-item:hover::after {
+        background: #1e293b;
+        color: #f8fafc;
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+}
+
+@keyframes tooltipPop {
+    from { opacity: 0; transform: translateY(-50%) translateX(6px); }
+    to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+
+/* Maximized Content Space & Fluid Layout */
+html.sidebar-collapsed .admin-content {
+    max-width: calc(100vw - var(--horizon-sidebar-width-collapsed)) !important;
+}
+
+/* Ensure data tables take full expansive view */
+.admin-content .table-responsive {
+    border-radius: var(--horizon-radius-sm);
+    overflow-x: auto;
+}
+
+/* ==========================================================================
+   DASHBOARD: ROYAL HORIZON COCKPIT & JEWELRY KPIS
+   ========================================================================== */
+.horizon-hero-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1e1b4b 100%) !important;
+    border-radius: var(--horizon-radius) !important;
+    padding: 2rem 2.25rem !important;
+    margin-bottom: 1.75rem !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25), 0 0 50px rgba(37, 99, 235, 0.2) !important;
+    position: relative;
+    overflow: hidden;
+    color: #ffffff !important;
+}
+
+.horizon-hero-card::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    left: -50px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.horizon-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.95rem;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: var(--horizon-radius-pill);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #fbbf24;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    margin-bottom: 0.85rem;
+}
+
+.horizon-action-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1.35rem !important;
+    border-radius: var(--horizon-radius-pill) !important;
+    font-size: 0.87rem !important;
+    font-weight: 800 !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #ffffff !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    text-decoration: none !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.horizon-action-pill:hover {
+    background: rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-2px) scale(1.02) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25) !important;
+    color: #ffffff !important;
+}
+
+.horizon-action-pill-primary {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4) !important;
+}
+
+.horizon-action-pill-primary:hover {
+    background: linear-gradient(135deg, #fcd34d, #f59e0b) !important;
+    color: #0f172a !important;
+    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.6) !important;
+}
+
+/* ==========================================================================
+   HIGH-JEWELRY KPI CARDS (Bordures Liserées & Profondeur Éclatante)
+   ========================================================================== */
+.horizon-kpi-card {
+    background: var(--horizon-surface-card) !important;
+    border-radius: var(--horizon-radius) !important;
+    padding: 1.5rem !important;
+    box-shadow: var(--horizon-shadow-card) !important;
+    border: 1px solid var(--horizon-border) !important;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.horizon-kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3.5px;
+    background: transparent;
+    transition: height 0.2s ease;
+}
+
+.card-sapphire::after { background: linear-gradient(90deg, #2563eb, #38bdf8); }
+.card-emerald::after  { background: linear-gradient(90deg, #059669, #34d399); }
+.card-gold::after     { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.card-amethyst::after { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+
+.horizon-kpi-card:hover {
+    box-shadow: var(--horizon-shadow-hover) !important;
+    transform: translateY(-5px) !important;
+    border-color: rgba(37, 99, 235, 0.35) !important;
+}
+
+.horizon-kpi-bubble {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    transition: transform 0.3s ease;
+}
+
+.horizon-kpi-card:hover .horizon-kpi-bubble {
+    transform: scale(1.12) rotate(4deg);
+}
+
+.bubble-sapphire { background: var(--horizon-sapphire-bg); color: var(--horizon-sapphire-vivid); box-shadow: 0 4px 14px var(--horizon-sapphire-glow); }
+.bubble-emerald  { background: var(--horizon-emerald-bg); color: var(--horizon-emerald-vivid); box-shadow: 0 4px 14px var(--horizon-emerald-glow); }
+.bubble-gold     { background: var(--horizon-gold-bg); color: var(--horizon-gold-vivid); box-shadow: 0 4px 14px var(--horizon-gold-glow); }
+.bubble-amethyst { background: var(--horizon-amethyst-bg); color: var(--horizon-amethyst-vivid); box-shadow: 0 4px 14px var(--horizon-amethyst-glow); }
+
+.horizon-kpi-val {
+    font-size: 2.35rem !important;
+    font-weight: 900 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.03em !important;
+    color: var(--horizon-text-main) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Surface Panels */
+.horizon-panel {
+    background: var(--horizon-surface-card) !important;
+    border-radius: var(--horizon-radius) !important;
+    box-shadow: var(--horizon-shadow-card) !important;
+    border: 1px solid var(--horizon-border) !important;
+    padding: 1.5rem !important;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+
+.horizon-panel:hover {
+    box-shadow: var(--horizon-shadow-hover) !important;
+}
+
+/* Tactile Shortcuts */
+.horizon-shortcut-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.95rem 1.25rem;
+    border-radius: var(--horizon-radius-sm);
+    background: var(--horizon-surface);
+    box-shadow: var(--horizon-shadow-subtle);
+    border: 1px solid var(--horizon-border);
+    color: var(--horizon-text-main);
+    text-decoration: none !important;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.horizon-shortcut-btn:hover {
+    box-shadow: var(--horizon-shadow-card);
+    background: var(--horizon-surface-card);
+    border-color: var(--horizon-sapphire-vivid);
+    color: var(--horizon-sapphire-vivid);
+    transform: translateX(-4px);
+}
+
+/* Segmented Activity Tabs (High Contrast Ceramic) */
+#adminActivityTabs {
+    background: var(--horizon-surface-pressed) !important;
+    padding: 0.4rem !important;
+    border-radius: var(--horizon-radius-pill) !important;
+    box-shadow: var(--horizon-shadow-inset) !important;
+    display: inline-flex !important;
+    gap: 0.35rem !important;
+    border: 1px solid var(--horizon-border) !important;
+}
+
+#adminActivityTabs .nav-link {
+    border-radius: var(--horizon-radius-pill) !important;
+    padding: 0.55rem 1.35rem !important;
+    font-size: 0.86rem !important;
+    font-weight: 800 !important;
+    color: var(--horizon-text-muted) !important;
+    border: none !important;
+    background: transparent !important;
+    transition: all 0.2s ease !important;
+}
+
+#adminActivityTabs .nav-link.active {
+    background: var(--horizon-surface-card) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+    color: var(--horizon-sapphire-vivid) !important;
+}
+
+[data-theme="dark"] #adminActivityTabs .nav-link.active {
+    background: #1e293b !important;
+    color: #ffffff !important;
+}
+
+/* Clean Hybrid Tables */
+.horizon-table {
+    width: 100%;
+}
+
+.horizon-table th {
+    background: var(--horizon-surface-pressed) !important;
+    color: var(--horizon-text-muted) !important;
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.95rem 1.15rem !important;
+    border-bottom: 1px solid var(--horizon-border) !important;
+}
+
+.horizon-table td {
+    padding: 1.05rem 1.15rem !important;
+    border-bottom: 1px solid var(--horizon-border) !important;
+    color: var(--horizon-text-main) !important;
+    vertical-align: middle;
+}
+
+.horizon-table tr:hover td {
+    background: rgba(37, 99, 235, 0.04) !important;
+}

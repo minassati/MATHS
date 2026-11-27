@@ -1,0 +1,390 @@
+    <!-- ========================================================
+         FOOTER ULTRA-PREMIUM (NEXT-GEN OBSIDIAN & SAPPHIRE)
+         ======================================================== -->
+    <style>
+        .footer-ultra-premium {
+            background: linear-gradient(180deg, #070b14 0%, #030712 100%);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            width: 100% !important;
+            max-width: 100% !important;
+            contain: paint;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Ligne lumineuse en haut du footer */
+        .footer-ultra-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, #2563eb 25%, #7c3aed 50%, #db2777 75%, transparent 100%);
+            z-index: 10;
+        }
+
+        /* Sphères d'ambiance d'arrière-plan */
+        .footer-glow-1 {
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .footer-glow-2 {
+            position: absolute;
+            bottom: -100px;
+            left: -100px;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Bannière CTA intégrée dans le footer */
+        .footer-cta-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 26px 32px;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 5;
+            margin-bottom: 50px;
+        }
+
+        /* Logo Footer 3D */
+        .footer-brand-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+            flex-shrink: 0;
+        }
+
+        /* Titres de Colonnes */
+        .footer-col-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+            letter-spacing: -0.2px;
+        }
+        .footer-col-title::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            right: 0;
+            width: 28px;
+            height: 2.5px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 4px;
+        }
+
+        /* Liens de Navigation */
+        .footer-link-item {
+            margin-bottom: 11px;
+        }
+        .footer-link-item a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.90rem;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .footer-link-item a i {
+            font-size: 0.70rem;
+            color: #3b82f6;
+            opacity: 0.6;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .footer-link-item a:hover {
+            color: #ffffff;
+            transform: translateX(-4px);
+        }
+        .footer-link-item a:hover i {
+            opacity: 1;
+            transform: translateX(-2px);
+            color: #60a5fa;
+        }
+
+        /* Boutons Réseaux Sociaux */
+        .footer-social-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            text-decoration: none !important;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .footer-social-btn:hover {
+            transform: translateY(-4px) scale(1.08);
+            color: #ffffff;
+        }
+        .footer-social-fb:hover { background: #1877f2; border-color: #1877f2; box-shadow: 0 8px 20px rgba(24, 119, 242, 0.4); }
+        .footer-social-ig:hover { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); border-color: #dc2743; box-shadow: 0 8px 20px rgba(220, 39, 67, 0.4); }
+        .footer-social-yt:hover { background: #ff0000; border-color: #ff0000; box-shadow: 0 8px 20px rgba(255, 0, 0, 0.4); }
+        .footer-social-tg:hover { background: #229ed9; border-color: #229ed9; box-shadow: 0 8px 20px rgba(34, 158, 217, 0.4); }
+        .footer-social-wa:hover { background: #25d366; border-color: #25d366; box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4); }
+
+        /* Boîte de Contact Info */
+        .footer-contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+            color: #94a3b8;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .footer-contact-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            color: #60a5fa;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Badges de Confiance */
+        .footer-trust-chip {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Bouton Retour en Haut */
+        .btn-back-to-top {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .btn-back-to-top:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+            transform: translateY(-3px);
+            color: #ffffff;
+        }
+    </style>
+
+    <footer class="footer-ultra-premium pt-5 pb-4">
+        <!-- Lueurs décoratives -->
+        <div class="footer-glow-1"></div>
+        <div class="footer-glow-2"></div>
+
+        <div class="container position-relative z-3">
+            <!-- Bannière d'Assistance Directe & Inscription Rapide -->
+            <div class="footer-cta-card">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-7 col-md-12 text-center text-lg-start">
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(37, 211, 102, 0.12); border: 1px solid rgba(37, 211, 102, 0.25);">
+                            <span class="badge rounded-circle bg-success p-1" style="width: 8px; height: 8px;"></span>
+                            <span style="font-size: 0.78rem; font-weight: 800; color: #4ade80;">خدمة دعم واستفسار مخصصة</span>
+                        </div>
+                        <h4 class="fw-extrabold text-white mb-1" style="font-size: 1.25rem;">هل لديك أي استفسار حول الدروس أو طرق الدفع؟</h4>
+                        <p class="text-light opacity-75 mb-0 small" style="font-weight: 500;">فريق الأستاذة بولقرون في خدمتكم لمساعدتكم في اختيار الباقة المناسبة وتفعيل الحساب فورياً.</p>
+                    </div>
+                    <div class="col-lg-5 col-md-12 d-flex justify-content-center justify-content-lg-end align-items-center gap-2 flex-wrap">
+                        <a href="https://wa.me/213771611312" target="_blank" class="btn btn-success rounded-pill px-4 py-2.5 fw-bold d-inline-flex align-items-center gap-2 shadow-sm text-white" 
+                           style="background: linear-gradient(135deg, #16a34a, #22c55e); border: none; font-size: 0.90rem;">
+                            <i class="fa-brands fa-whatsapp fs-5"></i>
+                            <span>محادثة واتساب فورية</span>
+                        </a>
+                        <a href="/register" class="btn btn-outline-light rounded-pill px-3 py-2.5 fw-bold d-inline-flex align-items-center gap-2" style="border-color: rgba(255,255,255,0.25); font-size: 0.90rem;">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>تسجيل جديد</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonnes Principales du Footer -->
+            <div class="row g-4 mb-5">
+                <!-- Colonne 1: Identité de l'Académie -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2.5 mb-3">
+                        <div class="footer-brand-icon">
+                            <i class="fa-solid fa-square-root-variable"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-extrabold mb-0 text-white" style="font-size: 1.25rem;">
+                                أكاديمية <span style="background: linear-gradient(135deg, #60a5fa, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">الأستاذة بولقرون</span>
+                            </h4>
+                            <span class="small text-muted fw-bold" style="font-size: 0.74rem;">التميز في مادة الرياضيات للطور الثانوي</span>
+                        </div>
+                    </div>
+                    <p class="text-light opacity-75 small mb-4" style="line-height: 1.8; font-weight: 500;">
+                        المنصة التعليمية الرائدة المتخصصة في تبسيط المفاهيم الرياضية المعقدة، حلول مسائل البكالوريا النموذجية، ومرافقة مستمرة للتلاميذ من الصفر حتى نيل العلامة الكاملة (20/20).
+                    </p>
+                    
+                    <!-- Réseaux Sociaux -->
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="#" class="footer-social-btn footer-social-fb" title="فيسبوك" aria-label="Facebook">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="footer-social-btn footer-social-ig" title="إنستغرام" aria-label="Instagram">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#" class="footer-social-btn footer-social-yt" title="يوتيوب" aria-label="YouTube">
+                            <i class="fa-brands fa-youtube"></i>
+                        </a>
+                        <a href="#" class="footer-social-btn footer-social-tg" title="تيليغرام" aria-label="Telegram">
+                            <i class="fa-brands fa-telegram"></i>
+                        </a>
+                        <a href="https://wa.me/213771611312" target="_blank" class="footer-social-btn footer-social-wa" title="واتساب" aria-label="WhatsApp">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Colonne 2: المستويات والبرامج الدراسية -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-col-title">المستويات التعليمية</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="footer-link-item">
+                            <a href="/level/1"><i class="fa-solid fa-chevron-left"></i> <span>السنة الأولى ثانوي (1AS)</span></a>
+                        </li>
+                        <li class="footer-link-item">
+                            <a href="/level/2"><i class="fa-solid fa-chevron-left"></i> <span>السنة الثانية ثانوي (2AS)</span></a>
+                        </li>
+                        <li class="footer-link-item">
+                            <a href="/level/3"><i class="fa-solid fa-chevron-left"></i> <span>البكالوريا (3AS - دفعة 2026)</span></a>
+                        </li>
+                        <li class="footer-link-item">
+                            <a href="/lives"><i class="fa-solid fa-chevron-left"></i> <span>جدول حصص البث المباشر Zoom</span></a>
+                        </li>
+                        <li class="footer-link-item">
+                            <a href="/store"><i class="fa-solid fa-chevron-left"></i> <span>باقات وعروض الاشتراكات</span></a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Colonne 3: الخدمات والفضاءات -->
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-col-title">روابط مهمة</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="footer-link-item">
+                            <a href="/parent/login"><i class="fa-solid fa-chevron-left"></i> <span>فضاء متابعة الأولياء</span></a>
+                        </li>
+                        <li class="footer-link-item">
+                            <a href="/payment-info"><i class="fa-solid fa-chevron-left"></i> <span>طرق الدفع والتفعيل (CCP)</span></a>
+                        </li>
+                        <li class="footer-link-item">
+                            <a href="/login"><i class="fa-solid fa-chevron-left"></i> <span>تسجيل دخول التلميذ</span></a>
+                        </li>
+                        <li class="footer-link-item">
+                            <a href="/register"><i class="fa-solid fa-chevron-left"></i> <span>إنشاء حساب جديد</span></a>
+                        </li>
+                        <li class="footer-link-item">
+                            <a href="/privacy"><i class="fa-solid fa-chevron-left"></i> <span>سياسة الخصوصية والشروط</span></a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Colonne 4: معلومات التواصل والدعم -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-col-title">التواصل والدعم الفني</h5>
+                    <div class="footer-contact-item">
+                        <div class="footer-contact-icon">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div>
+                            <span class="d-block text-white fw-bold">المقر والتغطية :</span>
+                            <span>عين البيضاء • مرافقة شاملة لـ 69 ولاية</span>
+                        </div>
+                    </div>
+                    <div class="footer-contact-item">
+                        <div class="footer-contact-icon">
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                        <div>
+                            <span class="d-block text-white fw-bold">الهاتف & واتساب :</span>
+                            <span dir="ltr">+213 771 61 13 12</span>
+                        </div>
+                    </div>
+                    <div class="footer-contact-item">
+                        <div class="footer-contact-icon">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div>
+                            <span class="d-block text-white fw-bold">البريد الإلكتروني :</span>
+                            <span>contact@maths-boulakroune.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ligne de Confiance & Sécurité -->
+            <div class="d-flex align-items-center justify-content-center justify-content-md-between flex-wrap gap-2 py-3 mb-4" 
+                 style="border-top: 1px dashed rgba(255, 255, 255, 0.08); border-bottom: 1px dashed rgba(255, 255, 255, 0.08);">
+                <div class="d-flex align-items-center gap-2 flex-wrap justify-content-center">
+                    <span class="footer-trust-chip"><i class="fa-solid fa-shield-check text-primary"></i> منصة تعليمية مشفرة ومؤمنة 100%</span>
+                    <span class="footer-trust-chip"><i class="fa-solid fa-bolt text-warning"></i> تفعيل فوري للاشتراكات</span>
+                    <span class="footer-trust-chip"><i class="fa-solid fa-award text-success"></i> منهاج وزاري جزائري معتمد</span>
+                </div>
+                <div class="text-center text-md-end">
+                    <button type="button" class="btn-back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'});" title="العودة للأعلى">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ligne Copyright Finale -->
+            <div class="row align-items-center text-center text-md-start">
+                <div class="col-md-7 mb-2 mb-md-0">
+                    <p class="text-light opacity-75 mb-0 small" style="font-weight: 500;">
+                        © 2026 جميع الحقوق محفوظة لـ <strong>أكاديمية الأستاذة بولقرون لمادة الرياضيات</strong>.
+                    </p>
+                </div>
+                <div class="col-md-5 text-center text-md-end">
+                    <p class="text-light opacity-75 mb-0 small" style="font-weight: 500;">
+                        صُممت المنصة باحترافية <i class="fa-solid fa-heart text-danger mx-1"></i> لمرافقة تلاميذ الجزائر نحو التفوق
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>

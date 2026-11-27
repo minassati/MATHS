@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | فضاء الأساتذة</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --brand-primary: #1e40af;
+            --brand-accent: #2563eb;
+            --brand-gold: #d97706;
+            --brand-emerald: #10b981;
+            --brand-rose: #e11d48;
+            
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-border: #334155;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-page: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-subtle: 0 2px 6px rgba(15, 23, 42, 0.04);
+            --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.8);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--bg-page); color: var(--text-main); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+        .app-layout { display: flex; width: 100%; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .app-sidebar {
+            width: 290px; background: var(--sidebar-bg); color: #ffffff; display: flex; flex-direction: column;
+            justify-content: space-between; position: fixed; top: 0; right: 0; bottom: 0; z-index: 1000;
+            overflow-y: auto; border-left: 1px solid var(--sidebar-border); transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px 20px; display: flex; align-items: center; gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-decoration: none; color: #ffffff;
+        }
+        .sidebar-brand-icon {
+            width: 44px; height: 44px; background: linear-gradient(135deg, #2563eb, #3b82f6); border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.35rem; color: #ffffff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4); flex-shrink: 0;
+        }
+        .sidebar-brand-title { font-size: 1.22rem; font-weight: 900; color: #ffffff; }
+        .sidebar-brand-sub { font-size: 0.72rem; color: #93c5fd; font-weight: 700; }
+
+        .sidebar-teacher-card {
+            margin: 16px 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg); padding: 14px; display: flex; align-items: center; gap: 12px;
+        }
+        .sidebar-teacher-avatar {
+            width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+            font-weight: 900; flex-shrink: 0; border: 1.5px solid #60a5fa;
+        }
+        .sidebar-teacher-name { font-size: 0.90rem; font-weight: 800; color: #ffffff; }
+        .sidebar-teacher-sub { font-size: 0.72rem; color: #cbd5e1; margin-top: 2px; }
+
+        .sidebar-menu-section { padding: 0 12px 14px; }
+        .sidebar-section-title {
+            font-size: 0.78rem; font-weight: 900; padding: 7px 12px; border-radius: 8px; margin-bottom: 8px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .title-resources { background: rgba(37, 99, 235, 0.18); color: #93c5fd; border-right: 3.5px solid #3b82f6; }
+        .title-services { background: rgba(245, 158, 11, 0.18); color: #fde047; border-right: 3.5px solid #f59e0b; }
+
+        .sidebar-nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+        .sidebar-nav-item a {
+            display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+            border-radius: 10px; font-size: 0.88rem; font-weight: 800; color: #cbd5e1; text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .sidebar-nav-item a:hover { background: var(--sidebar-hover); color: #ffffff; transform: translateX(-3px); }
+        .sidebar-nav-item.active a {
+            background: linear-gradient(135deg, #1e40af, #2563eb); color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+        .sidebar-item-lead { display: flex; align-items: center; gap: 11px; }
+        .sidebar-item-lead i { font-size: 1rem; width: 20px; text-align: center; color: #93c5fd; }
+        .sidebar-nav-item.active .sidebar-item-lead i { color: #ffffff; }
+
+        .sidebar-footer { padding: 16px 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 6px; }
+        .sidebar-footer-btn { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 800; color: #94a3b8; text-decoration: none; }
+
+        /* MAIN */
+        .app-main { margin-right: 290px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        @media (max-width: 960px) {
+            .app-sidebar { transform: translateX(100%); }
+            .app-sidebar.open { transform: translateX(0); }
+            .app-main { margin-right: 0; }
+        }
+
+        .app-topbar {
+            background: #ffffff; border-bottom: 1px solid var(--border-color); padding: 14px 28px;
+            position: sticky; top: 0; z-index: 900; display: flex; align-items: center; justify-content: space-between;
+        }
+        .mobile-sidebar-toggle { display: none; background: none; border: none; font-size: 1.35rem; color: var(--text-main); cursor: pointer; }
+        @media (max-width: 960px) { .mobile-sidebar-toggle { display: block; } }
+
+        .main-container { padding: 28px; max-width: 1380px; margin: 0 auto; width: 100%; }
+
+        /* HERO */
+        .sim-hero {
+            background: linear-gradient(135deg, #881337 0%, #be123c 50%, #e11d48 100%);
+            border-radius: var(--radius-xl); padding: 30px 34px; color: #ffffff; margin-bottom: 26px;
+            box-shadow: 0 15px 35px rgba(136, 19, 55, 0.25);
+        }
+        .hero-pill {
+            display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.15);
+            padding: 5px 14px; border-radius: 50px; font-size: 0.82rem; font-weight: 800; color: #fecdd3; margin-bottom: 10px;
+        }
+        .hero-title { font-size: 1.8rem; font-weight: 900; margin-bottom: 6px; }
+        .hero-desc { font-size: 0.94rem; color: #ffe4e6; max-width: 780px; line-height: 1.6; }
+
+        /* TABS */
+        .sim-tabs-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+        .sim-tab-btn {
+            padding: 10px 20px; border-radius: 12px; font-size: 0.92rem; font-weight: 800;
+            border: 1.5px solid #e2e8f0; background: #ffffff; color: #475569; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;
+        }
+        .sim-tab-btn.active {
+            background: linear-gradient(135deg, #be123c, #e11d48); color: #ffffff; border-color: #9f1239;
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+        }
+
+        /* SIM WORKSPACE */
+        .sim-grid {
+            display: grid; grid-template-columns: 340px 1fr; gap: 24px;
+        }
+        @media (max-width: 960px) { .sim-grid { grid-template-columns: 1fr; } }
+
+        .sim-controls-card {
+            background: #ffffff; border: 1.5px solid var(--border-color); border-radius: var(--radius-xl);
+            padding: 24px; box-shadow: var(--shadow-subtle); display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .sim-canvas-card {
+            background: #ffffff; border: 1.5px solid var(--border-color); border-radius: var(--radius-xl);
+            padding: 24px; box-shadow: var(--shadow-subtle); display: flex; flex-direction: column; align-items: center;
+        }
+
+        .control-group { margin-bottom: 18px; }
+        .control-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 800; color: #1e293b; margin-bottom: 8px; }
+        .control-slider { width: 100%; accent-color: #e11d48; cursor: pointer; }
+        .control-select { width: 100%; padding: 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; outline: none; font-size: 0.90rem; font-weight: 700; background: #f8fafc; }
+
+        .btn-sim-action {
+            width: 100%; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.90rem;
+            cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-top: 10px; transition: all 0.2s ease;
+        }
+        .btn-sim-primary { background: linear-gradient(135deg, #1e40af, #2563eb); color: #ffffff; }
+        .btn-sim-primary:hover { box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
+        .btn-sim-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #ffffff; }
+
+        canvas {
+            border: 1px solid #cbd5e1; border-radius: 12px; background: #ffffff; max-width: 100%; height: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        /* PREMIUM POPUP MODAL */
+        .premium-popup-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .premium-popup-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .premium-popup-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 34px 30px;
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(226, 232, 240, 0.9);
+            transform: scale(0.85) translateY(25px);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        .premium-popup-backdrop.active .premium-popup-card {
+            transform: scale(1) translateY(0);
+        }
+        .popup-icon-glow {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 16px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .popup-icon-inner {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
+        }
+        .popup-badge-vip {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+            font-weight: 900;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            padding: 5px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 12px;
+            border: 1px solid #fcd34d;
+        }
+        .popup-title {
+            font-size: 1.38rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        .popup-desc {
+            font-size: 0.93rem;
+            color: #475569;
+            line-height: 1.65;
+            margin-bottom: 20px;
+        }
+        .popup-shortcut-box {
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+        .shortcut-label {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .shortcut-keys {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            direction: ltr;
+        }
+        .shortcut-keys kbd {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 4px 11px;
+            border-radius: 7px;
+            font-family: 'Plus Jakarta Sans', monospace;
+            font-size: 0.95rem;
+            font-weight: 900;
+            box-shadow: 0 3px 0 #334155;
+            border: 1px solid #1e293b;
+        }
+        .btn-popup-close {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.96rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-popup-close:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div>
+                <a href="/profs" class="sidebar-brand">
+                    <div class="sidebar-brand-icon"><i class="fa-solid fa-atom"></i></div>
+                    <div>
+                        <div class="sidebar-brand-title">فضاء الأساتذة</div>
+                        <div class="sidebar-brand-sub">بنك الموارد البيداغوجية 2026</div>
+                    </div>
+                </a>
+
+                <div class="sidebar-teacher-card">
+                    <div class="sidebar-teacher-avatar"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <div>
+                        <div class="sidebar-teacher-name"><%= teacher ? teacher.name : 'الأستاذ الكريم' %></div>
+                        <div class="sidebar-teacher-sub"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> عضو نشط بالمنصة</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-resources">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>بنك الوثائق والموارد</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/dashboard">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-folder-tree"></i><span>جميع الوثائق</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/excellence">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-trophy" style="color: #f59e0b;"></i><span>التميز والأولمبياد</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/memos">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-book-bookmark" style="color: #8b5cf6;"></i><span>المذكرات الرسمية (APC)</span></div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-services">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>أدوات وخدمات ذكية</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/generator">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-file-circle-plus" style="color: #a855f7;"></i><span>مولد الامتحانات IA</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item active">
+                            <a href="/profs/simulations">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-chart-line" style="color: #ec4899;"></i><span>محاكي المنحنيات والمعايرة</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/schematics">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-diagram-project" style="color: #3b82f6;"></i><span>مكتبة المخططات العلمية</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/lab-calculator">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-flask-vial" style="color: #10b981;"></i><span>حاسبة المخبر والمحاليل</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/progression">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-calendar-check" style="color: #f59e0b;"></i><span>التدرج السنوي 2026</span></div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="/profs/plans" class="sidebar-footer-btn"><i class="fa-solid fa-crown" style="color: #f59e0b;"></i> باقات الاشتراك VIP</a>
+                <a href="/profs/logout" class="sidebar-footer-btn" style="color: #f87171;"><i class="fa-solid fa-right-from-bracket"></i> خروج</a>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="app-main">
+            <header class="app-topbar">
+                <button class="mobile-sidebar-toggle" onclick="document.getElementById('appSidebar').classList.toggle('open')">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div style="font-weight: 800; font-size: 1.1rem; color: #1e293b;">
+                    <i class="fa-solid fa-chart-line" style="color: #e11d48;"></i> محاكي المنحنيات التجريبية ورسم المماسات التفاعلي
+                </div>
+                <div>
+                    <a href="/profs/dashboard" class="sim-tab-btn" style="text-decoration: none;">
+                        <i class="fa-solid fa-arrow-right"></i> العودة للوحة التحكم
+                    </a>
+                </div>
+            </header>
+
+            <div class="main-container">
+                <div class="sim-hero">
+                    <div class="hero-pill"><i class="fa-solid fa-flask"></i> المخبر الافتراضي ورسم المنحنيات للامتحانات</div>
+                    <h1 class="hero-title">محاكي المنحنيات التجريبية ورسم المماسات التفاعلي</h1>
+                    <p class="hero-desc">
+                        توليد وتخصيص منحنيات المعايرة الـ pH-مترية (مع طريقة المماسات المتوازية ونقطة التكافؤ E)، ودارات RC/RL، والحركية الكيميائية ونسخها مباشرة إلى ملفات Word بجودة فائقة 300 DPI.
+                    </p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="sim-tabs-nav">
+                    <button class="sim-tab-btn active" onclick="switchSim('titration', this)">
+                        <i class="fa-solid fa-flask-vial"></i> 1. معايرة pH-مترية (طريقة المماسات و E)
+                    </button>
+                    <button class="sim-tab-btn" onclick="switchSim('rc_circuit', this)">
+                        <i class="fa-solid fa-bolt"></i> 2. شحن وتفريغ مكثفة RC (ثابت الزمن τ)
+                    </button>
+                    <button class="sim-tab-btn" onclick="switchSim('cinetique', this)">
+                        <i class="fa-solid fa-stopwatch"></i> 3. الحركية الكيميائية وسرعة التفاعل
+                    </button>
+                </div>
+
+                <!-- TITRATION SIM -->
+                <div id="sim_titration" class="sim-content">
+                    <div class="sim-grid">
+                        <div class="sim-controls-card">
+                            <div>
+                                <h3 style="font-weight: 900; font-size: 1.1rem; margin-bottom: 16px; color: #1e293b;">
+                                    <i class="fa-solid fa-sliders" style="color: #e11d48;"></i> إعدادات المعايرة
+                                </h3>
+
+                                <div class="control-group">
+                                    <label class="control-label">نوع التفاعل المعاير:</label>
+                                    <select id="titr_type" class="control-select" onchange="drawTitration()">
+                                        <option value="strong_strong">حمض قوي (HCl) بأساس قوي (NaOH)</option>
+                                        <option value="weak_strong" selected>حمض ضعيف (CH3COOH) بأساس قوي (NaOH)</option>
+                                    </select>
+                                </div>
+
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <span>حجم التكافؤ V_bE (mL):</span>
+                                        <strong id="lbl_vbe" style="color: #e11d48;">12.0 mL</strong>
+                                    </div>
+                                    <input type="range" id="slider_vbe" min="5" max="25" step="0.5" value="12" class="control-slider" oninput="drawTitration()">
+                                </div>
+
+                                <div class="control-group">
+                                    <label class="control-label" style="cursor: pointer;">
+                                        <span><i class="fa-solid fa-lines-leaning"></i> إظهار طريقة المماسات المتوازية:</span>
+                                        <input type="checkbox" id="chk_tangents" checked onchange="drawTitration()" style="width: 18px; height: 18px; accent-color: #e11d48;">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <button type="button" class="btn-sim-action btn-sim-gold" onclick="copyCanvasToClipboard('canvasTitration')">
+                                    <i class="fa-solid fa-copy"></i> نسخ المنحنى لـ Word بدقة 300 DPI
+                                </button>
+                                <button type="button" class="btn-sim-action btn-sim-primary" onclick="downloadCanvasPNG('canvasTitration', 'courbe_titrage_ph')">
+                                    <i class="fa-solid fa-download"></i> حفظ كصورة PNG
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sim-canvas-card">
+                            <canvas id="canvasTitration" width="700" height="420"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RC SIM -->
+                <div id="sim_rc_circuit" class="sim-content" style="display: none;">
+                    <div class="sim-grid">
+                        <div class="sim-controls-card">
+                            <div>
+                                <h3 style="font-weight: 900; font-size: 1.1rem; margin-bottom: 16px; color: #1e293b;">
+                                    <i class="fa-solid fa-sliders" style="color: #2563eb;"></i> معطيات الدارة RC
+                                </h3>
+
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <span>القوة المحركة الكهربائية E (V):</span>
+                                        <strong id="lbl_e" style="color: #2563eb;">6.0 V</strong>
+                                    </div>
+                                    <input type="range" id="slider_e" min="2" max="12" step="1" value="6" class="control-slider" oninput="drawRC()">
+                                </div>
+
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <span>المقاومة R (kΩ):</span>
+                                        <strong id="lbl_r" style="color: #2563eb;">10 kΩ</strong>
+                                    </div>
+                                    <input type="range" id="slider_r" min="1" max="50" step="1" value="10" class="control-slider" oninput="drawRC()">
+                                </div>
+
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <span>السعة C (µF):</span>
+                                        <strong id="lbl_c" style="color: #2563eb;">100 µF</strong>
+                                    </div>
+                                    <input type="range" id="slider_c" min="10" max="500" step="10" value="100" class="control-slider" oninput="drawRC()">
+                                </div>
+
+                                <div class="control-group" style="background: #eff6ff; padding: 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 800; color: #1e40af;">
+                                    ثابت الزمن المحسوب: τ = <span id="lbl_tau">1.00</span> ثانية (s)
+                                </div>
+                            </div>
+
+                            <div>
+                                <button type="button" class="btn-sim-action btn-sim-gold" onclick="copyCanvasToClipboard('canvasRC')">
+                                    <i class="fa-solid fa-copy"></i> نسخ المنحنى لـ Word
+                                </button>
+                                <button type="button" class="btn-sim-action btn-sim-primary" onclick="downloadCanvasPNG('canvasRC', 'courbe_charge_rc')">
+                                    <i class="fa-solid fa-download"></i> حفظ كصورة PNG
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sim-canvas-card">
+                            <canvas id="canvasRC" width="700" height="420"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CINETIQUE SIM -->
+                <div id="sim_cinetique" class="sim-content" style="display: none;">
+                    <div class="sim-grid">
+                        <div class="sim-controls-card">
+                            <div>
+                                <h3 style="font-weight: 900; font-size: 1.1rem; margin-bottom: 16px; color: #1e293b;">
+                                    <i class="fa-solid fa-sliders" style="color: #059669;"></i> معطيات الحركية الكيميائية
+                                </h3>
+
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <span>التقدم الأعظمي x_max (mmol):</span>
+                                        <strong id="lbl_xmax" style="color: #059669;">4.0 mmol</strong>
+                                    </div>
+                                    <input type="range" id="slider_xmax" min="1" max="10" step="0.5" value="4" class="control-slider" oninput="drawCinetique()">
+                                </div>
+
+                                <div class="control-group">
+                                    <div class="control-label">
+                                        <span>زمن نصف التفاعل t_1/2 (min):</span>
+                                        <strong id="lbl_t12" style="color: #059669;">8.0 min</strong>
+                                    </div>
+                                    <input type="range" id="slider_t12" min="2" max="20" step="1" value="8" class="control-slider" oninput="drawCinetique()">
+                                </div>
+                            </div>
+
+                            <div>
+                                <button type="button" class="btn-sim-action btn-sim-gold" onclick="copyCanvasToClipboard('canvasCinetique')">
+                                    <i class="fa-solid fa-copy"></i> نسخ المنحنى لـ Word
+                                </button>
+                                <button type="button" class="btn-sim-action btn-sim-primary" onclick="downloadCanvasPNG('canvasCinetique', 'courbe_cinetique_xt')">
+                                    <i class="fa-solid fa-download"></i> حفظ كصورة PNG
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sim-canvas-card">
+                            <canvas id="canvasCinetique" width="700" height="420"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- CANVAS SIMULATION LOGIC -->
+    <script>
+        function switchSim(simId, btn) {
+            document.querySelectorAll('.sim-tabs-nav .sim-tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            document.querySelectorAll('.sim-content').forEach(c => c.style.display = 'none');
+            document.getElementById('sim_' + simId).style.display = 'block';
+
+            if (simId === 'titration') drawTitration();
+            if (simId === 'rc_circuit') drawRC();
+            if (simId === 'cinetique') drawCinetique();
+        }
+
+        // Draw Titration
+        function drawTitration() {
+            const canvas = document.getElementById('canvasTitration');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const vbe = parseFloat(document.getElementById('slider_vbe').value);
+            const showTangents = document.getElementById('chk_tangents').checked;
+            document.getElementById('lbl_vbe').textContent = `${vbe.toFixed(1)} mL`;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            // Grid
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 1;
+            for (let x = 60; x < W - 30; x += 30) {
+                ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, H - 50); ctx.stroke();
+            }
+            for (let y = 30; y < H - 50; y += 25) {
+                ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(W - 30, y); ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(60, 20); ctx.lineTo(60, H - 50); ctx.lineTo(W - 30, H - 50);
+            ctx.stroke();
+
+            // Labels
+            ctx.font = 'bold 13px Cairo, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('pH', 25, 30);
+            ctx.fillText('V_b (mL)', W - 70, H - 25);
+            ctx.fillText('0', 48, H - 40);
+
+            // Curve pH = f(Vb)
+            ctx.strokeStyle = '#1e40af';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+
+            const originX = 60, originY = H - 50;
+            const scaleX = (W - 120) / 25; // 0 to 25 mL
+            const scaleY = (H - 80) / 14;   // 0 to 14 pH
+
+            for (let vb = 0; vb <= 25; vb += 0.2) {
+                let ph = 2.8 + (vb / (vbe * 1.5)) * 1.5;
+                if (vb > vbe - 1 && vb < vbe + 1) {
+                    ph = 5.0 + (vb - (vbe - 1)) * 3.5;
+                } else if (vb >= vbe + 1) {
+                    ph = 12.0 - 1.5 * Math.exp(-(vb - vbe) / 4);
+                }
+                const px = originX + vb * scaleX;
+                const py = originY - ph * scaleY;
+                if (vb === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Tangents
+            if (showTangents) {
+                const pEqX = originX + vbe * scaleX;
+                const pEqY = originY - 8.5 * scaleY;
+
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([6, 4]);
+
+                // Tangent 1 before E
+                ctx.beginPath();
+                ctx.moveTo(pEqX - 90, pEqY + 70); ctx.lineTo(pEqX + 30, pEqY + 10);
+                ctx.stroke();
+
+                // Tangent 2 after E
+                ctx.beginPath();
+                ctx.moveTo(pEqX - 30, pEqY - 10); ctx.lineTo(pEqX + 90, pEqY - 70);
+                ctx.stroke();
+
+                // Middle tangent through E
+                ctx.strokeStyle = '#dc2626';
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(pEqX - 60, pEqY + 30); ctx.lineTo(pEqX + 60, pEqY - 30);
+                ctx.stroke();
+
+                // Equivalence Point E
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath(); ctx.arc(pEqX, pEqY, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillText(`E (V_bE = ${vbe} mL, pH_E = 8.5)`, pEqX + 10, pEqY - 8);
+
+                // Projections
+                ctx.setLineDash([3, 3]);
+                ctx.strokeStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.moveTo(pEqX, pEqY); ctx.lineTo(pEqX, originY);
+                ctx.moveTo(pEqX, pEqY); ctx.lineTo(originX, pEqY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        // Draw RC
+        function drawRC() {
+            const canvas = document.getElementById('canvasRC');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const E = parseFloat(document.getElementById('slider_e').value);
+            const R = parseFloat(document.getElementById('slider_r').value) * 1000;
+            const C = parseFloat(document.getElementById('slider_c').value) * 1e-6;
+            const tau = (R * C);
+
+            document.getElementById('lbl_e').textContent = `${E.toFixed(1)} V`;
+            document.getElementById('lbl_r').textContent = `${(R/1000).toFixed(0)} kΩ`;
+            document.getElementById('lbl_c').textContent = `${(C*1e6).toFixed(0)} µF`;
+            document.getElementById('lbl_tau').textContent = tau.toFixed(2);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            // Axes
+            const originX = 60, originY = H - 50;
+            const scaleX = (W - 120) / (tau * 5);
+            const scaleY = (H - 80) / E;
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(60, 20); ctx.lineTo(60, originY); ctx.lineTo(W - 30, originY);
+            ctx.stroke();
+
+            // Labels
+            ctx.font = 'bold 13px Cairo, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('u_C (V)', 25, 30);
+            ctx.fillText('t (s)', W - 60, H - 25);
+
+            // Asymptote E
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(originX, originY - E * scaleY);
+            ctx.lineTo(W - 30, originY - E * scaleY);
+            ctx.stroke();
+            ctx.fillText(`E = ${E} V`, 15, originY - E * scaleY + 4);
+
+            // Tangent at t=0
+            ctx.strokeStyle = '#dc2626';
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(originX + tau * scaleX, originY - E * scaleY);
+            ctx.stroke();
+
+            // Curve uC(t) = E(1 - exp(-t/tau))
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let t = 0; t <= tau * 5; t += tau / 40) {
+                const uc = E * (1 - Math.exp(-t / tau));
+                const px = originX + t * scaleX;
+                const py = originY - uc * scaleY;
+                if (t === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Tau marker
+            const tauX = originX + tau * scaleX;
+            ctx.strokeStyle = '#dc2626';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(tauX, originY); ctx.lineTo(tauX, originY - E * scaleY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText(`τ = ${tau.toFixed(2)} s`, tauX - 15, originY + 20);
+        }
+
+        // Draw Cinetique
+        function drawCinetique() {
+            const canvas = document.getElementById('canvasCinetique');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const xmax = parseFloat(document.getElementById('slider_xmax').value);
+            const t12 = parseFloat(document.getElementById('slider_t12').value);
+
+            document.getElementById('lbl_xmax').textContent = `${xmax.toFixed(1)} mmol`;
+            document.getElementById('lbl_t12').textContent = `${t12.toFixed(1)} min`;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            const originX = 60, originY = H - 50;
+            const scaleX = (W - 120) / (t12 * 5);
+            const scaleY = (H - 80) / xmax;
+
+            // Axes
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(60, 20); ctx.lineTo(60, originY); ctx.lineTo(W - 30, originY);
+            ctx.stroke();
+
+            ctx.font = 'bold 13px Cairo, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('x (mmol)', 10, 30);
+            ctx.fillText('t (min)', W - 60, H - 25);
+
+            // Curve x(t) = xmax * (1 - 2^(-t/t12))
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let t = 0; t <= t12 * 5; t += t12 / 30) {
+                const x = xmax * (1 - Math.pow(2, -t / t12));
+                const px = originX + t * scaleX;
+                const py = originY - x * scaleY;
+                if (t === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Tangent at t=0
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(originX + t12 * 1.44 * scaleX, originY - xmax * scaleY);
+            ctx.stroke();
+
+            // t1/2 marker
+            const px12 = originX + t12 * scaleX;
+            const py12 = originY - (xmax / 2) * scaleY;
+
+            ctx.strokeStyle = '#dc2626';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(originX, py12); ctx.lineTo(px12, py12); ctx.lineTo(px12, originY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath(); ctx.arc(px12, py12, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillText(`x_max / 2`, 10, py12 + 4);
+            ctx.fillText(`t_1/2 = ${t12} min`, px12 - 20, originY + 20);
+        }
+
+        // Export Functions with Premium Popup Modal
+        function showPremiumCopyModal() {
+            const modal = document.getElementById('premiumCopyModal');
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function closePremiumPopup(e) {
+            if (e && e.target && e.target !== document.getElementById('premiumCopyModal') && !e.target.closest('.btn-popup-close')) {
+                return;
+            }
+            const modal = document.getElementById('premiumCopyModal');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        function copyCanvasToClipboard(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            canvas.toBlob(blob => {
+                if (navigator.clipboard && navigator.clipboard.write) {
+                    navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]).then(() => {
+                        showPremiumCopyModal();
+                    }).catch(() => {
+                        downloadCanvasPNG(canvasId, 'courbe_scientifique_hd');
+                        showPremiumCopyModal();
+                    });
+                } else {
+                    downloadCanvasPNG(canvasId, 'courbe_scientifique_hd');
+                    showPremiumCopyModal();
+                }
+            });
+        }
+
+        function downloadCanvasPNG(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = filename + '.png';
+            a.click();
+        }
+
+        // Initial draw
+        window.addEventListener('DOMContentLoaded', () => {
+            drawTitration();
+        });
+    </script>
+
+    <!-- PREMIUM SUCCESS POPUP MODAL -->
+    <div id="premiumCopyModal" class="premium-popup-backdrop" onclick="closePremiumPopup(event)">
+        <div class="premium-popup-card">
+            <button type="button" class="popup-close-x" title="إغلاق" onclick="closePremiumPopup()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="popup-icon-glow">
+                <div class="popup-icon-inner">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+            <div class="popup-badge-vip">
+                <i class="fa-solid fa-crown text-warning"></i> تقنية النسخ الفوري عالي الدقة 300 DPI
+            </div>
+            <h3 class="popup-title">تم نسخ المنحنى البياني بنجاح!</h3>
+            <p class="popup-desc">
+                المنحنى الآن في حافظة جهازك بأعلى جودة متجهة قابلة للطباعة. يمكنك لصقه مباشرة داخل برنامج <strong style="color: #2563eb;">Microsoft Word</strong> أو <strong style="color: #ea580c;">PowerPoint</strong>.
+            </p>
+            <div class="popup-shortcut-box">
+                <span class="shortcut-label"><i class="fa-solid fa-keyboard"></i> اختصار اللصق المباشر:</span>
+                <div class="shortcut-keys">
+                    <kbd>Ctrl</kbd> + <kbd>V</kbd>
+                </div>
+            </div>
+            <button type="button" class="btn-popup-close" onclick="closePremiumPopup()">
+                <i class="fa-solid fa-check"></i> حسناً، رائع
+            </button>
+        </div>
+    </div>
+</body>
+</html>

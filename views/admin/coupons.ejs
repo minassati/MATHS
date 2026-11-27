@@ -1,0 +1,396 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    .coupons-hero-banner {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(30, 27, 75, 0.22);
+    }
+    .coupons-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -60px; left: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.35) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .coupon-code-badge {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+    .coupon-code-badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(var(--bs-primary-rgb), 0.25);
+    }
+    .level-badge {
+        transition: transform 0.2s ease;
+    }
+    .level-badge:hover {
+        transform: scale(1.1);
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- Top Executive Header Banner -->
+    <div class="coupons-hero-banner text-white px-4 py-3.5 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-ticket-perforated-fill me-1"></i> Discount & Coupon Management
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        <%= coupons ? coupons.length : 0 %> كود خصم مفعل
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">إدارة كودات التخفيض والخصومات 🎟️</h2>
+                <p class="mb-0 opacity-90 small" style="font-size: 0.88rem;">إنشاء ومتابعة كودات الخصم الترويجية (Coupons) بنسب مئوية أو مبالغ ثابتة لتشجيع التسجيلات</p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button class="btn text-white rounded-pill fw-bold px-4 py-2 shadow-sm transition-all" 
+                        style="background: linear-gradient(135deg, #10b981, #059669); border: none;"
+                        data-bs-toggle="modal" data-bs-target="#addCouponModal">
+                    <i class="bi bi-plus-circle me-1"></i> إنشاء كود تخفيض جديد
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des coupons -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="card-header bg-white py-3 border-0">
+            <h5 class="fw-bold mb-0 text-dark">كودات التخفيض الحالية (<%= coupons.length %>)</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary">
+                        <tr>
+                            <th class="ps-4">الكود (Code)</th>
+                            <th>نوع التخفيض</th>
+                            <th>قيمة التخفيض</th>
+                            <th>الاستخدامات</th>
+                            <th>المستويات</th>
+                            <th>تاريخ الانتهاء</th>
+                            <th>الحالة</th>
+                            <th class="text-end pe-4">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (coupons.length === 0) { %>
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="bi bi-ticket-perforated display-4 d-block mb-3 text-secondary"></i>
+                                    لا توجد كودات تخفيض مضافة بعد. اضغط على "إنشاء كود تخفيض جديد" للبدء.
+                                </td>
+                            </tr>
+                        <% } else { %>
+                            <% coupons.forEach(coupon => { %>
+                                <tr>
+                                    <td class="ps-4 fw-bold text-primary font-monospace fs-5">
+                                        <span class="bg-primary bg-opacity-10 px-3 py-1 rounded-3 border border-primary border-opacity-25 coupon-code-badge">
+                                            <%= coupon.code %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <% if (coupon.discount_type === 'percent') { %>
+                                            <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill"><i class="bi bi-percent me-1"></i>نسبة مئوية</span>
+                                        <% } else { %>
+                                            <span class="badge bg-warning bg-opacity-10 text-dark px-3 py-2 rounded-pill"><i class="bi bi-cash-stack me-1"></i>مبلغ ثابت</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="fw-bold">
+                                        <% if (coupon.discount_type === 'percent') { %>
+                                            <span class="fs-5 text-success">-<%= coupon.discount_value %>%</span>
+                                        <% } else { %>
+                                            <span class="fs-5 text-success">-<%= coupon.discount_value %> دج</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border px-3 py-2 usage-count" style="cursor:pointer;" data-coupon-id="<%= coupon.id %>" data-bs-toggle="modal" data-bs-target="#usersModal<%= coupon.id %>" title="اضغط لمشاهدة المستخدمين">
+                                            <i class="bi bi-people-fill me-1 text-primary"></i>
+                                            <%= coupon.real_used_count || coupon.used_count || 0 %> / <%= coupon.max_uses > 0 ? coupon.max_uses : '∞' %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <% 
+                                            const levels = coupon.applicable_levels || 'all';
+                                        %>
+                                        <% if (levels === 'all') { %>
+                                            <span class="badge bg-dark bg-opacity-10 text-dark px-2 py-1 rounded-pill level-badge">الكل</span>
+                                        <% } else { %>
+                                            <% levels.split(',').forEach(l => { %>
+                                                <span class="badge bg-primary bg-opacity-10 text-primary px-2 py-1 rounded-pill level-badge me-1">م<%= l.trim() %></span>
+                                            <% }); %>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (coupon.expires_at) { %>
+                                            <% const isExpired = new Date(coupon.expires_at) < new Date(); %>
+                                            <span class="<%= isExpired ? 'text-danger fw-bold' : 'text-dark' %>">
+                                                <%= new Date(coupon.expires_at).toLocaleDateString('en-GB') %>
+                                                <% if (isExpired) { %><span class="badge bg-danger ms-1">منتهي</span><% } %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="text-muted"><i class="bi bi-infinity me-1"></i>دائم</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (coupon.status === 'active') { %>
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">مفعل</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary border px-3 py-2 rounded-pill">معطل</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <form action="/admin/coupons/toggle/<%= coupon.id %>" method="POST" class="d-inline">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                <button type="submit" class="btn btn-sm <%= coupon.status === 'active' ? 'btn-outline-warning' : 'btn-outline-success' %> rounded-pill px-3">
+                                                    <%= coupon.status === 'active' ? 'تعطيل' : 'تفعيل' %>
+                                                </button>
+                                            </form>
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-danger rounded-pill px-3" 
+                                                    onclick="confirmDeleteCoupon('<%= coupon.id %>', '<%= coupon.code %>')"
+                                                    title="حذف كود التخفيض">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Modal Utilisateurs du coupon -->
+                                <div class="modal fade" id="usersModal<%= coupon.id %>" tabindex="-1" aria-hidden="true" dir="rtl">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content rounded-4 border-0 shadow">
+                                            <div class="modal-header border-0 pb-0">
+                                                <h5 class="modal-title fw-bold"><i class="bi bi-people-fill text-primary me-2"></i>مستخدمو الكود: <span class="text-primary font-monospace"><%= coupon.code %></span></h5>
+                                                <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body py-3">
+                                                <div id="usersList<%= coupon.id %>" class="text-center py-3">
+                                                    <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+                                                    <span class="ms-2 text-muted">جاري التحميل...</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal Ajouter Coupon -->
+<div class="modal fade" id="addCouponModal" tabindex="-1" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-ticket-perforated text-primary me-2"></i>إنشاء كود تخفيض جديد</h5>
+                <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <form action="/admin/coupons/add" method="POST">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><div class="modal-body py-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">كود التخفيض (Code)</label>
+                        <input type="text" name="code" class="form-control form-control-lg text-uppercase font-monospace" placeholder="مثال: PROMO2026" required>
+                        <div class="form-text">سيقوم الطالب بإدخال هذا الكود أثناء إجراء الدفع.</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">نوع التخفيض</label>
+                            <select name="discount_type" class="form-select form-select-lg">
+                                <option value="percent">نسبة مئوية (%)</option>
+                                <option value="fixed">مبلغ ثابت (دج)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">قيمة التخفيض</label>
+                            <input type="number" step="0.01" name="discount_value" class="form-control form-control-lg" placeholder="مثال: 20" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">أقصى عدد استخدامات</label>
+                            <input type="number" name="max_uses" class="form-control form-control-lg" placeholder="0 = غير محدود" value="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">تاريخ الانتهاء (اختياري)</label>
+                            <input type="date" name="expires_at" class="form-control form-control-lg">
+                        </div>
+                    </div>
+
+                    <!-- Nouveau champ: Restriction par niveau -->
+                    <div class="mb-0">
+                        <label class="form-label fw-bold"><i class="bi bi-filter-circle me-1 text-primary"></i>المستويات المستهدفة</label>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="applicable_levels" id="levelsAll" value="all" checked>
+                                <label class="form-check-label fw-semibold" for="levelsAll">جميع المستويات</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="applicable_levels" id="levelsCustom" value="custom">
+                                <label class="form-check-label fw-semibold" for="levelsCustom">تحديد مستويات معينة</label>
+                            </div>
+                        </div>
+                        <div id="customLevelsGroup" class="mt-2 d-none">
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input level-cb" type="checkbox" value="1" id="level1">
+                                    <label class="form-check-label" for="level1">الأولى ثانوي</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input level-cb" type="checkbox" value="2" id="level2">
+                                    <label class="form-check-label" for="level2">الثانية ثانوي</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input level-cb" type="checkbox" value="3" id="level3">
+                                    <label class="form-check-label" for="level3">الثالثة ثانوي (بكالوريا)</label>
+                                </div>
+                            </div>
+                            <input type="hidden" name="applicable_levels_custom" id="applicableLevelsHidden">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">حفظ الكود</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Premium de Confirmation de Suppression -->
+<div class="modal fade" id="deleteCouponModal" tabindex="-1" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden position-relative" style="backdrop-filter: blur(16px);">
+            <!-- Subtle Danger Top Border Gradient -->
+            <div class="position-absolute top-0 start-0 w-100" style="height: 5px; background: linear-gradient(90deg, #ef4444, #dc2626);"></div>
+            
+            <div class="modal-body text-center p-4 p-md-5">
+                <!-- Animated Glowing Danger Icon -->
+                <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mb-3 p-3" style="width: 75px; height: 75px; box-shadow: 0 0 25px rgba(239, 68, 68, 0.25);">
+                    <i class="bi bi-trash3-fill display-5"></i>
+                </div>
+
+                <h4 class="fw-bold mb-2 text-dark">حذف كود التخفيض</h4>
+                <p class="text-secondary fs-6 mb-3">
+                    هل أنت متأكد من حذف كود التخفيض هذا؟
+                </p>
+
+                <!-- Code Badge Preview -->
+                <div class="mb-4">
+                    <span id="deleteCouponCodeBadge" class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 fs-5 px-4 py-2 rounded-3 font-monospace shadow-sm">
+                        CODE
+                    </span>
+                </div>
+
+                <p class="text-muted small mb-4 bg-warning bg-opacity-10 p-3 rounded-3 border border-warning border-opacity-25 text-start" dir="rtl">
+                    <i class="bi bi-exclamation-triangle-fill me-1 text-warning"></i>
+                    <strong>ملاحظة مهمة:</strong> سيؤدي هذا الإجراء إلى إزالة الكود نهائياً ولن يتمكن الطلاب من استخدامه لاحقاً.
+                </p>
+
+                <!-- Action Form -->
+                <form id="deleteCouponForm" method="POST" action="">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><div class="d-flex justify-content-center gap-3">
+                        <button type="button" class="btn btn-light rounded-pill px-4 py-2 fw-semibold" data-bs-dismiss="modal">
+                            <i class="bi bi-x-lg me-1"></i> إلغاء
+                        </button>
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 py-2 fw-bold shadow-sm" style="background: linear-gradient(135deg, #ef4444, #dc2626); border: none;">
+                            <i class="bi bi-trash-fill me-1"></i> نعم، إحذف الكود
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDeleteCoupon(couponId, couponCode) {
+        const modalElement = document.getElementById('deleteCouponModal');
+        const formElement = document.getElementById('deleteCouponForm');
+        const badgeElement = document.getElementById('deleteCouponCodeBadge');
+
+        formElement.action = `/admin/coupons/delete/${couponId}`;
+        badgeElement.textContent = couponCode;
+
+        const bsModal = new bootstrap.Modal(modalElement);
+        bsModal.show();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Toggle custom levels visibility
+        const radioAll = document.getElementById('levelsAll');
+        const radioCustom = document.getElementById('levelsCustom');
+        const customGroup = document.getElementById('customLevelsGroup');
+        const hiddenInput = document.getElementById('applicableLevelsHidden');
+        const checkboxes = document.querySelectorAll('.level-cb');
+
+        if (radioAll && radioCustom) {
+            radioAll.addEventListener('change', () => customGroup.classList.add('d-none'));
+            radioCustom.addEventListener('change', () => customGroup.classList.remove('d-none'));
+        }
+
+        // Before form submit, set applicable_levels value
+        const form = document.querySelector('#addCouponModal form');
+        if (form) {
+            form.addEventListener('submit', (e) => {
+                if (radioCustom && radioCustom.checked) {
+                    const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+                    if (selected.length === 0) {
+                        e.preventDefault();
+                        alert('يجب اختيار مستوى واحد على الأقل');
+                        return;
+                    }
+                    // Override the radio value
+                    const levelsInput = form.querySelector('input[name="applicable_levels"]:checked');
+                    if (levelsInput) levelsInput.value = selected.join(',');
+                }
+            });
+        }
+
+        // Load coupon users on modal open
+        document.querySelectorAll('[id^="usersModal"]').forEach(modal => {
+            modal.addEventListener('show.bs.modal', (event) => {
+                const couponId = modal.id.replace('usersModal', '');
+                const container = document.getElementById('usersList' + couponId);
+                container.innerHTML = '<div class="spinner-border text-primary spinner-border-sm" role="status"></div><span class="ms-2 text-muted">جاري التحميل...</span>';
+                
+                fetch('/admin/coupons/' + couponId + '/users')
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.users && data.users.length > 0) {
+                            let html = '<table class="table table-sm align-middle mb-0"><thead class="bg-light"><tr><th>الاسم</th><th>البريد</th><th>التاريخ</th></tr></thead><tbody>';
+                            data.users.forEach(u => {
+                                const date = u.used_at ? new Date(u.used_at).toLocaleDateString('en-GB') : '—';
+                                html += `<tr><td class="fw-semibold">${u.name}</td><td class="text-muted">${u.email}</td><td>${date}</td></tr>`;
+                            });
+                            html += '</tbody></table>';
+                            container.innerHTML = html;
+                        } else {
+                            container.innerHTML = '<p class="text-muted text-center py-3 mb-0"><i class="bi bi-inbox display-6 d-block mb-2 text-secondary"></i>لم يستخدم أي طالب هذا الكود بعد.</p>';
+                        }
+                    })
+                    .catch(() => {
+                        container.innerHTML = '<p class="text-danger text-center">خطأ في تحميل البيانات</p>';
+                    });
+            });
+        });
+    });
+</script>
+
+<%- include('../partials/admin_footer') %>

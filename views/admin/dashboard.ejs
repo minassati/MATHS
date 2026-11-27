@@ -1,0 +1,562 @@
+<%- include('../partials/admin_header') %>
+
+<div class="container-fluid p-0 pb-5 admin-dashboard-container" dir="rtl">
+
+    <!-- Horizon Lumineux Ambient Hero Banner -->
+    <div class="horizon-hero-card d-flex justify-content-between align-items-center flex-wrap gap-3 position-relative">
+        
+        <!-- Background Glow Spheres (Strictly clipped in background layer) -->
+        <div class="position-absolute top-0 start-0 w-100 h-100 overflow-hidden rounded-4" style="pointer-events: none; z-index: 0;">
+            <div class="position-absolute" style="top: -50px; left: -50px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(56, 189, 248, 0.35) 0%, transparent 70%); border-radius: 50%;"></div>
+            <div class="position-absolute" style="bottom: -50px; right: -50px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%); border-radius: 50%;"></div>
+        </div>
+
+        <div class="z-1">
+            <div class="horizon-hero-badge">
+                <i class="bi bi-stars text-warning"></i>
+                <span>فضاء القيادة الأكاديمية • Horizon Studio</span>
+            </div>
+            <h2 class="fw-extrabold mb-1" style="font-size: 1.85rem; letter-spacing: -0.02em;">
+                أكاديمية الأستاذة بولقرون للرياضيات 👋
+            </h2>
+            <p class="mb-0 text-secondary small" style="font-size: 0.92rem;">
+                مرحباً بك! إليك نظرة تفاعلية مريحة وشاملة على نشاط المنصة، الاشتراكات والدروس
+            </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2.5 flex-wrap z-1">
+            <a href="/admin/courses" class="horizon-action-pill horizon-action-pill-primary">
+                <i class="bi bi-plus-circle-fill"></i> إضافة كورس
+            </a>
+            <a href="/admin/lives" class="horizon-action-pill">
+                <i class="bi bi-broadcast"></i> جدولة بث
+            </a>
+            <div class="dropdown">
+                <button class="horizon-action-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="heroNotifDropdownBtn">
+                    <i class="bi bi-bell-fill text-warning"></i> التنبيهات
+                    <% 
+                        const pendingPayCount = (pendingPayments && pendingPayments.length) || 0;
+                        const pendingCommentCount = (recentComments && recentComments.length) || 0;
+                        const totalHeroAlerts = pendingPayCount + pendingCommentCount;
+                    %>
+                    <% if (totalHeroAlerts > 0) { %>
+                        <span class="badge bg-danger rounded-pill ms-1 px-2 py-0.5" style="font-size: 0.72rem;"><%= totalHeroAlerts %></span>
+                    <% } %>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-3 text-end mt-2" 
+                     aria-labelledby="heroNotifDropdownBtn"
+                     style="width: 360px; max-width: 90vw; z-index: 1060; box-shadow: 0 15px 35px rgba(0,0,0,0.25) !important;" dir="rtl">
+                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                        <span class="fw-bold small text-dark"><i class="bi bi-bell-fill text-warning me-1"></i> التنبيهات والإشعارات</span>
+                        <span class="badge <%= totalHeroAlerts > 0 ? 'bg-danger' : 'bg-success' %> rounded-pill px-2.5 py-1 small">
+                            <%= totalHeroAlerts %> معلق
+                        </span>
+                    </div>
+
+                    <div id="hero-notif-dropdown-content" class="py-1">
+                        <% if (pendingPayments && pendingPayments.length > 0) { %>
+                            <div class="small fw-bold text-danger mb-1 mt-1 d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-wallet2 me-1"></i> إثباتات دفع بانتظار الاعتماد:</span>
+                                <a href="/admin/payments" class="text-danger small text-decoration-none">عرض الكل</a>
+                            </div>
+                            <% pendingPayments.slice(0, 3).forEach(p => { %>
+                                <a href="/admin/payments" class="dropdown-item p-2.5 rounded-3 mb-1.5 bg-light text-wrap d-block border border-danger border-opacity-10 transition-all" style="white-space: normal !important; text-decoration: none;">
+                                    <div class="d-flex justify-content-between align-items-center mb-0.5">
+                                        <div class="fw-bold small text-dark"><i class="bi bi-person-fill text-primary me-1"></i> <%= p.user_name %></div>
+                                        <span class="badge bg-danger bg-opacity-10 text-danger small"><%= p.amount || 0 %> د.ج</span>
+                                    </div>
+                                    <div class="text-muted small" style="font-size: 0.75rem; word-break: break-word;">وصل: <%= p.receipt_number || 'غير محدد' %></div>
+                                </a>
+                            <% }) %>
+                        <% } %>
+
+                        <% if (typeof recentComments !== 'undefined' && recentComments && recentComments.length > 0) { %>
+                            <div class="small fw-bold text-primary mb-1 mt-2 d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-chat-dots-fill me-1"></i> أسئلة واستفسارات الطلاب:</span>
+                                <a href="/admin/comments" class="text-primary small text-decoration-none">عرض الكل</a>
+                            </div>
+                            <% recentComments.slice(0, 3).forEach(c => { %>
+                                <a href="/admin/comments" class="dropdown-item p-2.5 rounded-3 mb-1.5 bg-light text-wrap d-block border border-primary border-opacity-10 transition-all" style="white-space: normal !important; text-decoration: none;">
+                                    <div class="d-flex justify-content-between align-items-center mb-0.5">
+                                        <div class="fw-bold small text-dark"><i class="bi bi-question-circle-fill text-info me-1"></i> <%= c.user_name %></div>
+                                        <span class="text-muted" style="font-size: 0.7rem;"><%= c.lesson_title ? (c.lesson_title.length > 18 ? c.lesson_title.substring(0, 18) + '...' : c.lesson_title) : '' %></span>
+                                    </div>
+                                    <div class="text-secondary small" style="font-size: 0.78rem; line-height: 1.4; word-break: break-word; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                        <%= c.content %>
+                                    </div>
+                                </a>
+                            <% }) %>
+                        <% } %>
+
+                        <% if (typeof recentUsers !== 'undefined' && recentUsers && recentUsers.length > 0) { %>
+                            <div class="small fw-bold text-success mb-1 mt-2 d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-person-plus-fill me-1"></i> طلاب مسجلون جدد:</span>
+                                <a href="/admin/students" class="text-success small text-decoration-none">عرض الكل</a>
+                            </div>
+                            <% recentUsers.slice(0, 2).forEach(u => { %>
+                                <a href="/admin/students" class="dropdown-item p-2.5 rounded-3 mb-1 bg-light text-wrap d-block border border-success border-opacity-10 transition-all" style="white-space: normal !important; text-decoration: none;">
+                                    <div class="fw-bold small text-dark"><i class="bi bi-mortarboard text-success me-1"></i> <%= u.name %></div>
+                                    <div class="text-muted small" style="font-size: 0.75rem;"><%= u.email %> (<%= u.wilaya || 'الجزائر' %>)</div>
+                                </a>
+                            <% }) %>
+                        <% } %>
+
+                        <% if ((!pendingPayments || pendingPayments.length === 0) && (!recentComments || recentComments.length === 0) && (!recentUsers || recentUsers.length === 0)) { %>
+                            <div class="text-center text-muted py-3 small">
+                                <i class="bi bi-check2-circle text-success fs-4 d-block mb-1"></i>
+                                لا توجد تنبيهات عاجلة حالياً
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <div class="pt-2 mt-2 border-top text-center">
+                        <a href="/admin/payments" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold w-100 small">
+                            إدارة كافة الطلبات والمدفوعات ←
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- 4 High-Jewelry Horizon KPI Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Stat 1: Total Students -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="horizon-kpi-card card-sapphire d-flex flex-column justify-content-between h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="fw-bold text-secondary" style="font-size: 0.95rem; letter-spacing: 0.2px;">إجمالي الطلاب</span>
+                    <div class="horizon-kpi-bubble bubble-sapphire">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="horizon-kpi-val"><%= stats ? stats.students : 0 %></div>
+                    <div class="text-muted small mt-3 pt-2 d-flex align-items-center justify-content-between border-top border-opacity-10">
+                        <span class="fw-medium" style="font-size: 0.85rem;"><i class="bi bi-graph-up text-primary me-1"></i> المسجلون بالمنصة</span>
+                        <span class="badge rounded-pill fw-medium horizon-badge-subtle">الكل</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stat 2: Active Subs -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="horizon-kpi-card card-emerald d-flex flex-column justify-content-between h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="fw-bold text-secondary" style="font-size: 0.95rem; letter-spacing: 0.2px;">الاشتراكات النشطة</span>
+                    <div class="horizon-kpi-bubble bubble-emerald">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="horizon-kpi-val"><%= stats ? stats.subscriptions : 0 %></div>
+                    <div class="text-muted small mt-3 pt-2 d-flex align-items-center justify-content-between border-top border-opacity-10">
+                        <span class="fw-medium" style="font-size: 0.85rem;"><i class="bi bi-check-circle text-success me-1"></i> سارية الآن</span>
+                        <span class="badge rounded-pill fw-medium" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">مفعل</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stat 3: Total Lessons & Videos -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="horizon-kpi-card card-gold d-flex flex-column justify-content-between h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="fw-bold text-secondary" style="font-size: 0.95rem; letter-spacing: 0.2px;">الدروس والفيديوهات</span>
+                    <div class="horizon-kpi-bubble bubble-gold">
+                        <i class="bi bi-play-circle-fill"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="horizon-kpi-val"><%= stats ? (stats.lessons || 0) : 0 %></div>
+                    <div class="text-muted small mt-3 pt-2 d-flex align-items-center justify-content-between border-top border-opacity-10">
+                        <span class="fw-medium" style="font-size: 0.85rem;"><i class="bi bi-film text-warning me-1"></i> فيديوهات وشروحات</span>
+                        <span class="badge rounded-pill fw-medium" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">دروس</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stat 4: Courses -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="horizon-kpi-card card-amethyst d-flex flex-column justify-content-between h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="fw-bold text-secondary" style="font-size: 0.95rem; letter-spacing: 0.2px;">الدورات والمحتوى</span>
+                    <div class="horizon-kpi-bubble bubble-amethyst">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="horizon-kpi-val"><%= stats ? stats.courses : 0 %></div>
+                    <div class="text-muted small mt-3 pt-2 d-flex align-items-center justify-content-between border-top border-opacity-10">
+                        <span class="fw-medium" style="font-size: 0.85rem;"><i class="bi bi-collection-fill text-purple me-1" style="color: #a855f7;"></i> وحدات تعليمية</span>
+                        <span class="badge rounded-pill fw-medium" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">الدروس</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace Area -->
+    <div class="row g-4 mb-4">
+        <!-- Left: Tactile Shortcuts & Chart (5 cols) -->
+        <div class="col-lg-5">
+            <!-- Shortcuts Card -->
+            <div class="horizon-panel mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                    <h6 class="fw-bold m-0 text-dark">
+                        <i class="bi bi-lightning-charge text-warning me-2"></i> اختصارات سريعة
+                    </h6>
+                    <span class="badge rounded-pill horizon-badge-subtle" style="font-size: 0.72rem;">Tactile Actions</span>
+                </div>
+                <div class="d-flex flex-column gap-2.5">
+                    <a href="/admin/courses" class="horizon-shortcut-btn">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="shortcut-icon-bubble shortcut-bubble-blue">
+                                <i class="bi bi-journal-plus"></i>
+                            </div>
+                            <div>
+                                <div class="shortcut-title">إضافة كورس جديد</div>
+                                <div class="shortcut-subtitle">رفع دروس، تمارين أو اختبارات</div>
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-left text-muted small"></i>
+                    </a>
+                    <a href="/admin/announcements" class="horizon-shortcut-btn">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="shortcut-icon-bubble shortcut-bubble-emerald">
+                                <i class="bi bi-megaphone"></i>
+                            </div>
+                            <div>
+                                <div class="shortcut-title">نشر إعلان للطلاب</div>
+                                <div class="shortcut-subtitle">تنبيهات عامة أو خاصة بالمستوى</div>
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-left text-muted small"></i>
+                    </a>
+                    <a href="/admin/lives" class="horizon-shortcut-btn">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="shortcut-icon-bubble shortcut-bubble-ruby">
+                                <i class="bi bi-broadcast"></i>
+                            </div>
+                            <div>
+                                <div class="shortcut-title">جدولة بث مباشر</div>
+                                <div class="shortcut-subtitle">جلسة تفاعلية مباشرة مع الطلبة</div>
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-left text-muted small"></i>
+                    </a>
+                    <a href="/admin/students" class="horizon-shortcut-btn">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="shortcut-icon-bubble shortcut-bubble-amethyst">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <div>
+                                <div class="shortcut-title">إدارة حسابات الطلاب</div>
+                                <div class="shortcut-subtitle">تفعيل الاشتراكات وتعديل الحسابات</div>
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-left text-muted small"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Distribution Chart Card -->
+            <div class="horizon-panel text-center">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                    <h6 class="fw-bold m-0 text-dark">
+                        <i class="bi bi-pie-chart text-info me-2"></i> توزيع الطلاب
+                    </h6>
+                    <span class="badge rounded-pill horizon-badge-subtle" style="font-size: 0.72rem;">Analytics</span>
+                </div>
+                <div style="max-height: 195px; position: relative;" class="d-flex justify-content-center align-items-center">
+                    <canvas id="subChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Tabbed Activity Center (7 cols) -->
+        <div class="col-lg-7">
+            <div class="horizon-panel">
+                <!-- Header with Clean Design -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                    <div>
+                        <h5 class="fw-bold m-0 text-dark" style="letter-spacing: -0.01em;">
+                            <i class="bi bi-activity text-primary me-2"></i> مركز متابعة النشاط المباشر
+                        </h5>
+                        <p class="text-muted small mb-0 mt-1">متابعة فورية للوصلات، الانضمامات الجديدة والاستفسارات</p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <ul class="nav nav-pills activity-tabs-grid" id="adminActivityTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link w-100 active tab-btn-ruby" id="payments-tab" data-bs-toggle="pill" data-bs-target="#payments-tab-pane" type="button" role="tab">
+                                <i class="bi bi-credit-card-2-front"></i>
+                                <span>إثباتات الدفع</span>
+                                <% if (pendingPayments && pendingPayments.length > 0) { %>
+                                    <span class="badge rounded-pill tab-badge-ruby ms-1"><%= pendingPayments.length %></span>
+                                <% } %>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link w-100 tab-btn-emerald" id="new-students-tab" data-bs-toggle="pill" data-bs-target="#new-students-tab-pane" type="button" role="tab">
+                                <i class="bi bi-person-plus"></i>
+                                <span>الطلاب المستجدون</span>
+                                <% if (typeof recentUsers !== 'undefined' && recentUsers && recentUsers.length > 0) { %>
+                                    <span class="badge rounded-pill tab-badge-emerald ms-1"><%= recentUsers.length %></span>
+                                <% } %>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link w-100 tab-btn-sapphire" id="comments-tab" data-bs-toggle="pill" data-bs-target="#comments-tab-pane" type="button" role="tab">
+                                <i class="bi bi-chat-dots"></i>
+                                <span>استفسارات الطلاب</span>
+                                <% if (recentComments && recentComments.length > 0) { %>
+                                    <span class="badge rounded-pill tab-badge-sapphire ms-1"><%= recentComments.length %></span>
+                                <% } %>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="tab-content" id="adminActivityTabsContent">
+                    <!-- Tab 1: Pending Payments -->
+                    <div class="tab-pane fade show active" id="payments-tab-pane" role="tabpanel">
+                        <% if (pendingPayments && pendingPayments.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="horizon-table">
+                                    <thead>
+                                        <tr>
+                                            <th>الطالب</th>
+                                            <th>المستوى</th>
+                                            <th>المبلغ</th>
+                                            <th class="text-end">الإجراء</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% pendingPayments.forEach(p => { %>
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-bold"><%= p.user_name %></div>
+                                                    <div class="text-muted" style="font-size: 0.75rem;">وصل: <%= p.receipt_number || 'غير محدد' %></div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge rounded-pill fw-bold" style="background: var(--horizon-sky-soft); color: var(--horizon-sky);">
+                                                        <%= p.course_level === '1' ? 'أولى ثانوي' : p.course_level === '2' ? 'ثانية ثانوي' : p.course_level === '3' ? 'بكالوريا' : 'عام' %>
+                                                    </span>
+                                                </td>
+                                                <td class="fw-bold" style="color: var(--horizon-mint);"><%= p.amount || 0 %> د.ج</td>
+                                                <td class="text-end">
+                                                    <a href="/admin/payments" class="horizon-action-pill small py-1 px-3">
+                                                        تفعيل فوري ←
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4 my-2">
+                                <div class="empty-state-orb mb-3">
+                                    <i class="bi bi-shield-check text-success"></i>
+                                </div>
+                                <h6 class="fw-extrabold mb-1 text-dark" style="font-size: 1.05rem;">كافة المدفوعات معتمدة ومفعلة ✨</h6>
+                                <p class="text-muted small mb-3" style="max-width: 400px; margin: 0 auto; line-height: 1.6;">
+                                    المنصة تعمل بانتظام وسلاسة، ولا توجد أي طلبات دفع أو اشتراكات جديدة بانتظار المراجعة حالياً.
+                                </p>
+                                <a href="/admin/payments" class="btn btn-sm btn-light border rounded-pill px-3.5 py-1.5 fw-bold text-secondary shadow-sm hover-lift" style="font-size: 0.82rem;">
+                                    <i class="bi bi-clock-history me-1 text-primary"></i> مراجعة أرشيف المدفوعات
+                                </a>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <!-- Tab 2: New Students -->
+                    <div class="tab-pane fade" id="new-students-tab-pane" role="tabpanel">
+                        <% if (typeof recentUsers !== 'undefined' && recentUsers && recentUsers.length > 0) { %>
+                            <div class="d-flex flex-column gap-2">
+                                <% recentUsers.forEach(u => { %>
+                                    <a href="/admin/students?q=<%= encodeURIComponent(u.email || u.name) %>" class="horizon-activity-item d-flex justify-content-between align-items-center p-2.5 rounded-3 text-decoration-none text-dark transition-all hover-lift" title="عرض ملف الطالب <%= u.name %>">
+                                        <div class="d-flex align-items-center gap-2.5">
+                                            <div class="horizon-kpi-bubble bubble-mint" style="width: 38px; height: 38px; font-size: 1rem;">
+                                                <%= u.name ? u.name.charAt(0).toUpperCase() : 'ط' %>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold small text-dark"><%= u.name %></div>
+                                                <div class="text-muted" dir="ltr" style="font-size: 0.75rem; text-align: right;"><%= u.email %></div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge horizon-badge-subtle rounded-pill" style="font-size: 0.72rem;"><%= u.wilaya || 'الجزائر' %></span>
+                                            <span class="badge rounded-pill fw-bold" style="background: var(--horizon-sky-soft); color: var(--horizon-sky); font-size: 0.72rem;">
+                                                <%= u.level === '1' ? '1AS' : u.level === '2' ? '2AS' : u.level === '3' ? '3AS' : '—' %>
+                                            </span>
+                                            <span class="horizon-action-pill small py-1 px-2.5 ms-1" style="font-size: 0.75rem;">
+                                                عرض الملف ←
+                                            </span>
+                                        </div>
+                                    </a>
+                                <% }) %>
+                            </div>
+                            <div class="mt-3 text-center">
+                                <a href="/admin/students" class="btn btn-sm btn-outline-success rounded-pill px-4 py-2 fw-bold w-100 shadow-sm" style="font-size: 0.82rem;">
+                                    <i class="bi bi-people me-1"></i> عرض وإدارة كافة حسابات الطلاب ←
+                                </a>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4 text-muted small">
+                                لا يوجد طلاب مسجلون مؤخراً
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <!-- Tab 3: Comments -->
+                    <div class="tab-pane fade" id="comments-tab-pane" role="tabpanel">
+                        <% if (recentComments && recentComments.length > 0) { %>
+                            <div class="d-flex flex-column gap-2.5">
+                                <% recentComments.forEach(c => { %>
+                                    <div class="horizon-activity-item p-3 rounded-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="fw-bold small text-primary"><i class="bi bi-person-circle me-1"></i> <%= c.user_name %></span>
+                                            <span class="text-muted" style="font-size: 0.72rem;"><%= new Date(c.created_at).toLocaleDateString('ar-DZ') %></span>
+                                        </div>
+                                        <p class="text-secondary small mb-2"><%= c.content %></p>
+                                        <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--horizon-border-soft) !important;">
+                                            <span class="text-muted small" style="font-size: 0.75rem;"><i class="bi bi-journal-text me-1"></i> درس: <%= c.lesson_title %></span>
+                                            <a href="/admin/comments?lesson_id=<%= c.lesson_id %>" class="horizon-action-pill small py-1 px-3">رد وتفاعل ←</a>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            </div>
+                            <div class="mt-3 text-center">
+                                <a href="/admin/comments" class="btn btn-sm btn-outline-primary rounded-pill px-4 py-2 fw-bold w-100 shadow-sm">
+                                    <i class="bi bi-chat-dots-fill me-1"></i> فتح مركز كافة أسئلة واستفسارات الطلاب ←
+                                </a>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4 text-muted small">
+                                لا توجد استفسارات جديدة مؤخراً.
+                                <div class="mt-2">
+                                    <a href="/admin/comments" class="btn btn-sm btn-light border rounded-pill px-3 py-1 text-secondary">
+                                        <i class="bi bi-chat-dots me-1"></i> أرشيف الأسئلة
+                                    </a>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const subData = <%- JSON.stringify(subDist) %>;
+        
+        const labelsMap = {
+            '1': 'السنة الأولى ثانوي (1AS)',
+            '2': 'السنة الثانية ثانوي (2AS)',
+            '3': 'السنة الثالثة ثانوي (3AS)'
+        };
+        
+        const chartLabels = [];
+        const chartData = [];
+        
+        const counts = { '1': 0, '2': 0, '3': 0 };
+        subData.forEach(item => {
+            if (counts[item.level] !== undefined) {
+                counts[item.level] = item.count;
+            }
+        });
+        
+        Object.keys(counts).forEach(key => {
+            chartLabels.push(labelsMap[key]);
+            chartData.push(counts[key]);
+        });
+        
+        const total = chartData.reduce((sum, val) => sum + val, 0);
+        const ctx = document.getElementById('subChart').getContext('2d');
+        
+        function getLegendColor() {
+            return document.documentElement.getAttribute('data-theme') === 'dark' ? '#94a3b8' : '#64748b';
+        }
+
+        let myChart;
+        if (total === 0) {
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['لا يوجد طلاب حالياً'],
+                    datasets: [{
+                        data: [1],
+                        backgroundColor: [document.documentElement.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#cbd5e1'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Cairo' },
+                                color: getLegendColor()
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        data: chartData,
+                        backgroundColor: ['#38bdf8', '#34d399', '#a78bfa'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Cairo' },
+                                color: getLegendColor()
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Auto update chart legend when dark mode toggles
+        const themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn && myChart) {
+            themeBtn.addEventListener('click', () => {
+                setTimeout(() => {
+                    if (myChart.options && myChart.options.plugins && myChart.options.plugins.legend) {
+                        myChart.options.plugins.legend.labels.color = getLegendColor();
+                        myChart.update();
+                    }
+                }, 50);
+            });
+        }
+    });
+</script>
+
+<%- include('../partials/admin_footer') %>

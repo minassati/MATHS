@@ -1,0 +1,301 @@
+<%- include('../partials/student_header') %>
+
+<!-- Ultra-Premium Student Lives Hero Banner -->
+<div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm text-white position-relative" 
+     style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); border-right: 6px solid #ef4444 !important;">
+    
+    <!-- Background Glow Spheres -->
+    <div class="position-absolute" style="top: -60px; right: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(239, 68, 68, 0.4) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+    <div class="position-absolute" style="bottom: -60px; left: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+
+    <div class="card-body p-4 p-md-4 position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-danger text-white rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-broadcast me-1"></i> Interactive Live Sessions
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        <%= lives ? lives.length : 0 %> حصة مباشرة
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">حصص البث المباشر (Zoom Live) 🔴</h2>
+                <p class="mb-0 opacity-90 small text-white" style="font-size: 0.88rem;">الانضمام المباشر للحصص التفاعلية، طرح الأسئلة للأستاذ مباشرة والاستفادة من الشروح المباشرة</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Level Selector Navigation Bar Adaptatif aux Abonnements Payés -->
+<% 
+    const isSuperUser = (typeof isPrivileged !== 'undefined' && isPrivileged);
+    const userSubLevels = Array.isArray(activeSubLevels) ? activeSubLevels : [];
+    const hasMultipleSubs = userSubLevels.length > 1;
+%>
+
+<% if (isSuperUser || hasMultipleSubs) { %>
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-2">
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/student/lives" class="btn btn-sm rounded-pill fw-bold <%= !selectedLevel ? 'btn-primary' : 'btn-light text-secondary' %>">
+            <i class="bi bi-grid-fill me-1"></i> <%= isSuperUser ? 'جميع المستويات' : 'جميع اشتراكاتي' %>
+        </a>
+        <% if (isSuperUser || userSubLevels.includes('1')) { %>
+        <a href="/student/lives/1" class="btn btn-sm rounded-pill fw-bold <%= selectedLevel === '1' ? 'btn-warning text-white' : 'btn-light text-secondary' %>">
+            <i class="bi bi-1-circle-fill me-1"></i> السنة الأولى ثانوي (1AS)
+        </a>
+        <% } %>
+        <% if (isSuperUser || userSubLevels.includes('2')) { %>
+        <a href="/student/lives/2" class="btn btn-sm rounded-pill fw-bold <%= selectedLevel === '2' ? 'btn-success text-white' : 'btn-light text-secondary' %>">
+            <i class="bi bi-2-circle-fill me-1"></i> السنة الثانية ثانوي (2AS)
+        </a>
+        <% } %>
+        <% if (isSuperUser || userSubLevels.includes('3')) { %>
+        <a href="/student/lives/3" class="btn btn-sm rounded-pill fw-bold <%= selectedLevel === '3' ? 'btn-purple text-white' : 'btn-light text-secondary' %>" style="<%= selectedLevel === '3' ? 'background-color: #6d28d9; border-color: #6d28d9;' : '' %>">
+            <i class="bi bi-mortarboard-fill me-1"></i> السنة الثالثة ثانوي (3AS - بكالوريا)
+        </a>
+        <% } %>
+        <% if (isSuperUser || userSubLevels.includes('live')) { %>
+        <a href="/student/lives/live" class="btn btn-sm rounded-pill fw-bold <%= selectedLevel === 'live' ? 'btn-danger text-white' : 'btn-light text-secondary' %>">
+            <i class="bi bi-broadcast-pin me-1"></i> حصة فردية حسب الطلب (Zoom)
+        </a>
+        <% } %>
+    </div>
+</div>
+<% } else if (userSubLevels.length === 1) { %>
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3 bg-white d-flex flex-row align-items-center justify-content-between flex-wrap gap-2" style="border-right: 5px solid #2563eb !important;">
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 fw-bold" style="font-size: 0.88rem;">
+            <i class="bi bi-mortarboard-fill me-1"></i> مستواك المفعل والمتاح: 
+            <strong>
+                <%= userSubLevels[0] === '1' ? 'السنة الأولى ثانوي (1AS)' : (userSubLevels[0] === '2' ? 'السنة الثانية ثانوي (2AS)' : (userSubLevels[0] === '3' ? 'السنة الثالثة ثانوي (3AS - بكالوريا)' : userSubLevels[0])) %>
+            </strong>
+        </span>
+        <span class="text-secondary small">تمت تصفية الجدول لعرض الحصص المباشرة الخاصة بمستواك فقط.</span>
+    </div>
+</div>
+<% } %>
+
+<div class="alert bg-primary bg-opacity-10 border-0 rounded-4 p-3 mb-4 d-flex align-items-center gap-3">
+    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0; font-size: 20px;">
+        <i class="bi bi-info-circle-fill"></i>
+    </div>
+    <div>
+        <h6 class="fw-bold text-primary mb-1">حصص تفاعلية مباشرة عبر Zoom</h6>
+        <p class="text-secondary small mb-0">هنا تجد جميع مواعيد وحصص الدعم المباشرة المقررة لمستواك الدراسي. يرجى الانضمام بالضغط على الرابط في الوقت المحدد.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <% if (lives && lives.length > 0) { %>
+        <% const levelsMap = {
+            '1': { name: 'السنة الأولى ثانوي', icon: 'bi-1-circle-fill', color: '#f97316', bgLight: '#ffedd5' },
+            '2': { name: 'السنة الثانية ثانوي', icon: 'bi-2-circle-fill', color: '#10b981', bgLight: '#d1fae5' },
+            '3': { name: 'السنة الثالثة ثانوي (البكالوريا)', icon: 'bi-mortarboard-fill', color: '#6d28d9', bgLight: '#ede9fe' },
+            'live': { name: 'حصة فردية حسب الطلب (Zoom Individual)', icon: 'bi-broadcast-pin', color: '#ef4444', bgLight: '#fee2e2' }
+        }; %>
+
+        <% lives.forEach(function(live) { %>
+            <% const lvl = levelsMap[live.level] || { name: 'عام', icon: 'bi-broadcast', color: '#3b82f6', bgLight: '#eff6ff' }; %>
+            <% const isSubscribed = activeSubLevels.includes(live.level.toString()); %>
+            <% const plan = plans.find(p => p.level == live.level); %>
+            <% const price = plan ? plan.price : 'غير مسعر'; %>
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden" style="border-top: 5px solid <%= lvl.color %> !important; background: var(--card-bg, #ffffff);">
+                    <div class="card-body p-4 d-flex flex-column h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge rounded-pill fw-bold" style="background-color: <%= lvl.bgLight %>; color: <%= lvl.color %>;">
+                                <i class="bi <%= lvl.icon %> me-1"></i> <%= lvl.name %>
+                            </span>
+                            <% const isLiveMediasoup = (live.live_url || '').toLowerCase().includes('whiteboard') || (live.live_url || '').toLowerCase().includes('mediasoup'); %>
+                            <% if (isLiveMediasoup) { %>
+                                <span class="badge rounded-pill fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #059669, #10b981);"><i class="bi bi-broadcast me-1"></i> سبورة تفاعلية (100+)</span>
+                            <% } else { %>
+                                <span class="badge bg-danger rounded-pill fw-bold pulse-badge"><i class="bi bi-circle-fill me-1 small"></i> بث مباشر</span>
+                            <% } %>
+                        </div>
+                        
+                        <h5 class="fw-bold text-dark mb-2"><%= live.title %></h5>
+                        <p class="text-secondary small flex-grow-1"><%= live.description || 'لا يوجد وصف مضاف لهذه الحصة.' %></p>
+                        
+                        <div class="bg-light p-3 rounded-3 mb-4">
+                            <% 
+                               let dateStr = 'غير محدد';
+                               let timeStr = 'غير محدد';
+                               try {
+                                   const d = new Date(live.scheduled_at);
+                                   if (!isNaN(d.getTime())) {
+                                       dateStr = d.toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                                       timeStr = d.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+                                   }
+                               } catch (e) {}
+                            %>
+                            <div class="d-flex align-items-center text-muted small mb-2">
+                                <i class="bi bi-calendar-event me-2 ms-1 text-primary"></i>
+                                <span><strong>تاريخ البث:</strong> <%= dateStr %></span>
+                            </div>
+                            <div class="d-flex align-items-center text-muted small mb-2">
+                                <i class="bi bi-clock me-2 ms-1 text-primary"></i>
+                                <span><strong>توقيت البدء:</strong> <%= timeStr %></span>
+                            </div>
+                            <!-- Live Countdown -->
+                            <div class="d-flex align-items-center text-danger small fw-bold countdown-wrapper mt-2 pt-2 border-top border-light" data-time="<%= live.scheduled_at %>" id="countdown-<%= live.id %>">
+                                <i class="bi bi-hourglass-split me-2 ms-1 text-danger"></i>
+                                <span>جاري حساب الوقت المتبقي...</span>
+                            </div>
+                            
+                            <!-- Zoom Access Details -->
+                            <% if (isSubscribed && (live.meeting_id || live.meeting_passcode)) { %>
+                                <div class="mt-3 pt-3 border-top border-light small">
+                                    <div class="fw-bold text-dark mb-2"><i class="bi bi-shield-lock text-primary me-1"></i> معلومات البث المباشر (Zoom):</div>
+                                    <div class="d-flex flex-column gap-1 bg-white p-2 rounded border border-light">
+                                        <% if (live.meeting_id) { %>
+                                            <div><span class="text-secondary">رقم الغرفة (ID):</span> <code class="fw-bold text-dark ms-1"><%= live.meeting_id %></code></div>
+                                        <% } %>
+                                        <% if (live.meeting_passcode) { %>
+                                            <div><span class="text-secondary">الرمز السري (Passcode):</span> <code class="fw-bold text-dark ms-1"><%= live.meeting_passcode %></code></div>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            <% } %>
+                        </div>
+
+
+                        <% if (isSubscribed) { %>
+                            <% 
+                                const isLiveActive = new Date(live.scheduled_at).getTime() <= Date.now();
+                                const urlLower = (live.live_url || '').toLowerCase();
+                                let btnIcon = 'bi-broadcast';
+                                let btnText = 'انضم للبث المباشر الآن';
+                                if (urlLower.includes('whiteboard') || urlLower.includes('mediasoup') || urlLower.includes('interactive')) {
+                                    btnIcon = 'bi-easel2-fill';
+                                    btnText = 'انضم للسبورة التفاعلية + Mediasoup (100+)';
+                                } else if (urlLower.includes('meet.google')) {
+                                    btnIcon = 'bi-google';
+                                    btnText = 'انضم عبر Google Meet الآن';
+                                } else if (urlLower.includes('jit.si') || urlLower.includes('live-room')) {
+                                    btnIcon = 'bi-camera-video-fill';
+                                    btnText = 'انضم للبث المباشر (HD)';
+                                } else if (urlLower.includes('zoom.us') || urlLower.includes('zoom.com')) {
+                                    btnIcon = 'bi-zoom';
+                                    btnText = 'انضم للبث عبر Zoom الآن';
+                                } else if (urlLower.includes('youtube')) {
+                                    btnIcon = 'bi-youtube';
+                                    btnText = 'مشاهدة البث على YouTube';
+                                }
+                            %>
+                            <a href="/student/live/join/<%= live.id %>" target="_blank" id="join-btn-<%= live.id %>" 
+                               class="btn w-100 fw-bold py-2 rounded-pill shadow-sm text-white mt-auto zoom-join-btn <%= !isLiveActive ? 'disabled' : '' %>" 
+                               style="background-color: <%= lvl.color %>; border-color: <%= lvl.color %>; --btn-color: <%= lvl.color %>; <%= !isLiveActive ? 'pointer-events: none; opacity: 0.5;' : '' %>">
+                                <i class="bi <%= btnIcon %> me-1"></i> <%= btnText %>
+                            </a>
+                        <% } else { %>
+                            <div class="alert bg-warning bg-opacity-10 border-0 rounded-3 p-3 text-center mb-0 mt-auto">
+                                <div class="fw-bold mb-2 text-warning"><i class="bi bi-lock-fill me-1"></i> محتوى مغلق</div>
+                                <p class="small text-muted mb-3" style="line-height: 1.5;">يتطلب هذا البث اشتراكاً نشطاً في باقة <strong><%= lvl.name %></strong></p>
+                                <a href="/student/payment?level=<%= live.level %>" class="btn btn-sm btn-warning w-100 rounded-pill fw-bold">
+                                    اشترك الآن لفتح البث (<%= price %> د.ج)
+                                </a>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        <% }); %>
+    <% } else { %>
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+                <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mx-auto mb-4" style="width: 80px; height: 80px;">
+                    <i class="bi bi-broadcast display-4 text-muted opacity-50"></i>
+                </div>
+                <h4 class="fw-bold text-dark">لا توجد حصص بث مباشر مقررة حالياً.</h4>
+                <p class="text-muted mb-4">سيتلقى الطلاب المشتركون إشعارات بمواعيد البث المباشر فور جدولتها من طرف الأستاذ.</p>
+                <div>
+                    <a href="/student" class="btn btn-primary rounded-pill px-4 fw-bold">العودة للوحة التحكم</a>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<script>
+    function updateCountdowns() {
+        const countdownElements = document.querySelectorAll('.countdown-wrapper');
+        countdownElements.forEach(elem => {
+            const liveId = elem.id.replace('countdown-', '');
+            const scheduledTime = new Date(elem.getAttribute('data-time')).getTime();
+            const now = new Date().getTime();
+            const diff = scheduledTime - now;
+            
+            const span = elem.querySelector('span');
+            const icon = elem.querySelector('i');
+            const joinBtn = document.getElementById(`join-btn-${liveId}`);
+            
+            if (diff <= 0) {
+                elem.classList.remove('text-danger');
+                elem.classList.add('text-success');
+                if (icon) icon.className = 'bi bi-play-circle-fill me-2 ms-1 text-success';
+                span.innerText = 'البث المباشر متوفر الآن!';
+                
+                if (joinBtn) {
+                    joinBtn.classList.remove('disabled');
+                    joinBtn.style.pointerEvents = 'auto';
+                    joinBtn.style.opacity = '1';
+                }
+            } else {
+                elem.classList.add('text-danger');
+                elem.classList.remove('text-success');
+                if (icon) icon.className = 'bi bi-hourglass-split me-2 ms-1 text-danger';
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                let countdownStr = 'يبدأ البث بعد: ';
+                if (days > 0) countdownStr += `${days} يوم و `;
+                if (hours > 0 || days > 0) countdownStr += `${hours} ساعة و `;
+                countdownStr += `${minutes} د و ${seconds} ث`;
+                
+                span.innerText = countdownStr;
+                
+                if (joinBtn) {
+                    joinBtn.classList.add('disabled');
+                    joinBtn.style.pointerEvents = 'none';
+                    joinBtn.style.opacity = '0.5';
+                }
+            }
+        });
+    }
+    
+    // Update every second
+    setInterval(updateCountdowns, 1000);
+    // Initial call
+    updateCountdowns();
+</script>
+
+<style>
+/* Pulse Badge */
+.pulse-badge {
+    animation: live-pulse 2s infinite alternate;
+}
+@keyframes live-pulse {
+    0% {
+        opacity: 0.7;
+        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+    }
+    100% {
+        opacity: 1;
+        box-shadow: 0 0 0 6px rgba(220, 53, 69, 0);
+    }
+}
+/* Hover Zoom Join Button */
+.zoom-join-btn {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.zoom-join-btn:hover {
+    filter: brightness(1.15) !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+    transform: translateY(-2px) !important;
+}
+</style>
+<%- include('../partials/student_footer') %>

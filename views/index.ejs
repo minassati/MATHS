@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <meta name="theme-color" content="#1e40af">
+    <link rel="manifest" href="/manifest.json">
+    <!-- CDN DNS prefetching & preconnect -->
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+    <!-- Bootstrap 5 RTL CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <!-- Google Fonts (Cairo & Tajawal) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 & Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- KaTeX for crisp LaTeX formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
+    <!-- Custom Premium CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        /* Protection Anti-Défilement Horizontal RTL sur Mobile */
+        html, body {
+            overflow-x: hidden !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            position: relative;
+        }
+        main, #mainContent {
+            overflow-x: hidden !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            position: relative;
+        }
+
+        .fw-extrabold {
+            font-weight: 900 !important;
+        }
+
+        /* ========================================================
+           SECTION « لماذا تختار الأكاديمية » (6 ADVANTAGES NEXT-GEN)
+           ======================================================== */
+        .section-about-premium {
+            background: #ffffff;
+            position: relative;
+        }
+        [data-theme="dark"] .section-about-premium {
+            background: #0b1120 !important;
+        }
+
+        .advantage-card-premium {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 28px 24px;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+            height: 100%;
+        }
+        [data-theme="dark"] .advantage-card-premium {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(25px);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .advantage-card-premium:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 45px -10px rgba(15, 23, 42, 0.12);
+        }
+        [data-theme="dark"] .advantage-card-premium:hover {
+            box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.8);
+        }
+
+        .advantage-card-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 24px 24px 0 0;
+            transition: height 0.25s ease;
+        }
+        .advantage-card-premium:hover::before {
+            height: 6px;
+        }
+
+        .adv-card-1::before { background: linear-gradient(90deg, #1e40af, #3b82f6); }
+        .adv-card-1:hover { border-color: #93c5fd; }
+        [data-theme="dark"] .adv-card-1:hover { border-color: rgba(59, 130, 246, 0.5); }
+
+        .adv-card-2::before { background: linear-gradient(90deg, #059669, #10b981); }
+        .adv-card-2:hover { border-color: #6ee7b7; }
+        [data-theme="dark"] .adv-card-2:hover { border-color: rgba(16, 185, 129, 0.5); }
+
+        .adv-card-3::before { background: linear-gradient(90deg, #ef4444, #f97316); }
+        .adv-card-3:hover { border-color: #fca5a5; }
+        [data-theme="dark"] .adv-card-3:hover { border-color: rgba(239, 68, 68, 0.5); }
+
+        .adv-card-4::before { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+        .adv-card-4:hover { border-color: #d8b4fe; }
+        [data-theme="dark"] .adv-card-4:hover { border-color: rgba(168, 85, 247, 0.5); }
+
+        .adv-card-5::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+        .adv-card-5:hover { border-color: #fde68a; }
+        [data-theme="dark"] .adv-card-5:hover { border-color: rgba(245, 158, 11, 0.5); }
+
+        .adv-card-6::before { background: linear-gradient(90deg, #4f46e5, #6366f1); }
+        .adv-card-6:hover { border-color: #c7d2fe; }
+        [data-theme="dark"] .adv-card-6:hover { border-color: rgba(99, 102, 241, 0.5); }
+
+        .adv-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.55rem;
+            color: #ffffff;
+            margin-bottom: 18px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .advantage-card-premium:hover .adv-icon-box {
+            transform: scale(1.1) rotate(4deg);
+        }
+        .adv-icon-box::after {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(25deg);
+            transition: all 0.6s ease;
+        }
+        .advantage-card-premium:hover .adv-icon-box::after {
+            transform: rotate(25deg) translate(50%, 50%);
+        }
+
+        .adv-tag-chip {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .adv-footer-pill {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px dashed rgba(226, 232, 240, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+        [data-theme="dark"] .adv-footer-pill {
+            border-top-color: rgba(255, 255, 255, 0.08);
+        }
+
+        /* ========================================================
+           CARTES DE NIVEAU ULTRA-PREMIUM (LEVEL CARDS NEXT-GEN)
+           ======================================================== */
+        .section-levels-premium {
+            position: relative;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
+            overflow: hidden;
+        }
+        [data-theme="dark"] .section-levels-premium {
+            background: linear-gradient(180deg, #0b1120 0%, #070b14 50%, #0b1120 100%);
+        }
+
+        .text-gradient-levels {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        [data-theme="dark"] .text-gradient-levels {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .level-card-premium {
+            background: #ffffff;
+            border-radius: 28px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            padding: 34px 28px 30px;
+            transition: all 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06);
+            z-index: 1;
+        }
+        [data-theme="dark"] .level-card-premium {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(25px);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        .level-card-premium:hover {
+            transform: translateY(-10px) scale(1.01);
+            z-index: 2;
+        }
+
+        .level-card-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            border-radius: 28px 28px 0 0;
+            transition: height 0.3s ease;
+        }
+        .level-card-premium:hover::before {
+            height: 8px;
+        }
+
+        .level-card-1as::before { background: linear-gradient(90deg, #1d4ed8, #3b82f6); }
+        .level-card-1as:hover { border-color: #93c5fd; box-shadow: 0 25px 50px -12px rgba(37, 99, 235, 0.25); }
+        [data-theme="dark"] .level-card-1as:hover { border-color: rgba(59, 130, 246, 0.5); box-shadow: 0 25px 50px -10px rgba(37, 99, 235, 0.4); }
+
+        .level-card-2as::before { background: linear-gradient(90deg, #059669, #10b981); }
+        .level-card-2as:hover { border-color: #6ee7b7; box-shadow: 0 25px 50px -12px rgba(16, 185, 129, 0.25); }
+        [data-theme="dark"] .level-card-2as:hover { border-color: rgba(16, 185, 129, 0.5); box-shadow: 0 25px 50px -10px rgba(16, 185, 129, 0.4); }
+
+        .level-card-3as {
+            border-color: rgba(219, 39, 119, 0.25);
+            background: linear-gradient(180deg, #ffffff 0%, #fffbfd 100%);
+        }
+        [data-theme="dark"] .level-card-3as {
+            background: linear-gradient(180deg, rgba(30, 27, 75, 0.6) 0%, rgba(15, 23, 42, 0.85) 100%);
+            border-color: rgba(244, 114, 182, 0.3);
+        }
+        .level-card-3as::before { background: linear-gradient(90deg, #db2777, #9333ea, #f59e0b); }
+        .level-card-3as:hover { border-color: #f472b6; box-shadow: 0 30px 60px -12px rgba(219, 39, 119, 0.3); }
+        [data-theme="dark"] .level-card-3as:hover { border-color: rgba(244, 114, 182, 0.6); box-shadow: 0 30px 60px -10px rgba(219, 39, 119, 0.5); }
+
+        .level-card-ribbon {
+            position: absolute;
+            top: 14px;
+            left: 20px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 50px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 5;
+        }
+
+        .level-icon-3d {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            color: #ffffff;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .level-card-premium:hover .level-icon-3d {
+            transform: scale(1.1) rotate(5deg);
+        }
+        .level-icon-3d::after {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transform: rotate(25deg);
+            transition: all 0.6s ease;
+        }
+        .level-card-premium:hover .level-icon-3d::after {
+            transform: rotate(25deg) translate(50%, 50%);
+        }
+
+        .icon-box-1as { background: linear-gradient(135deg, #1e40af, #3b82f6); box-shadow: 0 10px 24px -4px rgba(37, 99, 235, 0.5); }
+        .icon-box-2as { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 10px 24px -4px rgba(16, 185, 129, 0.5); }
+        .icon-box-3as { background: linear-gradient(135deg, #db2777, #9333ea); box-shadow: 0 10px 24px -4px rgba(219, 39, 119, 0.5); }
+
+        .level-meta-chips-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .level-meta-chip {
+            background: rgba(241, 245, 249, 0.9);
+            color: #475569;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        [data-theme="dark"] .level-meta-chip {
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .level-checklist {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 24px 0;
+        }
+        .level-checklist li {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        [data-theme="dark"] .level-checklist li {
+            color: #e2e8f0;
+        }
+        .level-check-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            flex-shrink: 0;
+        }
+
+        .btn-level-action {
+            width: 100%;
+            padding: 13px 22px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none !important;
+            color: #ffffff !important;
+            border: none;
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            margin-top: auto;
+        }
+        .btn-level-action::after {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(25deg);
+            transition: all 0.6s ease;
+        }
+        .btn-level-action:hover::after {
+            transform: rotate(25deg) translate(50%, 50%);
+        }
+        .btn-level-action:hover {
+            transform: translateY(-2px);
+        }
+        .btn-level-action i {
+            transition: transform 0.25s ease;
+        }
+        .btn-level-action:hover i {
+            transform: translateX(-4px);
+        }
+
+        .btn-action-1as { background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); box-shadow: 0 8px 22px rgba(37, 99, 235, 0.4); }
+        .btn-action-1as:hover { box-shadow: 0 12px 28px rgba(37, 99, 235, 0.6); }
+
+        .btn-action-2as { background: linear-gradient(135deg, #059669 0%, #10b981 100%); box-shadow: 0 8px 22px rgba(16, 185, 129, 0.4); }
+        .btn-action-2as:hover { box-shadow: 0 12px 28px rgba(16, 185, 129, 0.6); }
+
+        .btn-action-3as { background: linear-gradient(135deg, #db2777 0%, #9333ea 60%, #7c3aed 100%); box-shadow: 0 8px 25px rgba(219, 39, 119, 0.45); }
+        .btn-action-3as:hover { box-shadow: 0 12px 32px rgba(219, 39, 119, 0.65); }
+
+        /* ========================================================
+           CARTES DES PRIX & ABONNEMENTS ULTRA-PREMIUM
+           ======================================================== */
+        .section-pricing-premium {
+            background: #ffffff;
+            position: relative;
+        }
+        [data-theme="dark"] .section-pricing-premium {
+            background: #080c16 !important;
+        }
+
+        .pricing-card-premium {
+            background: #ffffff;
+            border-radius: 26px;
+            border: 1.5px solid #e2e8f0;
+            padding: 30px 24px;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 25px -8px rgba(15, 23, 42, 0.06);
+        }
+        [data-theme="dark"] .pricing-card-premium {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(25px);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .pricing-card-premium:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.15);
+        }
+        [data-theme="dark"] .pricing-card-premium:hover {
+            box-shadow: 0 25px 55px -10px rgba(0, 0, 0, 0.8);
+        }
+
+        .pricing-card-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            border-radius: 26px 26px 0 0;
+        }
+
+        .pricing-card-1as::before { background: linear-gradient(90deg, #1e40af, #3b82f6); }
+        .pricing-card-1as:hover { border-color: #93c5fd; }
+        [data-theme="dark"] .pricing-card-1as:hover { border-color: rgba(59, 130, 246, 0.5); }
+
+        .pricing-card-2as::before { background: linear-gradient(90deg, #059669, #10b981); }
+        .pricing-card-2as:hover { border-color: #6ee7b7; }
+        [data-theme="dark"] .pricing-card-2as:hover { border-color: rgba(16, 185, 129, 0.5); }
+
+        .pricing-card-3as {
+            border-color: rgba(219, 39, 119, 0.35) !important;
+            background: linear-gradient(180deg, #ffffff 0%, #fffdfc 100%);
+        }
+        [data-theme="dark"] .pricing-card-3as {
+            background: linear-gradient(180deg, rgba(30, 27, 75, 0.5) 0%, rgba(15, 23, 42, 0.8) 100%);
+            border-color: rgba(244, 114, 182, 0.35) !important;
+        }
+        .pricing-card-3as::before { background: linear-gradient(90deg, #db2777, #9333ea, #f59e0b); }
+        .pricing-card-3as:hover {
+            border-color: #f472b6 !important;
+            box-shadow: 0 30px 60px -12px rgba(219, 39, 119, 0.25);
+        }
+
+        .pricing-card-live::before { background: linear-gradient(90deg, #ef4444, #f97316); }
+        .pricing-card-live:hover { border-color: #fda4af; }
+        [data-theme="dark"] .pricing-card-live:hover { border-color: rgba(239, 68, 68, 0.5); }
+
+        .pricing-floating-ribbon {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            font-size: 0.70rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 50px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            z-index: 5;
+        }
+
+        .pricing-box-frosted {
+            padding: 16px;
+            border-radius: 18px;
+            margin-bottom: 22px;
+            text-align: center;
+            border: 1px dashed rgba(203, 213, 225, 0.8);
+            position: relative;
+        }
+        [data-theme="dark"] .pricing-box-frosted {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        .pricing-amount {
+            font-size: 2.1rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.5px;
+        }
+        .pricing-currency {
+            font-size: 0.90rem;
+            font-weight: 700;
+            color: #64748b;
+        }
+        [data-theme="dark"] .pricing-currency {
+            color: #94a3b8;
+        }
+        .pricing-duration-chip {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .pricing-feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 24px 0;
+        }
+        .pricing-feature-list li {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.45;
+        }
+        [data-theme="dark"] .pricing-feature-list li {
+            color: #e2e8f0;
+        }
+
+        .btn-pricing-submit {
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 0.92rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none !important;
+            color: #ffffff !important;
+            border: none;
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            margin-top: auto;
+        }
+        .btn-pricing-submit::after {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(25deg);
+            transition: all 0.6s ease;
+        }
+        .btn-pricing-submit:hover::after {
+            transform: rotate(25deg) translate(50%, 50%);
+        }
+        .btn-pricing-submit:hover {
+            transform: translateY(-2px);
+        }
+
+        .payment-methods-banner {
+            background: linear-gradient(135deg, rgba(30, 64, 175, 0.05), rgba(79, 70, 229, 0.05));
+            border: 1.5px solid rgba(199, 210, 254, 0.8);
+            border-radius: 24px;
+            padding: 24px 30px;
+            margin-top: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        [data-theme="dark"] .payment-methods-banner {
+            background: rgba(15, 23, 42, 0.7);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+        .payment-pill-chip {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #1e293b;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        [data-theme="dark"] .payment-pill-chip {
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* ========================================================
+           SLIDER REVOLUTION NEXT-GEN (AIRY, CLEAN & ULTRA-PREMIUM)
+           ======================================================== */
+        .rev-slider-section {
+            position: relative;
+            margin-top: 68px;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 50%, #eff6ff 100%);
+            color: #0f172a;
+            overflow: hidden;
+            width: 100% !important;
+            max-width: 100% !important;
+            contain: paint;
+            padding: 42px 0 28px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        [data-theme="dark"] .rev-slider-section {
+            background: linear-gradient(135deg, #070c18 0%, #0d1322 50%, #070c18 100%);
+            color: #ffffff;
+            border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+        @media (max-width: 991.98px) {
+            .rev-slider-section {
+                margin-top: 62px;
+                padding: 28px 0 20px 0;
+            }
+        }
+
+        /* Top Progress Bar */
+        .rev-progress-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(0, 0, 0, 0.06);
+            z-index: 30;
+        }
+        [data-theme="dark"] .rev-progress-container {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .rev-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2563eb, #8b5cf6, #ec4899);
+            box-shadow: 0 0 8px rgba(139, 92, 246, 0.4);
+            transition: width 0.1s linear;
+        }
+
+        /* Slide Stage Container */
+        .rev-slider-stage {
+            position: relative;
+            min-height: 300px;
+            z-index: 10;
+        }
+        @media (max-width: 991.98px) {
+            .rev-slider-stage {
+                min-height: auto;
+            }
+        }
+
+        .rev-slide {
+            display: none;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .rev-slide.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Airy Category Badge */
+        .rev-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 18px;
+            border-radius: 50px;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: all 0.25s ease;
+        }
+        [data-theme="dark"] .rev-badge-pill {
+            background: rgba(255, 255, 255, 0.06) !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            box-shadow: none;
+        }
+
+        /* Slide Typography */
+        .rev-slide-title {
+            font-weight: 900;
+            font-size: clamp(1.6rem, 3vw, 2.35rem);
+            line-height: 1.35;
+            color: #0f172a;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+        [data-theme="dark"] .rev-slide-title {
+            color: #ffffff;
+        }
+        .rev-slide-desc {
+            font-size: 0.98rem;
+            line-height: 1.75;
+            color: #475569;
+            font-weight: 500;
+            max-width: 580px;
+            margin-bottom: 22px;
+        }
+        [data-theme="dark"] .rev-slide-desc {
+            color: #94a3b8;
+        }
+
+        /* Slide Specific Colors */
+        #slide-panel-0 .rev-slide-title { color: #1e3a8a; } /* Dark Blue */
+        #slide-panel-0 .rev-slide-desc { color: #2563eb; } /* Blue */
+        [data-theme="dark"] #slide-panel-0 .rev-slide-title { color: #bfdbfe; }
+        [data-theme="dark"] #slide-panel-0 .rev-slide-desc { color: #93c5fd; }
+
+        #slide-panel-1 .rev-slide-title { color: #115e59; } /* Dark Teal */
+        #slide-panel-1 .rev-slide-desc { color: #0d9488; } /* Teal */
+        [data-theme="dark"] #slide-panel-1 .rev-slide-title { color: #99f6e4; }
+        [data-theme="dark"] #slide-panel-1 .rev-slide-desc { color: #5eead4; }
+
+        #slide-panel-2 .rev-slide-title { color: #7f1d1d; } /* Dark Red/Orange */
+        #slide-panel-2 .rev-slide-desc { color: #d97706; } /* Orange */
+        [data-theme="dark"] #slide-panel-2 .rev-slide-title { color: #fde68a; }
+        [data-theme="dark"] #slide-panel-2 .rev-slide-desc { color: #fcd34d; }
+
+        #slide-panel-3 .rev-slide-title { color: #4c1d95; } /* Dark Purple */
+        #slide-panel-3 .rev-slide-desc { color: #7c3aed; } /* Purple */
+        [data-theme="dark"] #slide-panel-3 .rev-slide-title { color: #ddd6fe; }
+        [data-theme="dark"] #slide-panel-3 .rev-slide-desc { color: #c4b5fd; }
+
+        /* Clean Showcase Cards */
+        .rev-clean-card {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+            transition: all 0.3s ease;
+        }
+        .rev-clean-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 18px 38px -10px rgba(15, 23, 42, 0.12);
+        }
+        [data-theme="dark"] .rev-clean-card {
+            background: rgba(15, 23, 42, 0.75);
+            border-color: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.4);
+        }
+        [data-theme="dark"] .rev-clean-card:hover {
+            border-color: rgba(255, 255, 255, 0.20);
+        }
+
+        /* Showcase Visual Banner (Expansive & High-Impact) */
+        .rev-showcase-visual {
+            position: relative;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 25px 55px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.08);
+            background: #ffffff;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            height: 100%;
+            min-height: 380px;
+        }
+        [data-theme="dark"] .rev-showcase-visual {
+            background: #0f172a;
+            box-shadow: 0 30px 65px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.14);
+        }
+        .rev-showcase-visual:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 35px 70px -15px rgba(37, 99, 235, 0.30);
+        }
+        .rev-showcase-visual img {
+            width: 100%;
+            height: 390px;
+            object-fit: cover;
+            object-position: center 30%;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @media (max-width: 991.98px) {
+            .rev-showcase-visual {
+                min-height: auto;
+            }
+            .rev-showcase-visual img {
+                height: 280px;
+            }
+        }
+        .rev-showcase-visual:hover img {
+            transform: scale(1.05);
+        }
+        .rev-showcase-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.02) 0%, rgba(15, 23, 42, 0.25) 50%, rgba(15, 23, 42, 0.88) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 24px 26px;
+            pointer-events: none;
+        }
+        .rev-showcase-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #0f172a;
+            font-size: 0.82rem;
+            font-weight: 800;
+            width: fit-content;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.16);
+        }
+        [data-theme="dark"] .rev-showcase-tag {
+            background: rgba(15, 23, 42, 0.90);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .rev-showcase-caption {
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin: 0;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+            letter-spacing: -0.01em;
+            line-height: 1.4;
+        }
+
+        .rev-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+        }
+        [data-theme="dark"] .rev-card-header {
+            border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .rev-card-title {
+            color: #0f172a;
+            font-weight: 800;
+        }
+        [data-theme="dark"] .rev-card-title {
+            color: #ffffff;
+        }
+
+        .rev-card-meta {
+            color: #64748b;
+        }
+        [data-theme="dark"] .rev-card-meta {
+            color: #94a3b8;
+        }
+
+        .rev-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 9px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #1e293b;
+            transition: all 0.2s ease;
+        }
+        .rev-feature-item:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            transform: translateX(-3px);
+        }
+        [data-theme="dark"] .rev-feature-item {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.05);
+            color: #f1f5f9;
+        }
+        [data-theme="dark"] .rev-feature-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .rev-feature-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.90rem;
+            flex-shrink: 0;
+        }
+
+        /* Action Buttons */
+        @keyframes pulseCTA {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 16px rgba(37, 99, 235, 0.28); }
+            50% { transform: scale(1.03); box-shadow: 0 12px 28px rgba(37, 99, 235, 0.55); }
+        }
+        .btn-rev-primary {
+            padding: 11px 24px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.90rem;
+            color: #ffffff !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none !important;
+            border: none;
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.28);
+            transition: all 0.25s ease;
+            animation: pulseCTA 2.5s infinite ease-in-out;
+        }
+        .btn-rev-primary:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+            animation-play-state: paused;
+        }
+        .btn-rev-secondary {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            color: #334155 !important;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            transition: all 0.25s ease;
+        }
+        .btn-rev-secondary:hover {
+            background: #f8fafc;
+            color: #0f172a !important;
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+        [data-theme="dark"] .btn-rev-secondary {
+            color: #cbd5e1 !important;
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: none;
+        }
+        [data-theme="dark"] .btn-rev-secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Sleek Pills Navigation */
+        .rev-tabs-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 26px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 20;
+        }
+        .rev-tab-item {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 50px;
+            padding: 8px 18px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #64748b;
+            user-select: none;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+        .rev-tab-item:hover {
+            background: #f8fafc;
+            color: #1e293b;
+            border-color: #cbd5e1;
+            transform: translateY(-1.5px);
+        }
+        .rev-tab-item.active {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #ffffff !important;
+            border-color: transparent;
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+            transform: translateY(-1.5px);
+        }
+        [data-theme="dark"] .rev-tab-item {
+            background: rgba(15, 23, 42, 0.6);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            box-shadow: none;
+        }
+        [data-theme="dark"] .rev-tab-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        [data-theme="dark"] .rev-tab-item.active {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Arrows Navigation */
+        .rev-arrow-control {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: absolute;
+            top: 45%;
+            transform: translateY(-50%);
+            z-index: 25;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+        .rev-arrow-control:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+            transform: translateY(-50%) scale(1.08);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+        }
+        [data-theme="dark"] .rev-arrow-control {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            box-shadow: none;
+        }
+        [data-theme="dark"] .rev-arrow-control:hover {
+            background: rgba(37, 99, 235, 0.9);
+            border-color: #93c5fd;
+        }
+        .rev-arrow-prev { right: 12px; }
+        .rev-arrow-next { left: 12px; }
+
+        @media (max-width: 767px) {
+            .rev-arrow-control { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <%- include('partials/public_header') %>
+    <main id="mainContent" tabindex="-1">
+    <!-- ========================================================
+         HERO SLIDER ÉPURÉ & ULTRA-RAPIDE (NEXT-GEN SHOWCASE)
+         ======================================================== -->
+    
+
+
+
+    <!-- ==================== MAIN HERO ==================== -->
+    <section class="rev-slider-section position-relative" id="revolutionSlider" role="region" aria-label="شريط الإعلانات التفاعلي">
+        <!-- Progress Bar Timer -->
+        <div class="rev-progress-container">
+            <div class="rev-progress-bar" id="revProgressBar"></div>
+        </div>
+
+        <div class="container position-relative z-3">
+            <!-- Slides Stage -->
+            <div class="rev-slider-stage position-relative">
+                
+                <!-- ==================== SLIDE 1 : BAC 2026 ==================== -->
+                <div class="rev-slide active" data-slide-index="0" role="tabpanel" id="slide-panel-0" aria-labelledby="slide-tab-0">
+                    <div class="row align-items-center g-4 g-lg-5">
+                        <div class="col-lg-6 text-center text-lg-start">
+                            <span class="rev-badge-pill" style="color: #2563eb; border-color: #bfdbfe; background: rgba(37, 99, 235, 0.06);">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                <span>بكالوريا رياضيات 2026 • طريقك للتفوق</span>
+                            </span>
+
+                            <h1 class="rev-slide-title">
+                                برنامج <span style="background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">الامتياز</span> في الرياضيات نحو العلامة الكاملة 20/20
+                            </h1>
+
+                            <p class="rev-slide-desc">
+                                انضم الآن إلى أقوى برنامج تحضيري مكثف. شروحات مفصلة، تطبيقات عملية، وتمارين مأخوذة من امتحانات سابقة لضمان نجاحك.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                                <a href="/register" class="btn-rev-primary" style="background: linear-gradient(135deg, #1d4ed8, #4f46e5);">
+                                    <i class="fa-solid fa-rocket"></i>
+                                    <span>ابدأ رحلتك الآن</span>
+                                </a>
+                                <a href="#about" class="btn-rev-secondary">
+                                    <i class="fa-solid fa-circle-info text-info"></i>
+                                    <span>اكتشف المزيد</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="rev-showcase-visual">
+                                <img src="/images/math_bac_hero.jpg" alt="تحضير البكالوريا رياضيات 2026" loading="lazy" width="800" height="600">
+                                <div class="rev-showcase-overlay">
+                                    <span class="rev-showcase-tag">
+                                        <i class="fa-solid fa-star text-warning"></i> الأكثر طلباً
+                                    </span>
+                                    <h4 class="rev-showcase-caption">
+                                        طريقك المضمون للنجاح في البكالوريا
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SLIDE 2 : AI MATH SOLVER ==================== -->
+                <div class="rev-slide" data-slide-index="1" role="tabpanel" id="slide-panel-1" aria-labelledby="slide-tab-1">
+                    <div class="row align-items-center g-4 g-lg-5">
+                        <div class="col-lg-6 text-center text-lg-start">
+                            <span class="rev-badge-pill" style="color: #0284c7; border-color: #bae6fd; background: rgba(2, 132, 199, 0.06);">
+                                <i class="fa-solid fa-robot"></i>
+                                <span>الذكاء الاصطناعي التفاعلي • متاح 24/7</span>
+                            </span>
+
+                            <h1 class="rev-slide-title">
+                                المساعد الرياضي <span style="color: #2563eb;">الذكي</span> لإرشادك خطوة بخطوة
+                            </h1>
+
+                            <p class="rev-slide-desc">
+                                اطرح تساؤلاتك، افهم خطوات الحل، واكشف الأخطاء الحسابية والمنطقية فوراً على مدار الساعة.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                                <a href="/register" class="btn-rev-primary" style="background: linear-gradient(135deg, #2563eb, #4f46e5);">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>جرب المساعد الذكي الآن</span>
+                                </a>
+                                <a href="#about" class="btn-rev-secondary">
+                                    <i class="fa-solid fa-circle-info text-info"></i>
+                                    <span>مميزات المنصة الذكية</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="rev-showcase-visual">
+                                <img src="/images/elearning_visioconference.webp" alt="المساعد الذكي" loading="lazy" width="800" height="600">
+                                <div class="rev-showcase-overlay">
+                                    <span class="rev-showcase-tag">
+                                        <i class="fa-solid fa-robot text-info"></i> رفيقك الذكي • متاح 24h/24h
+                                    </span>
+                                    <h4 class="rev-showcase-caption">
+                                        إرشاد ذكي وتصحيح فوري لخطوات الحل والبرهان
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SLIDE 3 : MATH ARENA ==================== -->
+                <div class="rev-slide" data-slide-index="2" role="tabpanel" id="slide-panel-2" aria-labelledby="slide-tab-2">
+                    <div class="row align-items-center g-4 g-lg-5">
+                        <div class="col-lg-6 text-center text-lg-start">
+                            <span class="rev-badge-pill" style="color: #d97706; border-color: #fde68a; background: rgba(217, 119, 6, 0.06);">
+                                <i class="fa-solid fa-trophy"></i>
+                                <span>التحديات ونقاط XP للتحفيز</span>
+                            </span>
+
+                            <h1 class="rev-slide-title">
+                                نظام تفاعلي لـ <span style="background: linear-gradient(135deg, #d97706 0%, #ea580c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">تحفيز دراستك</span> وارتقاء مستواك
+                            </h1>
+
+                            <p class="rev-slide-desc">
+                                نافس زملاءك عبر حل ألغاز رياضية ممتعة واصعد للقمة لكسب نقاط XP والمراكز في الترتيب الوطني للطلاب.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                                <a href="/register" class="btn-rev-primary" style="background: linear-gradient(135deg, #d97706, #dc2626);">
+                                    <i class="fa-solid fa-fire"></i>
+                                    <span>ابدأ التحدي الآن مجاناً</span>
+                                </a>
+                                <a href="#pricing" class="btn-rev-secondary">
+                                    <i class="fa-solid fa-medal text-warning"></i>
+                                    <span>تعرف على الجوائز والمكافآت</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="rev-showcase-visual">
+                                <img src="/images/algerian_students_hero.webp" alt="التنافس والترتيب الوطني" loading="lazy" width="800" height="600">
+                                <div class="rev-showcase-overlay">
+                                    <span class="rev-showcase-tag">
+                                        <i class="fa-solid fa-trophy text-warning"></i> تنافس مع زملائك • XP & هدايا
+                                    </span>
+                                    <h4 class="rev-showcase-caption">
+                                        ارتقاء وتطور مستمر بفضل روح التنافس المحمودة
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SLIDE 4 : SMART STUDY & MIND MAPS ==================== -->
+                <div class="rev-slide" data-slide-index="3" role="tabpanel" id="slide-panel-3" aria-labelledby="slide-tab-3">
+                    <div class="row align-items-center g-4 g-lg-5">
+                        <div class="col-lg-6 text-center text-lg-start">
+                            <span class="rev-badge-pill" style="color: #7c3aed; border-color: #ddd6fe; background: rgba(124, 58, 237, 0.06);">
+                                <i class="fa-solid fa-brain"></i>
+                                <span>الخرائط والمخططات الذهنية • دراسة بذكاء وليس بجهد</span>
+                            </span>
+
+                            <h1 class="rev-slide-title">
+                                دراسة بـ <span style="background: linear-gradient(135deg, #7c3aed 0%, #2563eb 50%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">الخرائط الذهنية</span> لتسهيل الفهم والمراجعة للامتحانات
+                            </h1>
+
+                            <p class="rev-slide-desc">
+                                خرائط ومخططات ذهنية ممتازة تسهل الحفظ، تسترجع المعلومات بسرعة، وترسخ الأفكار لفترة أطول لتجاوز كل عقبات الرياضيات.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                                <a href="/store" class="btn-rev-primary" style="background: linear-gradient(135deg, #7c3aed, #2563eb);">
+                                    <i class="fa-solid fa-crown"></i>
+                                    <span>احصل عليها الآن وبأفضل الأسعار</span>
+                                </a>
+                                <a href="#courses" class="btn-rev-secondary">
+                                    <i class="fa-solid fa-book-open text-primary"></i>
+                                    <span>تصفح الملخصات المتوفرة</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="rev-showcase-visual">
+                                <picture>
+                                  <source srcset="/images/math_visual_symbols.webp" type="image/webp">
+                                  <img src="/images/math_visual_symbols.jpg" alt="خرائط ومخططات ذهنية للبكالوريا" loading="lazy" width="800" height="600">
+                                </picture>
+                                <div class="rev-showcase-overlay">
+                                    <span class="rev-showcase-tag">
+                                        <i class="fa-solid fa-infinity text-primary"></i> الدراسة بذكاء • استيعاب بنسبة 100%
+                                    </span>
+                                    <h4 class="rev-showcase-caption">
+                                        المفاتيح الحقيقية للفهم السريع والمراجعة المثالية ليلة الامتحان
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Sleek Pills Navigation -->
+            <div class="rev-tabs-nav" role="tablist" aria-label="أزرار التصفح">
+                <div class="rev-tab-item active" data-slide-target="0" role="tab" id="slide-tab-0" aria-controls="slide-panel-0" aria-selected="true" tabindex="0">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>01. باقة البكالوريا</span>
+                </div>
+                <div class="rev-tab-item" data-slide-target="1" role="tab" id="slide-tab-1" aria-controls="slide-panel-1" aria-selected="false" tabindex="0">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>02. المساعد الذكي</span>
+                </div>
+                <div class="rev-tab-item" data-slide-target="2" role="tab" id="slide-tab-2" aria-controls="slide-panel-2" aria-selected="false" tabindex="0">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>03. ساحة التحديات</span>
+                </div>
+                <div class="rev-tab-item" data-slide-target="3" role="tab" id="slide-tab-3" aria-controls="slide-panel-3" aria-selected="false" tabindex="0">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>04. الخرائط والمخططات الذهنية</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Slider Arrow Controls -->
+        <button class="rev-arrow-control rev-arrow-prev" id="revPrevBtn" aria-label="الشريحة السابقة">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <button class="rev-arrow-control rev-arrow-next" id="revNextBtn" aria-label="الشريحة التالية">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+    </section>
+
+
+
+
+
+    <!-- ========================================================
+         SECTION « لماذا تختار الأكاديمية » (6 ADVANTAGES NEXT-GEN)
+         ======================================================== -->
+    <section id="about" class="py-5 section-about-premium border-top border-bottom">
+        <div class="container py-3">
+            <div class="text-center mb-5">
+                <div class="d-inline-flex align-items-center gap-2 px-4 py-1.5 rounded-pill mb-3" style="background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2);">
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <span style="font-size: 0.85rem; font-weight: 800; color: #2563eb;">أركان التميز الستة بأكاديمية الرياضيات</span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-2" style="font-weight: 900 !important; letter-spacing: -0.5px;">
+                    لماذا تختار <span class="text-gradient-levels" style="font-weight: 900;">أكاديمية الأستاذة بولقرون</span>؟
+                </h2>
+                <p class="text-muted fs-6 mx-auto" style="max-width: 650px; font-weight: 600;">
+                    نقدم لك منظومة تعليمية متكاملة تجمع بين التأسيس الرياضي المتين، التقنيات الذكية، والمتابعة اللحظية لضمان تفوقك.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <!-- 1. منهجية البرهان وصياغة الحل -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="advantage-card-premium adv-card-1">
+                        <div class="adv-icon-box" style="background: linear-gradient(135deg, #1e40af, #3b82f6); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <span class="adv-tag-chip" style="background: #eff6ff; color: #1e40af;">
+                            <i class="fa-solid fa-award"></i> سر العلامة 20/20
+                        </span>
+                        <h4 class="fw-extrabold mb-2" style="font-size: 1.15rem; color: #0f172a;">منهجية دقيقة مطابقة للبكالوريا</h4>
+                        <p class="text-muted mb-3 flex-grow-1 small" style="line-height: 1.7; font-weight: 500;">
+                            تعلم الصياغة الرياضية السليمة، خطوات البرهان المنطقي المتسلسل، وتفادي الفخاخ الشائعة التي تُهدر النقاط في الامتحانات الرسمية.
+                        </p>
+                        <div class="adv-footer-pill text-primary">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>مطابقة تامة لسلالم التنقيط الوزارية</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. شروحات مرئية 4K -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="advantage-card-premium adv-card-2">
+                        <div class="adv-icon-box" style="background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                        <span class="adv-tag-chip" style="background: #ecfdf5; color: #059669;">
+                            <i class="fa-solid fa-video"></i> جودة سينمائية فائقة
+                        </span>
+                        <h4 class="fw-extrabold mb-2" style="font-size: 1.15rem; color: #0f172a;">شروحات تفاعلية وتدرج بيداغوجي</h4>
+                        <p class="text-muted mb-3 flex-grow-1 small" style="line-height: 1.7; font-weight: 500;">
+                            فيديوهات منظمة تبدأ من الصفر لترسيخ القواعد الأساسية، تليها تمارين تطبيقية ومسائل نموذجية معقدة لرفع المستوى تدريجياً.
+                        </p>
+                        <div class="adv-footer-pill text-success">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>أكثر من 500 ساعة تدريسية مفصلة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. حصص Zoom المباشرة -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="advantage-card-premium adv-card-3">
+                        <div class="adv-icon-box" style="background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <span class="adv-tag-chip" style="background: #fff1f2; color: #e11d48;">
+                            <i class="fa-solid fa-signal"></i> تفاعل حي مباشر
+                        </span>
+                        <h4 class="fw-extrabold mb-2" style="font-size: 1.15rem; color: #0f172a;">حصص البث المباشر التفاعلية (Zoom)</h4>
+                        <p class="text-muted mb-3 flex-grow-1 small" style="line-height: 1.7; font-weight: 500;">
+                            غرف بث أسبوعية لطرح الأسئلة مباشرة على الأستاذ، حل أصعب المسائل النموذجية، ومراجعات ليلة الاختبار مع الإجابة عن التساؤلات.
+                        </p>
+                        <div class="adv-footer-pill text-danger">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>تفاعل صوتي وكتابي مباشر مع الأستاذ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. المصحح الذكي بالذكاء الاصطناعي -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="advantage-card-premium adv-card-4">
+                        <div class="adv-icon-box" style="background: linear-gradient(135deg, #7c3aed, #a855f7); box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <span class="adv-tag-chip" style="background: #faf5ff; color: #9333ea;">
+                            <i class="fa-solid fa-microchip"></i> تقنية حصرية 2026
+                        </span>
+                        <h4 class="fw-extrabold mb-2" style="font-size: 1.15rem; color: #0f172a;">المساعد والمصحح الذكي بالذكاء الاصطناعي</h4>
+                        <p class="text-muted mb-3 flex-grow-1 small" style="line-height: 1.7; font-weight: 500;">
+                            مساعد ذكي مدمج يحلل إجاباتك وخطوات برهانك الرياضي، يرصد مكان الخلل الحسابي أو المنهجي، ويوفر لك تلميحات ذكية فورية.
+                        </p>
+                        <div class="adv-footer-pill" style="color: #7c3aed;">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>تصحيح وتحليل فوري للواجبات والتمارين</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. ملخصات وسلاسل PDF -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="advantage-card-premium adv-card-5">
+                        <div class="adv-icon-box" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <span class="adv-tag-chip" style="background: #fffbeb; color: #d97706;">
+                            <i class="fa-solid fa-download"></i> جاهزة للطباعة
+                        </span>
+                        <h4 class="fw-extrabold mb-2" style="font-size: 1.15rem; color: #0f172a;">ملخصات وسلاسل PDF فائقة الدقة</h4>
+                        <p class="text-muted mb-3 flex-grow-1 small" style="line-height: 1.7; font-weight: 500;">
+                            وثائق مطبوعة باحترافية تشمل ملخصات القوانين، سلاسل تمارين مصنفة، ومواضيع مقترحة جاهزة للتحميل والمراجعة في أي وقت.
+                        </p>
+                        <div class="adv-footer-pill" style="color: #d97706;">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>أكثر من 1200 مسألة مع الحل النموذجي</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. فضاء الأولياء والمتابعة الأكاديمية -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="advantage-card-premium adv-card-6">
+                        <div class="adv-icon-box" style="background: linear-gradient(135deg, #4f46e5, #6366f1); box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <span class="adv-tag-chip" style="background: #eef2ff; color: #4338ca;">
+                            <i class="fa-solid fa-chart-pie"></i> شفافية ومتابعة
+                        </span>
+                        <h4 class="fw-extrabold mb-2" style="font-size: 1.15rem; color: #0f172a;">دفتر متابعة وبوابة خاصة للأولياء</h4>
+                        <p class="text-muted mb-3 flex-grow-1 small" style="line-height: 1.7; font-weight: 500;">
+                            بوابة إلكترونية تمكّن أولياء الأمور من متابعة نسبة إنجاز الدروس، حضور حصص البث المباشر، وكشف نتائج الاختبارات بشكل دوري.
+                        </p>
+                        <div class="adv-footer-pill" style="color: #4f46e5;">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>تقارير لحظية وإشعارات بأداء التلميذ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         SECTION DES COURS ET NIVEAUX (ULTRA-PREMIUM REDESIGN)
+         ======================================================== -->
+    <section id="courses" class="py-5 section-levels-premium">
+        <div class="container py-4">
+            <!-- En-tête de Section Prestige -->
+            <div class="text-center mb-5">
+                <div class="d-inline-flex align-items-center gap-2 px-4 py-1.5 rounded-pill mb-3" style="background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2);">
+                    <i class="fa-solid fa-crown text-warning"></i>
+                    <span style="font-size: 0.85rem; font-weight: 800; color: #2563eb;">البرامج الدراسية الرسمية المعتمدة</span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-2" style="font-weight: 900 !important; letter-spacing: -0.5px;">
+                    اختر <span class="text-gradient-levels" style="font-weight: 900;">مستواك الدراسي</span> وانطلق نحو الامتياز
+                </h2>
+                <p class="text-muted fs-6 mx-auto" style="max-width: 620px; font-weight: 600;">
+                    دورات تفاعلية مصممة خصيصاً لتناسب المنهاج الوزاري الجزائري الرسمي، مدعمة بتمارين تطبيقية وبثوث مباشرة.
+                </p>
+            </div>
+            
+            <div class="row g-4 justify-content-center">
+                <!-- Carte 1 : السنة الأولى ثانوي (1AS) -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="level-card-premium level-card-1as h-100">
+                        <!-- Header Icon & Title -->
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="level-icon-3d icon-box-1as">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <div>
+                                <span class="badge mb-1" style="background: #eff6ff; color: #2563eb; font-weight: 800; font-size: 0.74rem;">الطور الثانوي</span>
+                                <h4 class="fw-extrabold mb-0" style="font-size: 1.22rem; color: #0f172a;">السنة الأولى ثانوي (1AS)</h4>
+                                <span class="small text-muted" style="font-size: 0.78rem; font-weight: 600;">جذع مشترك علوم وتكنولوجيا & آداب</span>
+                            </div>
+                        </div>
+
+                        <!-- Meta Chips -->
+                        <div class="level-meta-chips-wrap">
+                            <span class="level-meta-chip"><i class="fa-solid fa-book-open text-primary"></i> 8 وحدات أساسية</span>
+                            <span class="level-meta-chip"><i class="fa-solid fa-play text-primary"></i> +45 فيديو HD</span>
+                            <span class="level-meta-chip"><i class="fa-solid fa-file-lines text-primary"></i> سلاسل وفروض</span>
+                        </div>
+
+                        <!-- Description -->
+                        <p class="text-muted small mb-4 flex-grow-1" style="line-height: 1.7; font-weight: 500;">
+                            بناء الأساس الرياضي المتين: الأعداد والحساب، الترتيب والمجالات، عموميات على الدوال، الحساب الشعاعي والهندسة المستوية.
+                        </p>
+
+                        <!-- Checklist -->
+                        <ul class="level-checklist">
+                            <li>
+                                <span class="level-check-icon" style="background: #eff6ff; color: #2563eb;"><i class="fa-solid fa-check"></i></span>
+                                <span>شروحات مبسطة للمفاهيم الرياضية من الصفر</span>
+                            </li>
+                            <li>
+                                <span class="level-check-icon" style="background: #eff6ff; color: #2563eb;"><i class="fa-solid fa-check"></i></span>
+                                <span>حلول نموذجية لفروض وامتحانات الفصول الثلاثة</span>
+                            </li>
+                            <li>
+                                <span class="level-check-icon" style="background: #eff6ff; color: #2563eb;"><i class="fa-solid fa-check"></i></span>
+                                <span>ملخصات PDF شاملة قابلة للتحميل والطباعة</span>
+                            </li>
+                        </ul>
+
+                        <!-- CTA Button -->
+                        <a href="/level/1" class="btn-level-action btn-action-1as">
+                            <span>استكشف دروس 1 ثانوي</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Carte 2 : السنة الثانية ثانوي (2AS) -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="level-card-premium level-card-2as h-100">
+                        <!-- Header Icon & Title -->
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="level-icon-3d icon-box-2as">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                            <div>
+                                <span class="badge mb-1" style="background: #ecfdf5; color: #059669; font-weight: 800; font-size: 0.74rem;">الطور الثانوي • تخصص</span>
+                                <h4 class="fw-extrabold mb-0" style="font-size: 1.22rem; color: #0f172a;">السنة الثانية ثانوي (2AS)</h4>
+                                <span class="small text-muted" style="font-size: 0.78rem; font-weight: 600;">علوم تجريبية، رياضيات، تقني رياضي</span>
+                            </div>
+                        </div>
+
+                        <!-- Meta Chips -->
+                        <div class="level-meta-chips-wrap">
+                            <span class="level-meta-chip"><i class="fa-solid fa-book-open text-success"></i> 10 وحدات تخصصية</span>
+                            <span class="level-meta-chip"><i class="fa-solid fa-play text-success"></i> +70 فيديو HD</span>
+                            <span class="level-meta-chip"><i class="fa-solid fa-bullseye text-success"></i> تأسيس البكالوريا</span>
+                        </div>
+
+                        <!-- Description -->
+                        <p class="text-muted small mb-4 flex-grow-1" style="line-height: 1.7; font-weight: 500;">
+                            مرحلة التخصص والتحضير للباك: الدوال، الاشتقاقية، النهايات، المرجح في المستوي، المتتاليات العددية، والاحتمالات.
+                        </p>
+
+                        <!-- Checklist -->
+                        <ul class="level-checklist">
+                            <li>
+                                <span class="level-check-icon" style="background: #ecfdf5; color: #059669;"><i class="fa-solid fa-check"></i></span>
+                                <span>التعمق في الاشتقاقية ودراسة تغيرات الدوال</span>
+                            </li>
+                            <li>
+                                <span class="level-check-icon" style="background: #ecfdf5; color: #059669;"><i class="fa-solid fa-check"></i></span>
+                                <span>سلاسل تمارين متدرجة من التطبيق إلى المسائل المعقدة</span>
+                            </li>
+                            <li>
+                                <span class="level-check-icon" style="background: #ecfdf5; color: #059669;"><i class="fa-solid fa-check"></i></span>
+                                <span>التأسيس القوي لقواعد وبرامج السنة الثالثة ثانوي</span>
+                            </li>
+                        </ul>
+
+                        <!-- CTA Button -->
+                        <a href="/level/2" class="btn-level-action btn-action-2as">
+                            <span>استكشف دروس 2 ثانوي</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Carte 3 : السنة الثالثة ثانوي (3AS BAC 2026 VIP) -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="level-card-premium level-card-3as h-100">
+                        <!-- Floating VIP Ribbon -->
+                        <div class="level-card-ribbon">
+                            <i class="fa-solid fa-crown"></i>
+                            <span>دفعة 2026 الأكثر طلباً</span>
+                        </div>
+
+                        <!-- Header Icon & Title -->
+                        <div class="d-flex align-items-center gap-3 mb-3 pt-2">
+                            <div class="level-icon-3d icon-box-3as">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+                            <div>
+                                <span class="badge mb-1" style="background: #fdf2f8; color: #db2777; font-weight: 800; font-size: 0.74rem;">قسم الامتياز والنخبة</span>
+                                <h4 class="fw-extrabold mb-0" style="font-size: 1.22rem; color: #0f172a;">البكالوريا (BAC 3AS)</h4>
+                                <span class="small text-muted" style="font-size: 0.78rem; font-weight: 600;">جميع الشعب العلمية والتقنية</span>
+                            </div>
+                        </div>
+
+                        <!-- Meta Chips -->
+                        <div class="level-meta-chips-wrap">
+                            <span class="level-meta-chip"><i class="fa-solid fa-fire text-danger"></i> 12 وحدة وزارية</span>
+                            <span class="level-meta-chip"><i class="fa-solid fa-play" style="color: #db2777;"></i> +120 فيديو HD</span>
+                            <span class="level-meta-chip"><i class="fa-solid fa-trophy text-warning"></i> حوليات 2008-2025</span>
+                        </div>
+
+                        <!-- Description -->
+                        <p class="text-muted small mb-4 flex-grow-1" style="line-height: 1.7; font-weight: 500;">
+                            برنامج التفوق لاجتياز البكالوريا بامتياز: الدوال الأسية واللوغاريتمية، المتتاليات، الاحتمالات، الهندسة الفضائية والأعداد المركبة.
+                        </p>
+
+                        <!-- Checklist -->
+                        <ul class="level-checklist">
+                            <li>
+                                <span class="level-check-icon" style="background: #fdf2f8; color: #db2777;"><i class="fa-solid fa-check"></i></span>
+                                <span>حل جميع حوليات البكالوريا الرسمية خطوة بخطوة</span>
+                            </li>
+                            <li>
+                                <span class="level-check-icon" style="background: #fdf2f8; color: #db2777;"><i class="fa-solid fa-check"></i></span>
+                                <span>مواضيع مقترحة ومسائل توقعية مع سلم التنقيط</span>
+                            </li>
+                            <li>
+                                <span class="level-check-icon" style="background: #fdf2f8; color: #db2777;"><i class="fa-solid fa-check"></i></span>
+                                <span>مرافقة مكثفة وبثوث مباشرة حتى ليلة الامتحان</span>
+                            </li>
+                        </ul>
+
+                        <!-- CTA Button -->
+                        <a href="/level/3" class="btn-level-action btn-action-3as">
+                            <span>انضم لبرنامج البكالوريا 2026</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         SECTION DES PRIX & ABONNEMENTS (ULTRA-PREMIUM REDESIGN)
+         ======================================================== -->
+    <section class="py-5 section-pricing-premium border-top">
+        <div class="container text-center my-3">
+            <div class="d-inline-flex align-items-center gap-2 px-4 py-1.5 rounded-pill mb-3" style="background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2);">
+                <i class="fa-solid fa-gem text-primary"></i>
+                <span style="font-size: 0.85rem; font-weight: 800; color: #2563eb;">باقات الاشتراك السنوية والشاملة</span>
+            </div>
+            <h2 class="display-6 fw-extrabold mb-2" style="font-weight: 900 !important; letter-spacing: -0.5px;">
+                اختر <span class="text-gradient-levels" style="font-weight: 900;">الباقة المناسبة</span> لك وابدأ رحلة التفوق فوراً
+            </h2>
+            <p class="text-muted fs-6 mx-auto mb-5" style="max-width: 650px; font-weight: 600;">
+                اشتراك شامل يمنحك وصولاً غير محدود لجميع الدروس، سلاسل التمارين، الاختبارات وبثوث Zoom المباشرة.
+            </p>
+            
+            <div class="row row-cols-xl-4 row-cols-md-2 row-cols-1 g-4 justify-content-center align-items-stretch">
+                <% const levels = [
+                    { id: '1', name: 'السنة الأولى ثانوي', cycle: 'الطور الثانوي 1AS', icon: 'fa-calculator', color: '#2563eb', cardClass: 'pricing-card-1as', iconBoxClass: 'icon-box-1as', btnClass: 'btn-action-1as' },
+                    { id: '2', name: 'السنة الثانية ثانوي', cycle: 'الطور الثانوي 2AS', icon: 'fa-chart-line', color: '#059669', cardClass: 'pricing-card-2as', iconBoxClass: 'icon-box-2as', btnClass: 'btn-action-2as' },
+                    { id: '3', name: 'البكالوريا (BAC 3AS)', cycle: 'دفعة 2026 المتميزة', icon: 'fa-graduation-cap', color: '#db2777', featured: true, cardClass: 'pricing-card-3as', iconBoxClass: 'icon-box-3as', btnClass: 'btn-action-3as' },
+                    { id: 'live', name: 'اشتراك البث المباشر', cycle: 'حصص تفاعلية Zoom', icon: 'fa-video', color: '#ef4444', cardClass: 'pricing-card-live', iconBoxClass: '', btnClass: '' }
+                ]; %>
+
+                <% levels.forEach(level => { %>
+                    <% const existingPlan = (typeof plans !== 'undefined' && plans) ? plans.find(p => p.level === level.id) : null; %>
+                    <div class="col d-flex flex-column h-100">
+                        <div class="pricing-card-premium <%= level.cardClass %> h-100 <%= level.featured ? 'shadow-lg' : '' %>">
+                            
+                            <% if (level.featured) { %>
+                                <div class="pricing-floating-ribbon">
+                                    <i class="fa-solid fa-crown"></i>
+                                    <span>الأكثر طلباً • BAC 2026</span>
+                                </div>
+                            <% } %>
+
+                            <!-- Title & Icon -->
+                            <div class="d-flex align-items-center gap-3 mb-3 text-start <%= level.featured ? 'pt-2' : '' %>">
+                                <div class="rounded-4 d-flex align-items-center justify-content-center text-white shadow-sm" 
+                                     style="width: 52px; height: 52px; background: <%= level.color %>; font-size: 1.35rem; flex-shrink: 0;">
+                                    <i class="fa-solid <%= level.icon %>"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-extrabold mb-0" style="font-size: 1.15rem; color: #0f172a;"><%= level.name %></h5>
+                                    <span class="small text-muted fw-bold" style="font-size: 0.76rem;"><%= level.cycle %></span>
+                                </div>
+                            </div>
+
+                            <!-- Price Tag -->
+                            <div class="pricing-box-frosted">
+                                <% if (existingPlan) { %>
+                                    <div class="d-flex align-items-baseline justify-content-center gap-1">
+                                        <span class="pricing-amount" style="color: <%= level.color %>;"><%= existingPlan.price %></span>
+                                        <span class="pricing-currency">د.ج</span>
+                                    </div>
+                                    <div class="pricing-duration-chip" style="background: <%= level.color %>15; color: <%= level.color %>;">
+                                        <i class="fa-solid fa-clock-rotate-left"></i>
+                                        <span>صلاحية كاملة لمدة <%= existingPlan.duration_days %> يوم</span>
+                                    </div>
+                                <% } else { %>
+                                    <h4 class="fw-bold mb-0 opacity-75 text-muted py-2" style="font-size: 1.1rem;">غير مسعرة بعد</h4>
+                                    <div class="pricing-duration-chip" style="background: rgba(148, 163, 184, 0.15); color: #64748b;">
+                                        <span>التفعيل قريباً</span>
+                                    </div>
+                                <% } %>
+                            </div>
+
+                            <!-- Features List -->
+                            <ul class="pricing-feature-list text-start ps-0 flex-grow-1">
+                                <% if (level.id === 'live') { %>
+                                    <li>
+                                        <i class="fa-solid fa-circle-check" style="color: <%= level.color %>; font-size: 1.05rem; flex-shrink: 0; margin-top: 2px;"></i>
+                                        <span>حضور كافة حصص البث المباشر التفاعلية الأسبوعية عبر Zoom.</span>
+                                    </li>
+                                    <li>
+                                        <i class="fa-solid fa-circle-check" style="color: <%= level.color %>; font-size: 1.05rem; flex-shrink: 0; margin-top: 2px;"></i>
+                                        <span>طرح التساؤلات مباشرة على الأستاذ والتفاعل اللحظي.</span>
+                                    </li>
+                                    <li>
+                                        <i class="fa-solid fa-circle-check" style="color: <%= level.color %>; font-size: 1.05rem; flex-shrink: 0; margin-top: 2px;"></i>
+                                        <span>مراجعات مكثفة وتطبيقات على أصعب الأفكار الرياضية.</span>
+                                    </li>
+                                <% } else { %>
+                                    <li>
+                                        <i class="fa-solid fa-circle-check" style="color: <%= level.color %>; font-size: 1.05rem; flex-shrink: 0; margin-top: 2px;"></i>
+                                        <span>ولوج غير محدود لجميع الفيديوهات والدروس المشروحة HD.</span>
+                                    </li>
+                                    <li>
+                                        <i class="fa-solid fa-circle-check" style="color: <%= level.color %>; font-size: 1.05rem; flex-shrink: 0; margin-top: 2px;"></i>
+                                        <span>تحميل سلاسل التمارين، الملخصات وحلول الفروض النموذجية PDF.</span>
+                                    </li>
+                                    <li>
+                                        <i class="fa-solid fa-circle-check" style="color: <%= level.color %>; font-size: 1.05rem; flex-shrink: 0; margin-top: 2px;"></i>
+                                        <span>اجتياز كويزات تقييم الفهم الفورية واستلام تقارير الأداء.</span>
+                                    </li>
+                                <% } %>
+                            </ul>
+
+                            <!-- Submit Button -->
+                            <a href="<%= isLoggedIn ? '/student/payment?level=' + level.id : '/register?level=' + level.id %>" 
+                               class="btn-pricing-submit <%= level.btnClass %>" 
+                               style="<%= !level.btnClass ? 'background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: 0 8px 22px rgba(239, 68, 68, 0.4);' : '' %>">
+                                <span>اشترك في باقة <%= level.name %></span>
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </a>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+            
+            <!-- Bannière Moyens de Paiement -->
+            <div class="payment-methods-banner">
+                <div class="d-flex align-items-center gap-3 text-start">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                         style="width: 50px; height: 50px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; font-size: 1.3rem; flex-shrink: 0;">
+                        <i class="fa-solid fa-shield-check"></i>
+                    </div>
+                    <div>
+                        <div class="fw-extrabold text-dark" style="font-size: 1.05rem;">طرق دفع سهلة، آمنة ومضمونة 100%</div>
+                        <div class="small text-muted" style="font-weight: 600;">تفعيل الحساب يتم خلال دقائق بعد إرسال وصل التحويل</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="payment-pill-chip"><i class="fa-solid fa-mobile-screen-button text-primary"></i> تطبيق بريدي موب (BaridiMob)</span>
+                    <span class="payment-pill-chip"><i class="fa-solid fa-money-bill-transfer text-success"></i> الحساب الجاري (CCP)</span>
+                    <span class="payment-pill-chip"><i class="fa-solid fa-credit-card text-warning"></i> البطاقة الذهبية</span>
+                </div>
+
+                <a href="/payment-info" class="btn btn-primary rounded-pill px-4 py-2.5 fw-bold d-inline-flex align-items-center gap-2 shadow-sm text-white" 
+                   style="background: linear-gradient(135deg, #1e40af, #2563eb); border: none; font-size: 0.92rem;">
+                    <span>دليل الدفع والتفعيل</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    </main>
+    <!-- Footer -->
+    <%- include('partials/footer') %>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Slider Next-Gen Controller (Ultra-Lightweight & Smooth) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const section = document.getElementById('revolutionSlider');
+            if (!section) return;
+
+            const slides = section.querySelectorAll('.rev-slide');
+            const tabs = section.querySelectorAll('.rev-tab-item');
+            const prevBtn = document.getElementById('revPrevBtn');
+            const nextBtn = document.getElementById('revNextBtn');
+            const progressBar = document.getElementById('revProgressBar');
+
+            let currentIndex = 0;
+            const totalSlides = slides.length;
+            const slideDuration = 6000; // 6 secondes par slide
+            let slideStartTime = Date.now();
+            let progressInterval = null;
+            let isPaused = false;
+            let elapsedBeforePause = 0;
+
+            function updateSlide(newIndex) {
+                if (newIndex < 0) newIndex = totalSlides - 1;
+                if (newIndex >= totalSlides) newIndex = 0;
+
+                currentIndex = newIndex;
+
+                // Mettre à jour les slides
+                slides.forEach((slide, idx) => {
+                    const isActive = (idx === currentIndex);
+                    slide.classList.toggle('active', isActive);
+                    slide.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+                });
+
+                // Mettre à jour les onglets
+                tabs.forEach((tab, idx) => {
+                    const isActive = (idx === currentIndex);
+                    tab.classList.toggle('active', isActive);
+                    tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                });
+
+                resetTimer();
+            }
+
+            function resetTimer() {
+                clearInterval(progressInterval);
+                elapsedBeforePause = 0;
+                slideStartTime = Date.now();
+                if (progressBar) progressBar.style.width = '0%';
+
+                if (isPaused) return;
+                startProgress();
+            }
+
+            function startProgress() {
+                const updateFreq = 100; // 100ms interval pour zéro lag CPU
+                progressInterval = setInterval(() => {
+                    if (isPaused) return;
+                    const elapsed = Date.now() - slideStartTime + elapsedBeforePause;
+                    const percent = Math.min((elapsed / slideDuration) * 100, 100);
+                    if (progressBar) progressBar.style.width = percent + '%';
+
+                    if (elapsed >= slideDuration) {
+                        clearInterval(progressInterval);
+                        updateSlide(currentIndex + 1);
+                    }
+                }, updateFreq);
+            }
+
+            // Clic et clavier sur les onglets
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetIdx = parseInt(tab.getAttribute('data-slide-target'), 10);
+                    if (!isNaN(targetIdx) && targetIdx !== currentIndex) {
+                        updateSlide(targetIdx);
+                    }
+                });
+                tab.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        const targetIdx = parseInt(tab.getAttribute('data-slide-target'), 10);
+                        if (!isNaN(targetIdx) && targetIdx !== currentIndex) {
+                            updateSlide(targetIdx);
+                        }
+                    }
+                });
+            });
+
+            // Navigation au clavier (Flèches gauche/droite) dans la section
+            section.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                if (e.key === 'ArrowLeft') {
+                    updateSlide(currentIndex + 1);
+                } else if (e.key === 'ArrowRight') {
+                    updateSlide(currentIndex - 1);
+                }
+            });
+
+            // Clic sur les flèches
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    updateSlide(currentIndex - 1);
+                });
+            }
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    updateSlide(currentIndex + 1);
+                });
+            }
+
+            // Pause au survol
+            section.addEventListener('mouseenter', () => {
+                isPaused = true;
+                elapsedBeforePause += Date.now() - slideStartTime;
+                clearInterval(progressInterval);
+            });
+
+            section.addEventListener('mouseleave', () => {
+                isPaused = false;
+                slideStartTime = Date.now();
+                startProgress();
+            });
+
+            // Support Swipe Tactile (Mobile)
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            section.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            section.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                const diff = touchEndX - touchStartX;
+                if (Math.abs(diff) > 45) {
+                    if (diff > 0) {
+                        updateSlide(currentIndex - 1);
+                    } else {
+                        updateSlide(currentIndex + 1);
+                    }
+                }
+            }, { passive: true });
+
+            // Lancement initial de la barre de progression
+            startProgress();
+        });
+    </script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

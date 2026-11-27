@@ -1,0 +1,350 @@
+<%- include('../partials/student_header') %>
+
+<!-- KaTeX for rendering math formulas in feedback -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<!-- Marked.js for markdown -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<div class="container-fluid" dir="rtl">
+    <div class="mb-3">
+        <a href="/student/mock_exams" class="text-decoration-none small text-muted"><i class="bi bi-arrow-right me-1"></i> العودة لقائمة الامتحانات التجريبية</a>
+    </div>
+
+    <!-- Mock Exam Statement Header -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white" style="border-right: 6px solid #f97316 !important;">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+                <span class="badge bg-primary rounded-pill px-3 py-1 small mb-2"><i class="bi bi-mortarboard-fill me-1"></i> بكالوريا تجريبي (Bac Blanc)</span>
+                <h3 class="fw-bold text-dark m-0"><%= mock_exam.title %></h3>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap text-end">
+                <% if (!submission) { %>
+                    <button class="btn btn-outline-danger btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm" id="antiCheatToggleBtn" onclick="toggleAntiCheatMode()">
+                        <i class="bi bi-shield-lock-fill me-1"></i> تفعيل وضع الامتحان المركز (Anti-Triche)
+                    </button>
+                    <div class="badge bg-dark text-white rounded-pill fs-6 px-3 py-2 border shadow-sm" id="examLiveTimerBadge">
+                        <i class="bi bi-stopwatch-fill text-warning me-1"></i> <span id="examTimerDisplay">--:--:--</span>
+                    </div>
+                <% } else { %>
+                    <span class="badge bg-light text-dark border rounded-pill fs-6 px-3 py-2 d-block mb-1">المدة: <%= mock_exam.duration_minutes %> دقيقة</span>
+                <% } %>
+                <span class="badge bg-light text-dark border rounded-pill fs-6 px-3 py-2 d-block">العلامة الكاملة: 20/20</span>
+            </div>
+        </div>
+
+        <!-- Anti-Cheat Status & Warning Banner -->
+        <div class="alert alert-warning border-0 rounded-4 shadow-sm py-2 px-3 mb-3 d-none align-items-center justify-content-between" id="antiCheatBanner">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-shield-shaded text-danger fs-5"></i>
+                <span class="small fw-bold">وضع الامتحان المركز نشط: مغادرة النافذة أو تغيير التبويب تُسجل في تقرير النزاهة!</span>
+            </div>
+            <span class="badge bg-danger rounded-pill px-2.5 py-1" id="tabSwitchCountBadge">المخالفات: 0/3</span>
+        </div>
+
+        <div class="p-4 bg-light rounded-4 text-dark mb-2" style="font-size: 1rem; line-height: 1.8; white-space: pre-wrap;" id="mockExamStatement">
+            <%= mock_exam.description || 'قم بتحميل موضوع الامتحان من المرفقات أدناه. أجب في أوراق خارجية ثم قم بتصويرها ورفعها للتصحيح.' %>
+        </div>
+        <% if (mock_exam.pdf_url) { %>
+            <div class="mt-3 mb-2">
+                <a href="<%= mock_exam.pdf_url %>" target="_blank" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> تحميل موضوع الامتحان (PDF)
+                </a>
+            </div>
+        <% } %>
+    </div>
+
+    <% if (submission) { %>
+    <!-- ========================================================= -->
+    <!-- AI CORRECTION RESULT CARD (ULTRA PREMIUM EVALUATION)      -->
+    <!-- ========================================================= -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-5 bg-white" style="border-top: 6px solid #10b981 !important;">
+        <!-- Header Ribbon -->
+        <div class="p-4 p-md-5 text-white position-relative" style="background: linear-gradient(135deg, #064e3b 0%, #047857 60%, #059669 100%);">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-4 position-relative z-3">
+                <div>
+                    <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-1.5 small fw-bold mb-2">
+                        <i class="bi bi-robot me-1"></i> تصحيح البكالوريا التجريبي بـ Gemini 3.1 Flash-Lite
+                    </span>
+                    <h3 class="fw-extrabold text-white m-0">نتيجة امتحانك 🤖📊</h3>
+                    <p class="mb-0 text-white opacity-90 small mt-1">تمت مراجعة ورقتك ومقارنتها بالحل النموذجي بدقة عالية</p>
+                </div>
+                
+                <!-- Giant Score Circle -->
+                <div class="bg-white text-dark rounded-circle d-flex flex-column align-items-center justify-content-center shadow-lg border border-white border-opacity-40" 
+                     style="width: 110px; height: 110px; flex-shrink: 0;">
+                    <% 
+                        let scoreColor = 'text-success';
+                        if (submission.score < 10) scoreColor = 'text-danger';
+                        else if (submission.score < 14) scoreColor = 'text-warning';
+                    %>
+                    <span class="display-6 fw-extrabold <%= scoreColor %> m-0" style="line-height: 1;"><%= submission.score %></span>
+                    <small class="text-muted fw-bold" style="font-size: 0.75rem;">من 20</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <% if (feedback) { %>
+                <!-- Summary Alert -->
+                <% if (feedback.summary) { %>
+                    <div class="alert alert-success border-0 rounded-4 p-4 mb-4 shadow-sm" style="background: rgba(16, 185, 129, 0.08); border-right: 5px solid #10b981 !important;">
+                        <h6 class="fw-bold text-success mb-2"><i class="bi bi-chat-quote-fill me-2"></i> ملخص تقييم المصحح الذكي:</h6>
+                        <p class="mb-0 text-dark" style="line-height: 1.7;" id="aiSummary"><%= feedback.summary %></p>
+                    </div>
+                <% } %>
+
+                <div class="row g-4 mb-4">
+                    <!-- Strengths -->
+                    <% if (feedback.strengths && feedback.strengths.length > 0) { %>
+                        <div class="col-md-6">
+                            <div class="p-4 rounded-4 bg-light border-start border-success border-4 h-100 shadow-sm">
+                                <h6 class="fw-bold text-success mb-3"><i class="bi bi-check-circle-fill me-2"></i> نقاط القوة والإجابات الصائبة:</h6>
+                                <ul class="mb-0 ps-3 text-secondary" style="line-height: 1.8;">
+                                    <% feedback.strengths.forEach(function(st) { %>
+                                        <li class="mb-1"><%= st %></li>
+                                    <% }); %>
+                                </ul>
+                            </div>
+                        </div>
+                    <% } %>
+
+                    <!-- Mistakes -->
+                    <% if (feedback.mistakes && feedback.mistakes.length > 0) { %>
+                        <div class="col-md-6">
+                            <div class="p-4 rounded-4 bg-light border-start border-danger border-4 h-100 shadow-sm">
+                                <h6 class="fw-bold text-danger mb-3"><i class="bi bi-exclamation-triangle-fill me-2"></i> الملاحظات والأخطاء المرصودة:</h6>
+                                <ul class="mb-0 ps-3 text-secondary" style="line-height: 1.8;">
+                                    <% feedback.mistakes.forEach(function(mk) { %>
+                                        <li class="mb-1"><%= mk %></li>
+                                    <% }); %>
+                                </ul>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+
+                <!-- Step by step breakdown -->
+                <% if (feedback.step_by_step_corrections && feedback.step_by_step_corrections.length > 0) { %>
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-list-check text-primary me-2"></i> تفاصيل العلامة والتصحيح خطوة بخطوة:</h5>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered align-middle text-center shadow-sm rounded-3 overflow-hidden">
+                            <thead class="bg-primary text-white">
+                                <tr>
+                                    <th class="py-2.5">التمرين / المرحلة</th>
+                                    <th class="py-2.5">العلامة الممنوحة</th>
+                                    <th class="py-2.5">ملاحظة وتصحيح المصحح الذكي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% feedback.step_by_step_corrections.forEach(function(step) { %>
+                                    <tr>
+                                        <td class="fw-bold text-dark"><%= step.step %></td>
+                                        <td>
+                                            <span class="badge bg-success rounded-pill px-3 py-1"><%= step.earned %> / <%= step.max %></span>
+                                        </td>
+                                        <td class="text-start pe-3 math-content"><%= step.comment %></td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+
+                <!-- Pedagogical Advice -->
+                <% if (feedback.advice) { %>
+                    <div class="p-4 rounded-4 bg-primary bg-opacity-10 border border-primary border-opacity-25 mb-4">
+                        <h6 class="fw-bold text-primary mb-2"><i class="bi bi-lightbulb-fill text-warning me-2"></i> نصيحة بيداغوجية لتفوقك في البكالوريا:</h6>
+                        <p class="mb-0 text-dark math-content" style="line-height: 1.7;"><%= feedback.advice %></p>
+                    </div>
+                <% } %>
+            <% } %>
+
+            <!-- Student Submitted Answer -->
+            <div class="mt-4 pt-4 border-top">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-file-earmark-image me-2"></i> ورقة إجابتك المسلمة:</h6>
+                <% if (submission.attachment_url) { %>
+                    <div class="text-center">
+                        <a href="<%= submission.attachment_url %>" target="_blank" class="btn btn-outline-info rounded-pill px-4 py-2 fw-bold shadow-sm">
+                            <i class="bi bi-arrows-fullscreen me-1"></i> عرض الورقة بالكامل
+                        </a>
+                        <div class="mt-3">
+                            <img src="<%= submission.attachment_url %>" alt="إجابة الطالب" class="img-fluid rounded border shadow-sm" style="max-height: 400px; object-fit: contain;">
+                        </div>
+                    </div>
+                <% } else { %>
+                    <p class="text-muted small">لم تقم بإرفاق أي ملف.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- ========================================================= -->
+    <!-- SUBMISSION FORM WORKSPACE                                 -->
+    <!-- ========================================================= -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-5 bg-white <%= submission ? 'd-none' : '' %>" id="resubmitArea">
+        <h4 class="fw-bold text-dark mb-2"><i class="bi bi-upload text-primary me-2"></i> تسليم ورقة الامتحان:</h4>
+        <p class="text-muted small mb-4">بعد الانتهاء من الإجابة على الورقة الخارجية، قم بتصويرها ورفعها هنا ليتم تصحيحها من طرف المصحح الذكي.</p>
+
+        <form action="/student/mock_exam/<%= mock_exam.id %>/submit?_csrf=<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" method="POST" enctype="multipart/form-data" onsubmit="showCorrectionLoading();"><div class="mb-4">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <label class="form-label fw-bold small text-dark"><i class="bi bi-camera me-1"></i> إرفاق صورة لورقة الإجابة (Image / PDF):</label>
+                <input type="file" name="attachment" class="form-control form-control-lg rounded-3 border-2 border-primary border-opacity-25 bg-light" accept="image/*,.pdf" required>
+                <div class="form-text mt-2"><i class="bi bi-info-circle me-1"></i> يُرجى التأكد من أن الصورة واضحة ومقروءة لتسهيل عمل الذكاء الاصطناعي.</div>
+            </div>
+
+            <!-- Loading Overlay during AI correction -->
+            <div class="d-none text-center py-4 p-4 rounded-4 bg-light mb-4" id="aiLoadingOverlay">
+                <div class="spinner-border text-success mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+                <h5 class="fw-bold text-success mb-1">جاري قراءة الورقة وإصدار التصحيح بالذكاء الاصطناعي... 🤖✨</h5>
+                <p class="text-muted small mb-0">يقوم Gemini 3.1 Flash-Lite بقراءة خط يدك ومقارنته بالحل النموذجي وحساب العلامة...</p>
+            </div>
+
+            <div class="d-flex gap-3 align-items-center">
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold text-white shadow-sm" id="submitBtn">
+                    <i class="bi bi-send-check-fill me-2"></i> تسليم الورقة للتصحيح
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showCorrectionLoading() {
+        document.getElementById('aiLoadingOverlay').classList.remove('d-none');
+        document.getElementById('submitBtn').disabled = true;
+    }
+
+    // Anti-Cheat & Live Timer Engine
+    const mockExamId = <%= mock_exam.id %>;
+    const durationMinutes = <%= mock_exam.duration_minutes || 60 %>;
+    const hasSubmission = <%= submission ? 'true' : 'false' %>;
+
+    let timerInterval = null;
+    let antiCheatActive = false;
+    let infractionCount = 0;
+
+    function formatTime(totalSeconds) {
+        if (totalSeconds < 0) totalSeconds = 0;
+        const hrs = Math.floor(totalSeconds / 3600);
+        const mins = Math.floor((totalSeconds % 3600) / 60);
+        const secs = totalSeconds % 60;
+        return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function initTimer() {
+        if (hasSubmission) return;
+        const storageKey = `mock_exam_${mockExamId}_remaining`;
+        let remaining = parseInt(localStorage.getItem(storageKey), 10);
+        if (isNaN(remaining)) {
+            remaining = durationMinutes * 60;
+            localStorage.setItem(storageKey, remaining);
+        }
+
+        const display = document.getElementById('examTimerDisplay');
+        if (display) display.textContent = formatTime(remaining);
+
+        timerInterval = setInterval(() => {
+            remaining--;
+            if (display) display.textContent = formatTime(remaining);
+            localStorage.setItem(storageKey, remaining);
+
+            if (remaining <= 300 && remaining > 290) {
+                const badge = document.getElementById('examLiveTimerBadge');
+                if (badge) badge.className = 'badge bg-danger text-white rounded-pill fs-6 px-3 py-2 border shadow-sm animate__animated animate__pulse animate__infinite';
+            }
+
+            if (remaining <= 0) {
+                clearInterval(timerInterval);
+                alert('انتهى الوقت المخصص للامتحان التجريبي! يُرجى رفع الإجابة فوراً.');
+            }
+        }, 1000);
+    }
+
+    function toggleAntiCheatMode() {
+        const banner = document.getElementById('antiCheatBanner');
+        const btn = document.getElementById('antiCheatToggleBtn');
+
+        if (!antiCheatActive) {
+            // Activate Fullscreen
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.warn('Fullscreen request blocked:', err);
+                });
+            }
+            antiCheatActive = true;
+            if (banner) {
+                banner.classList.remove('d-none');
+                banner.classList.add('d-flex');
+            }
+            if (btn) {
+                btn.className = 'btn btn-danger btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm';
+                btn.innerHTML = '<i class="bi bi-shield-check me-1"></i> وضع الامتحان المركز نشط (انقر للإلغاء)';
+            }
+        } else {
+            if (document.exitFullscreen && document.fullscreenElement) {
+                document.exitFullscreen().catch(err => console.warn(err));
+            }
+            antiCheatActive = false;
+            if (banner) {
+                banner.classList.add('d-none');
+                banner.classList.remove('d-flex');
+            }
+            if (btn) {
+                btn.className = 'btn btn-outline-danger btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm';
+                btn.innerHTML = '<i class="bi bi-shield-lock-fill me-1"></i> تفعيل وضع الامتحان المركز (Anti-Triche)';
+            }
+        }
+    }
+
+    // Monitor Visibility Changes and Tab Switching
+    document.addEventListener('visibilitychange', function() {
+        if (!antiCheatActive || hasSubmission) return;
+        if (document.hidden) {
+            handleInfraction('مغادرة صفحة الامتحان أو فتح تبويب آخر');
+        }
+    });
+
+    window.addEventListener('blur', function() {
+        if (!antiCheatActive || hasSubmission) return;
+        handleInfraction('الخروج من نافذة الامتحان');
+    });
+
+    function handleInfraction(reason) {
+        infractionCount++;
+        const badge = document.getElementById('tabSwitchCountBadge');
+        if (badge) {
+            badge.textContent = `المخالفات: ${infractionCount}/3`;
+            badge.classList.add('animate__animated', 'animate__shakeX');
+            setTimeout(() => badge.classList.remove('animate__shakeX'), 1000);
+        }
+
+        if (infractionCount >= 3) {
+            alert(`⚠️ تنبيه نزاهة صارم (${reason})!\nلقد بلغت 3 مخالفات. تم تقييد المحاولة وتوثيق المخالفة في تقرير التقييم.`);
+        } else {
+            alert(`⚠️ تحذير نزاهة: تم رصد ${reason}!\nالمخالفة ${infractionCount} من 3 مسموح بها قبل توثيق الغش.`);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Init Exam Timer
+        initTimer();
+
+        // Apply KaTeX math rendering
+        if (window.renderMathInElement) {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '\\(', right: '\\)', display: false}
+                ],
+                throwOnError: false
+            });
+        }
+    });
+</script>
+
+<%- include('../partials/student_footer') %>

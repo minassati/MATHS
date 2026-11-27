@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - إدارة منصة الرياضيات</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=2.0">
+    <!-- Horizon Lumineux Theme Ultra-Premium -->
+    <link rel="stylesheet" href="/css/admin-horizon.css?v=8.0">
+    <script>
+        (function() {
+            const theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            if (localStorage.getItem('admin_sidebar_collapsed') === 'true') {
+                document.documentElement.classList.add('sidebar-collapsed');
+            }
+        })();
+    </script>
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper d-flex">
+        <!-- Mobile Toggle Topbar -->
+        <div class="admin-mobile-topbar d-lg-none px-3 py-2 shadow-sm align-items-center justify-content-between text-dark">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-link text-reset p-0 me-1" id="mobileSidebarToggle" type="button" style="font-size: 1.6rem;" title="فتح القائمة">
+                    <i class="bi bi-list"></i>
+                </button>
+                <span class="fw-bold text-primary fs-5 m-0 d-inline-flex align-items-center gap-1.5">
+                    <i class="bi bi-mortarboard-fill text-primary"></i> لوحة الإدارة
+                </span>
+            </div>
+            <div></div>
+        </div>
+
+        <!-- Sidebar Backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- Sidebar: Horizon Soft Rail -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand text-center mb-3 pb-3 position-relative">
+                <!-- Sidebar Collapse Toggle Button (Desktop & iPad) -->
+                <button id="sidebar-collapse-toggle" class="btn btn-link text-secondary p-0 position-absolute top-0 end-0 mt-1 me-1 sidebar-toggle-btn" style="font-size: 1.15rem;" title="طي / توسيع القائمة">
+                    <i class="bi bi-chevron-double-right"></i>
+                </button>
+
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="btn btn-link text-secondary p-0 position-absolute top-0 end-0 mt-1 me-4 pe-2 theme-toggle-btn" style="font-size: 1.15rem;" title="تغيير الثيم">
+                    <i class="bi bi-moon-fill"></i>
+                </button>
+
+                <!-- Live Notifications Bell Button -->
+                <div class="dropdown position-absolute top-0 start-0 mt-1 ms-1">
+                    <button class="btn btn-link text-secondary p-0 position-relative" id="adminNotifDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 1.15rem;" title="مركز الإشعارات">
+                        <i class="bi bi-bell-fill text-warning"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light d-none" id="admin-notif-badge" style="font-size: 0.65rem;">
+                            0
+                        </span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-start border-0 shadow-lg rounded-4 p-3 text-end" aria-labelledby="adminNotifDropdown" style="min-width: 310px; z-index: 1055;">
+                        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom">
+                            <h6 class="fw-bold m-0 text-dark"><i class="bi bi-bell-fill text-warning me-1"></i> التنبيهات الإدارية</h6>
+                            <span class="badge bg-danger rounded-pill" id="admin-notif-count-badge">0 معلق</span>
+                        </div>
+                        <div id="admin-notif-list-container" class="py-1">
+                            <div class="text-center text-muted py-2 small">جاري التحميل...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="horizon-brand-icon mt-2">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <h5 class="horizon-brand-title">أكاديمية بولقرون</h5>
+                <div class="d-flex justify-content-center">
+                    <div class="horizon-brand-pill">
+                        <span class="horizon-pulse-dot"></span>
+                        <span>فضاء الإدارة والتحكم</span>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="nav flex-column sidebar-nav gap-1">
+                <!-- Section 1: العامة والطلاب (Sapphire Blue) -->
+                <div class="sidebar-horizon-category cat-blue">الرئيسية والطلاب</div>
+
+                <li class="nav-item nav-section-blue" data-label="لوحة التحكم">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin' ? 'active-blue' : '' %>" href="/admin">
+                        <i class="bi bi-grid-1x2-fill"></i> <span>لوحة التحكم</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-blue" data-label="إدارة الطلاب">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/students' ? 'active-green' : '' %>" href="/admin/students">
+                        <i class="bi bi-people-fill"></i> <span>إدارة الطلاب</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-blue" data-label="أسئلة واستفسارات الطلاب">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/comments' ? 'active-blue' : '' %>" href="/admin/comments">
+                        <i class="bi bi-chat-dots-fill"></i> <span>أسئلة الطلاب</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-blue" data-label="مراسلة الطلاب">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/send-email' ? 'active-cyan' : '' %>" href="/admin/send-email">
+                        <i class="bi bi-envelope-fill"></i> <span>مراسلة الطلاب</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-blue" data-label="سجل الحضور">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath.startsWith('/admin/attendance') ? 'active-indigo' : '' %>" href="/admin/attendance">
+                        <i class="bi bi-calendar-check-fill"></i> <span>سجل الحضور</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-blue" data-label="إثباتات الدفع">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/payments' ? 'active-rose' : '' %>" href="/admin/payments">
+                        <i class="bi bi-credit-card-2-front-fill"></i> <span>إثباتات الدفع</span>
+                    </a>
+                </li>
+
+                <!-- Section 2: إدارة المحتوى التعليمي (Emerald Mint) -->
+                <div class="sidebar-horizon-category cat-emerald">المحتوى التعليمي</div>
+
+                <li class="nav-item nav-section-emerald" data-label="الدورات والدروس">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/courses' ? 'active-indigo' : '' %>" href="/admin/courses">
+                        <i class="bi bi-journal-bookmark-fill"></i> <span>الدورات والدروس</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-emerald" data-label="البث المباشر">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/lives' ? 'active-purple' : '' %>" href="/admin/lives">
+                        <i class="bi bi-broadcast-pin"></i> <span>البث المباشر</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-emerald" data-label="السبورة الذكية">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/whiteboard' ? 'active-purple' : '' %>" href="/admin/whiteboard" target="_blank">
+                        <i class="bi bi-easel2-fill text-warning"></i> <span>السبورة الذكية</span>
+                        <span class="badge bg-warning text-dark ms-auto" style="font-size:0.65rem; font-weight:700;">رياضيات</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-emerald" data-label="مكتبة الملفات">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/downloads' ? 'active-orange' : '' %>" href="/admin/downloads">
+                        <i class="bi bi-file-earmark-pdf-fill"></i> <span>مكتبة الملفات</span>
+                    </a>
+                <li class="nav-item nav-section-emerald" data-label="الإعلانات">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/announcements' ? 'active-cyan' : '' %>" href="/admin/announcements">
+                        <i class="bi bi-megaphone-fill"></i> <span>الإعلانات</span>
+                    </a>
+                </li>
+
+                <!-- Section 3: الذكاء الاصطناعي والامتحانات (Amethyst Purple) -->
+                <div class="sidebar-horizon-category cat-purple">الذكاء الاصطناعي</div>
+
+                <li class="nav-item nav-section-purple" data-label="المساعد الذكي">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/ai' ? 'active-purple' : '' %>" href="/admin/ai">
+                        <i class="bi bi-robot"></i> <span>المساعد الذكي</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-purple" data-label="تصحيح التمارين">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/assignments' ? 'active-green' : '' %>" href="/admin/assignments">
+                        <i class="bi bi-file-earmark-check-fill"></i> <span>تصحيح التمارين</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-purple" data-label="بكالوريا تجريبي">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/mock_exams' ? 'active-orange' : '' %>" href="/admin/mock_exams">
+                        <i class="bi bi-mortarboard"></i> <span>بكالوريا تجريبي</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-purple" data-label="البطاقات التعليمية">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/flashcards' ? 'active-indigo' : '' %>" href="/admin/flashcards">
+                        <i class="bi bi-stack"></i> <span>البطاقات التعليمية</span>
+                    </a>
+                </li>
+
+                <!-- Section 4: المالية والإعدادات (Amber Gold) -->
+                <div class="sidebar-horizon-category cat-amber">المالية والنظام</div>
+
+                <li class="nav-item nav-section-amber" data-label="باقات الاشتراك">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/plans' ? 'active-amber' : '' %>" href="/admin/plans">
+                        <i class="bi bi-tag"></i> <span>باقات الاشتراك</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-amber" data-label="كودات التخفيض">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/coupons' ? 'active-green' : '' %>" href="/admin/coupons">
+                        <i class="bi bi-ticket-perforated"></i> <span>كودات التخفيض</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-amber" data-label="صفحات الموقع">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/pages' ? 'active-indigo' : '' %>" href="/admin/pages">
+                        <i class="bi bi-layout-text-window-reverse"></i> <span>صفحات الموقع</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-amber" data-label="إعدادات SEO">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/seo' ? 'active-blue' : '' %>" href="/admin/seo">
+                        <i class="bi bi-search"></i> <span>إعدادات SEO</span>
+                    </a>
+                </li>
+
+                <li class="nav-item nav-section-amber" data-label="إعدادات النظام">
+                    <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/admin/settings' ? 'active-slate' : '' %>" href="/admin/settings">
+                        <i class="bi bi-sliders"></i> <span>إعدادات النظام</span>
+                    </a>
+                </li>
+
+                <hr class="my-2" style="border-color: var(--obsidian-border-subtle, rgba(255,255,255,0.06));">
+                <li class="nav-item" data-label="زيارة الموقع">
+                    <a class="nav-link text-muted" href="/" target="_blank">
+                        <i class="bi bi-arrow-up-right-circle"></i> <span>زيارة الموقع</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-label="تسجيل الخروج">
+                    <a class="nav-link text-danger" href="/logout">
+                        <i class="bi bi-box-arrow-right"></i> <span>تسجيل الخروج</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const toggleBtn = document.getElementById('theme-toggle');
+                const icon = toggleBtn.querySelector('i');
+                
+                function updateToggleIcon(theme) {
+                    if (theme === 'dark') {
+                        icon.classList.remove('bi-moon-fill');
+                        icon.classList.add('bi-sun-fill');
+                        icon.style.color = '#fbbf24'; // Yellow color for sun
+                    } else {
+                        icon.classList.remove('bi-sun-fill');
+                        icon.classList.add('bi-moon-fill');
+                        icon.style.color = '';
+                    }
+                }
+                
+                const currentTheme = localStorage.getItem('theme') || 'light';
+                updateToggleIcon(currentTheme);
+                
+                toggleBtn.addEventListener('click', () => {
+                    const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', nextTheme);
+                    localStorage.setItem('theme', nextTheme);
+                    updateToggleIcon(nextTheme);
+                });
+
+                // Toggle desktop & tablet collapsible sidebar
+                const collapseToggleBtn = document.getElementById('sidebar-collapse-toggle');
+                function updateCollapseToggleIcon(isCollapsed) {
+                    if (!collapseToggleBtn) return;
+                    const collapseIcon = collapseToggleBtn.querySelector('i');
+                    if (!collapseIcon) return;
+                    if (isCollapsed) {
+                        collapseIcon.classList.remove('bi-chevron-double-right');
+                        collapseIcon.classList.add('bi-chevron-double-left');
+                        collapseToggleBtn.setAttribute('title', 'توسيع القائمة');
+                    } else {
+                        collapseIcon.classList.remove('bi-chevron-double-left');
+                        collapseIcon.classList.add('bi-chevron-double-right');
+                        collapseToggleBtn.setAttribute('title', 'طي القائمة');
+                    }
+                }
+
+                const initialCollapsed = document.documentElement.classList.contains('sidebar-collapsed');
+                updateCollapseToggleIcon(initialCollapsed);
+
+                if (collapseToggleBtn) {
+                    collapseToggleBtn.addEventListener('click', () => {
+                        const isNowCollapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+                        localStorage.setItem('admin_sidebar_collapsed', isNowCollapsed ? 'true' : 'false');
+                        updateCollapseToggleIcon(isNowCollapsed);
+                    });
+                }
+
+                // Toggle mobile sidebar
+                const sidebar = document.querySelector('.admin-sidebar');
+                const backdrop = document.getElementById('sidebarBackdrop');
+                const mobToggleBtn = document.getElementById('mobileSidebarToggle');
+                
+                if (mobToggleBtn && sidebar && backdrop) {
+                    mobToggleBtn.addEventListener('click', () => {
+                        sidebar.classList.add('show');
+                        backdrop.classList.add('show');
+                    });
+                    backdrop.addEventListener('click', () => {
+                        sidebar.classList.remove('show');
+                        backdrop.classList.remove('show');
+                    });
+                }
+
+                // Real-time Toast Notifications & Sound Synthesizer
+                function playAdminSound(type) {
+                    try {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return;
+                        const ctx = new AudioCtx();
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        
+                        if (type === 'payment') {
+                            osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                            osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+                        } else {
+                            osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                            osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
+                        }
+                        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                        osc.start();
+                        osc.stop(ctx.currentTime + 0.35);
+                    } catch (e) {}
+                }
+
+                function showAdminToast(title, message, iconClass, bgGradient, actionUrl) {
+                    let container = document.getElementById('admin-toast-container');
+                    if (!container) {
+                        container = document.createElement('div');
+                        container.id = 'admin-toast-container';
+                        container.className = 'position-fixed bottom-0 end-0 p-3';
+                        container.style.zIndex = '9999';
+                        container.style.maxWidth = '380px';
+                        container.setAttribute('dir', 'rtl');
+                        document.body.appendChild(container);
+                    }
+                    
+                    const toastId = 'toast-' + Date.now();
+                    const toastHtml = `
+                        <div id="${toastId}" class="toast show text-white border-0 shadow-lg rounded-4 overflow-hidden mb-2" style="background: ${bgGradient}; backdrop-filter: blur(10px);">
+                            <div class="d-flex align-items-center p-3">
+                                <div class="bg-white bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 42px; height: 42px; font-size: 1.2rem; min-width: 42px;">
+                                    <i class="${iconClass}"></i>
+                                </div>
+                                <div class="flex-grow-1 px-2">
+                                    <h6 class="fw-extrabold mb-0.5 text-white" style="font-size: 0.92rem;">${title}</h6>
+                                    <div class="small text-white opacity-90" style="font-size: 0.78rem;">${message}</div>
+                                </div>
+                                <div class="d-flex align-items-center gap-1.5 ms-2">
+                                    ${actionUrl ? `<a href="${actionUrl}" class="btn btn-sm btn-light text-dark rounded-pill fw-bold text-nowrap px-2.5 py-1 small">عرض ←</a>` : ''}
+                                    <button type="button" class="btn-close btn-close-white p-1.5" onclick="this.closest('.toast').remove()" aria-label="إغلاق"></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', toastHtml);
+                }
+
+                let lastMaxUserId = parseInt(localStorage.getItem('admin_last_user_id') || '0', 10);
+                let lastMaxProofId = parseInt(localStorage.getItem('admin_last_proof_id') || '0', 10);
+                let lastMaxTeacherProofId = parseInt(localStorage.getItem('admin_last_teacher_proof_id') || '0', 10);
+
+                // Real-time Admin Notifications Polling (Etudiants + Enseignants Indépendamment)
+                function checkAdminNotifs() {
+                    fetch('/admin/api/notifications')
+                        .then(res => res.json())
+                        .then(data => {
+                            const badge = document.getElementById('admin-notif-badge');
+                            const countBadge = document.getElementById('admin-notif-count-badge');
+                            const teacherSidebarBadge = document.getElementById('teacher-notif-sidebar-badge');
+                            const container = document.getElementById('admin-notif-list-container');
+                            
+                            if (data) {
+                                const totalAlerts = (data.pendingPaymentsCount || 0) + (data.recentComments ? data.recentComments.length : 0);
+
+                                if (badge) {
+                                    if (totalAlerts > 0) {
+                                        badge.textContent = totalAlerts;
+                                        badge.classList.remove('d-none');
+                                    } else {
+                                        badge.classList.add('d-none');
+                                    }
+                                }
+
+                                if (countBadge) countBadge.textContent = totalAlerts + ' معلق';
+                                
+                                // Check for NEW student registration
+                                if (data.recentUsers && data.recentUsers.length > 0) {
+                                    const latestUser = data.recentUsers[0];
+                                    if (lastMaxUserId > 0 && latestUser.id > lastMaxUserId) {
+                                        playAdminSound('user');
+                                        showAdminToast(
+                                            '🎓 طالب جديد انضم حديثاً!',
+                                            `انضم الطالب ${latestUser.name} (${latestUser.wilaya || 'الجزائر'}) للمنصة.`,
+                                            'bi bi-person-plus-fill text-white',
+                                            'linear-gradient(135deg, #10b981, #059669)',
+                                            '/admin/students'
+                                        );
+                                    }
+                                    lastMaxUserId = Math.max(lastMaxUserId, latestUser.id);
+                                    localStorage.setItem('admin_last_user_id', lastMaxUserId.toString());
+                                }
+
+                                // Check for NEW student payment proof submitted
+                                if (data.pendingProofs && data.pendingProofs.length > 0) {
+                                    const latestProof = data.pendingProofs[0];
+                                    if (lastMaxProofId > 0 && latestProof.id > lastMaxProofId) {
+                                        playAdminSound('payment');
+                                        showAdminToast(
+                                            '💳 طلب اشتراك وإثبات دفع طالب!',
+                                            `أرسل الطالب ${latestProof.user_name} إثبات دفع بمبلغ ${latestProof.amount || 0} د.ج بانتظار التفعيل.`,
+                                            'bi bi-wallet2 text-white',
+                                            'linear-gradient(135deg, #ef4444, #dc2626)',
+                                            '/admin/payments'
+                                        );
+                                    }
+                                    lastMaxProofId = Math.max(lastMaxProofId, latestProof.id);
+                                    localStorage.setItem('admin_last_proof_id', lastMaxProofId.toString());
+                                }
+
+                                if (container) {
+                                    let html = '';
+                                    
+                                    // Section الطلاب
+                                    if (data.pendingProofs && data.pendingProofs.length > 0) {
+                                        html += `<div class="fw-bold text-danger mt-2 mb-2 small" style="font-size: 0.8rem;"><i class="bi bi-wallet2 me-1"></i> 🎓 إثباتات دفع الطلاب (${data.pendingProofs.length} معلقة):</div>`;
+                                        data.pendingProofs.forEach(p => {
+                                            html += `
+                                                <a href="/admin/payments" class="dropdown-item p-2 rounded-3 mb-1 bg-danger bg-opacity-10 text-wrap d-block" style="white-space: normal !important; word-break: break-word; overflow-wrap: anywhere;">
+                                                    <div class="fw-bold text-dark small">💳 الطالب: ${p.user_name}</div>
+                                                    <div class="text-muted" style="font-size: 0.75rem;">وصل: ${p.receipt_number || 'بدون رقم'} - ${p.amount || 0} د.ج</div>
+                                                </a>
+                                            `;
+                                        });
+                                    }
+
+                                    if (data.recentComments && data.recentComments.length > 0) {
+                                        html += `<div class="fw-bold text-primary mt-2 mb-2 small" style="font-size: 0.8rem;"><i class="bi bi-chat-dots-fill me-1"></i> 💬 أحدث أسئلة واستفسارات الطلاب:</div>`;
+                                        data.recentComments.slice(0, 3).forEach(c => {
+                                            const snippet = c.content ? (c.content.length > 45 ? c.content.substring(0, 45) + '...' : c.content) : 'سؤال بدون نص';
+                                            html += `
+                                                <a href="/admin/comments" class="dropdown-item p-2 rounded-3 mb-1 bg-primary bg-opacity-10 text-wrap d-block" style="white-space: normal !important; word-break: break-word; overflow-wrap: anywhere;">
+                                                    <div class="fw-bold text-dark small">❓ ${c.user_name}: <span class="fw-normal text-secondary">${snippet}</span></div>
+                                                    <div class="text-muted" style="font-size: 0.72rem;">درس: ${c.lesson_title}</div>
+                                                </a>
+                                            `;
+                                        });
+                                    }
+
+                                    if (data.recentUsers && data.recentUsers.length > 0) {
+                                        html += `<div class="fw-bold text-success mt-2 mb-2 small" style="font-size: 0.8rem;"><i class="bi bi-person-plus-fill me-1"></i> أحدث الطلاب المسجلين:</div>`;
+                                        data.recentUsers.slice(0, 2).forEach(u => {
+                                            html += `
+                                                <a href="/admin/students" class="dropdown-item p-2 rounded-3 mb-1 text-wrap d-block border-bottom" style="white-space: normal !important; word-break: break-word; overflow-wrap: anywhere;">
+                                                    <div class="fw-bold text-dark small">👤 ${u.name}</div>
+                                                    <div class="text-muted" style="font-size: 0.75rem;">${u.email} (${u.wilaya || 'الجزائر'})</div>
+                                                </a>
+                                            `;
+                                        });
+                                    }
+
+                                    container.innerHTML = html || `<div class="text-center text-muted py-2 small">لا توجد تنبيهات عاجلة حالياً</div>`;
+                                }
+                            }
+                        })
+                        .catch(err => console.error(err));
+                }
+
+                checkAdminNotifs();
+                setInterval(checkAdminNotifs, 15000);
+            });
+        </script>
+
+        <!-- Main Content -->
+        <main class="admin-content flex-grow-1 p-3 p-md-4">

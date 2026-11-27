@@ -1,0 +1,356 @@
+<%- include('../partials/admin_header', { currentPath: '/admin/payments' }) %>
+
+<style>
+    .payments-hero-banner {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(30, 27, 75, 0.22);
+    }
+    .payments-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.3) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- Top Executive Header Banner -->
+    <div class="payments-hero-banner text-white px-4 py-3.5 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-wallet2 me-1"></i> إثباتات الدفع والحوالات
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        <%= payments ? payments.length : 0 %> طلب إثبات
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">مراجعة إثباتات الدفع والحوالات 💳</h2>
+                <p class="mb-0 opacity-90 small" style="font-size: 0.88rem;">التأكد من أصلية وصحة وصلات البريد والتحويلات وتفعيل الاشتراكات للطلاب فوراً</p>
+            </div>
+        </div>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error === 'duplicate_receipt_already_approved') { %>
+        <div class="alert alert-danger rounded-4 border-0 shadow-sm p-3 mb-4 text-start">
+            <i class="bi bi-shield-slash-fill me-2 fs-5"></i>
+            <strong>تنبيه أمني:</strong> يمنع تفعيل هذا الطلب لأن رقم الوصل مستخدم ومصادق عليه بالفعل لعملية تفعيل أخرى (منع تكرار استخدام الوصل).
+        </div>
+    <% } %>
+
+    <!-- Real-time Payments Search & Quick Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <div class="d-flex flex-column flex-md-row gap-3 align-items-center justify-content-between">
+            <div class="input-group flex-grow-1">
+                <span class="input-group-text bg-light border-0 text-primary fs-5 rounded-start-pill px-3"><i class="bi bi-search"></i></span>
+                <input type="text" id="payment-search-input" class="form-control bg-light border-0 py-2 rounded-end-pill text-dark fs-6" placeholder="البحث باسم الطالب، بريده، أو رقم وصل الدفع..." style="padding-right: 15px;">
+            </div>
+            <div class="d-flex gap-1.5 flex-wrap">
+                <button type="button" class="btn btn-sm btn-primary rounded-pill fw-bold px-3 py-1.5 btn-filter-status" data-filter="all">الكل</button>
+                <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill fw-bold px-3 py-1.5 btn-filter-status" data-filter="pending">⏳ قيد المراجعة</button>
+                <button type="button" class="btn btn-sm btn-outline-success rounded-pill fw-bold px-3 py-1.5 btn-filter-status" data-filter="approved">✅ مقبولة</button>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-bold px-3 py-1.5 btn-filter-status" data-filter="rejected">❌ مرفوضة</button>
+            </div>
+        </div>
+    </div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="px-4 py-3">الطالب</th>
+                        <th class="py-3">الباقة</th>
+                        <th class="py-3">المبلغ والطريقة</th>
+                        <th class="py-3">الإثبات</th>
+                        <th class="py-3">تاريخ الإرسال</th>
+                        <th class="py-3">الحالة</th>
+                        <th class="px-4 py-3 text-end">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (payments && payments.length > 0) { %>
+                        <% payments.forEach(payment => { %>
+                            <tr class="payment-row" data-status="<%= payment.status %>">
+                                <td class="px-4 py-3">
+                                    <div class="fw-bold text-dark payment-user-name"><%= payment.user_name %></div>
+                                    <div class="small text-muted payment-user-email" dir="ltr" style="text-align: right;"><%= payment.user_email %></div>
+                                </td>
+                                <td class="py-3">
+                                    <% 
+                                        const levelBadgeStyles = {
+                                            '1': 'background-color: rgba(249, 115, 22, 0.15); color: #ea580c;',
+                                            '2': 'background-color: rgba(16, 185, 129, 0.15); color: #059669;',
+                                            '3': 'background-color: rgba(109, 40, 217, 0.15); color: #6d28d9;',
+                                            'live': 'background-color: rgba(239, 68, 68, 0.15); color: #dc2626;'
+                                        };
+                                    %>
+                                    <span class="badge rounded-pill fw-bold" style="<%= levelBadgeStyles[payment.course_level] || 'background-color: #f1f5f9; color: #64748b;' %>">
+                                        <%= payment.course_level == '1' ? 'أولى ثانوي' : (payment.course_level == '2' ? 'ثانية ثانوي' : payment.course_level == 'live' ? 'بث مباشر' : 'بكالوريا') %>
+                                    </span>
+                                </td>
+                                <td class="py-3">
+                                    <div class="fw-bold text-success"><%= payment.amount %> د.ج</div>
+                                    <div class="small text-muted mb-1"><%= payment.payment_method %></div>
+                                    <% if (payment.receipt_number) { %>
+                                        <div class="small"><span class="badge bg-light text-dark border payment-receipt-number">رقم الوصل: <%= payment.receipt_number %></span></div>
+                                    <% } %>
+                                </td>
+                                <td class="py-3">
+                                    <a href="<%= payment.receipt_image %>" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2 rounded-pill d-inline-block" style="font-size: 0.75rem;">
+                                        <i class="bi bi-image"></i> عرض الصورة
+                                    </a>
+                                    <% if (payment.receipt_image) { %>
+                                        <button type="button" class="btn btn-sm btn-ocr-analyze d-inline-flex align-items-center gap-1 text-white fw-bold rounded-pill px-2 py-1 border-0 shadow-sm mt-1" 
+                                                data-img="<%= payment.receipt_image %>" 
+                                                data-payment-id="<%= payment.id %>" 
+                                                style="background: linear-gradient(135deg, #7c3aed, #ec4899); font-size: 0.72rem;">
+                                            <i class="bi bi-lightning-charge-fill text-warning"></i>
+                                            <span>فحص OCR 🤖</span>
+                                        </button>
+                                        <div id="ocr-result-<%= payment.id %>" class="mt-2 small" style="display: none;"></div>
+                                    <% } %>
+                                </td>
+
+
+
+
+                                <td class="py-3">
+                                    <span dir="ltr"><%= new Date(payment.created_at).toLocaleString('ar-DZ') %></span>
+                                </td>
+                                <td class="py-3">
+                                    <% if (payment.status === 'pending') { %>
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> قيد المراجعة</span>
+                                    <% } else if (payment.status === 'approved') { %>
+                                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> مقبول</span>
+                                    <% } else { %>
+                                        <span class="badge bg-danger"><i class="bi bi-x-circle"></i> مرفوض</span>
+                                    <% } %>
+                                </td>
+                                <td class="px-4 py-3 text-end">
+                                    <div class="d-flex justify-content-end align-items-center gap-2">
+                                        <% if (payment.status === 'pending') { %>
+                                            <form action="/admin/payments/action" method="POST" class="d-inline" onsubmit="showApproveModal(event, this)">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><input type="hidden" name="payment_id" value="<%= payment.id %>">
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit" class="btn btn-sm btn-success fw-bold">قبول وتفعيل</button>
+                                            </form>
+                                            <form action="/admin/payments/action" method="POST" class="d-inline" onsubmit="showRejectModal(event, this)">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><input type="hidden" name="payment_id" value="<%= payment.id %>">
+                                                <input type="hidden" name="action" value="reject">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger fw-bold">رفض</button>
+                                            </form>
+                                        <% } else { %>
+                                            <span class="text-muted small me-2">تمت المعالجة</span>
+                                        <% } %>
+                                        <form action="/admin/payments/delete/<%= payment.id %>" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف إثبات الدفع هذا نهائياً؟');">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="حذف">
+                                                <i class="bi bi-trash3-fill" style="font-size: 0.85rem;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox display-4 d-block mb-3 opacity-50"></i>
+                                لا توجد إثباتات دفع لعرضها
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Confirmation Modal -->
+<div class="modal fade" id="approveConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--white);">
+            <div class="modal-body text-center p-5">
+                <div class="text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-4" 
+                     style="width: 80px; height: 80px; background-color: rgba(25, 135, 84, 0.1); font-size: 42px;">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-3">تأكيد قبول الاشتراك؟</h4>
+                <p class="text-muted mb-4">هل أنت متأكد من صحة وصل الدفع وتفعيل هذا الاشتراك للطالب؟ سيحصل الطالب على صلاحية الوصول الكامل فوراً.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="button" id="confirmApproveBtn" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">نعم، قبول وتفعيل</button>
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-bold border" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Confirmation Modal -->
+<div class="modal fade" id="rejectConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--white);">
+            <div class="modal-body text-center p-5">
+                <div class="text-danger rounded-circle d-inline-flex align-items-center justify-content-center mb-4" 
+                     style="width: 80px; height: 80px; background-color: rgba(220, 53, 69, 0.1); font-size: 42px;">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-3">تأكيد رفض الإثبات؟</h4>
+                <p class="text-muted mb-4">هل أنت متأكد من رفض هذا الإثبات؟ لن يتم تفعيل الباقة للطالب وسيتم إخطاره بالرفض في حسابه.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="button" id="confirmRejectBtn" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">نعم، رفض الطلب</button>
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-bold border" data-bs-dismiss="modal">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeForm = null;
+    let approveModal = null;
+    let rejectModal = null;
+    
+    function showApproveModal(event, form) {
+        event.preventDefault();
+        activeForm = form;
+        approveModal = new bootstrap.Modal(document.getElementById('approveConfirmModal'));
+        approveModal.show();
+    }
+    
+    function showRejectModal(event, form) {
+        event.preventDefault();
+        activeForm = form;
+        rejectModal = new bootstrap.Modal(document.getElementById('rejectConfirmModal'));
+        rejectModal.show();
+    }
+    
+    document.getElementById('confirmApproveBtn').addEventListener('click', function() {
+        if (activeForm) {
+            activeForm.submit();
+            if (approveModal) approveModal.hide();
+        }
+    });
+    
+    document.getElementById('confirmRejectBtn').addEventListener('click', function() {
+        if (activeForm) {
+            activeForm.submit();
+            if (rejectModal) rejectModal.hide();
+        }
+    });
+
+    // Real-time payments filtering logic (Search + Status Filter)
+    let currentStatusFilter = 'all';
+
+    function filterPayments() {
+        const searchQuery = document.getElementById('payment-search-input').value.toLowerCase().trim();
+        const rows = document.querySelectorAll('.payment-row');
+
+        rows.forEach(row => {
+            const nameEl = row.querySelector('.payment-user-name');
+            const emailEl = row.querySelector('.payment-user-email');
+            const receiptEl = row.querySelector('.payment-receipt-number');
+            const rowStatus = row.getAttribute('data-status') || '';
+            
+            const name = nameEl ? nameEl.innerText.toLowerCase() : '';
+            const email = emailEl ? emailEl.innerText.toLowerCase() : '';
+            const receipt = receiptEl ? receiptEl.innerText.toLowerCase() : '';
+
+            const matchSearch = !searchQuery || name.includes(searchQuery) || email.includes(searchQuery) || receipt.includes(searchQuery);
+            const matchStatus = currentStatusFilter === 'all' || rowStatus === currentStatusFilter;
+
+            if (matchSearch && matchStatus) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    document.querySelectorAll('.btn-filter-status').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.btn-filter-status').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.remove('shadow-sm');
+            });
+            this.classList.add('btn-primary');
+            this.classList.add('shadow-sm');
+            currentStatusFilter = this.getAttribute('data-filter') || 'all';
+            filterPayments();
+        });
+    });
+
+    document.getElementById('payment-search-input').addEventListener('input', filterPayments);
+
+    // OCR Analysis Handler (MINASSATI V3)
+    document.querySelectorAll('.btn-ocr-analyze').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const imgUrl = this.getAttribute('data-img');
+            const paymentId = this.getAttribute('data-payment-id');
+            const resultBox = document.getElementById(`ocr-result-${paymentId}`);
+
+            if (!resultBox) return;
+
+            resultBox.style.display = 'block';
+            resultBox.innerHTML = '<span class="text-muted"><span class="spinner-border spinner-border-sm me-1"></span> جاري فحص الوصل بالذكاء الاصطناعي...</span>';
+            this.disabled = true;
+
+            try {
+                // Fetch image and convert to base64
+                const response = await fetch(imgUrl);
+                const blob = await response.blob();
+                
+                const reader = new FileReader();
+                reader.readAsDataURL(blob);
+                reader.onloadend = async () => {
+                    const base64data = reader.result;
+                    
+                    const res = await fetch('/admin/ai/ocr-receipt', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            imageBase64: base64data,
+                            mimeType: blob.type || 'image/jpeg'
+                        })
+                    });
+
+                    const data = await res.json();
+                    this.disabled = false;
+
+                    if (data.success && data.ocr) {
+                        const ocr = data.ocr;
+                        resultBox.innerHTML = `
+                            <div class="p-2 bg-success bg-opacity-10 border border-success border-opacity-25 rounded-3 text-start">
+                                <div class="fw-bold text-success" style="font-size: 0.75rem;"><i class="bi bi-robot me-1"></i> نتائج التحليل:</div>
+                                <div class="text-dark mt-1" style="font-size: 0.73rem;">
+                                    <strong>المبلغ:</strong> ${ocr.amount || 'غير واضح'}<br>
+                                    <strong>المرسل:</strong> ${ocr.sender_name || 'غير واضح'}<br>
+                                    <strong>رقم المعاملة:</strong> ${ocr.receipt_number || 'غير واضح'}<br>
+                                    <strong>التاريخ:</strong> ${ocr.date || 'غير محدد'}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        resultBox.innerHTML = `<span class="text-danger" style="font-size: 0.73rem;"><i class="bi bi-exclamation-triangle"></i> تعذر قراءة البيانات تلقائياً (${data.error || 'خطأ'})</span>`;
+                    }
+                };
+            } catch (err) {
+                this.disabled = false;
+                resultBox.innerHTML = `<span class="text-danger" style="font-size: 0.73rem;"><i class="bi bi-exclamation-triangle"></i> حدث خطأ أثناء التحميل</span>`;
+                console.error(err);
+            }
+        });
+    });
+</script>
+
+<%- include('../partials/admin_footer') %>
+

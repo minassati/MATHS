@@ -1,0 +1,11 @@
+node_modules/
+public/
+views/
+scripts/
+scratch/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+test_output.*
+.env
+

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title><%= typeof title !== 'undefined' ? title : 'إعادة مشاهدة الحصة التفاعلية — منصتي' %></title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --bg: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.9);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body, html {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: 'Cairo', sans-serif;
+    }
+    #replay-canvas-wrapper {
+      position: absolute; inset: 0;
+      width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* Top Header Bar */
+    .replay-top-bar {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 18px; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5); z-index: 50;
+    }
+    /* Bottom Player Dock */
+    .replay-bottom-dock {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 10px 20px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6); z-index: 50;
+      width: 90%; max-width: 760px;
+    }
+    .replay-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s; outline: none;
+    }
+    .replay-btn:hover { background: var(--primary); transform: scale(1.08); }
+    .replay-btn.active { background: var(--primary); }
+    .replay-pill-btn {
+      border-radius: 999px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+      color: #fff; cursor: pointer; transition: all .2s;
+    }
+    .replay-pill-btn:hover { background: rgba(255,255,255,0.18); }
+    .timeline-range {
+      width: 100%; accent-color: var(--primary); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="replay-top-bar">
+    <div class="d-flex align-items-center gap-2">
+      <i class="fas fa-rotate-left text-warning"></i>
+      <span class="fw-bold" style="font-size: 0.88rem;" id="replaySessionTitle">إعادة مشاهدة الحصة التفاعلية</span>
+    </div>
+    <div style="width:1px; height:18px; background:rgba(255,255,255,0.2);"></div>
+    <span class="badge bg-warning bg-opacity-20 text-warning rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.72rem;">
+      ⚡ تسجيل خفيف (Vector Replay)
+    </span>
+    <div style="width:1px; height:18px; background:rgba(255,255,255,0.2);"></div>
+    <button type="button" class="replay-pill-btn text-danger fw-bold d-inline-flex align-items-center gap-1" onclick="exportReplaySnapshotPdf()">
+      <i class="fas fa-file-pdf"></i>
+      <span>تحميل الملخص PDF</span>
+    </button>
+    <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+      <a href="/admin/lives#replays-section" class="replay-pill-btn text-white text-decoration-none">
+        <i class="fas fa-arrow-right me-1"></i>لوحة التحكم (Admin)
+      </a>
+    <% } else { %>
+      <a href="/student" class="replay-pill-btn text-white text-decoration-none">
+        <i class="fas fa-home me-1"></i>الرئيسية
+      </a>
+    <% } %>
+  </div>
+
+  <!-- Canvas Surface -->
+  <div id="replay-canvas-wrapper">
+    <canvas id="replayCanvas"></canvas>
+  </div>
+
+  <!-- Bottom Player Dock -->
+  <div class="replay-bottom-dock">
+    <!-- Progress & Timeline Slider -->
+    <div class="d-flex align-items-center gap-3">
+      <span class="small font-monospace" id="currentTimeLabel">00:00</span>
+      <input type="range" class="timeline-range form-range m-0" id="replayTimeline" min="0" max="100" value="0" oninput="seekToProgress(this.value)">
+      <span class="small font-monospace text-muted" id="totalDurationLabel">00:00</span>
+    </div>
+
+    <!-- Controls Row -->
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="replay-btn" id="btnPlayPause" onclick="togglePlayPause()" title="تشغيل / إيقاف مؤقت">
+          <i class="fas fa-play" id="playIcon"></i>
+        </button>
+        <button type="button" class="replay-btn" onclick="restartReplay()" title="إعادة من البداية">
+          <i class="fas fa-backward-step"></i>
+        </button>
+      </div>
+
+      <!-- Playback Speed -->
+      <div class="d-flex align-items-center gap-1.5">
+        <span class="text-white-50 small me-1">السرعة:</span>
+        <button type="button" class="replay-pill-btn speed-btn active" onclick="setSpeed(1, this)">1x</button>
+        <button type="button" class="replay-pill-btn speed-btn" onclick="setSpeed(1.25, this)">1.25x</button>
+        <button type="button" class="replay-pill-btn speed-btn" onclick="setSpeed(1.5, this)">1.5x</button>
+        <button type="button" class="replay-pill-btn speed-btn" onclick="setSpeed(2, this)">2x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const REPLAY_FILE_URL = <%- JSON.stringify(typeof replayFilePath !== "undefined" ? String(replayFilePath) : "").replace(/</g, '\\u003c') %>;
+    const REPLAY_TITLE = <%- JSON.stringify(typeof title !== "undefined" ? String(title) : "حصة فيزياء مباشرة").replace(/</g, '\\u003c') %>;
+
+    let fabricCanvas = null;
+    let replayEvents = [];
+    let isPlaying = false;
+    let playbackSpeed = 1;
+    let currentTimeMs = 0;
+    let totalDurationMs = 1000;
+    let nextEventIndex = 0;
+    let playInterval = null;
+
+    function initCanvas() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const el = document.getElementById('replayCanvas');
+      el.width = w;
+      el.height = h;
+      fabricCanvas = new fabric.StaticCanvas('replayCanvas', {
+        width: w,
+        height: h,
+        renderOnAddRemove: true
+      });
+      window.addEventListener('resize', () => {
+        fabricCanvas.setWidth(window.innerWidth);
+        fabricCanvas.setHeight(window.innerHeight);
+        fabricCanvas.renderAll();
+      });
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(Math.floor(sec % 60)).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    async function loadReplayData() {
+      if (!REPLAY_FILE_URL) {
+        alert('ملف التسجيل غير محدد.');
+        return;
+      }
+      try {
+        const res = await fetch(REPLAY_FILE_URL);
+        const data = await res.json();
+        if (data && Array.isArray(data.events)) {
+          replayEvents = data.events.sort((a, b) => a.t - b.t);
+          totalDurationMs = Math.max(1000, (data.durationSeconds || 1) * 1000);
+          document.getElementById('totalDurationLabel').textContent = formatTime(totalDurationMs / 1000);
+          document.getElementById('replaySessionTitle').textContent = data.title || REPLAY_TITLE;
+          // Démarrer la lecture automatique
+          togglePlayPause();
+        }
+      } catch (e) {
+        console.error('Error loading replay data:', e);
+        alert('تعذر تحميل بيانات التسجيل التفاعلي.');
+      }
+    }
+
+    function applyEvent(ev) {
+      if (!ev || !ev.data) return;
+      const d = ev.data;
+      if (ev.type === 'init' && d.canvasJson) {
+        fabricCanvas.loadFromJSON(d.canvasJson, () => fabricCanvas.renderAll());
+      } else if (ev.type === 'delta' && d.delta) {
+        const delta = d.delta;
+        if (delta.action === 'add' && delta.object) {
+          fabric.util.enlivenObjects([delta.object], (enlivened) => {
+            enlivened.forEach(o => {
+              o.set({ selectable: false, evented: false });
+              fabricCanvas.add(o);
+            });
+            fabricCanvas.renderAll();
+          });
+        } else if (delta.action === 'clear') {
+          fabricCanvas.clear();
+          fabricCanvas.renderAll();
+        }
+      } else if (d.dataUrl) {
+        fabric.Image.fromURL(d.dataUrl, (img) => {
+          if (!img) return;
+          fabricCanvas.clear();
+          const scale = Math.min(fabricCanvas.width / (img.width || 1), fabricCanvas.height / (img.height || 1));
+          img.set({
+            left: Math.max(0, (fabricCanvas.width - img.width * scale) / 2),
+            top: Math.max(0, (fabricCanvas.height - img.height * scale) / 2),
+            scaleX: scale,
+            scaleY: scale,
+            selectable: false
+          });
+          fabricCanvas.add(img);
+          fabricCanvas.renderAll();
+        });
+      }
+    }
+
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      const icon = document.getElementById('playIcon');
+      if (isPlaying) {
+        if (icon) icon.className = 'fas fa-pause';
+        startPlaybackLoop();
+      } else {
+        if (icon) icon.className = 'fas fa-play';
+        stopPlaybackLoop();
+      }
+    }
+
+    function startPlaybackLoop() {
+      if (playInterval) clearInterval(playInterval);
+      const stepMs = 50;
+      playInterval = setInterval(() => {
+        currentTimeMs += stepMs * playbackSpeed;
+        if (currentTimeMs >= totalDurationMs) {
+          currentTimeMs = totalDurationMs;
+          togglePlayPause();
+        }
+
+        // Jouer les événements arrivés à échéance
+        while (nextEventIndex < replayEvents.length && replayEvents[nextEventIndex].t <= currentTimeMs) {
+          applyEvent(replayEvents[nextEventIndex]);
+          nextEventIndex++;
+        }
+
+        // Mettre à jour l'UI
+        const pct = (currentTimeMs / totalDurationMs) * 100;
+        document.getElementById('replayTimeline').value = pct;
+        document.getElementById('currentTimeLabel').textContent = formatTime(currentTimeMs / 1000);
+      }, stepMs);
+    }
+
+    function stopPlaybackLoop() {
+      if (playInterval) {
+        clearInterval(playInterval);
+        playInterval = null;
+      }
+    }
+
+    function restartReplay() {
+      currentTimeMs = 0;
+      nextEventIndex = 0;
+      fabricCanvas.clear();
+      document.getElementById('replayTimeline').value = 0;
+      document.getElementById('currentTimeLabel').textContent = '00:00';
+      if (!isPlaying) togglePlayPause();
+    }
+
+    function seekToProgress(val) {
+      const targetMs = (Number(val) / 100) * totalDurationMs;
+      fabricCanvas.clear();
+      currentTimeMs = targetMs;
+      nextEventIndex = 0;
+      for (let i = 0; i < replayEvents.length; i++) {
+        if (replayEvents[i].t <= currentTimeMs) {
+          applyEvent(replayEvents[i]);
+          nextEventIndex = i + 1;
+        } else {
+          break;
+        }
+      }
+      document.getElementById('currentTimeLabel').textContent = formatTime(currentTimeMs / 1000);
+    }
+
+    function setSpeed(spd, btn) {
+      playbackSpeed = Number(spd) || 1;
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function exportReplaySnapshotPdf() {
+      if (!fabricCanvas) return;
+      try {
+        const dataUrl = fabricCanvas.toDataURL({ format: 'png', quality: 0.95 });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pw = pdf.internal.pageSize.getWidth();
+        const ph = pdf.internal.pageSize.getHeight();
+        pdf.addImage(dataUrl, 'PNG', 0, 0, pw, ph, undefined, 'FAST');
+        pdf.setFontSize(9);
+        pdf.setTextColor(100);
+        pdf.text('منصتي التعليمية — ملخص الحصة المسجلة', pw / 2, ph - 5, { align: 'center' });
+        pdf.save('ملخص_الحصة_التفاعلية.pdf');
+      } catch (e) {
+        alert('حدث خطأ أثناء تصدير PDF.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initCanvas();
+      loadReplayData();
+    });
+  </script>
+</body>
+</html>

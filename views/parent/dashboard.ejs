@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=1.4">
+</head>
+<body class="bg-light">
+
+<!-- Header -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4 text-white d-flex align-items-center gap-2" href="/parent/dashboard">
+            <i class="bi bi-shield-check"></i>
+            <span>بوابة متابعة ولي الأمر</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-white small fw-semibold d-none d-sm-inline">
+                <i class="bi bi-person-fill me-1"></i> التلميذ: <%= student.name %>
+            </span>
+            <a href="/parent/logout" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                <i class="bi bi-box-arrow-right me-1"></i> خروج
+            </a>
+        </div>
+    </div>
+</nav>
+
+<style>
+    /* Hover Micro-animations for Parent Dashboard Metric Cards */
+    .parent-metric-card {
+        transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, border-color 0.3s ease !important;
+    }
+    .parent-metric-card:hover {
+        transform: translateY(-6px) scale(1.01) !important;
+    }
+
+    .metric-sub {
+        border-top: 5px solid #3b82f6 !important;
+        background: linear-gradient(180deg, rgba(59, 130, 246, 0.03) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    .metric-lessons {
+        border-top: 5px solid #10b981 !important;
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.03) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    .metric-attendance {
+        border-top: 5px solid #6366f1 !important;
+        background: linear-gradient(180deg, rgba(99, 102, 241, 0.03) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    .metric-quizzes {
+        border-top: 5px solid #f59e0b !important;
+        background: linear-gradient(180deg, rgba(245, 158, 11, 0.03) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    .metric-contact {
+        border-right: 6px solid #25d366 !important;
+        background: linear-gradient(135deg, rgba(37, 211, 102, 0.03) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    .btn-contact-wa {
+        transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+    }
+    .btn-contact-wa:hover {
+        transform: translateY(-3px) scale(1.05) !important;
+        box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35) !important;
+    }
+</style>
+
+<div class="container py-4">
+
+    <!-- Feedback alert -->
+    <% if (typeof successMessage !== 'undefined' && successMessage) { %>
+        <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> <%= successMessage %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <!-- Welcome Banner -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-white" style="background: linear-gradient(135deg, #1e3a8a, #3b82f6);">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-1.5 fw-bold mb-2">دفتر المتابعة الرقمي 📚</span>
+                <h3 class="fw-bold mb-1">مرحباً بك، ولي أمر التلميذ: <span class="text-warning"><%= student.name %></span></h3>
+                <p class="mb-0 opacity-90 small">
+                    <i class="bi bi-mortarboard-fill me-1"></i> الطور: <%= student.level === '1' ? 'السنة الأولى ثانوي' : (student.level === '2' ? 'السنة الثانية ثانوي' : 'السنة الثالثة ثانوي (بكالوريا)') %>
+                    | <i class="bi bi-envelope me-1"></i> <%= student.email %>
+                </p>
+            </div>
+            <div class="bg-white bg-opacity-20 rounded-4 px-4 py-3 text-center border border-white border-opacity-25 shadow-sm">
+                <span class="small d-block opacity-75">المواظبة والنشاط المتواصل</span>
+                <strong class="fs-4 text-warning">🔥 <%= typeof streak !== 'undefined' ? streak : 0 %> أيام</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics Grid -->
+    <div class="row g-3 mb-4">
+        <!-- Metric 1: Attendance Rate -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-start h-100 parent-metric-card metric-attendance">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold">نسبة المواظبة والحضور</span>
+                    <i class="bi bi-calendar2-check-fill fs-3" style="color: #6366f1;"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-1"><%= (typeof attendanceStats !== 'undefined' && attendanceStats.attendanceRate !== undefined) ? attendanceStats.attendanceRate : 100 %> %</h3>
+                <div class="progress rounded-pill mb-2" style="height: 6px;">
+                    <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: <%= (typeof attendanceStats !== 'undefined' && attendanceStats.attendanceRate !== undefined) ? attendanceStats.attendanceRate : 100 %>%;"></div>
+                </div>
+                <span class="text-muted small">
+                    <% if (typeof attendanceStats !== 'undefined' && attendanceStats && attendanceStats.absent > 0) { %>
+                        <span class="text-danger fw-bold"><%= attendanceStats.absent %> غياب</span> مسجل
+                    <% } else { %>
+                        <span class="text-success fw-bold">ممتاز</span> (حضور تام)
+                    <% } %>
+                </span>
+            </div>
+        </div>
+
+        <!-- Metric 2: Completed Lessons -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-start h-100 parent-metric-card metric-lessons">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold">الدروس المكتملة</span>
+                    <i class="bi bi-check-circle-fill fs-3 text-success"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-1"><%= typeof completedLessons !== 'undefined' ? completedLessons : 0 %></h3>
+                <span class="text-muted small">درس تم إنهاؤه واستيعابه</span>
+            </div>
+        </div>
+
+        <!-- Metric 3: Quiz Attempts & Avg Score -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-start h-100 parent-metric-card metric-quizzes">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold">معدل الاختبارات</span>
+                    <i class="bi bi-trophy-fill fs-3 text-warning"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-1"><%= typeof avgScore !== 'undefined' ? avgScore : 0 %> %</h3>
+                <span class="text-muted small">تم اجتياز <%= typeof quizCount !== 'undefined' ? quizCount : 0 %> اختبار تقييمي</span>
+            </div>
+        </div>
+
+        <!-- Metric 4: Subscription Status -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-start h-100 parent-metric-card metric-sub">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold">حالة الاشتراك</span>
+                    <i class="bi bi-shield-lock-fill fs-3 text-primary"></i>
+                </div>
+                <% if (subscriptions && subscriptions.length > 0) { %>
+                    <h5 class="fw-bold text-success mb-1">نشط ومفعل 🎉</h5>
+                    <% subscriptions.forEach(s => { %>
+                        <div class="badge bg-primary bg-opacity-10 text-primary small rounded-pill mt-1">
+                            <%= s.level === '1' ? '1 ثانوي' : (s.level === '2' ? '2 ثانوي' : 'البكالوريا') %> (<%= (s.tier || 'gold').toUpperCase() %>)
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <h5 class="fw-bold text-secondary mb-1">غير نشط</h5>
+                    <span class="text-muted small">يرجى تجديد الاشتراك</span>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hybrid Attendance Log & Notifications Grid -->
+    <div class="row g-4 mb-4">
+        
+        <!-- Attendance Sheet Card (Hybrid: In-Person & Online) -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-start h-100 bg-white parent-metric-card metric-attendance">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                            <i class="bi bi-calendar-check-fill" style="color: #6366f1;"></i>
+                            <span>سجل الحضور والغياب (حضوري & عن بُعد)</span>
+                        </h5>
+                        <p class="text-muted small m-0 mt-0.5">تفاصيل حضور الحصص الحضورية في القاعة وحصص البث المباشر التفاعلية.</p>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#excuseModal">
+                        <i class="bi bi-pencil-square me-1"></i> تقديم تبرير غياب
+                    </button>
+                </div>
+
+                <% if (typeof attendanceList !== 'undefined' && attendanceList && attendanceList.length > 0) { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 text-start">
+                            <thead>
+                                <tr class="small text-muted text-nowrap">
+                                    <th>عنوان الحصة</th>
+                                    <th>النوع</th>
+                                    <th>التاريخ</th>
+                                    <th>حالة الحضور</th>
+                                    <th>ملاحظات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% attendanceList.forEach(item => { %>
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold small text-dark"><%= item.session_title %></div>
+                                            <div class="text-muted" style="font-size: 0.72rem;"><%= item.duration_minutes || 60 %> دقيقة</div>
+                                        </td>
+                                        <td>
+                                            <% if (item.session_type === 'in_person') { %>
+                                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill small">
+                                                    <i class="bi bi-building me-1"></i> حضوري 🏫
+                                                </span>
+                                            <% } else { %>
+                                                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill small">
+                                                    <i class="bi bi-broadcast me-1"></i> عن بُعد 💻
+                                                </span>
+                                            <% } %>
+                                        </td>
+                                        <td class="small text-muted text-nowrap" dir="ltr">
+                                            <%= new Date(item.session_date).toLocaleDateString('ar-DZ') %>
+                                        </td>
+                                        <td>
+                                            <% const st = (item.status || '').toLowerCase(); %>
+                                            <% if (st === 'attended' || st === 'present') { %>
+                                                <span class="badge bg-success bg-opacity-15 text-success small rounded-pill px-2.5 py-1">
+                                                    <i class="bi bi-check-circle-fill me-1"></i> حاضر ✅
+                                                </span>
+                                            <% } else if (st === 'replay') { %>
+                                                <span class="badge bg-primary bg-opacity-15 text-primary small rounded-pill px-2.5 py-1">
+                                                    <i class="bi bi-play-btn-fill me-1"></i> شاهد التسجيل
+                                                </span>
+                                            <% } else if (st === 'late') { %>
+                                                <span class="badge bg-warning bg-opacity-25 text-dark small rounded-pill px-2.5 py-1">
+                                                    <i class="bi bi-clock-fill me-1"></i> متأخر ⏱️
+                                                </span>
+                                            <% } else if (st === 'excused') { %>
+                                                <span class="badge bg-purple bg-opacity-15 text-purple small rounded-pill px-2.5 py-1" style="background-color: rgba(139, 92, 246, 0.12); color: #8b5cf6;">
+                                                    <i class="bi bi-file-earmark-medical-fill me-1"></i> غياب مبرر 📝
+                                                </span>
+                                            <% } else { %>
+                                                <span class="badge bg-danger bg-opacity-15 text-danger small rounded-pill px-2.5 py-1">
+                                                    <i class="bi bi-x-circle-fill me-1"></i> غائب ❌
+                                                </span>
+                                            <% } %>
+                                        </td>
+                                        <td class="small text-muted" style="max-width: 180px;">
+                                            <%= item.remark || '-' %>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } else { %>
+                    <!-- Default State -->
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-calendar-check text-success fs-3 d-block mb-1"></i>
+                        <p class="small mb-0">سجل الحضور ممتاز! لم يتم تسجيل أي غياب حتى الآن.</p>
+                    </div>
+                <% } %>
+
+                <!-- Submitted Excuses Mini-Log -->
+                <% if (typeof excuses !== 'undefined' && excuses && excuses.length > 0) { %>
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="fw-bold small text-dark mb-2"><i class="bi bi-clock-history me-1 text-primary"></i> متابعة تبريرات الغياب المرسلة من طرفكم:</h6>
+                        <div class="list-group list-group-flush">
+                            <% excuses.forEach(exc => { %>
+                                <div class="list-group-item px-0 py-2 border-0 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="fw-bold small text-dark"><%= exc.session_title || 'حصة سابقة' %>:</span>
+                                        <span class="text-muted small">"<%= exc.reason %>"</span>
+                                        <% if (exc.admin_reply) { %>
+                                            <div class="text-primary small mt-0.5" style="font-size: 0.75rem;">رد الإدارة: <%= exc.admin_reply %></div>
+                                        <% } %>
+                                    </div>
+                                    <div>
+                                        <% if (exc.status === 'approved') { %>
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill small">تم قبول التبرير ✅</span>
+                                        <% } else if (exc.status === 'rejected') { %>
+                                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill small">مرفوض ❌</span>
+                                        <% } else { %>
+                                            <span class="badge bg-warning bg-opacity-20 text-dark rounded-pill small">قيد المعالجة ⏳</span>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Immediate Parent Notifications Feed Card -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-start h-100 parent-metric-card metric-sub bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <h5 class="fw-bold text-dark m-0"><i class="bi bi-bell-fill me-2 text-warning"></i> تنبيهات ولي الأمر</h5>
+                    <span class="badge bg-warning bg-opacity-15 text-dark rounded-pill small">تحديث فوري ⚡</span>
+                </div>
+
+                <% if (typeof notifications !== 'undefined' && notifications && notifications.length > 0) { %>
+                    <div class="list-group list-group-flush">
+                        <% notifications.forEach(notif => { %>
+                            <div class="list-group-item px-0 py-2.5 border-bottom border-light">
+                                <div class="d-flex align-items-start gap-2">
+                                    <i class="bi <%= notif.type === 'success' ? 'bi-check-circle-fill text-success' : (notif.type === 'warning' ? 'bi-exclamation-triangle-fill text-danger' : 'bi-info-circle-fill text-primary') %> fs-5 mt-0.5"></i>
+                                    <div>
+                                        <div class="fw-bold small text-dark"><%= notif.title %></div>
+                                        <div class="text-muted small" style="font-size: 0.78rem; line-height: 1.4;"><%= notif.message %></div>
+                                        <span class="text-muted d-block mt-1" style="font-size: 0.7rem;" dir="ltr"><i class="bi bi-clock me-1"></i> <%= new Date(notif.created_at).toLocaleString('ar-DZ') %></span>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="text-center py-4 text-muted small">
+                        <i class="bi bi-bell-slash text-muted fs-3 d-block mb-1"></i>
+                        لا توجد تنبيهات جديدة في الوقت الحالي.
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Communication & Contact Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 text-start parent-metric-card metric-contact bg-white">
+        <h5 class="fw-bold text-dark mb-2"><i class="bi bi-headset me-2 text-success"></i> التواصل المباشر مع إدارة المنصة والأستاذ</h5>
+        <p class="text-muted small mb-4">في حال وجود أي استفسار، ملاحظة أو رغبة في استشارة الأستاذ حول المستوى الدراسي لابنكم، نسعد بتواصلكم المباشر:</p>
+        <div class="d-flex gap-3 flex-wrap">
+            <a href="https://wa.me/213771611312" target="_blank" class="btn btn-success rounded-pill fw-bold px-4 btn-contact-wa shadow-sm d-inline-flex align-items-center gap-2">
+                <i class="bi bi-whatsapp fs-5"></i>
+                <span>مراسلة عبر واتساب</span>
+            </a>
+            <a href="tel:0771611312" class="btn btn-outline-primary rounded-pill fw-bold px-4 shadow-sm d-inline-flex align-items-center gap-2">
+                <i class="bi bi-telephone-fill"></i>
+                <span>اتصال هاتفي بالإدارة</span>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: Submit Absence Excuse -->
+<div class="modal fade" id="excuseModal" tabindex="-1" aria-labelledby="excuseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <form action="/parent/submit-excuse" method="POST">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <div class="modal-header border-bottom py-3 px-4">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="excuseModalLabel">
+                        <i class="bi bi-file-earmark-medical-fill text-primary"></i>
+                        <span>تقديم تبرير غياب للتلميذ</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4 text-start">
+                    <p class="text-muted small mb-3">يرجى كتابة سبب الغياب وسيتم مراجعته واعتماده رسمياً من طرف الأستاذ وإدارة المنصة.</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-dark">الحصة المعنية (اختياري)</label>
+                        <select name="session_id" class="form-select rounded-3">
+                            <option value="">-- اختر الحصة إن وُجدت --</option>
+                            <% if (typeof attendanceList !== 'undefined' && attendanceList) { %>
+                                <% attendanceList.forEach(item => { %>
+                                    <option value="<%= item.session_id || '' %>">
+                                        <%= item.session_title %> (<%= new Date(item.session_date).toLocaleDateString('ar-DZ') %>)
+                                    </option>
+                                <% }) %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-dark">سبب وتفاصيل الغياب <span class="text-danger">*</span></label>
+                        <textarea name="reason" class="form-control rounded-3" rows="3" placeholder="مثال: غياب بسبب وعكة صحية / موعد طبي طارئ..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-top py-3 px-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                        <i class="bi bi-send-fill me-1"></i> إرسال التبرير للإدارة
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

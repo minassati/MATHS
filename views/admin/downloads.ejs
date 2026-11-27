@@ -1,0 +1,179 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    .library-hero-banner {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+    .library-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -60px; left: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(14, 165, 233, 0.35) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .file-card {
+        transition: transform 0.2s;
+    }
+    .file-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- Top Banner -->
+    <div class="library-hero-banner text-white px-4 py-3.5 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-info text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-collection-fill me-1"></i> Library Manager
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        <%= downloads ? downloads.length : 0 %> ملف
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">مكتبة الملفات 📚</h2>
+                <p class="mb-0 opacity-90 small" style="font-size: 0.88rem;">إدارة الملفات والمرفقات (مجانية / للمشتركين)</p>
+            </div>
+            <button class="btn btn-light fw-bold rounded-pill shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                <i class="bi bi-cloud-arrow-up-fill me-1"></i> رفع ملف جديد
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Filters (Optional UI extension) -->
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-folder2-open me-2 text-primary"></i> الملفات المرفوعة</h5>
+                
+                <div class="row g-3">
+                    <% if (downloads && downloads.length > 0) { %>
+                        <% downloads.forEach(file => { %>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card file-card border border-light-subtle bg-white rounded-4 p-4 h-100 position-relative">
+                                    
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="bg-danger bg-opacity-10 text-danger rounded-3 p-3 me-3">
+                                            <i class="bi bi-file-earmark-pdf-fill fs-2"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="fw-bold text-dark mb-1"><%= file.title %></h5>
+                                            <span class="badge bg-secondary">
+                                                <%= file.level === '1' ? '1 ثانوي' : file.level === '2' ? '2 ثانوي' : file.level === '3' ? 'بكالوريا' : 'كل المستويات' %>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <p class="text-muted small mb-3 text-truncate" title="<%= file.description %>">
+                                        <%= file.description || 'لا يوجد وصف' %>
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+                                        <a href="<%= file.file_url %>" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill fw-bold px-3">
+                                            <i class="bi bi-eye"></i> عرض
+                                        </a>
+                                        <form action="/admin/downloads/delete/<%= file.id %>" method="POST" onsubmit="confirmDelete(event, this)">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-1" title="حذف الملف">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="col-12 text-center py-5">
+                            <i class="bi bi-inbox text-muted display-1 mb-3 opacity-25"></i>
+                            <h5 class="fw-bold text-muted">المكتبة فارغة</h5>
+                            <p class="text-muted">قم برفع ملفاتك الأولى لتظهر للطلاب.</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-cloud-arrow-up text-primary me-2"></i> إضافة ملف جديد للمكتبة</h5>
+                <button type="button" class="btn-close m-0 ms-auto" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="/admin/downloads?_csrf=<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">عنوان الملف</label>
+                        <input type="text" name="title" class="form-control" required placeholder="مثال: ملخص الوحدة الأولى">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">وصف قصير (اختياري)</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="أهم القوانين والتمارين المحلولة..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">المستوى الدراسي</label>
+                        <select name="level" class="form-select" required>
+                            <option value="1">أولى ثانوي</option>
+                            <option value="2">ثانية ثانوي</option>
+                            <option value="3">بكالوريا</option>
+                            <option value="all">كل المستويات (عام)</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">ملف الـ PDF</label>
+                        <input type="file" name="pdf" class="form-control" accept="application/pdf" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm">رفع الملف <i class="bi bi-check-circle ms-1"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SweetAlert2 for Premium Confirmation Popups -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+function confirmDelete(event, formElement) {
+    event.preventDefault(); // Stop normal form submission
+    
+    Swal.fire({
+        title: 'حذف الملف',
+        html: `
+            <div class="text-center py-2">
+                <p class="fs-6 text-dark fw-bold mb-3">هل أنت متأكد من حذف هذا الملف؟</p>
+                <div class="p-2.5 bg-light rounded-3 text-muted small border">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger fs-5 me-1"></i> لن تتمكن من استرجاع هذا الملف بعد حذفه.
+                </div>
+            </div>
+        `,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: '<i class="bi bi-trash-fill me-1"></i> نعم، احذف الملف',
+        cancelButtonText: 'إلغاء',
+        reverseButtons: true,
+        customClass: {
+            popup: 'rounded-4 shadow-lg border-0',
+            confirmButton: 'btn btn-danger rounded-pill px-4 fw-bold shadow-sm me-2',
+            cancelButton: 'btn btn-secondary rounded-pill px-4 fw-bold shadow-sm'
+        },
+        buttonsStyling: false
+    }).then((result) => {
+        if (result.isConfirmed) {
+            formElement.submit(); // Submit the form if user clicked Yes
+        }
+    });
+}
+</script>
+
+<%- include('../partials/admin_footer') %>

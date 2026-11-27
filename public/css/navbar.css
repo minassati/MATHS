@@ -1,0 +1,128 @@
+/* -------------------------------------------------
+   Variables de thème – centralisées
+------------------------------------------------- */
+:root {
+  --nav-bg: rgba(255,255,255,.85);
+  --nav-bg-dark: rgba(11,19,43,.86);
+  --nav-fg: #0f172a;
+  --nav-fg-dark: #f8fafc;
+  --nav-accent: #2563eb;        /* bleu principal */
+}
+
+/* Dark mode overrides */
+[data-theme="dark"] {
+  --nav-bg: var(--nav-bg-dark);
+  --nav-fg: var(--nav-fg-dark);
+}
+
+/* -------------------------------------------------
+   Base navbar
+------------------------------------------------- */
+.navbar-premium {
+  background: var(--nav-bg) !important;
+  color: var(--nav-fg) !important;
+  border-bottom: 1px solid rgba(226,232,240,.85);
+  box-shadow: 0 10px 30px -10px rgba(15,23,42,.07);
+  transition: background .3s, padding .3s;
+}
+
+/* Sticky / scrolled version */
+.navbar-premium.scrolled {
+  background: rgba(255,255,255,.95);
+  padding-top: .6rem;
+  padding-bottom: .6rem;
+}
+
+/* -------------------------------------------------
+   Boutons de navigation – classe commune
+------------------------------------------------- */
+.nav-link-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.5rem 1rem;
+  border-radius:50px;
+  font-weight:800;
+  font-size:.84rem;
+  transition:all .25s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* Variante couleur via var */
+.nav-btn-home    { --bg:#eff6ff; --border:#bfdbfe; --color:#1e40af; }
+.nav-btn-levels  { --bg:#ecfdf5; --border:#a7f3d0; --color:#065f46; }
+.nav-btn-pricing { --bg:#faf5ff; --border:#e9d5ff; --color:#6b21a8; }
+.nav-btn-lives   { --bg:#fff1f2; --border:#fecdd3; --color:#9f1239; }
+.nav-btn-profs   { --bg:#fffbeb; --border:#fde68a; --color:#92400e; }
+
+.nav-link-btn {
+  background:var(--bg);
+  color:var(--color);
+  border:1.5px solid var(--border);
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
+}
+.nav-link-btn:hover,
+.nav-item.show .nav-link-btn {
+  background:linear-gradient(135deg,var(--nav-accent),#1e40af);
+  color:#fff;
+  border-color:transparent;
+  transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(37,99,235,.35);
+}
+
+/* Active state – re‑utilise la même couleur */
+.nav-link-btn.active,
+.nav-link-btn[aria-current="page"] {
+  background:linear-gradient(135deg,var(--nav-accent),#1e40af);
+  color:#fff;
+}
+
+/* -------------------------------------------------
+   Dropdown animation
+------------------------------------------------- */
+.dropdown-menu {
+  opacity:0;
+  transform:translateY(-8px) scale(.97);
+  transition:opacity .24s cubic-bezier(.34,1.56,.64,1),
+              transform .24s cubic-bezier(.34,1.56,.64,1);
+}
+.dropdown:hover > .dropdown-menu,
+.dropdown.show > .dropdown-menu {
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+
+/* -------------------------------------------------
+   Burger animation
+------------------------------------------------- */
+#burgerBtn[aria-expanded="true"] .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(0,0,0,.7)' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+  transform: rotate(45deg);
+}
+
+/* -------------------------------------------------
+   Skip link (focus only - RTL safe)
+------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  top: -200px;
+  right: 1rem;
+  left: auto;
+}
+.skip-link:focus-visible {
+  top: 1rem;
+  right: 1rem;
+  left: auto;
+  background: #1e40af;
+  color: #fff;
+  padding: .5rem .75rem;
+  border-radius: .3rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  z-index: 9999;
+}
+
+/* -------------------------------------------------
+   Responsive tweaks (déjà présents)
+------------------------------------------------- */
+@media (max-width:991.98px) {
+  .navbar-nav .nav-link-btn { width:100%; }
+}

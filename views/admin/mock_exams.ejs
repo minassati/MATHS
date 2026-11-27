@@ -1,0 +1,138 @@
+<%- include('../partials/admin_header') %>
+
+<div class="container-fluid" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark m-0"><i class="bi bi-journal-check text-primary me-2"></i> الامتحانات التجريبية (البكالوريا التجريبي) 📝</h2>
+            <p class="text-muted small m-0 mt-1">أنشئ امتحانات بكالوريا تجريبية، وضع الحل النموذجي، ودع الذكاء الاصطناعي يصحح أوراق الطلاب ويمنحهم نقطة على 20.</p>
+        </div>
+        <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#createMockExamModal">
+            <i class="bi bi-plus-circle me-1"></i> إنشاء امتحان تجريبي جديد
+        </button>
+    </div>
+
+    <!-- Mock Exams Grid -->
+    <div class="row g-4">
+        <% if (mock_exams && mock_exams.length > 0) { %>
+            <% mock_exams.forEach(function(item) { %>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-4 bg-white position-relative d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <% 
+                                    let levelBadge = 'bg-primary';
+                                    let levelName = 'كل المستويات';
+                                    if (item.level === '1') { levelBadge = 'bg-warning text-dark'; levelName = '1AS الأولى ثانوي'; }
+                                    else if (item.level === '2') { levelBadge = 'bg-success'; levelName = '2AS الثانية ثانوي'; }
+                                    else if (item.level === '3') { levelBadge = 'bg-purple text-white'; levelName = '3AS البكالوريا'; }
+                                %>
+                                <span class="badge <%= levelBadge %> rounded-pill px-3 py-1.5 small"><%= levelName %></span>
+                                <span class="badge bg-light text-dark border rounded-pill px-3 py-1.5 small"><i class="bi bi-clock-history me-1"></i> <%= item.duration_minutes %> دقيقة</span>
+                            </div>
+
+                            <h5 class="fw-bold text-dark mb-2"><%= item.title %></h5>
+                            <p class="text-muted small text-truncate-3 mb-3" style="line-height: 1.6;">
+                                <%= item.description %>
+                            </p>
+                            <% if (item.pdf_url) { %>
+                                <div class="mb-3">
+                                    <a href="<%= item.pdf_url %>" target="_blank" class="badge bg-info-subtle text-info border border-info-subtle text-decoration-none px-3 py-1.5 rounded-pill">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i> موضوع الامتحان
+                                    </a>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                            <span class="small text-secondary fw-bold">
+                                <i class="bi bi-person-check me-1 text-success"></i> <%= item.total_submissions %> إجابة
+                            </span>
+                            <div class="d-flex gap-2">
+                                <a href="/admin/mock_exams/<%= item.id %>/submissions" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">
+                                    <i class="bi bi-eye me-1"></i> التصحيحات (<%= item.total_submissions %>)
+                                </a>
+                                <form action="/admin/mock_exams/delete/<%= item.id %>" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا الامتحان والتصحيحات التابعة له؟');">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-0 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="حذف">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="col-12 text-center py-5">
+                <div class="p-5 bg-light rounded-4 border border-dashed">
+                    <i class="bi bi-journal-x display-3 text-muted mb-3 d-block"></i>
+                    <h5 class="fw-bold text-secondary">لا توجد امتحانات تجريبية حالياً</h5>
+                    <p class="text-muted small">اضغط على زر "إنشاء امتحان تجريبي جديد" للبدء.</p>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Modal Creation Mock Exam -->
+<div class="modal fade" id="createMockExamModal" tabindex="-1" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom px-4 py-3">
+                <h5 class="modal-header-title fw-bold text-primary m-0"><i class="bi bi-file-earmark-plus me-2"></i> إنشاء امتحان تجريبي جديد</h5>
+                <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/admin/mock_exams/create?_csrf=<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small">عنوان الامتحان</label>
+                            <input type="text" name="title" class="form-control rounded-3" placeholder="مثال: بكالوريا تجريبي ماي 2026 - الموضوع الأول" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">المستوى الدراسي</label>
+                            <select name="level" class="form-select rounded-3" required>
+                                <option value="1">السنة الأولى ثانوي (1AS)</option>
+                                <option value="2">السنة الثانية ثانوي (2AS)</option>
+                                <option value="3" selected>السنة الثالثة ثانوي (3AS - بكالوريا)</option>
+                                <option value="all">جميع المستويات</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small">وصف سريع للامتحان (اختياري)</label>
+                            <input type="text" name="description" class="form-control rounded-3" placeholder="محتوى الامتحان باختصار...">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">المدة الزمنية (بالدقائق)</label>
+                            <input type="number" name="duration_minutes" class="form-control rounded-3" value="120" required>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <label class="form-label fw-bold small text-info"><i class="bi bi-file-earmark-pdf me-1"></i> إرفاق موضوع الامتحان (ملف PDF)</label>
+                            <input type="file" name="pdf_url" class="form-control rounded-3" accept=".pdf">
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <label class="form-label fw-bold small text-success"><i class="bi bi-key-fill me-1"></i> الحل النموذجي والعناصر المقبولة (Corrigé Type pour l'IA)</label>
+                            <textarea name="model_solution_text" class="form-control rounded-3" rows="5" placeholder="اكتب عناصر الإجابة والقوانين والنتائج النموذجية التي سيعتمد عليها الذكاء الاصطناعي لتصحيح أوراق الطلاب..."></textarea>
+                            <small class="text-muted" style="font-size: 0.78rem;">يمكنك كتابة الحل هنا، أو إرفاق ملف أدناه لتقوم الـ IA بقراءته.</small>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-primary"><i class="bi bi-file-earmark-pdf me-1"></i> إرفاق الحل النموذجي (ملف PDF)</label>
+                            <input type="file" name="model_solution_pdf" class="form-control rounded-3" accept=".pdf,.jpg,.jpeg,.png">
+                            <small class="text-muted" style="font-size: 0.78rem;">سيقرأ الذكاء الاصطناعي هذا الملف لاعتماده في تصحيح إجابات الطلاب.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top px-4 py-3">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold"><i class="bi bi-check-circle me-1"></i> حفظ ونشر الامتحان</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/admin_footer') %>

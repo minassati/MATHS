@@ -1,0 +1,841 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    .membership-hero-banner {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(30, 27, 75, 0.22);
+    }
+    .membership-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -60px; left: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.35) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .membership-stat-card {
+        border-radius: 20px !important;
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+        will-change: transform;
+    }
+    .membership-stat-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.18) !important;
+    }
+    .extend-btn, .action-btn {
+        transition: all 0.3s ease;
+    }
+    .extend-btn:hover, .action-btn:hover {
+        transform: scale(1.05);
+    }
+    .history-row {
+        transition: background-color 0.2s ease;
+    }
+    .history-row:hover {
+        background-color: rgba(var(--bs-primary-rgb), 0.04);
+    }
+    .chart-container {
+        position: relative;
+        height: 220px;
+    }
+    .frozen-pulse {
+        animation: pulse-freeze 2s infinite;
+    }
+    @keyframes pulse-freeze {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.6; }
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- Top Executive Header Banner -->
+    <div class="membership-hero-banner text-white px-4 py-3.5 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-shield-lock-fill me-1"></i> Ultimate Membership Pro
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        نظام إدارة العضويات المتكامل
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">إدارة الاشتراكات والأعضاء 🛡️</h2>
+                <p class="mb-0 opacity-90 small" style="font-size: 0.88rem;">لوحة تحكم لمراقبة حالة الاشتراكات، التمديد اليدوي، ومتابعة expirations والأعضاء</p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="/admin/memberships/export" class="btn text-white rounded-pill fw-bold px-4 py-2 shadow-sm transition-all"
+                   style="background: linear-gradient(135deg, #10b981, #059669); border: none;">
+                    <i class="bi bi-file-earmark-arrow-down me-1"></i> تصدير البيانات (CSV)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Widgets - 5 cartes -->
+    <div class="row g-3 mb-4">
+        <div class="col-md col-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-primary text-white membership-stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="d-block mb-1.5 fw-extrabold text-white" style="font-size: 0.95rem; text-shadow: 0 1px 3px rgba(0,0,0,0.3);">الاشتراكات النشطة</span>
+                        <h2 class="fw-extrabold mb-0 display-6 text-white" style="text-shadow: 0 2px 8px rgba(0,0,0,0.25);"><%= totalActive %></h2>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center border border-white border-opacity-40" style="width:55px; height:55px;">
+                        <i class="bi bi-person-check-fill fs-3 text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md col-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-danger text-white membership-stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="d-block mb-1.5 fw-extrabold text-white" style="font-size: 0.95rem; text-shadow: 0 1px 3px rgba(0,0,0,0.3);">المنتهية</span>
+                        <h2 class="fw-extrabold mb-0 display-6 text-white" style="text-shadow: 0 2px 8px rgba(0,0,0,0.25);"><%= totalExpired %></h2>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center border border-white border-opacity-40" style="width:55px; height:55px;">
+                        <i class="bi bi-clock-history fs-3 text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md col-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-white membership-stat-card" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="d-block mb-1.5 fw-extrabold text-white" style="font-size: 0.95rem; text-shadow: 0 1px 3px rgba(0,0,0,0.3);">مجمّدة</span>
+                        <h2 class="fw-extrabold mb-0 display-6 text-white" style="text-shadow: 0 2px 8px rgba(0,0,0,0.25);"><%= totalFrozen %></h2>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center border border-white border-opacity-40" style="width:55px; height:55px;">
+                        <i class="bi bi-snow fs-3 text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md col-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-success text-white membership-stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="d-block mb-1.5 fw-extrabold text-white" style="font-size: 0.95rem; text-shadow: 0 1px 3px rgba(0,0,0,0.3);">كودات الخصم</span>
+                        <h2 class="fw-extrabold mb-0 display-6 text-white" style="text-shadow: 0 2px 8px rgba(0,0,0,0.25);"><%= totalCoupons %></h2>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center border border-white border-opacity-40" style="width:55px; height:55px;">
+                        <i class="bi bi-ticket-perforated-fill fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md col-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-white membership-stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="d-block opacity-75 mb-1 small text-nowrap">الإيرادات (دج)</span>
+                        <h2 class="fw-bold mb-0 fs-2"><%= (totalRevenue || 0).toLocaleString('en') %></h2>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center" style="width:55px; height:55px;">
+                        <i class="bi bi-cash-coin fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Section: بحث وتصفية (au-dessus de قائمة اشتراكات الطلاب) -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1 text-dark">
+                    <i class="bi bi-funnel-fill text-primary me-2"></i>بحث وتصفية الاشتراكات
+                </h5>
+                <p class="text-muted small mb-0">ابحث عن أي طالب أو صفي الاشتراكات بسرعة حسب الحالة والمستوى الدراسي</p>
+            </div>
+
+            <!-- Instant Search Input -->
+            <div class="flex-grow-1" style="max-width: 450px;">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0 text-muted ms-2 rounded-start-pill pe-3">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="membership-search-input" class="form-control bg-light border-0 py-2 rounded-end-pill text-dark" placeholder="بحث فوري بالطالب، البريد الإلكتروني، أو رقم الهاتف..." value="<%= search %>">
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabulations / Filters -->
+        <div class="border-top pt-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <!-- Status Filter Tabs -->
+                <div class="d-flex align-items-center gap-2 flex-wrap" id="status-filter-tabs">
+                    <span class="text-muted small fw-bold me-1"><i class="bi bi-funnel text-primary me-1"></i>حالة الاشتراك:</span>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold status-tab-btn active" data-status="all">
+                        الكل
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold status-tab-btn" data-status="active">
+                        <i class="bi bi-check-circle-fill me-1"></i> نشط
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold status-tab-btn" data-status="expired">
+                        <i class="bi bi-clock-history me-1"></i> منتهي
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 fw-bold status-tab-btn" data-status="frozen">
+                        <i class="bi bi-snow me-1"></i> مجمّد
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold status-tab-btn" data-status="cancelled">
+                        <i class="bi bi-x-circle-fill me-1"></i> ملغي
+                    </button>
+                </div>
+
+                <!-- Level Filter Tabs -->
+                <div class="d-flex align-items-center gap-2 flex-wrap" id="level-filter-tabs">
+                    <span class="text-muted small fw-bold me-1"><i class="bi bi-mortarboard-fill text-secondary me-1"></i>المستوى:</span>
+                    <button type="button" class="btn btn-sm btn-dark rounded-pill px-3 fw-bold level-tab-btn active" data-level="all">
+                        الكل
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-bold level-tab-btn" data-level="1">
+                        الأولى ثانوي
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold level-tab-btn" data-level="2">
+                        الثانية ثانوي
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold level-tab-btn" data-level="3">
+                        الثالثة ثانوي (بكالوريا)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Section: قائمة اشتراكات الطلاب (au milieu) -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-shield-check text-primary me-2"></i>قائمة اشتراكات الطلاب
+            </h5>
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold" id="subscriptions-count-label">
+                عرض <%= subscriptions.length %> اشتراك
+            </span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-nowrap mb-0 w-100">
+                    <thead class="bg-light text-dark text-nowrap border-bottom">
+                        <tr>
+                            <th class="ps-3 py-2.5 fw-bold" style="font-size: 0.9rem;"><i class="bi bi-person-fill text-primary me-1"></i> الطالب</th>
+                            <th class="py-2.5 fw-bold" style="font-size: 0.9rem;"><i class="bi bi-mortarboard-fill text-primary me-1"></i> المستوى</th>
+                            <th class="py-2.5 fw-bold" style="font-size: 0.9rem;"><i class="bi bi-calendar-event-fill text-primary me-1"></i> تاريخ الانتهاء</th>
+                            <th class="py-2.5 fw-bold" style="font-size: 0.9rem;"><i class="bi bi-hourglass-split text-primary me-1"></i> الأيام المتبقية</th>
+                            <th class="py-2.5 fw-bold" style="font-size: 0.9rem;"><i class="bi bi-info-circle-fill text-primary me-1"></i> الحالة</th>
+                            <th class="text-end pe-3 py-2.5 fw-bold" style="font-size: 0.9rem;"><i class="bi bi-gear-fill text-primary me-1"></i> الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr id="no-search-results-row" class="d-none">
+                            <td colspan="6" class="text-center py-5 text-muted fw-bold fs-6">
+                                <i class="bi bi-search display-4 d-block mb-3 text-secondary"></i>
+                                لا توجد اشتراكات تطابق البحث والتصفية المختارة.
+                            </td>
+                        </tr>
+                        <% if (subscriptions.length === 0) { %>
+                            <tr id="empty-table-row">
+                                <td colspan="6" class="text-center py-5 text-muted fw-bold fs-6">
+                                    <i class="bi bi-person-x display-4 d-block mb-3 text-secondary"></i>
+                                    لا توجد اشتراكات مسجلة حالياً.
+                                </td>
+                            </tr>
+                        <% } else { %>
+                            <% subscriptions.forEach(sub => { %>
+                                <% 
+                                    const now = new Date();
+                                    const expiryStr = sub.expires_at ? (sub.expires_at.includes('T') ? sub.expires_at : sub.expires_at.replace(' ', 'T')) : null;
+                                    const expiry = expiryStr ? new Date(expiryStr) : null;
+                                    const isExpired = expiry && expiry <= now;
+                                    const daysLeft = expiry ? Math.ceil((expiry - now) / (1000 * 60 * 60 * 24)) : null;
+                                    const isFrozen = !!sub.frozen_at;
+                                    const isCancelled = sub.status === 'cancelled';
+                                    const statusKey = isCancelled ? 'cancelled' : (isFrozen ? 'frozen' : (!expiry || !isExpired ? 'active' : 'expired'));
+                                    const searchText = `${sub.user_name} ${sub.user_email} ${sub.user_phone || ''}`.toLowerCase();
+                                %>
+                                <tr class="sub-row <%= isFrozen ? 'table-info bg-opacity-10' : (isCancelled ? 'table-secondary bg-opacity-10' : '') %>"
+                                    data-search="<%= searchText %>"
+                                    data-status="<%= statusKey %>"
+                                    data-level="<%= sub.level %>">
+                                    <td class="ps-3 py-2.5 text-nowrap">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 36px; height: 36px; font-size: 1rem; font-weight: 800;">
+                                                <%= sub.user_name.charAt(0).toUpperCase() %>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold text-dark text-nowrap" style="font-size: 0.92rem;"><%= sub.user_name %></div>
+                                                <small class="text-secondary text-nowrap fw-semibold d-block" style="font-size: 0.8rem;">
+                                                    <i class="bi bi-envelope me-1"></i><%= sub.user_email %>
+                                                    <% if (sub.user_phone) { %>
+                                                        <span class="ms-1">• <%= sub.user_phone %></span>
+                                                    <% } %>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-2.5 text-nowrap">
+                                        <% 
+                                            let levelBadgeName = 'الثالثة ثانوي (بكالوريا)';
+                                            if (sub.level == '1') levelBadgeName = 'الأولى ثانوي';
+                                            else if (sub.level == '2') levelBadgeName = 'الثانية ثانوي';
+                                        %>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2.5 py-1.5 rounded-pill font-monospace text-nowrap fw-bold" style="font-size: 0.85rem;">
+                                            <i class="bi bi-mortarboard-fill me-1"></i><%= levelBadgeName %>
+                                        </span>
+                                    </td>
+                                    <td class="py-2.5 text-nowrap">
+                                        <% if (expiry) { %>
+                                            <span class="text-nowrap fw-bold <%= isExpired ? 'text-danger' : 'text-dark' %>" style="font-size: 0.88rem;">
+                                                <i class="bi bi-calendar-event me-1 text-secondary"></i><%= expiry.toLocaleDateString('en-GB') %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="text-success fw-bold text-nowrap" style="font-size: 0.88rem;"><i class="bi bi-infinity me-1"></i>مدى الحياة</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="py-2.5 text-nowrap">
+                                        <% if (isFrozen) { %>
+                                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2.5 py-1.5 rounded-pill frozen-pulse text-nowrap fw-bold" style="font-size: 0.85rem;"><i class="bi bi-snow me-1"></i>مجمّد</span>
+                                        <% } else if (expiry) { %>
+                                            <% if (daysLeft > 0) { %>
+                                                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2.5 py-1.5 rounded-pill text-nowrap fw-bold" style="font-size: 0.85rem;"><i class="bi bi-clock me-1"></i><%= daysLeft %> يوم</span>
+                                            <% } else { %>
+                                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2.5 py-1.5 rounded-pill text-nowrap fw-bold" style="font-size: 0.85rem;"><i class="bi bi-exclamation-circle me-1"></i>منتهي منذ <%= Math.abs(daysLeft) %> يوم</span>
+                                            <% } %>
+                                        <% } else { %>
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1.5 rounded-pill text-nowrap fw-bold" style="font-size: 0.85rem;"><i class="bi bi-check-all me-1"></i>مفتوح</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="py-2.5 text-nowrap">
+                                        <% if (isCancelled) { %>
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary border px-2.5 py-1.5 rounded-pill text-nowrap fw-bold" style="font-size: 0.85rem;"><i class="bi bi-x-circle me-1"></i>ملغي</span>
+                                        <% } else if (isFrozen) { %>
+                                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2.5 py-1.5 rounded-pill text-nowrap fw-bold" style="font-size: 0.85rem;"><i class="bi bi-snow me-1"></i>مجمّد</span>
+                                        <% } else if (!expiry || !isExpired) { %>
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1.5 rounded-pill text-nowrap fw-bold" style="font-size: 0.85rem;"><i class="bi bi-check-circle-fill me-1"></i>نشط</span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2.5 py-1.5 rounded-pill text-nowrap fw-bold" style="font-size: 0.85rem;"><i class="bi bi-x-octagon-fill me-1"></i>منتهي</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-end pe-3 py-2.5 text-nowrap">
+                                        <div class="d-flex justify-content-end align-items-center gap-1.5 text-nowrap">
+                                            <% if (!isCancelled) { %>
+                                                <!-- Bouton Étendre -->
+                                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 action-btn text-nowrap fw-bold" style="font-size: 0.82rem;" data-bs-toggle="modal" data-bs-target="#extendModal<%= sub.user_id %>_<%= sub.level %>">
+                                                    <i class="bi bi-calendar-plus me-1"></i>تمديد
+                                                </button>
+                                                <!-- Bouton Geler/Dégeler (Premium Modal) -->
+                                                <button type="button" 
+                                                        class="btn btn-sm <%= isFrozen ? 'btn-outline-info' : 'btn-outline-warning' %> rounded-pill px-2.5 py-1 action-btn text-nowrap fw-bold"
+                                                        style="font-size: 0.82rem;"
+                                                        onclick="confirmFreezeSubscription('<%= sub.user_id %>', '<%= sub.level %>', this, <%= isFrozen %>)"
+                                                        data-user-name="<%= sub.user_name %>"
+                                                        title="<%= isFrozen ? 'إعادة تفعيل الاشتراك' : 'تجميد الاشتراك' %>">
+                                                    <i class="bi <%= isFrozen ? 'bi-play-circle' : 'bi-snow' %> me-1"></i><%= isFrozen ? 'تفعيل' : 'تجميد' %>
+                                                </button>
+                                                <!-- Bouton Annuler (Premium Modal) -->
+                                                <button type="button" 
+                                                        class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 action-btn text-nowrap fw-bold"
+                                                        style="font-size: 0.82rem;"
+                                                        onclick="confirmCancelSubscription('<%= sub.user_id %>', '<%= sub.level %>', this)"
+                                                        data-user-name="<%= sub.user_name %>"
+                                                        title="إلغاء الاشتراك">
+                                                    <i class="bi bi-x-circle me-1"></i>إلغاء
+                                                </button>
+                                            <% } else { %>
+                                                <span class="text-muted fw-bold small text-nowrap">ملغي</span>
+                                            <% } %>
+                                        </div>
+
+                                        <!-- Modal Extend (avec option Date ou Jours) -->
+                                        <div class="modal fade text-start" id="extendModal<%= sub.user_id %>_<%= sub.level %>" tabindex="-1" dir="rtl">
+                                            <div class="modal-dialog modal-dialog-centered" style="max-width: 560px;">
+                                                <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden position-relative">
+                                                    <div class="position-absolute top-0 start-0 w-100" style="height: 5px; background: linear-gradient(90deg, #3b82f6, #6366f1);"></div>
+                                                    <div class="modal-header border-0 pb-0 pt-4 px-4">
+                                                        <h5 class="modal-title fw-bold text-dark"><i class="bi bi-calendar-plus text-primary me-2"></i>تمديد اشتراك: <%= sub.user_name %></h5>
+                                                        <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <form action="/admin/memberships/extend" method="POST">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><input type="hidden" name="user_id" value="<%= sub.user_id %>">
+                                                        <input type="hidden" name="level" value="<%= sub.level %>">
+                                                        
+                                                        <div class="modal-body py-4 px-4">
+                                                            <% 
+                                                                let extLevelName = 'الثالثة ثانوي (بكالوريا)';
+                                                                if (sub.level == '1') extLevelName = 'الأولى ثانوي';
+                                                                else if (sub.level == '2') extLevelName = 'الثانية ثانوي';
+                                                            %>
+                                                            <div class="bg-light p-3 rounded-3 mb-3 border d-flex justify-content-between align-items-center">
+                                                                <span class="text-muted small">المستوى الدراسي:</span>
+                                                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill fw-bold"><%= extLevelName %></span>
+                                                            </div>
+
+                                                            <!-- Type de prolongation en 2 cartes distinctes -->
+                                                            <div class="mb-4">
+                                                                <label class="form-label fw-bold mb-2 text-dark d-flex align-items-center">
+                                                                    <i class="bi bi-sliders text-primary me-2"></i>طريقة التمديد:
+                                                                </label>
+                                                                <div class="row g-2">
+                                                                    <div class="col-6">
+                                                                        <input type="radio" class="btn-check" name="extend_type" id="extDays_<%= sub.user_id %>_<%= sub.level %>" value="days" checked onchange="toggleExtendMode('<%= sub.user_id %>', '<%= sub.level %>', 'days')">
+                                                                        <label class="btn btn-outline-primary w-100 py-3 rounded-3 fw-bold d-flex flex-column align-items-center justify-content-center gap-1 h-100 shadow-sm" for="extDays_<%= sub.user_id %>_<%= sub.level %>">
+                                                                            <i class="bi bi-clock-history fs-4"></i>
+                                                                            <span>إضافة أيام</span>
+                                                                        </label>
+                                                                    </div>
+                                                                    <div class="col-6">
+                                                                        <input type="radio" class="btn-check" name="extend_type" id="extDate_<%= sub.user_id %>_<%= sub.level %>" value="date" onchange="toggleExtendMode('<%= sub.user_id %>', '<%= sub.level %>', 'date')">
+                                                                        <label class="btn btn-outline-primary w-100 py-3 rounded-3 fw-bold d-flex flex-column align-items-center justify-content-center gap-1 h-100 shadow-sm" for="extDate_<%= sub.user_id %>_<%= sub.level %>">
+                                                                            <i class="bi bi-calendar-date fs-4"></i>
+                                                                            <span>تحديد تاريخ محدد</span>
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <!-- Groupe Sélection de Jours -->
+                                                            <div id="daysGroup_<%= sub.user_id %>_<%= sub.level %>" class="mb-3">
+                                                                <label class="form-label fw-bold small text-muted mb-2">
+                                                                    <i class="bi bi-calendar3 me-1"></i>اختر المدة المضافة:
+                                                                </label>
+                                                                <select name="days_to_add" id="daysInput_<%= sub.user_id %>_<%= sub.level %>" class="form-select form-select-lg rounded-3 border-2">
+                                                                    <option value="30">+30 يوماً (شهر كامل)</option>
+                                                                    <option value="90">+90 يوماً (3 أشهر)</option>
+                                                                    <option value="180">+180 يوماً (6 أشهر)</option>
+                                                                    <option value="365">+365 يوماً (سنة كاملة)</option>
+                                                                </select>
+                                                            </div>
+
+                                                            <!-- Groupe Date Spécifique -->
+                                                            <div id="dateGroup_<%= sub.user_id %>_<%= sub.level %>" class="mb-3 d-none">
+                                                                <label class="form-label fw-bold small text-muted">تاريخ الانتهاء الجديد:</label>
+                                                                <input type="date" name="custom_expiry" id="dateInput_<%= sub.user_id %>_<%= sub.level %>" class="form-select form-select-lg rounded-3">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                                                            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                                                            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" style="background: linear-gradient(135deg, #3b82f6, #2563eb); border: none;">
+                                                                <i class="bi bi-check-circle-fill me-1"></i>تأكيد التمديد
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Section: سجل العمليات (آخر 50) (au-dessus du graphique) -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center" role="button" data-bs-toggle="collapse" data-bs-target="#historySection" aria-expanded="true">
+            <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-journal-text text-primary me-2"></i>سجل العمليات (آخر 50)</h5>
+            <i class="bi bi-chevron-down text-muted fs-5"></i>
+        </div>
+        <div class="collapse show" id="historySection">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="bg-light text-secondary small">
+                            <tr>
+                                <th class="ps-4">التاريخ</th>
+                                <th>العملية</th>
+                                <th>الطالب</th>
+                                <th>المستوى</th>
+                                <th>كود الخصم</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (typeof history !== 'undefined' && history.length > 0) { %>
+                                <% history.forEach(h => { %>
+                                    <%
+                                        let actionLabel = h.action;
+                                        let actionClass = 'bg-secondary';
+                                        if (h.action === 'created') { actionLabel = 'إنشاء'; actionClass = 'bg-primary'; }
+                                        else if (h.action === 'renewed') { actionLabel = 'تجديد'; actionClass = 'bg-success'; }
+                                        else if (h.action === 'cancelled') { actionLabel = 'إلغاء'; actionClass = 'bg-danger'; }
+                                        else if (h.action === 'frozen') { actionLabel = 'تجميد'; actionClass = 'bg-info'; }
+                                        else if (h.action === 'unfrozen') { actionLabel = 'إلغاء تجميد'; actionClass = 'bg-warning text-dark'; }
+                                        else if (h.action === 'expired') { actionLabel = 'انتهاء'; actionClass = 'bg-dark'; }
+                                    %>
+                                    <tr class="history-row">
+                                        <td class="ps-4 text-muted small"><%= h.created_at ? new Date(h.created_at).toLocaleDateString('en-GB') + ' ' + new Date(h.created_at).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) : '' %></td>
+                                        <td><span class="badge <%= actionClass %> bg-opacity-75 px-2 py-1 rounded-pill"><%= actionLabel %></span></td>
+                                        <td class="fw-semibold"><%= h.user_name || '' %></td>
+                                        <% 
+                                            let hLevelName = 'الثالثة ثانوي (بكالوريا)';
+                                            if (h.level == '1') hLevelName = 'الأولى ثانوي';
+                                            else if (h.level == '2') hLevelName = 'الثانية ثانوي';
+                                        %>
+                                        <td><span class="badge bg-light text-dark border text-nowrap"><%= hLevelName %></span></td>
+                                        <td><%= h.coupon_code || '—' %></td>
+                                    </tr>
+                                <% }); %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted small">لا توجد عمليات مسجلة بعد.</td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Section: الاشتراكات — آخر 6 أشهر (en dessous de سجل العمليات) -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="card-body p-4">
+            <h6 class="fw-bold text-dark mb-3">
+                <i class="bi bi-bar-chart-line-fill text-primary me-2"></i>الاشتراكات — آخر 6 أشهر
+            </h6>
+            <div class="chart-container" style="height: 240px;">
+                <canvas id="subsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal Premium de Confirmation d'Annulation d'Abonnement -->
+<div class="modal fade" id="cancelSubscriptionModal" tabindex="-1" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden position-relative" style="backdrop-filter: blur(16px);">
+            <!-- Subtle Top Red Gradient -->
+            <div class="position-absolute top-0 start-0 w-100" style="height: 5px; background: linear-gradient(90deg, #f43f5e, #e11d48);"></div>
+            
+            <div class="modal-body text-center p-4 p-md-5">
+                <!-- Glowing Red Danger Icon -->
+                <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mb-3 p-3" style="width: 75px; height: 75px; box-shadow: 0 0 25px rgba(244, 63, 94, 0.25);">
+                    <i class="bi bi-x-circle-fill display-5"></i>
+                </div>
+
+                <h4 class="fw-bold mb-2 text-dark">إلغاء الاشتراك النهائي</h4>
+                <p class="text-secondary fs-6 mb-3">
+                    هل أنت متأكد من إلغاء هذا الاشتراك نهائياً؟
+                </p>
+
+                <!-- Student & Level Info -->
+                <div class="bg-light p-3 rounded-3 mb-3 border text-center">
+                    <div id="cancelStudentName" class="fw-bold text-dark fs-5 mb-1">اسم الطالب</div>
+                    <span id="cancelStudentLevel" class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill font-monospace">المستوى</span>
+                </div>
+
+                <p class="text-danger small mb-4 bg-danger bg-opacity-10 p-3 rounded-3 border border-danger border-opacity-25 text-start" dir="rtl">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    <strong>تحذير هام:</strong> سيتم سحب وصول الطالب لهذا المستوى فوراً وسيتوقف حسابه عن متابعة المحتوى المخصص لهذا المستوى.
+                </p>
+
+                <!-- Action Form -->
+                <form id="cancelSubscriptionForm" method="POST" action="/admin/memberships/cancel">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><input type="hidden" name="user_id" id="cancelUserId">
+                    <input type="hidden" name="level" id="cancelLevel">
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="button" class="btn btn-light rounded-pill px-4 py-2 fw-semibold" data-bs-dismiss="modal">
+                            <i class="bi bi-x-lg me-1"></i> تراجع
+                        </button>
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 py-2 fw-bold shadow-sm" style="background: linear-gradient(135deg, #f43f5e, #e11d48); border: none;">
+                            <i class="bi bi-x-circle-fill me-1"></i> نعم، إحذف الاشتراك
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Premium de Confirmation de Gèle / Dégèle d'Abonnement -->
+<div class="modal fade" id="freezeSubscriptionModal" tabindex="-1" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden position-relative" style="backdrop-filter: blur(16px);">
+            <!-- Top Gradient Accent Bar -->
+            <div id="freezeModalAccent" class="position-absolute top-0 start-0 w-100" style="height: 5px; background: linear-gradient(90deg, #0ea5e9, #3b82f6);"></div>
+            
+            <div class="modal-body text-center p-4 p-md-5">
+                <!-- Glowing Icon -->
+                <div id="freezeModalIconBg" class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-circle mb-3 p-3" style="width: 75px; height: 75px; box-shadow: 0 0 25px rgba(14, 165, 233, 0.25);">
+                    <i id="freezeModalIcon" class="bi bi-snow display-5"></i>
+                </div>
+
+                <h4 id="freezeModalTitle" class="fw-bold mb-2 text-dark">تجميد الاشتراك</h4>
+                <p id="freezeModalQuestion" class="text-secondary fs-6 mb-3">
+                    هل أنت متأكد من تجميد هذا الاشتراك؟
+                </p>
+
+                <!-- Student & Level Info -->
+                <div class="bg-light p-3 rounded-3 mb-3 border text-center">
+                    <div id="freezeStudentName" class="fw-bold text-dark fs-5 mb-1">اسم الطالب</div>
+                    <span id="freezeStudentLevel" class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill font-monospace">المستوى</span>
+                </div>
+
+                <p id="freezeModalNotice" class="small mb-4 bg-info bg-opacity-10 text-info p-3 rounded-3 border border-info border-opacity-25 text-start" dir="rtl">
+                    <i class="bi bi-info-circle-fill me-1"></i>
+                    سيتم إيقاف صلاحية الوصول للطالب مؤقتاً لحين إلغاء التجميد.
+                </p>
+
+                <!-- Action Form -->
+                <form id="freezeSubscriptionForm" method="POST" action="/admin/memberships/freeze">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><input type="hidden" name="user_id" id="freezeUserId">
+                    <input type="hidden" name="level" id="freezeLevel">
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="button" class="btn btn-light rounded-pill px-4 py-2 fw-semibold" data-bs-dismiss="modal">
+                            <i class="bi bi-x-lg me-1"></i> تراجع
+                        </button>
+                        <button type="submit" id="freezeSubmitBtn" class="btn btn-info text-white rounded-pill px-4 py-2 fw-bold shadow-sm" style="background: linear-gradient(135deg, #0ea5e9, #0284c7); border: none;">
+                            <i class="bi bi-snow me-1"></i> نعم، جَمِّد الاشتراك
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmCancelSubscription(userId, level, button) {
+        const userName = button.getAttribute('data-user-name');
+        document.getElementById('cancelUserId').value = userId;
+        document.getElementById('cancelLevel').value = level;
+        document.getElementById('cancelStudentName').textContent = userName;
+        let cancelLvlText = 'الثالثة ثانوي (بكالوريا)';
+        if (level == '1') cancelLvlText = 'الأولى ثانوي';
+        else if (level == '2') cancelLvlText = 'الثانية ثانوي';
+        const cancelElem = document.getElementById('cancelStudentLevel');
+        cancelElem.textContent = cancelLvlText;
+        cancelElem.className = 'badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill font-monospace';
+
+        const modal = new bootstrap.Modal(document.getElementById('cancelSubscriptionModal'));
+        modal.show();
+    }
+
+    function confirmFreezeSubscription(userId, level, button, isFrozen) {
+        const userName = button.getAttribute('data-user-name');
+        document.getElementById('freezeUserId').value = userId;
+        document.getElementById('freezeLevel').value = level;
+        document.getElementById('freezeStudentName').textContent = userName;
+
+        let freezeLvlText = 'الثالثة ثانوي (بكالوريا)';
+        if (level == '1') freezeLvlText = 'الأولى ثانوي';
+        else if (level == '2') freezeLvlText = 'الثانية ثانوي';
+        const freezeElem = document.getElementById('freezeStudentLevel');
+        freezeElem.textContent = freezeLvlText;
+        freezeElem.className = 'badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill font-monospace';
+
+        const accent = document.getElementById('freezeModalAccent');
+        const iconBg = document.getElementById('freezeModalIconBg');
+        const icon = document.getElementById('freezeModalIcon');
+        const title = document.getElementById('freezeModalTitle');
+        const question = document.getElementById('freezeModalQuestion');
+        const notice = document.getElementById('freezeModalNotice');
+        const submitBtn = document.getElementById('freezeSubmitBtn');
+
+        if (isFrozen) {
+            // Mode: Unfreeze (إعادة تفعيل)
+            accent.style.background = 'linear-gradient(90deg, #10b981, #059669)';
+            iconBg.className = 'd-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3 p-3';
+            iconBg.style.boxShadow = '0 0 25px rgba(16, 185, 129, 0.25)';
+            icon.className = 'bi bi-play-circle-fill display-5';
+            title.textContent = 'إعادة تفعيل الاشتراك';
+            question.textContent = 'هل أنت متأكد من إلغاء تجميد هذا الاشتراك وإعادة تفعيله؟';
+            notice.className = 'small mb-4 bg-success bg-opacity-10 text-success p-3 rounded-3 border border-success border-opacity-25 text-start';
+            notice.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> سيتم إعادة تفعيل صلاحية الوصول للطالب ومتابعة الدروس فوراً.';
+            submitBtn.className = 'btn btn-success text-white rounded-pill px-4 py-2 fw-bold shadow-sm';
+            submitBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            submitBtn.innerHTML = '<i class="bi bi-play-circle-fill me-1"></i> نعم، أعد التفعيل';
+        } else {
+            // Mode: Freeze (تجميد)
+            accent.style.background = 'linear-gradient(90deg, #0ea5e9, #3b82f6)';
+            iconBg.className = 'd-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-circle mb-3 p-3';
+            iconBg.style.boxShadow = '0 0 25px rgba(14, 165, 233, 0.25)';
+            icon.className = 'bi bi-snow display-5';
+            title.textContent = 'تجميد الاشتراك';
+            question.textContent = 'هل أنت متأكد من تجميد هذا الاشتراك؟';
+            notice.className = 'small mb-4 bg-info bg-opacity-10 text-info p-3 rounded-3 border border-info border-opacity-25 text-start';
+            notice.innerHTML = '<i class="bi bi-info-circle-fill me-1"></i> سيتم إيقاف صلاحية الوصول للطالب مؤقتاً لحين إلغاء التجميد.';
+            submitBtn.className = 'btn btn-info text-white rounded-pill px-4 py-2 fw-bold shadow-sm';
+            submitBtn.style.background = 'linear-gradient(135deg, #0ea5e9, #0284c7)';
+            submitBtn.innerHTML = '<i class="bi bi-snow me-1"></i> نعم، جَمِّد الاشتراك';
+        }
+
+        const modal = new bootstrap.Modal(document.getElementById('freezeSubscriptionModal'));
+        modal.show();
+    }
+
+    function toggleExtendMode(userId, level, mode) {
+        const daysGroup = document.getElementById(`daysGroup_${userId}_${level}`);
+        const dateGroup = document.getElementById(`dateGroup_${userId}_${level}`);
+        const daysInput = document.getElementById(`daysInput_${userId}_${level}`);
+        const dateInput = document.getElementById(`dateInput_${userId}_${level}`);
+
+        if (mode === 'date') {
+            daysGroup.classList.add('d-none');
+            dateGroup.classList.remove('d-none');
+            daysInput.disabled = true;
+            dateInput.disabled = false;
+            if (!dateInput.value) {
+                const defaultDate = new Date();
+                defaultDate.setMonth(defaultDate.getMonth() + 1);
+                dateInput.value = defaultDate.toISOString().split('T')[0];
+            }
+        } else {
+            daysGroup.classList.remove('d-none');
+            dateGroup.classList.add('d-none');
+            daysInput.disabled = false;
+            dateInput.disabled = true;
+        }
+    }
+</script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const chartData = <%- JSON.stringify(typeof chartData !== 'undefined' ? chartData : []) %>;
+        const labels = chartData.map(d => d.month).reverse();
+        const values = chartData.map(d => d.count).reverse();
+
+        if (document.getElementById('subsChart')) {
+            new Chart(document.getElementById('subsChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'اشتراكات',
+                        data: values,
+                        backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        barPercentage: 0.6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, font: { family: 'Cairo' } },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Cairo', size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+    });
+
+    // Subscriptions Real-Time Search & Tab Filter Engine
+    (function() {
+        const searchInput = document.getElementById('membership-search-input');
+        const statusBtns = document.querySelectorAll('.status-tab-btn');
+        const levelBtns = document.querySelectorAll('.level-tab-btn');
+        const rows = document.querySelectorAll('.sub-row');
+        const noResultsRow = document.getElementById('no-search-results-row');
+        const countLabel = document.getElementById('subscriptions-count-label');
+
+        let currentStatus = 'all';
+        let currentLevel = 'all';
+
+        function applyFilters() {
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            let visible = 0;
+
+            rows.forEach(row => {
+                const searchData = row.dataset.search || '';
+                const statusData = row.dataset.status || '';
+                const levelData = row.dataset.level || '';
+
+                const matchesQuery = !query || searchData.includes(query);
+                const matchesStatus = currentStatus === 'all' || statusData === currentStatus;
+                const matchesLevel = currentLevel === 'all' || levelData === currentLevel;
+
+                if (matchesQuery && matchesStatus && matchesLevel) {
+                    row.style.display = '';
+                    visible++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            if (noResultsRow) {
+                if (visible === 0 && rows.length > 0) {
+                    noResultsRow.classList.remove('d-none');
+                } else {
+                    noResultsRow.classList.add('d-none');
+                }
+            }
+
+            if (countLabel) {
+                countLabel.textContent = `عرض ${visible} من أصل ${rows.length} اشتراك`;
+            }
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', applyFilters);
+        }
+
+        statusBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                statusBtns.forEach(b => {
+                    const st = b.dataset.status;
+                    b.classList.remove('active', 'btn-primary', 'btn-success', 'btn-danger', 'btn-info', 'btn-secondary');
+                    const colorClass = st === 'active' ? 'btn-outline-success' : (st === 'expired' ? 'btn-outline-danger' : (st === 'frozen' ? 'btn-outline-info' : (st === 'cancelled' ? 'btn-outline-secondary' : 'btn-outline-primary')));
+                    b.classList.add(colorClass);
+                });
+                const selectedSt = btn.dataset.status;
+                currentStatus = selectedSt;
+                btn.classList.remove(`btn-outline-${selectedSt === 'active' ? 'success' : (selectedSt === 'expired' ? 'danger' : (selectedSt === 'frozen' ? 'info' : (selectedSt === 'cancelled' ? 'secondary' : 'primary')))}`);
+                btn.classList.add('active', selectedSt === 'active' ? 'btn-success' : (selectedSt === 'expired' ? 'btn-danger' : (selectedSt === 'frozen' ? 'btn-info' : (selectedSt === 'cancelled' ? 'btn-secondary' : 'btn-primary'))));
+                applyFilters();
+            });
+        });
+
+        levelBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                levelBtns.forEach(b => {
+                    const lvl = b.dataset.level;
+                    b.classList.remove('active', 'btn-dark', 'btn-warning', 'btn-success', 'btn-primary');
+                    const colorClass = lvl === '1' ? 'btn-outline-warning' : (lvl === '2' ? 'btn-outline-success' : (lvl === '3' ? 'btn-outline-primary' : 'btn-outline-dark'));
+                    b.classList.add(colorClass);
+                });
+                const selectedLvl = btn.dataset.level;
+                currentLevel = selectedLvl;
+                btn.classList.remove(`btn-outline-${selectedLvl === '1' ? 'warning' : (selectedLvl === '2' ? 'success' : (selectedLvl === '3' ? 'primary' : 'dark'))}`);
+                btn.classList.add('active', selectedLvl === '1' ? 'btn-warning' : (selectedLvl === '2' ? 'btn-success' : (selectedLvl === '3' ? 'primary' : 'btn-dark')));
+                applyFilters();
+            });
+        });
+
+        // Initialize filtering on page load
+        applyFilters();
+    })();
+</script>
+
+<%- include('../partials/admin_footer') %>

@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرر الصفحة — <%= page.title %></title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/grapesjs/0.20.3/css/grapes.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/grapesjs/0.20.3/grapes.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX pour les formules mathématiques -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        :root {
+            --topbar-h:58px; --bg-deep:#0a0f1e; --bg-dark:#0f172a; --bg-card:#1e293b;
+            --bg-hover:#263348; --border:rgba(99,179,237,0.12); --accent:#6366f1;
+            --accent-2:#10b981; --danger:#ef4444;
+            --text-primary:#f1f5f9; --text-muted:#94a3b8; --transition:0.2s cubic-bezier(.4,0,.2,1);
+        }
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+        body,html{height:100%;font-family:'Cairo',-apple-system,sans-serif;background:var(--bg-deep);color:var(--text-primary);overflow:hidden;}
+        .topbar{height:var(--topbar-h);background:linear-gradient(135deg,rgba(10,15,30,0.98),rgba(15,23,42,0.98));border-bottom:1px solid var(--border);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;position:relative;z-index:100;box-shadow:0 4px 24px rgba(0,0,0,0.4);}
+        .topbar-left{display:flex;align-items:center;gap:14px;min-width:0;}
+        .back-btn{display:flex;align-items:center;gap:6px;color:var(--text-muted);text-decoration:none;font-size:13px;font-weight:500;background:var(--bg-card);border:1px solid var(--border);padding:7px 13px;border-radius:8px;transition:var(--transition);white-space:nowrap;}
+        .back-btn:hover{color:var(--text-primary);background:var(--bg-hover);}
+        .page-info{display:flex;align-items:center;gap:10px;min-width:0;}
+        .page-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),#8b5cf6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;box-shadow:0 4px 12px rgba(99,102,241,0.3);}
+        .page-meta{min-width:0;}
+        .page-name{font-size:14px;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+        .page-url{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px;}
+        .page-url a{color:#818cf8;text-decoration:none;}
+        #save-indicator{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--text-muted);transition:var(--transition);}
+        #save-indicator .dot{width:7px;height:7px;border-radius:50%;background:var(--text-muted);transition:var(--transition);}
+        #save-indicator.modified .dot{background:#f59e0b;box-shadow:0 0 6px #f59e0b;}
+        #save-indicator.saving .dot{background:var(--accent);box-shadow:0 0 6px var(--accent);animation:pulse 1s infinite;}
+        #save-indicator.saved .dot{background:var(--accent-2);box-shadow:0 0 6px var(--accent-2);}
+        #save-indicator.error .dot{background:var(--danger);box-shadow:0 0 6px var(--danger);}
+        @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+        .topbar-center{display:flex;align-items:center;gap:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:4px;}
+        .viewport-btn{background:transparent;border:none;color:var(--text-muted);width:34px;height:30px;border-radius:7px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:var(--transition);}
+        .viewport-btn:hover{color:var(--text-primary);background:var(--bg-hover);}
+        .viewport-btn.active{background:var(--accent);color:white;box-shadow:0 2px 8px rgba(99,102,241,0.4);}
+        .topbar-right{display:flex;align-items:center;gap:8px;}
+        .action-group{display:flex;align-items:center;gap:3px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:4px;}
+        .tb-btn{background:transparent;border:none;color:var(--text-muted);width:34px;height:30px;border-radius:7px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:var(--transition);}
+        .tb-btn:hover{color:var(--text-primary);background:var(--bg-hover);}
+        .divider-v{width:1px;height:22px;background:var(--border);margin:0 2px;}
+        .save-btn-main{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--accent-2),#059669);color:white;border:none;padding:0 18px;height:36px;border-radius:9px;font-weight:700;font-size:13px;font-family:'Cairo',sans-serif;cursor:pointer;transition:var(--transition);box-shadow:0 4px 12px rgba(16,185,129,0.3);white-space:nowrap;}
+        .save-btn-main:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(16,185,129,0.4);}
+        .save-btn-main:disabled{background:linear-gradient(135deg,#475569,#334155);box-shadow:none;transform:none;cursor:not-allowed;}
+        .preview-btn{display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;border:none;padding:0 15px;height:36px;border-radius:9px;font-weight:600;font-size:13px;font-family:'Cairo',sans-serif;cursor:pointer;transition:var(--transition);text-decoration:none;white-space:nowrap;}
+        .preview-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(99,102,241,0.4);}
+        .app-wrapper{display:flex;flex-direction:column;height:100vh;}
+        .editor-wrapper{flex:1;overflow:hidden;position:relative;}
+        #gjs{height:100%;}
+        #toast-container{position:fixed;bottom:28px;left:28px;z-index:99999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+        .toast{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;font-size:14px;font-weight:600;font-family:'Cairo',sans-serif;backdrop-filter:blur(20px);border:1px solid;box-shadow:0 10px 40px rgba(0,0,0,0.4);animation:toastIn 0.35s cubic-bezier(.34,1.56,.64,1) forwards;pointer-events:auto;min-width:260px;}
+        .toast.success{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.4);color:#34d399;}
+        .toast.error{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:#f87171;}
+        .toast.info{background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);color:#a5b4fc;}
+        @keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(0.95);}to{opacity:1;transform:translateY(0) scale(1);}}
+        @keyframes toastOut{from{opacity:1;}to{opacity:0;transform:translateY(10px) scale(0.95);}}
+        
+        /* MODALS & PANELS */
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);z-index:9995;display:none;align-items:center;justify-content:center;}
+        .modal-overlay.open{display:flex;}
+        .modal-box{background:#1e293b;border:1px solid rgba(99,179,237,0.15);border-radius:16px;width:90%;max-width:900px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.6);}
+        .modal-box.large{max-width:1000px;}
+        .modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid rgba(99,179,237,0.1);}
+        .modal-title{font-size:15px;font-weight:700;color:#f1f5f9;display:flex;align-items:center;gap:8px;}
+        .modal-close{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:0.2s;}
+        .modal-close:hover{background:rgba(239,68,68,0.15);color:#f87171;}
+        .templates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;padding:24px;overflow-y:auto;max-height:calc(85vh - 100px);}
+        .template-card{background:#0f172a;border:2px solid rgba(99,179,237,0.1);border-radius:14px;overflow:hidden;cursor:pointer;transition:0.2s;position:relative;}
+        .template-card:hover{border-color:rgba(99,102,241,0.5);transform:translateY(-3px);box-shadow:0 8px 24px rgba(99,102,241,0.2);}
+        .template-thumb{height:100px;display:flex;align-items:center;justify-content:center;font-size:40px;}
+        .template-info{padding:12px 14px;}
+        .template-name{font-size:12px;font-weight:700;color:#f1f5f9;margin-bottom:4px;}
+        .template-desc{font-size:11px;color:#94a3b8;line-height:1.4;}
+        .side-panel{position:fixed;top:0;right:-420px;width:400px;height:100vh;background:#0f172a;border-left:1px solid rgba(99,179,237,0.15);z-index:9980;transition:right 0.3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,0.4);}
+        .side-panel.open{right:0;}
+        .panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);z-index:9970;display:none;}
+        .side-panel-header{display:flex;align-items:center;justify-content:space-between;padding:20px 20px;border-bottom:1px solid rgba(99,179,237,0.1);flex-shrink:0;}
+        .side-panel-body{flex:1;overflow-y:auto;padding:20px;}
+        .form-group{margin-bottom:20px;}
+        .form-group label{display:block;font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:8px;}
+        .form-group input,.form-group textarea{width:100%;background:#1e293b;border:1px solid rgba(99,179,237,0.2);color:#f1f5f9;border-radius:8px;padding:10px 12px;font-size:13px;font-family:'Cairo',sans-serif;outline:none;resize:vertical;transition:0.2s;box-sizing:border-box;}
+        .form-group input:focus,.form-group textarea:focus{border-color:rgba(99,102,241,0.5);box-shadow:0 0 0 3px rgba(99,102,241,0.1);}
+        .form-group small{font-size:11px;color:#64748b;display:block;margin-top:5px;}
+        .seo-quality-row{display:flex;align-items:center;justify-content:space-between;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.15);border-radius:8px;padding:10px 14px;margin-bottom:20px;}
+        .panel-save-btn{width:100%;background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;padding:13px;border-radius:10px;font-weight:700;font-size:14px;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:0.2s;margin-top:8px;}
+        .panel-save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(16,185,129,0.35);}
+        .version-item{background:#1e293b;border:1px solid rgba(99,179,237,0.1);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:0.2s;}
+        .version-item:hover{border-color:rgba(99,102,241,0.4);background:#263348;}
+        .version-label{font-size:13px;color:#e2e8f0;font-weight:500;display:flex;align-items:center;gap:6px;}
+        .version-size{font-size:11px;color:#94a3b8;margin-top:3px;}
+        .version-restore-btn{background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);color:#a5b4fc;padding:6px 14px;border-radius:7px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:'Cairo',sans-serif;white-space:nowrap;transition:0.2s;flex-shrink:0;}
+        .version-restore-btn:hover{background:rgba(99,102,241,0.3);}
+        
+        /* PREMIUM CONFIRM MODAL */
+        .confirm-box {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 22px;
+            width: 90%;
+            max-width: 440px;
+            padding: 32px 26px 26px;
+            text-align: center;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.8), 0 0 40px rgba(239, 68, 68, 0.15);
+            animation: modalPop 0.35s cubic-bezier(.34,1.56,.64,1);
+            position: relative;
+            z-index: 10000;
+        }
+        @keyframes modalPop {
+            from { opacity:0; transform:scale(0.85) translateY(10px); }
+            to { opacity:1; transform:scale(1) translateY(0); }
+        }
+        .confirm-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.05));
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.25);
+        }
+        .confirm-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #f8fafc;
+            margin-bottom: 10px;
+            font-family: 'Cairo', sans-serif;
+        }
+        .confirm-msg {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 28px;
+            font-family: 'Cairo', sans-serif;
+        }
+        .confirm-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .confirm-btn-cancel {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid rgba(99,179,237,0.15);
+            color: #94a3b8;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .confirm-btn-cancel:hover {
+            background: #263348;
+            color: #f1f5f9;
+        }
+        .confirm-btn-danger {
+            flex: 1;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .confirm-btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(239, 68, 68, 0.5);
+        }
+
+        /* GrapesJS Theme */
+        .gjs-one-bg{background-color:var(--bg-dark)!important;}
+        .gjs-two-bg{background-color:var(--bg-card)!important;}
+        .gjs-three-bg{background-color:var(--bg-hover)!important;}
+        .gjs-four-color{color:var(--accent)!important;}
+        .gjs-four-color-h:hover{color:#818cf8!important;}
+        .gjs-pn-panel{background-color:var(--bg-dark)!important;border-color:var(--border)!important;}
+        .gjs-block{background:var(--bg-card)!important;border-color:var(--border)!important;color:var(--text-primary)!important;border-radius:8px!important;transition:var(--transition)!important;}
+        .gjs-block:hover{background:var(--bg-hover)!important;border-color:rgba(99,102,241,0.4)!important;transform:translateY(-2px);box-shadow:0 4px 16px rgba(99,102,241,0.15)!important;}
+        .gjs-block-label{color:var(--text-primary)!important;font-weight:600!important;font-size:11px!important;}
+        .gjs-category-title{background:var(--bg-deep)!important;color:var(--text-muted)!important;border-color:var(--border)!important;font-size:11px!important;letter-spacing:0.05em!important;text-transform:uppercase!important;}
+        .gjs-sm-sector-title,.gjs-sm-sector{background:var(--bg-deep)!important;border-color:var(--border)!important;}
+        .gjs-field{background:var(--bg-card)!important;border-color:var(--border)!important;color:var(--text-primary)!important;}
+        .gjs-field input,.gjs-field select{background:transparent!important;color:var(--text-primary)!important;}
+        .gjs-trt-trait__label{color:var(--text-muted)!important;}
+        .gjs-layer{background:var(--bg-card)!important;border-color:var(--border)!important;color:var(--text-primary)!important;}
+        .gjs-layer:hover{background:var(--bg-hover)!important;}
+        .gjs-pn-btn{color:var(--text-muted)!important;transition:var(--transition)!important;border-radius:6px!important;}
+        .gjs-pn-btn:hover,.gjs-pn-btn.gjs-pn-active{color:var(--accent)!important;background:var(--bg-hover)!important;}
+        .gjs-toolbar{background:var(--accent)!important;border-radius:8px!important;border:none!important;box-shadow:0 4px 16px rgba(99,102,241,0.4)!important;}
+        .gjs-toolbar-item{color:white!important;}
+        .gjs-selected{outline:2px solid var(--accent)!important;outline-offset:1px;}
+        .gjs-hovered{outline:1px solid rgba(99,102,241,0.5)!important;outline-offset:1px;}
+        .gjs-badge{background:var(--accent)!important;border-radius:6px!important;}
+        .gjs-placeholder{background:rgba(99,102,241,0.2)!important;border:2px dashed var(--accent)!important;}
+        .gjs-mdl-dialog{background:var(--bg-card)!important;border:1px solid var(--border)!important;border-radius:14px!important;color:var(--text-primary)!important;box-shadow:0 24px 80px rgba(0,0,0,0.6)!important;}
+        .gjs-mdl-header{background:var(--bg-deep)!important;border-bottom:1px solid var(--border)!important;border-radius:14px 14px 0 0!important;}
+        .gjs-pn-commands{background:var(--bg-deep)!important;border-bottom:1px solid var(--border)!important;}
+
+        /* Blocks Search Box */
+        .blocks-search-box {
+            padding: 10px 12px;
+            background: var(--bg-deep);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .blocks-search-inner {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .blocks-search-inner i.bi-search {
+            position: absolute;
+            right: 10px;
+            color: var(--text-muted);
+            font-size: 13px;
+            pointer-events: none;
+        }
+        .blocks-search-inp {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            padding: 8px 32px 8px 30px;
+            font-size: 12px;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            transition: var(--transition);
+        }
+        .blocks-search-inp:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(99,102,241,0.25);
+        }
+        .blocks-search-clear {
+            position: absolute;
+            left: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+        }
+        .blocks-search-clear:hover {
+            color: var(--danger);
+        }
+
+        /* Color Swatches Panel */
+        .color-swatch {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .color-swatch:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            outline: 2px solid white;
+        }
+        .palette-apply-btn {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid rgba(99,179,237,0.2);
+            color: #94a3b8;
+            padding: 6px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .palette-apply-btn.active, .palette-apply-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <div class="topbar">
+        <div class="topbar-left">
+            <a href="/admin/pages" class="back-btn" id="back-btn"><i class="bi bi-arrow-right"></i><span>عودة</span></a>
+            <div class="page-info">
+                <div class="page-icon">🏗️</div>
+                <div class="page-meta">
+                    <div class="page-name"><%= page.title %></div>
+                    <div class="page-url"><i class="bi bi-link-45deg"></i><a href="/page/<%= page.slug %>" target="_blank">/page/<%= page.slug %></a></div>
+                </div>
+            </div>
+            <div id="save-indicator"><span class="dot"></span><span id="save-text">جاهز</span></div>
+        </div>
+        <div class="topbar-center">
+            <button class="viewport-btn active" id="vp-desktop" onclick="setViewport('desktop')" title="سطح المكتب"><i class="bi bi-display"></i></button>
+            <button class="viewport-btn" id="vp-tablet" onclick="setViewport('tablet')" title="تابلت"><i class="bi bi-tablet"></i></button>
+            <button class="viewport-btn" id="vp-mobile" onclick="setViewport('mobile')" title="هاتف"><i class="bi bi-phone"></i></button>
+        </div>
+        <div class="topbar-right">
+            <div class="action-group">
+                <button class="tb-btn" title="تراجع (Ctrl+Z)" onclick="editorCmd('core:undo')"><i class="bi bi-arrow-counterclockwise"></i></button>
+                <button class="tb-btn" title="إعادة (Ctrl+Y)" onclick="editorCmd('core:redo')"><i class="bi bi-arrow-clockwise"></i></button>
+                <div class="divider-v"></div>
+                <button class="tb-btn" title="تكرار العنصر المحدد" onclick="duplicateSelected()" style="color:#60a5fa;"><i class="bi bi-copy"></i></button>
+                <button class="tb-btn" title="حذف العنصر المحدد" onclick="deleteSelected()" style="color:#f87171;"><i class="bi bi-trash"></i></button>
+                <div class="divider-v"></div>
+                <button class="tb-btn" title="مسح الصفحة بالكامل" onclick="clearPage()" style="color:#f87171;"><i class="bi bi-trash3"></i></button>
+                <button class="tb-btn" title="محرر الكود" onclick="editorCmd('core:open-code')"><i class="bi bi-code-slash"></i></button>
+                <button class="tb-btn" title="ملء الشاشة" onclick="toggleFullscreen()"><i class="bi bi-fullscreen" id="fs-icon"></i></button>
+            </div>
+            <div class="action-group">
+                <button class="tb-btn" id="color-palette-btn" title="لوحة ألوان المنصة السريعة" onclick="toggleColorPalette()" style="color:#f43f5e;"><i class="bi bi-palette-fill"></i></button>
+                <button class="tb-btn" title="قوالب جاهزة" onclick="openTemplatesModal()" style="color:#a5b4fc;"><i class="bi bi-grid-3x3-gap-fill"></i></button>
+                <button class="tb-btn" title="تحسين SEO" onclick="openSeoPanel()" style="color:#34d399;"><i class="bi bi-search"></i></button>
+                <button class="tb-btn" title="سجل النسخ" onclick="openHistoryPanel()" style="color:#fbbf24;"><i class="bi bi-clock-history"></i></button>
+                <div class="divider-v"></div>
+                <button class="tb-btn" id="lang-badge-btn" title="اللغة" onclick="toggleLangMenu()" style="color:#94a3b8;font-size:12px;font-weight:700;width:auto;padding:0 10px;gap:4px;"><i class="bi bi-translate"></i> <%= page.lang === 'fr' ? 'FR' : 'AR' %></button>
+            </div>
+            <a href="/page/<%= page.slug %>" target="_blank" class="preview-btn"><i class="bi bi-eye"></i><span>معاينة</span></a>
+            <button class="save-btn-main" id="save-btn" onclick="savePage()"><i class="bi bi-cloud-upload"></i><span>حفظ الصفحة</span></button>
+        </div>
+    </div>
+    <div class="editor-wrapper"><div id="gjs"></div></div>
+</div>
+
+<!-- COLOR PALETTE DROPDOWN -->
+<div id="color-palette-menu" style="display:none;position:fixed;top:62px;left:280px;z-index:9999;background:#1e293b;border:1px solid rgba(99,179,237,0.25);border-radius:16px;padding:16px;width:290px;box-shadow:0 16px 45px rgba(0,0,0,0.6);font-family:'Cairo',sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:13px;font-weight:700;color:#f1f5f9;display:flex;align-items:center;gap:6px;">
+            <i class="bi bi-palette-fill" style="color:#f43f5e;"></i> ألوان المنصة المعتمدة
+        </span>
+        <button onclick="toggleColorPalette()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:18px;line-height:1;">&times;</button>
+    </div>
+    <p style="font-size:11px;color:#94a3b8;margin-bottom:12px;line-height:1.4;">انقر لتطبيق اللون على العنصر المحدد، أو نسخه للحافظة :</p>
+    <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px;margin-bottom:12px;">
+        <div class="color-swatch" style="background:#2563eb;" title="أزرق سaphir (#2563eb)" onclick="applyBrandColor('#2563eb')"></div>
+        <div class="color-swatch" style="background:#4f46e5;" title="إنديغو (#4f46e5)" onclick="applyBrandColor('#4f46e5')"></div>
+        <div class="color-swatch" style="background:#7c3aed;" title="بنفسجي (#7c3aed)" onclick="applyBrandColor('#7c3aed')"></div>
+        <div class="color-swatch" style="background:#10b981;" title="أخضر زمرد (#10b981)" onclick="applyBrandColor('#10b981')"></div>
+        <div class="color-swatch" style="background:#f59e0b;" title="ذهبي / كهرماني (#f59e0b)" onclick="applyBrandColor('#f59e0b')"></div>
+        <div class="color-swatch" style="background:#ef4444;" title="أحمر (#ef4444)" onclick="applyBrandColor('#ef4444')"></div>
+        <div class="color-swatch" style="background:#06b6d4;" title="سماوي (#06b6d4)" onclick="applyBrandColor('#06b6d4')"></div>
+        <div class="color-swatch" style="background:#0f172a;border:1px solid rgba(255,255,255,0.15);" title="أسود كحلي (#0f172a)" onclick="applyBrandColor('#0f172a')"></div>
+        <div class="color-swatch" style="background:#1e293b;border:1px solid rgba(255,255,255,0.15);" title="رمادي داكن (#1e293b)" onclick="applyBrandColor('#1e293b')"></div>
+        <div class="color-swatch" style="background:#f8fafc;border:1px solid #cbd5e1;" title="أبيض لؤلؤي (#f8fafc)" onclick="applyBrandColor('#f8fafc')"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+        <button class="palette-apply-btn active" id="btn-color-target-bg" onclick="setColorTarget('bg')">خلفية</button>
+        <button class="palette-apply-btn" id="btn-color-target-text" onclick="setColorTarget('text')">نص</button>
+        <button class="palette-apply-btn" id="btn-color-target-border" onclick="setColorTarget('border')">إطار</button>
+    </div>
+</div>
+
+<!-- Hidden SEO data fields -->
+<input type="hidden" id="seo-title-data" value="<%= page.seo_title || '' %>">
+<input type="hidden" id="seo-desc-data" value="<%= page.seo_description || '' %>">
+<input type="hidden" id="seo-kw-data" value="<%= page.seo_keywords || '' %>">
+
+<!-- PREMIUM CONFIRMATION MODAL -->
+<div id="confirm-modal" class="modal-overlay" onclick="if(event.target===this)closeConfirmModal(false)">
+    <div class="confirm-box">
+        <div class="confirm-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <h3 class="confirm-title" id="confirm-modal-title">تأكيد استبدال المحتوى</h3>
+        <p class="confirm-msg" id="confirm-modal-msg">سيتم استبدال محتوى الصفحة الحالي بالقالب المختار. هل أنت متأكد؟</p>
+        <div class="confirm-actions">
+            <button class="confirm-btn-cancel" onclick="closeConfirmModal(false)"><i class="bi bi-x-lg"></i> إلغاء</button>
+            <button class="confirm-btn-danger" id="confirm-modal-ok-btn" onclick="closeConfirmModal(true)"><i class="bi bi-check2"></i> نعم، استبدل القالب</button>
+        </div>
+    </div>
+</div>
+
+<!-- TEMPLATES MODAL -->
+<div id="templates-modal" class="modal-overlay" onclick="if(event.target===this)closeTemplatesModal()">
+    <div class="modal-box large">
+        <div class="modal-header">
+            <div class="modal-title"><i class="bi bi-grid-3x3-gap-fill"></i> قوالب جاهزة</div>
+            <button class="modal-close" onclick="closeTemplatesModal()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <p style="color:#94a3b8;font-size:13px;padding:0 24px 16px;margin:0;">اختر قالباً لبدء تصميم صفحتك — سيتم استبدال المحتوى الحالي</p>
+        <div class="templates-grid" id="templates-grid-container"></div>
+    </div>
+</div>
+
+<!-- SEO PANEL -->
+<div id="seo-panel" class="side-panel">
+    <div class="side-panel-header">
+        <div class="modal-title"><i class="bi bi-search"></i> SEO — تحسين محركات البحث</div>
+        <button class="modal-close" onclick="closeSeoPanel()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="side-panel-body">
+        <div class="seo-quality-row">
+            <span style="font-size:13px;color:#94a3b8;">جودة SEO:</span>
+            <span id="seo-quality" style="font-size:13px;font-weight:700;color:#ef4444;">● ضعيف</span>
+        </div>
+        <div class="form-group">
+            <label>عنوان الصفحة (Title Tag)</label>
+            <input type="text" id="seo-title-inp" placeholder="عنوان جذاب وواضح (30-60 حرف)" maxlength="80" oninput="updateSeoCounter()">
+            <small>يظهر في نتائج البحث وتبويبات المتصفح</small>
+        </div>
+        <div class="form-group">
+            <label>وصف الصفحة (Meta Description) <span id="seo-desc-counter" style="font-size:11px;float:left;color:#94a3b8;">0/160</span></label>
+            <textarea id="seo-desc-inp" placeholder="وصف موجز ومقنع (120-160 حرف)..." rows="4" maxlength="200" oninput="updateSeoCounter()"></textarea>
+            <small>يظهر تحت العنوان في نتائج Google</small>
+        </div>
+        <div class="form-group">
+            <label>الكلمات المفتاحية (Keywords)</label>
+            <input type="text" id="seo-kw-inp" placeholder="رياضيات, بكالوريا, دروس, ثانوي" oninput="updateSeoCounter()">
+            <small>افصل الكلمات بفاصلة</small>
+        </div>
+        <button class="panel-save-btn" onclick="saveSeo()"><i class="bi bi-check2-circle"></i> حفظ بيانات SEO</button>
+    </div>
+</div>
+
+<!-- HISTORY PANEL -->
+<div id="history-panel" class="side-panel">
+    <div class="side-panel-header">
+        <div class="modal-title"><i class="bi bi-clock-history"></i> سجل النسخ</div>
+        <button class="modal-close" onclick="closeHistoryPanel()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="side-panel-body">
+        <p style="color:#94a3b8;font-size:13px;margin-bottom:16px;">يتم حفظ نسخة تلقائياً عند كل عملية حفظ. آخر 10 نسخ محفوظة.</p>
+        <div id="versions-list"></div>
+    </div>
+</div>
+
+<!-- LANG DROPDOWN -->
+<div id="lang-menu" style="display:none;position:fixed;top:60px;left:200px;z-index:9999;background:#1e293b;border:1px solid rgba(99,179,237,0.15);border-radius:10px;padding:6px;min-width:160px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
+    <button onclick="setLang('ar')" style="display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:none;color:#f1f5f9;padding:10px 12px;border-radius:7px;cursor:pointer;font-family:Cairo,sans-serif;font-size:13px;font-weight:600;" onmouseover="this.style.background='#263348'" onmouseout="this.style.background='transparent'">🇩🇿 العربية</button>
+    <button onclick="setLang('fr')" style="display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:none;color:#f1f5f9;padding:10px 12px;border-radius:7px;cursor:pointer;font-family:Cairo,sans-serif;font-size:13px;font-weight:600;" onmouseover="this.style.background='#263348'" onmouseout="this.style.background='transparent'">🇫🇷 Français</button>
+    <div style="height:1px;background:rgba(99,179,237,0.1);margin:4px 0;"></div>
+    <button onclick="translatePage()" style="display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:none;color:#818cf8;padding:10px 12px;border-radius:7px;cursor:pointer;font-family:Cairo,sans-serif;font-size:13px;font-weight:600;" onmouseover="this.style.background='#263348'" onmouseout="this.style.background='transparent'"><i class="bi bi-copy"></i> إنشاء نسخة مترجمة</button>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ================== INIT ==================
+const editor = grapesjs.init({
+    container:'#gjs', height:'100%', width:'auto', fromElement:false,
+    storageManager:false, noticeOnUnload:false,
+    assetManager: {
+        upload: '/admin/builder/assets/upload',
+        uploadName: 'image',
+        addBtnText: 'إضافة صورة من رابط',
+        uploadText: 'اسحب الصورة هنا أو انقر للرفع',
+        assets: []
+    },
+    deviceManager:{devices:[
+        {name:'Desktop',width:''},
+        {name:'Tablet',width:'768px',widthMedia:'992px'},
+        {name:'Mobile',width:'390px',widthMedia:'480px'}
+    ]},
+    canvas:{
+        styles:[
+            'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css',
+            'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap',
+            'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
+            'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css',
+            '/css/style.css'
+        ],
+        scripts:[
+            'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js',
+            'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js',
+            'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js'
+        ]
+    },
+    styleManager:{sectors:[
+        {name:'عام',open:true,buildProps:['display','position','top','right','bottom','left','float','overflow']},
+        {name:'المظهر',open:true,buildProps:['width','min-width','max-width','height','min-height','max-height']},
+        {name:'المسافات',open:true,buildProps:['margin','padding']},
+        {name:'الخلفية',open:false,buildProps:['background-color','background','background-image','background-size','background-position','background-repeat']},
+        {name:'النص',open:false,buildProps:['color','font-family','font-size','font-weight','line-height','text-align','text-decoration','letter-spacing']},
+        {name:'الحدود',open:false,buildProps:['border','border-radius','box-shadow']},
+        {name:'حركات',open:false,buildProps:['opacity','transition','transform']}
+    ]}
+});
+
+const initialHtml = decodeURIComponent("<%- encodeURIComponent(page.html || '') %>");
+const initialCss  = decodeURIComponent("<%- encodeURIComponent(page.css  || '') %>");
+if (initialHtml) editor.setComponents(initialHtml);
+if (initialCss)  editor.setStyle(initialCss);
+
+// Load server assets into AssetManager
+fetch('/admin/builder/assets')
+.then(function(r){ return r.json(); })
+.then(function(d){ if(d.assets && d.assets.length) editor.AssetManager.add(d.assets); })
+.catch(function(){});
+
+// ================== DIRTY STATE ==================
+let isDirty=false, autoSaveTimer=null;
+function setDirty(val){
+    isDirty=val;
+    const ind=document.getElementById('save-indicator'), txt=document.getElementById('save-text');
+    if(val){ ind.className='modified'; txt.textContent='تغييرات غير محفوظة'; clearTimeout(autoSaveTimer); autoSaveTimer=setTimeout(()=>savePage(true),30000); }
+    else   { ind.className='saved';    txt.textContent='تم الحفظ'; clearTimeout(autoSaveTimer); }
+}
+editor.on('component:add',()=>setDirty(true));
+editor.on('component:remove',()=>setDirty(true));
+editor.on('component:update',()=>setDirty(true));
+editor.on('style:change',()=>setDirty(true));
+window.addEventListener('beforeunload',e=>{ if(isDirty){e.preventDefault();e.returnValue='';} });
+document.getElementById('back-btn').addEventListener('click',e=>{
+    if(isDirty){ 
+        e.preventDefault(); 
+        showConfirmModal('مغادرة الصفحة ⚠️', 'لديك تغييرات غير محفوظة. هل أنت متأكد من المغادرة؟', function(){
+            window.location.href='/admin/pages';
+        }, 'نعم، مغادرة');
+    }
+});
+
+// ================== PREMIUM CONFIRMATION MODAL LOGIC ==================
+let confirmCallback = null;
+
+function showConfirmModal(title, msg, onConfirm, btnText) {
+    document.getElementById('confirm-modal-title').textContent = title || 'تأكيد العمل';
+    document.getElementById('confirm-modal-msg').textContent = msg;
+    const okBtn = document.getElementById('confirm-modal-ok-btn');
+    okBtn.innerHTML = '<i class="bi bi-check2"></i> ' + (btnText || 'نعم، استبدل القالب');
+    confirmCallback = onConfirm;
+    document.getElementById('confirm-modal').classList.add('open');
+}
+
+function closeConfirmModal(accepted) {
+    document.getElementById('confirm-modal').classList.remove('open');
+    if (accepted && typeof confirmCallback === 'function') {
+        confirmCallback();
+    }
+    confirmCallback = null;
+}
+
+// ================== SAVE ==================
+function savePage(isAuto=false){
+    const btn=document.getElementById('save-btn'),ind=document.getElementById('save-indicator'),txt=document.getElementById('save-text');
+    btn.disabled=true; ind.className='saving'; txt.textContent=isAuto?'حفظ تلقائي...':'جاري الحفظ...';
+    let html='',css='';
+    try{ html=editor.getHtml(); css=editor.getCss(); }
+    catch(e){ showToast('❌ خطأ في المحرر','error'); ind.className='error'; txt.textContent='خطأ'; btn.disabled=false; return; }
+    fetch('/admin/builder/save/<%= page.id %>',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({html,css})})
+    .then(r=>r.json())
+    .then(d=>{ if(d.success){ setDirty(false); showToast(isAuto?'💾 حُفظت تلقائياً':'✅ تم الحفظ بنجاح!','success'); } else throw new Error(d.error||'Error'); })
+    .catch(err=>{ ind.className='error'; txt.textContent='فشل'; showToast('❌ '+err.message,'error'); })
+    .finally(()=>btn.disabled=false);
+}
+
+// ================== TOAST ==================
+function showToast(msg,type='info',dur=3500){
+    const icons={success:'bi-check-circle-fill',error:'bi-x-circle-fill',info:'bi-info-circle-fill'};
+    const c=document.getElementById('toast-container'), t=document.createElement('div');
+    t.className='toast '+type; t.innerHTML='<i class="bi '+icons[type]+'" style="font-size:16px;flex-shrink:0;"></i><span>'+msg+'</span>';
+    c.appendChild(t); setTimeout(()=>{ t.style.animation='toastOut 0.3s ease forwards'; setTimeout(()=>t.remove(),300); },dur);
+}
+
+// ================== VIEWPORT ==================
+function setViewport(vp){
+    const map={desktop:'Desktop',tablet:'Tablet',mobile:'Mobile'};
+    editor.setDevice(map[vp]);
+    ['desktop','tablet','mobile'].forEach(v=>document.getElementById('vp-'+v).classList.toggle('active',v===vp));
+}
+
+// ================== COMMANDS ==================
+function editorCmd(cmd){ editor.runCommand(cmd); }
+function clearPage(){
+    showConfirmModal('مسح الصفحة 🗑️', 'هل أنت متأكد من مسح الصفحة؟', function(){
+        editor.runCommand('core:canvas-clear');
+        setDirty(true);
+        showToast('🗑️ تم مسح الصفحة','info');
+    }, 'نعم، مسح الصفحة');
+}
+function toggleFullscreen(){
+    const icon=document.getElementById('fs-icon');
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); icon.className='bi bi-fullscreen-exit'; }
+    else{ document.exitFullscreen&&document.exitFullscreen(); icon.className='bi bi-fullscreen'; }
+}
+document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==='s'){ e.preventDefault(); savePage(); }
+    if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.shiftKey) editorCmd('core:undo');
+    if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.key==='z'&&e.shiftKey))) editorCmd('core:redo');
+});
+
+// ================== BLOCKS ==================
+const bm=editor.BlockManager;
+bm.getAll().reset();
+
+// Text blocks
+bm.add('b-h1',{label:'عنوان H1',category:'📝 نصوص',media:'<i class="bi bi-type-h1" style="font-size:26px;"></i>',content:'<h1 class="display-4 fw-bold text-dark mb-3" style="font-family:Cairo,sans-serif;">عنوان رئيسي كبير</h1>'});
+bm.add('b-h2',{label:'عنوان H2',category:'📝 نصوص',media:'<i class="bi bi-type-h2" style="font-size:26px;"></i>',content:'<h2 class="display-6 fw-bold text-dark mb-3" style="font-family:Cairo,sans-serif;">عنوان قسم</h2>'});
+bm.add('b-h3',{label:'عنوان H3',category:'📝 نصوص',media:'<i class="bi bi-type-h3" style="font-size:26px;"></i>',content:'<h3 class="fs-3 fw-bold text-dark mb-2" style="font-family:Cairo,sans-serif;">عنوان فرعي</h3>'});
+bm.add('b-p',{label:'فقرة نصية',category:'📝 نصوص',media:'<i class="bi bi-paragraph" style="font-size:26px;"></i>',content:'<p class="fs-5 text-muted lh-lg" style="font-family:Cairo,sans-serif;">أضف نص فقرتك هنا.</p>'});
+bm.add('b-quote',{label:'اقتباس',category:'📝 نصوص',media:'<i class="bi bi-quote" style="font-size:26px;"></i>',content:'<blockquote class="blockquote text-center p-4 my-4 border-start border-5 border-primary bg-light rounded-3" style="font-family:Cairo,sans-serif;"><p class="fs-4 fst-italic mb-2">"اكتب اقتباسك الملهم هنا"</p><footer class="blockquote-footer">المصدر</footer></blockquote>'});
+bm.add('b-list',{label:'قائمة نقطية',category:'📝 نصوص',media:'<i class="bi bi-list-ul" style="font-size:26px;"></i>',content:'<ul class="list-unstyled fs-5" style="font-family:Cairo,sans-serif;"><li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>العنصر الأول</li><li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>العنصر الثاني</li><li><i class="bi bi-check-circle-fill text-success me-2"></i>العنصر الثالث</li></ul>'});
+
+// Buttons
+bm.add('b-btn1',{label:'زر رئيسي',category:'🔘 أزرار',media:'<i class="bi bi-ui-checks" style="font-size:26px;color:#6366f1;"></i>',content:'<div class="text-center py-2"><a href="#" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold" style="font-family:Cairo,sans-serif;">انقر هنا</a></div>'});
+bm.add('b-btn2',{label:'زر ثانوي',category:'🔘 أزرار',media:'<i class="bi bi-ui-checks-grid" style="font-size:26px;color:#10b981;"></i>',content:'<div class="text-center py-2"><a href="#" class="btn btn-outline-primary btn-lg rounded-pill px-5 fw-bold" style="font-family:Cairo,sans-serif;">اعرف المزيد</a></div>'});
+bm.add('b-btn3',{label:'مجموعة أزرار',category:'🔘 أزرار',media:'<i class="bi bi-collection" style="font-size:26px;color:#8b5cf6;"></i>',content:'<div class="text-center py-3 d-flex gap-3 justify-content-center flex-wrap"><a href="#" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold" style="font-family:Cairo,sans-serif;">سجل الآن</a><a href="#" class="btn btn-outline-secondary btn-lg rounded-pill px-5 fw-bold" style="font-family:Cairo,sans-serif;">اعرف المزيد</a></div>'});
+
+// Layout
+bm.add('b-div',{label:'فاصل أفقي',category:'📐 تخطيط',media:'<i class="bi bi-dash-lg" style="font-size:26px;"></i>',content:'<hr class="my-5 border-2 opacity-25">'});
+bm.add('b-sp',{label:'مسافة فارغة',category:'📐 تخطيط',media:'<i class="bi bi-distribute-vertical" style="font-size:26px;"></i>',content:'<div style="height:60px;"></div>'});
+bm.add('b-1c',{label:'عمود واحد',category:'📐 تخطيط',media:'<i class="bi bi-square" style="font-size:26px;"></i>',content:'<div class="container py-4"><div class="row"><div class="col-12"><p class="text-muted" style="font-family:Cairo,sans-serif;">محتوى...</p></div></div></div>'});
+bm.add('b-2c',{label:'عمودان 50/50',category:'📐 تخطيط',media:'<i class="bi bi-layout-split" style="font-size:26px;"></i>',content:'<div class="container py-4"><div class="row g-4"><div class="col-md-6"><p class="text-muted" style="font-family:Cairo,sans-serif;">العمود الأول...</p></div><div class="col-md-6"><p class="text-muted" style="font-family:Cairo,sans-serif;">العمود الثاني...</p></div></div></div>'});
+bm.add('b-3c',{label:'3 أعمدة',category:'📐 تخطيط',media:'<i class="bi bi-layout-three-columns" style="font-size:26px;"></i>',content:'<div class="container py-4"><div class="row g-4"><div class="col-md-4"><p class="text-muted" style="font-family:Cairo,sans-serif;">1</p></div><div class="col-md-4"><p class="text-muted" style="font-family:Cairo,sans-serif;">2</p></div><div class="col-md-4"><p class="text-muted" style="font-family:Cairo,sans-serif;">3</p></div></div></div>'});
+bm.add('b-wc',{label:'2/3 + 1/3',category:'📐 تخطيط',media:'<i class="bi bi-layout-sidebar-reverse" style="font-size:26px;"></i>',content:'<div class="container py-4"><div class="row g-4"><div class="col-md-8"><p class="text-muted" style="font-family:Cairo,sans-serif;">الرئيسي (2/3)</p></div><div class="col-md-4"><p class="text-muted" style="font-family:Cairo,sans-serif;">الجانبي (1/3)</p></div></div></div>'});
+bm.add('b-4c',{label:'4 أعمدة',category:'📐 تخطيط',media:'<i class="bi bi-grid-3x3" style="font-size:26px;"></i>',content:'<div class="container py-4"><div class="row g-3"><div class="col-6 col-md-3"><p class="text-muted text-center" style="font-family:Cairo,sans-serif;">1</p></div><div class="col-6 col-md-3"><p class="text-muted text-center" style="font-family:Cairo,sans-serif;">2</p></div><div class="col-6 col-md-3"><p class="text-muted text-center" style="font-family:Cairo,sans-serif;">3</p></div><div class="col-6 col-md-3"><p class="text-muted text-center" style="font-family:Cairo,sans-serif;">4</p></div></div></div>'});
+
+// Media
+bm.add('b-img',{label:'صورة',category:'🖼️ مديا',media:'<i class="bi bi-image" style="font-size:26px;color:#06b6d4;"></i>',content:{type:'image',style:{width:'100%','border-radius':'12px'},attributes:{src:'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop',alt:'صورة'}}});
+bm.add('b-vid',{label:'فيديو يوتيوب',category:'🖼️ مديا',media:'<i class="bi bi-youtube" style="font-size:26px;color:#ef4444;"></i>',content:'<div class="ratio ratio-16x9 rounded-4 overflow-hidden shadow my-4"><iframe src="https://www.youtube.com/embed/M7lc1UVf-VE" title="فيديو" allowfullscreen></iframe></div>'});
+bm.add('b-ico',{label:'صندوق أيقونة',category:'🖼️ مديا',media:'<i class="bi bi-emoji-smile" style="font-size:26px;color:#f59e0b;"></i>',content:'<div class="text-center p-4"><i class="bi bi-star-fill text-warning" style="font-size:48px;"></i><h4 class="fw-bold mt-3" style="font-family:Cairo,sans-serif;">عنوان</h4><p class="text-muted" style="font-family:Cairo,sans-serif;">وصف قصير.</p></div>'});
+
+// Ready sections
+bm.add('s-hero',{label:'Hero Banner',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-card-heading" style="font-size:26px;color:#6366f1;"></i>',content:'<section style="background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 50%,#2563eb 100%);padding:100px 20px;text-align:center;overflow:hidden;"><div class="container position-relative"><span style="background:rgba(255,255,255,0.15);color:#fff;padding:6px 20px;border-radius:50px;font-size:14px;font-weight:600;backdrop-filter:blur(10px);display:inline-block;margin-bottom:20px;font-family:Cairo,sans-serif;">🎓 منصة التعليم الإلكتروني</span><h1 style="font-family:Cairo,sans-serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:800;color:white;margin-bottom:20px;line-height:1.2;">تعلّم الرياضيات بأسلوب جديد ومميز</h1><p style="font-family:Cairo,sans-serif;font-size:1.2rem;color:rgba(255,255,255,0.85);margin-bottom:40px;max-width:600px;margin-left:auto;margin-right:auto;line-height:1.8;">دروس تفاعلية، اختبارات ذكية، ومتابعة مستمرة.</p><div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;"><a href="/register" style="background:white;color:#4f46e5;padding:14px 40px;border-radius:50px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif;font-size:1rem;box-shadow:0 8px 24px rgba(0,0,0,0.2);">سجل الآن مجاناً ←</a><a href="/level/3" style="background:rgba(255,255,255,0.15);color:white;padding:14px 40px;border-radius:50px;font-weight:600;text-decoration:none;font-family:Cairo,sans-serif;font-size:1rem;border:2px solid rgba(255,255,255,0.3);">استعرض الدروس</a></div></div></section>'});
+bm.add('s-stats',{label:'إحصائيات',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-bar-chart-fill" style="font-size:26px;color:#10b981;"></i>',content:'<section style="background:#f8fafc;padding:60px 20px;"><div class="container"><div class="row g-4 text-center"><div class="col-6 col-md-3"><div style="background:white;border-radius:16px;padding:30px;box-shadow:0 4px 20px rgba(0,0,0,0.06);"><div style="font-size:2.5rem;font-weight:800;color:#4f46e5;font-family:Cairo,sans-serif;">+5000</div><div style="color:#64748b;font-family:Cairo,sans-serif;font-weight:600;">طالب</div></div></div><div class="col-6 col-md-3"><div style="background:white;border-radius:16px;padding:30px;box-shadow:0 4px 20px rgba(0,0,0,0.06);"><div style="font-size:2.5rem;font-weight:800;color:#10b981;font-family:Cairo,sans-serif;">+200</div><div style="color:#64748b;font-family:Cairo,sans-serif;font-weight:600;">درس مسجل</div></div></div><div class="col-6 col-md-3"><div style="background:white;border-radius:16px;padding:30px;box-shadow:0 4px 20px rgba(0,0,0,0.06);"><div style="font-size:2.5rem;font-weight:800;color:#f59e0b;font-family:Cairo,sans-serif;">98%</div><div style="color:#64748b;font-family:Cairo,sans-serif;font-weight:600;">رضا الطلاب</div></div></div><div class="col-6 col-md-3"><div style="background:white;border-radius:16px;padding:30px;box-shadow:0 4px 20px rgba(0,0,0,0.06);"><div style="font-size:2.5rem;font-weight:800;color:#ef4444;font-family:Cairo,sans-serif;">3</div><div style="color:#64748b;font-family:Cairo,sans-serif;font-weight:600;">مستويات دراسية</div></div></div></div></div></section>'});
+bm.add('s-features',{label:'3 مميزات',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-grid-1x2-fill" style="font-size:26px;color:#8b5cf6;"></i>',content:'<section style="padding:80px 20px;background:white;"><div class="container"><div class="text-center mb-5"><h2 style="font-family:Cairo,sans-serif;font-weight:800;font-size:2rem;">لماذا تختار منصتنا؟</h2><p style="color:#64748b;font-family:Cairo,sans-serif;font-size:1.1rem;">تجربة تعلم استثنائية</p></div><div class="row g-4"><div class="col-md-4"><div style="background:#f8fafc;border-radius:20px;padding:36px 28px;text-align:center;border:1px solid #e2e8f0;height:100%;"><div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#4f46e5,#6366f1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;">🎥</div><h4 style="font-family:Cairo,sans-serif;font-weight:700;margin-bottom:12px;">بث مباشر تفاعلي</h4><p style="color:#64748b;font-family:Cairo,sans-serif;line-height:1.8;">دروس حية مع الأستاذ، طرح أسئلة مباشرة.</p></div></div><div class="col-md-4"><div style="background:#f8fafc;border-radius:20px;padding:36px 28px;text-align:center;border:1px solid #e2e8f0;height:100%;"><div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;">📄</div><h4 style="font-family:Cairo,sans-serif;font-weight:700;margin-bottom:12px;">ملخصات PDF</h4><p style="color:#64748b;font-family:Cairo,sans-serif;line-height:1.8;">ملخصات شاملة جاهزة للتحميل والطباعة.</p></div></div><div class="col-md-4"><div style="background:#f8fafc;border-radius:20px;padding:36px 28px;text-align:center;border:1px solid #e2e8f0;height:100%;"><div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;">🧠</div><h4 style="font-family:Cairo,sans-serif;font-weight:700;margin-bottom:12px;">اختبارات ذكية</h4><p style="color:#64748b;font-family:Cairo,sans-serif;line-height:1.8;">قيّم مستواك مع اختبارات تفاعلية.</p></div></div></div></div></section>'});
+bm.add('s-img-txt',{label:'صورة + نص',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-layout-text-window" style="font-size:26px;color:#06b6d4;"></i>',content:'<section style="padding:80px 20px;background:white;"><div class="container"><div class="row align-items-center g-5"><div class="col-lg-6"><span style="background:#ede9fe;color:#6d28d9;padding:6px 16px;border-radius:50px;font-size:13px;font-weight:600;font-family:Cairo,sans-serif;">📚 طريقة التعلم</span><h2 style="font-family:Cairo,sans-serif;font-weight:800;font-size:2rem;margin-top:16px;margin-bottom:20px;">تعلّم بالطريقة الصحيحة</h2><p style="color:#64748b;font-family:Cairo,sans-serif;font-size:1.05rem;line-height:1.9;margin-bottom:24px;">منهجنا مبني على الفهم العميق وليس الحفظ.</p><a href="/register" style="display:inline-block;margin-top:20px;background:#4f46e5;color:white;padding:13px 32px;border-radius:50px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif;">ابدأ رحلتك ←</a></div><div class="col-lg-6"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop" alt="تعلم" style="width:100%;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,0.12);"></div></div></div></section>'});
+bm.add('s-testi',{label:'آراء الطلاب',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-chat-quote-fill" style="font-size:26px;color:#f59e0b;"></i>',content:'<section style="padding:80px 20px;background:linear-gradient(135deg,#f8fafc,#f0f4ff);"><div class="container"><div class="text-center mb-5"><h2 style="font-family:Cairo,sans-serif;font-weight:800;font-size:2rem;">ماذا يقول طلابنا؟</h2></div><div class="row g-4"><div class="col-md-4"><div style="background:white;border-radius:20px;padding:30px;box-shadow:0 4px 24px rgba(0,0,0,0.07);height:100%;"><div style="color:#f59e0b;font-size:18px;margin-bottom:16px;">★★★★★</div><p style="font-family:Cairo,sans-serif;color:#374151;line-height:1.8;font-style:italic;margin-bottom:20px;">"تحسنت علاماتي من 8 إلى 17 في 3 أشهر!"</p><div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:16px;">أ</div><div><div style="font-family:Cairo,sans-serif;font-weight:700;">أحمد بن علي</div><div style="color:#94a3b8;font-size:13px;font-family:Cairo,sans-serif;">طالب 3AS</div></div></div></div></div><div class="col-md-4"><div style="background:white;border-radius:20px;padding:30px;box-shadow:0 4px 24px rgba(0,0,0,0.07);height:100%;"><div style="color:#f59e0b;font-size:18px;margin-bottom:16px;">★★★★★</div><p style="font-family:Cairo,sans-serif;color:#374151;line-height:1.8;font-style:italic;margin-bottom:20px;">"الاختبارات والملخصات ساعدتني كثيراً!"</p><div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:16px;">ف</div><div><div style="font-family:Cairo,sans-serif;font-weight:700;">فاطمة الزهراء</div><div style="color:#94a3b8;font-size:13px;font-family:Cairo,sans-serif;">طالبة 3AS</div></div></div></div></div><div class="col-md-4"><div style="background:white;border-radius:20px;padding:30px;box-shadow:0 4px 24px rgba(0,0,0,0.07);height:100%;"><div style="color:#f59e0b;font-size:18px;margin-bottom:16px;">★★★★★</div><p style="font-family:Cairo,sans-serif;color:#374151;line-height:1.8;font-style:italic;margin-bottom:20px;">"البث التفاعلي ما ميّزني في الامتحانات."</p><div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:16px;">م</div><div><div style="font-family:Cairo,sans-serif;font-weight:700;">محمد لمين</div><div style="color:#94a3b8;font-size:13px;font-family:Cairo,sans-serif;">طالب 2AS</div></div></div></div></div></div></div></section>'});
+bm.add('s-faq',{label:'أسئلة شائعة',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-patch-question-fill" style="font-size:26px;color:#06b6d4;"></i>',content:'<section style="padding:80px 20px;background:white;"><div class="container" style="max-width:760px;"><div class="text-center mb-5"><h2 style="font-family:Cairo,sans-serif;font-weight:800;font-size:2rem;">الأسئلة الشائعة</h2></div><div class="accordion" id="faqAcc"><div class="accordion-item border-0 mb-3 shadow-sm rounded-4 overflow-hidden"><h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" style="font-family:Cairo,sans-serif;font-weight:600;">كيف يمكنني الاشتراك؟</button></h2><div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc"><div class="accordion-body" style="font-family:Cairo,sans-serif;color:#64748b;line-height:1.8;">يمكنك التسجيل مجاناً ثم اختيار الخطة المناسبة.</div></div></div><div class="accordion-item border-0 mb-3 shadow-sm rounded-4 overflow-hidden"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" style="font-family:Cairo,sans-serif;font-weight:600;">ما هي طرق الدفع؟</button></h2><div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body" style="font-family:Cairo,sans-serif;color:#64748b;line-height:1.8;">نقبل الدفع عبر CCP والتحويل البنكي.</div></div></div><div class="accordion-item border-0 shadow-sm rounded-4 overflow-hidden"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" style="font-family:Cairo,sans-serif;font-weight:600;">هل الدروس متاحة 24/7؟</button></h2><div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body" style="font-family:Cairo,sans-serif;color:#64748b;line-height:1.8;">نعم، جميع الدروس المسجلة متاحة في أي وقت.</div></div></div></div></div></section>'});
+bm.add('s-price',{label:'بطاقات الأسعار',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-tag-fill" style="font-size:26px;color:#10b981;"></i>',content:'<section style="padding:80px 20px;background:linear-gradient(135deg,#f0f4ff,#f8fafc);"><div class="container"><div class="text-center mb-5"><h2 style="font-family:Cairo,sans-serif;font-weight:800;font-size:2rem;">خطط الاشتراك</h2></div><div class="row g-4 justify-content-center"><div class="col-md-4"><div style="background:white;border-radius:24px;padding:40px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,0.07);border:2px solid #e2e8f0;"><div style="font-family:Cairo,sans-serif;color:#94a3b8;font-weight:600;margin-bottom:16px;">السنة الأولى</div><div style="font-size:3rem;font-weight:800;color:#1e293b;font-family:Cairo,sans-serif;">1500 <small style="font-size:1.2rem;color:#64748b;">دج</small></div><a href="/store" style="display:block;margin-top:24px;background:#4f46e5;color:white;padding:13px;border-radius:50px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif;">اشترك الآن</a></div></div><div class="col-md-4"><div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:24px;padding:40px;text-align:center;box-shadow:0 12px 40px rgba(79,70,229,0.35);position:relative;transform:scale(1.03);"><div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#f59e0b;color:white;padding:5px 20px;border-radius:50px;font-size:13px;font-weight:700;font-family:Cairo,sans-serif;">⭐ الأكثر طلباً</div><div style="font-family:Cairo,sans-serif;color:rgba(255,255,255,0.7);font-weight:600;margin-bottom:16px;">3AS - BAC</div><div style="font-size:3rem;font-weight:800;color:white;font-family:Cairo,sans-serif;">2500 <small style="font-size:1.2rem;opacity:0.7;">دج</small></div><a href="/store" style="display:block;margin-top:24px;background:white;color:#4f46e5;padding:13px;border-radius:50px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif;">اشترك الآن</a></div></div></div></div></section>'});
+bm.add('s-cta',{label:'Call To Action',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-megaphone-fill" style="font-size:26px;color:#ef4444;"></i>',content:'<section style="padding:80px 20px;background:linear-gradient(135deg,#4f46e5,#7c3aed);"><div class="container text-center" style="max-width:700px;"><h2 style="font-family:Cairo,sans-serif;font-weight:800;font-size:2.2rem;color:white;margin-bottom:16px;">هل أنت مستعد للانطلاق؟</h2><p style="font-family:Cairo,sans-serif;color:rgba(255,255,255,0.8);font-size:1.1rem;margin-bottom:36px;line-height:1.8;">انضم إلى أكثر من 5000 طالب.</p><div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;"><a href="/register" style="background:white;color:#4f46e5;padding:14px 40px;border-radius:50px;font-weight:800;text-decoration:none;font-family:Cairo,sans-serif;font-size:1rem;">ابدأ مجاناً ←</a><a href="/payment-info" style="background:rgba(255,255,255,0.15);color:white;padding:14px 40px;border-radius:50px;font-weight:600;text-decoration:none;font-family:Cairo,sans-serif;font-size:1rem;border:2px solid rgba(255,255,255,0.4);">الأسعار</a></div></div></section>'});
+bm.add('s-footer',{label:'تذييل الصفحة',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-layout-bottom" style="font-size:26px;color:#94a3b8;"></i>',content:'<footer style="background:#0f172a;color:#94a3b8;padding:60px 20px 30px;"><div class="container"><div class="row g-4 mb-5"><div class="col-md-4"><h5 style="font-family:Cairo,sans-serif;font-weight:700;color:white;margin-bottom:16px;">🎓 منصتي</h5><p style="font-family:Cairo,sans-serif;line-height:1.8;">منصة تعليمية متخصصة في الرياضيات.</p></div><div class="col-md-4"><h6 style="font-family:Cairo,sans-serif;font-weight:700;color:white;margin-bottom:16px;">روابط سريعة</h6><ul style="list-style:none;padding:0;font-family:Cairo,sans-serif;"><li style="margin-bottom:8px;"><a href="/level/1" style="color:#94a3b8;text-decoration:none;">السنة الأولى</a></li><li style="margin-bottom:8px;"><a href="/level/2" style="color:#94a3b8;text-decoration:none;">السنة الثانية</a></li><li style="margin-bottom:8px;"><a href="/level/3" style="color:#94a3b8;text-decoration:none;">BAC</a></li><li><a href="/lives" style="color:#94a3b8;text-decoration:none;">البث المباشر</a></li></ul></div><div class="col-md-4"><h6 style="font-family:Cairo,sans-serif;font-weight:700;color:white;margin-bottom:16px;">تواصل معنا</h6><p style="font-family:Cairo,sans-serif;line-height:1.8;">تواصل عبر البريد الإلكتروني.</p></div></div><div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:24px;text-align:center;font-family:Cairo,sans-serif;font-size:14px;">© 2026 منصتي — جميع الحقوق محفوظة</div></div></footer>'});
+
+// Platform specific
+bm.add('math-formula',{
+    label:'معادلة رياضية (LaTeX)',category:'📚 منصة الرياضيات',media:'<i class="bi bi-calculator-fill" style="font-size:26px;color:#06b6d4;"></i>',
+    content:'<div class="math-box text-center py-4 my-3 rounded-4 shadow-sm" style="background:#f8fafc;border:2px dashed #cbd5e1;font-family:Cairo,sans-serif;"><span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1.5 rounded-pill mb-2 fw-bold" style="font-size:12px;">📐 مبرهنة / قانون رياضي</span><div class="katex-formula my-2" style="font-size:1.6rem;color:#1e293b;direction:ltr;">$$ \\lim_{x \\to 0} \\frac{\\sin(x)}{x} = 1 \\quad \\text{et} \\quad \\int_{a}^{b} f(x) dx = F(b) - F(a) $$</div><p class="text-muted small mb-0 mt-2">انقر مرتين لتعديل المعادلة الرياضية أو إضافة شرح باللغة العربية</p></div>'
+});
+
+bm.add('math-pdf',{
+    label:'تحميل ملخص / تمرين PDF',category:'📚 منصة الرياضيات',media:'<i class="bi bi-file-earmark-pdf-fill" style="font-size:26px;color:#ef4444;"></i>',
+    content:'<div class="container my-4" style="max-width:850px;"><div class="card border-0 shadow-sm rounded-4 p-4" style="background:linear-gradient(135deg,#ffffff,#f8fafc);border:1.5px solid #e2e8f0!important;"><div class="d-flex align-items-center justify-content-between flex-wrap gap-3"><div class="d-flex align-items-center gap-3"><div style="width:58px;height:58px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:16px;display:flex;align-items:center;justify-content:center;color:white;font-size:28px;box-shadow:0 8px 20px rgba(239,68,68,0.3);flex-shrink:0;"><i class="bi bi-file-earmark-pdf"></i></div><div><div class="d-flex align-items-center gap-2 mb-1"><span class="badge bg-danger bg-opacity-15 text-danger px-2.5 py-1 rounded-pill" style="font-weight:700;font-size:11px;">ملخص شامل PDF</span><span class="badge bg-primary bg-opacity-10 text-primary px-2.5 py-1 rounded-pill" style="font-weight:700;font-size:11px;">BAC 2026</span></div><h5 class="fw-bold mb-1 text-dark" style="font-family:Cairo,sans-serif;font-size:1.15rem;">سلسلة تمارين الدوال الأسية واللوغاريتمية مع الحل المفصل</h5><div class="small text-muted" style="font-family:Cairo,sans-serif;">حجم الملف: 4.8 ميغابايت · 18 صفحة ملونة جاهزة للطباعة</div></div></div><a href="#" class="btn btn-danger btn-lg rounded-pill px-4 py-2.5 fw-bold d-inline-flex align-items-center gap-2" style="font-family:Cairo,sans-serif;font-size:0.95rem;box-shadow:0 6px 18px rgba(220,38,68,0.3);"><i class="bi bi-download"></i><span>تحميل الملف الآن</span></a></div></div></div>'
+});
+
+bm.add('math-countdown',{
+    label:'عداد تنازلي للبكالوريا',category:'📚 منصة الرياضيات',media:'<i class="bi bi-stopwatch-fill" style="font-size:26px;color:#f59e0b;"></i>',
+    content:'<section class="py-5 text-center my-4" style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%);color:white;font-family:Cairo,sans-serif;border-radius:24px;"><div class="container" style="max-width:780px;"><span class="badge px-3 py-1.5 rounded-pill mb-3" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.4);font-size:13px;font-weight:700;">🎯 موعد التفوق الدراسي</span><h3 class="fw-bold mb-2 text-white" style="font-size:1.8rem;">المتبقي على امتحانات البكالوريا 2026</h3><p style="color:#94a3b8;font-size:0.95rem;margin-bottom:28px;">استثمر كل دقيقة في المراجعة المنهجية وحل التمارين النموذجية لتنال 20/20 بإذن الله</p><div class="d-flex justify-content-center gap-3 gap-md-4 flex-wrap"><div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:16px 20px;min-width:90px;backdrop-filter:blur(10px);"><div style="font-size:2.2rem;font-weight:800;color:#fbbf24;line-height:1;">128</div><div style="font-size:12px;color:#94a3b8;font-weight:700;margin-top:6px;">يوم</div></div><div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:16px 20px;min-width:90px;backdrop-filter:blur(10px);"><div style="font-size:2.2rem;font-weight:800;color:#60a5fa;line-height:1;">14</div><div style="font-size:12px;color:#94a3b8;font-weight:700;margin-top:6px;">ساعة</div></div><div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:16px 20px;min-width:90px;backdrop-filter:blur(10px);"><div style="font-size:2.2rem;font-weight:800;color:#34d399;line-height:1;">45</div><div style="font-size:12px;color:#94a3b8;font-weight:700;margin-top:6px;">دقيقة</div></div><div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:16px 20px;min-width:90px;backdrop-filter:blur(10px);"><div style="font-size:2.2rem;font-weight:800;color:#f87171;line-height:1;">30</div><div style="font-size:12px;color:#94a3b8;font-weight:700;margin-top:6px;">ثانية</div></div></div><div class="mt-4"><a href="/register" class="btn btn-warning fw-bold px-4 py-2 rounded-pill text-dark" style="box-shadow:0 8px 24px rgba(245,158,11,0.35);">🚀 ابدأ برنامج المراجعة المكثفة الآن</a></div></div></section>'
+});
+
+bm.add('math-quiz',{
+    label:'سؤال تدريبي تفاعلي (Quiz)',category:'📚 منصة الرياضيات',media:'<i class="bi bi-patch-question-fill" style="font-size:26px;color:#8b5cf6;"></i>',
+    content:'<div class="container my-5" style="max-width:760px;font-family:Cairo,sans-serif;"><div class="card border-0 shadow-lg rounded-4 p-4 p-md-5" style="background:#ffffff;border:2px solid #e0e7ff!important;"><div class="d-flex align-items-center justify-content-between mb-3"><span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1.5 rounded-pill fw-bold" style="font-size:12px;">🧠 اختبر مستواك الآن</span><span class="text-muted small">شعبة علوم تجريبية / تقني رياضي</span></div><h4 class="fw-bold text-dark mb-4" style="line-height:1.6;">ما هي نهاية الدالة f(x) = ln(x)/x عندما يؤول x إلى +∞؟</h4><div class="d-flex flex-column gap-2 mb-4"><label class="p-3 rounded-3 border d-flex align-items-center gap-3" style="cursor:pointer;background:#f8fafc;"><input type="radio" name="demo_q1" style="width:18px;height:18px;"><span class="fw-bold" style="color:#1e293b;">أ) النهاية تساوي +∞</span></label><label class="p-3 rounded-3 border d-flex align-items-center gap-3" style="cursor:pointer;background:#f8fafc;"><input type="radio" name="demo_q1" style="width:18px;height:18px;"><span class="fw-bold" style="color:#1e293b;">ب) النهاية تساوي 0 (تزايد مقارن)</span></label><label class="p-3 rounded-3 border d-flex align-items-center gap-3" style="cursor:pointer;background:#f8fafc;"><input type="radio" name="demo_q1" style="width:18px;height:18px;"><span class="fw-bold" style="color:#1e293b;">ج) النهاية تساوي 1</span></label></div><details class="rounded-3 p-3" style="background:#ecfdf5;border:1px solid #a7f3d0;"><summary class="fw-bold text-success" style="cursor:pointer;">💡 اضغط هنا لإظهار الحل المفصل</summary><div class="mt-3 text-dark small" style="line-height:1.8;"><strong>الإجابة الصحيحة هي (ب) :</strong><br>حسب مبرهنة التزايد المقارن في دالة اللوغاريتم النيبيري: lim [ln(x)/x] = 0 لما x يؤول إلى +∞، لأن قوى x تتغلب على اللوغاريتم في اللانهاية.</div></details></div></div>'
+});
+
+bm.add('teacher-bio',{
+    label:'بطاقة الأستاذة بولقرون',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-person-badge-fill" style="font-size:26px;color:#6366f1;"></i>',
+    content:'<section class="py-5" style="background:linear-gradient(135deg,#0a0f1e,#151f38);color:white;font-family:Cairo,sans-serif;border-radius:24px;margin:30px 0;"><div class="container py-4"><div class="row align-items-center g-5"><div class="col-lg-5 text-center"><div style="position:relative;display:inline-block;"><div style="width:260px;height:260px;border-radius:30px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;margin:0 auto;box-shadow:0 20px 50px rgba(37,99,235,0.4);border:3px solid rgba(255,255,255,0.15);overflow:hidden;"><i class="bi bi-person-workspace" style="font-size:110px;color:rgba(255,255,255,0.9);"></i></div><div class="badge px-3 py-2 rounded-pill position-absolute bottom-0 start-50 translate-middle-x fw-bold shadow-lg" style="background:#f59e0b;color:#0f172a;font-size:13px;white-space:nowrap;">⭐ خبرة تفوق 12 سنة</div></div></div><div class="col-lg-7"><span class="badge px-3 py-1.5 rounded-pill mb-3" style="background:rgba(99,102,241,0.2);color:#a5b4fc;border:1px solid rgba(99,102,241,0.35);font-size:13px;font-weight:700;">👩‍🏫 المشرفة البيداغوجية للأكاديمية</span><h2 class="fw-bold mb-3" style="font-size:2.4rem;color:#ffffff;">الأستاذة بولقرون</h2><p style="color:#cbd5e1;font-size:1.1rem;line-height:1.9;margin-bottom:24px;">أستاذة مادة الرياضيات للتعليم الثانوي، متخصصة في إعداد طلبة البكالوريا (شعب: علوم تجريبية، رياضيات، تقني رياضي). تميزت بأسلوبها البيداغوجي المبسط الذي يحول صعوبة الرياضيات إلى متعة وتفوق مضمون.</p><div class="row g-3 mb-4"><div class="col-sm-4"><div class="p-3 rounded-3" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);"><div class="fw-bold" style="font-size:1.6rem;color:#34d399;">+15,000</div><div class="small text-muted">تلميذ متفوق</div></div></div><div class="col-sm-4"><div class="p-3 rounded-3" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);"><div class="fw-bold" style="font-size:1.6rem;color:#60a5fa;">20/20</div><div class="small text-muted">العلامة الكاملة في BAC</div></div></div><div class="col-sm-4"><div class="p-3 rounded-3" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);"><div class="fw-bold" style="font-size:1.6rem;color:#fbbf24;">99.2%</div><div class="small text-muted">نسبة النجاح العامة</div></div></div></div><a href="/register" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold" style="box-shadow:0 8px 24px rgba(37,99,235,0.4);">انضم إلى الفوج التدريبي الآن ←</a></div></div></div></section>'
+});
+
+bm.add('pricing-toggle',{
+    label:'باقات الأسعار (فصلي / سنوي)',category:'🚀 أقسام جاهزة',media:'<i class="bi bi-tags-fill" style="font-size:26px;color:#10b981;"></i>',
+    content:'<section class="py-5" style="background:#f8fafc;font-family:Cairo,sans-serif;margin:30px 0;"><div class="container text-center" style="max-width:960px;"><span class="badge px-3 py-1.5 rounded-pill mb-2 fw-bold text-primary" style="background:#eef2ff;">💰 خطط شفافة ومناسبة</span><h2 class="fw-bold text-dark mb-3" style="font-size:2.2rem;">استثمر في مستقبلك الدراسي</h2><p class="text-muted mb-4">اختر الخطة المناسبة لاحتياجاتك التعليمية</p><div class="row g-4 justify-content-center text-start"><div class="col-md-6 col-lg-5"><div class="card h-100 border-0 shadow-sm rounded-4 p-4 p-md-5" style="background:#ffffff;border:2px solid #e2e8f0!important;"><div class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-1 rounded-pill fw-bold mb-3 d-inline-block" style="width:fit-content;">اشتراك فصلي (3 أشهر)</div><h4 class="fw-bold text-dark mb-2">الفصل الدراسي</h4><div class="d-flex align-items-baseline gap-1 my-3"><span class="fw-bold text-dark" style="font-size:2.6rem;">4,500</span><span class="text-muted fw-bold">دج / للفصل</span></div><ul class="list-unstyled d-flex flex-column gap-2.5 my-4 small text-secondary"><li><i class="bi bi-check-circle-fill text-success me-2"></i> وصول كامل لجميع دروس الفصل</li><li><i class="bi bi-check-circle-fill text-success me-2"></i> ملخصات وسلاسل تمارين PDF قابلة للطباعة</li><li><i class="bi bi-check-circle-fill text-success me-2"></i> حصص البث المباشر Zoom التفاعلية</li></ul><a href="/register" class="btn btn-outline-primary btn-lg rounded-pill w-100 fw-bold mt-auto">اختر الخطة الفصلية</a></div></div><div class="col-md-6 col-lg-5"><div class="card h-100 border-0 shadow-lg rounded-4 p-4 p-md-5 position-relative" style="background:linear-gradient(145deg,#1e1b4b,#312e81);color:white;border:2px solid #6366f1!important;"><div class="position-absolute top-0 end-0 m-3 badge px-3 py-1.5 rounded-pill fw-bold text-dark" style="background:#fbbf24;">وفّر 30% ⭐ الأفضل</div><div class="badge px-3 py-1 rounded-pill fw-bold mb-3 d-inline-block" style="background:rgba(255,255,255,0.15);width:fit-content;">الاشتراك السنوي الشامل</div><h4 class="fw-bold text-white mb-2">العام الدراسي كاملاً</h4><div class="d-flex align-items-baseline gap-1 my-3"><span class="fw-bold text-white" style="font-size:2.6rem;">9,500</span><span style="color:#94a3b8;font-weight:700;">دج / سنة كاملة</span></div><ul class="list-unstyled d-flex flex-column gap-2.5 my-4 small" style="color:#e2e8f0;"><li><i class="bi bi-check-circle-fill text-warning me-2"></i> جميع برامج الفصول 1، 2 و3</li><li><i class="bi bi-check-circle-fill text-warning me-2"></i> المراجعة النهائية الشاملة للبكالوريا</li><li><i class="bi bi-check-circle-fill text-warning me-2"></i> دورات حل مواضيع البكالوريات السابقة</li><li><i class="bi bi-check-circle-fill text-warning me-2"></i> دعم وإجابة على أسئلة التلميذ عبر المنصة</li></ul><a href="/register" class="btn btn-warning btn-lg rounded-pill w-100 fw-bold mt-auto text-dark" style="box-shadow:0 8px 24px rgba(245,158,11,0.4);">اشترك للعام كاملاً 🚀</a></div></div></div></div></section>'
+});
+
+bm.add('btn-whatsapp',{
+    label:'زر واتساب عائم (WhatsApp)',category:'🔘 أزرار',media:'<i class="bi bi-whatsapp" style="font-size:26px;color:#25d366;"></i>',
+    content:'<div style="position:fixed;bottom:28px;right:28px;z-index:9999;font-family:Cairo,sans-serif;"><a href="https://wa.me/213000000000" target="_blank" class="d-flex align-items-center gap-2 px-3 py-2.5 rounded-pill text-white shadow-lg text-decoration-none" style="background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 8px 24px rgba(37,211,102,0.45);transition:all 0.3s ease;"><i class="bi bi-whatsapp" style="font-size:24px;"></i><span class="fw-bold" style="font-size:14px;">تواصل عبر واتساب</span></a></div>'
+});
+
+bm.add('p-levels',{label:'المستويات الدراسية',category:'📚 منصة الرياضيات',media:'<i class="bi bi-layers-fill" style="font-size:26px;color:#8b5cf6;"></i>',content:'<section style="padding:80px 20px;background:#f8fafc;"><div class="container"><div class="text-center mb-5"><h2 style="font-family:Cairo,sans-serif;font-weight:800;font-size:2rem;">اختر مستواك</h2></div><div class="row g-4"><div class="col-md-4"><a href="/level/1" style="display:block;text-decoration:none;"><div style="background:white;border-radius:20px;padding:36px;text-align:center;border:2px solid #e2e8f0;"><div style="font-size:48px;margin-bottom:16px;">1️⃣</div><h4 style="font-family:Cairo,sans-serif;font-weight:700;color:#1e293b;margin-bottom:8px;">السنة الأولى</h4><span style="background:#ede9fe;color:#6d28d9;padding:6px 20px;border-radius:50px;font-family:Cairo,sans-serif;font-size:13px;font-weight:600;">استعرض الدروس →</span></div></a></div><div class="col-md-4"><a href="/level/2" style="display:block;text-decoration:none;"><div style="background:white;border-radius:20px;padding:36px;text-align:center;border:2px solid #e2e8f0;"><div style="font-size:48px;margin-bottom:16px;">2️⃣</div><h4 style="font-family:Cairo,sans-serif;font-weight:700;color:#1e293b;margin-bottom:8px;">السنة الثانية</h4><span style="background:#d1fae5;color:#065f46;padding:6px 20px;border-radius:50px;font-family:Cairo,sans-serif;font-size:13px;font-weight:600;">استعرض الدروس →</span></div></a></div><div class="col-md-4"><a href="/level/3" style="display:block;text-decoration:none;"><div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:20px;padding:36px;text-align:center;position:relative;"><div style="position:absolute;top:-12px;right:-8px;background:#f59e0b;color:white;padding:4px 14px;border-radius:50px;font-size:12px;font-weight:700;font-family:Cairo,sans-serif;">الأهم</div><div style="font-size:48px;margin-bottom:16px;">🏆</div><h4 style="font-family:Cairo,sans-serif;font-weight:700;color:white;margin-bottom:8px;">BAC - 3AS</h4><span style="background:rgba(255,255,255,0.2);color:white;padding:6px 20px;border-radius:50px;font-family:Cairo,sans-serif;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,0.4);">استعرض الدروس →</span></div></a></div></div></div></section>'});
+bm.add('p-course',{label:'بطاقة دورة',category:'📚 منصة الرياضيات',media:'<i class="bi bi-journal-richtext" style="font-size:26px;color:#4f46e5;"></i>',content:'<div class="col-md-4"><div style="background:white;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);"><div style="position:relative;height:160px;background:linear-gradient(135deg,#4f46e5,#7c3aed);"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px;opacity:0.3;">📐</div><span style="position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.2);color:white;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:600;font-family:Cairo,sans-serif;">3AS • بكالوريا</span></div><div style="padding:20px;"><h5 style="font-family:Cairo,sans-serif;font-weight:700;margin-bottom:8px;color:#1e293b;">الدوال العددية والأسية</h5><p style="font-family:Cairo,sans-serif;color:#64748b;font-size:14px;margin-bottom:16px;">شرح شامل للنهايات والاشتقاقية.</p><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-family:Cairo,sans-serif;font-size:13px;color:#94a3b8;">12 درساً</span><a href="#" style="background:#4f46e5;color:white;padding:8px 20px;border-radius:50px;text-decoration:none;font-size:13px;font-weight:700;font-family:Cairo,sans-serif;">اشترك</a></div></div></div></div>'});
+bm.add('p-live',{label:'بادج بث مباشر',category:'📚 منصة الرياضيات',media:'<i class="bi bi-broadcast" style="font-size:26px;color:#ef4444;"></i>',content:'<div style="background:white;border:2px solid #fecaca;border-radius:16px;padding:20px 24px;display:flex;align-items:center;gap:16px;box-shadow:0 4px 16px rgba(239,68,68,0.1);"><div style="width:48px;height:48px;background:#fef2f2;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">📡</div><div><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="width:8px;height:8px;background:#ef4444;border-radius:50%;display:inline-block;"></span><span style="font-family:Cairo,sans-serif;font-weight:700;color:#ef4444;font-size:13px;">بث مباشر الآن</span></div><div style="font-family:Cairo,sans-serif;font-weight:700;color:#1e293b;">درس المتتاليات العددية — البرهان بالتراجع</div><div style="font-family:Cairo,sans-serif;color:#64748b;font-size:13px;">اليوم الساعة 18:00 · 3AS</div></div><a href="/lives" style="margin-right:auto;background:#ef4444;color:white;padding:8px 20px;border-radius:50px;text-decoration:none;font-weight:700;font-family:Cairo,sans-serif;font-size:13px;white-space:nowrap;">انضم الآن</a></div>'});
+
+// ==========================================
+//  TEMPLATES DATA & MODALS
+// ==========================================
+const templates = [
+    {
+        id:'t-home', name:'🏠 الصفحة الرئيسية الاحترافية', desc:'Hero مع مؤشرات + المستويات الثلاثة + مساعد الذكاء الاصطناعي + تذييل كامل',
+        thumb:'linear-gradient(135deg,#0f172a,#312e81)', icon:'🏠',
+        html: "<section style=\"background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#312e81 100%);padding:110px 20px 90px;text-align:center;position:relative;overflow:hidden;\"><div style=\"position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(99,102,241,0.25) 0%,rgba(0,0,0,0) 70%);border-radius:50%;pointer-events:none;\"></div><div class=\"container position-relative\" style=\"z-index:2;\"><span style=\"background:rgba(99,102,241,0.2);color:#a5b4fc;border:1px solid rgba(99,102,241,0.4);padding:8px 24px;border-radius:50px;font-size:14px;font-weight:700;backdrop-filter:blur(10px);display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;font-family:Cairo,sans-serif;\">✨ المنصة الأولى للرياضيات بالجزائر</span><h1 style=\"font-family:Cairo,sans-serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:800;color:white;margin-bottom:24px;line-height:1.25;\">تفوّق في مادة الرياضيات بثقة<br><span style=\"background:linear-gradient(135deg,#818cf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;\">ومنهجية تفاعلية حديثة</span></h1><p style=\"font-family:Cairo,sans-serif;font-size:1.25rem;color:#cbd5e1;margin-bottom:44px;max-width:680px;margin-left:auto;margin-right:auto;line-height:1.9;\">شروح مبسطة للمحاور، تمارين متدرجة بالحلول المفصلة، بث مباشر أسبوعي، واختبارات تصحيح تلقائي لتضمن 20/20 في البكالوريا.</p><div style=\"display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-bottom:60px;\"><a href=\"/register\" style=\"background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;padding:16px 42px;border-radius:50px;font-weight:800;text-decoration:none;font-family:Cairo,sans-serif;font-size:1.05rem;box-shadow:0 12px 32px rgba(99,102,241,0.4);transition:0.3s;\">ابدأ تجربتك المجانية ←</a><a href=\"/level/3\" style=\"background:rgba(255,255,255,0.08);color:white;padding:16px 36px;border-radius:50px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif;font-size:1.05rem;border:1.5px solid rgba(255,255,255,0.25);backdrop-filter:blur(10px);\">استعرض دروس BAC</a></div><div class=\"row g-4 justify-content-center\" style=\"max-width:900px;margin:0 auto;\"><div class=\"col-4 col-md-3\"><div style=\"background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px 15px;backdrop-filter:blur(10px);\"><div style=\"font-size:2rem;font-weight:800;color:#818cf8;font-family:Cairo,sans-serif;\">+12,000</div><div style=\"color:#94a3b8;font-size:13px;font-family:Cairo,sans-serif;font-weight:600;\">طالب مسجل</div></div></div><div class=\"col-4 col-md-3\"><div style=\"background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px 15px;backdrop-filter:blur(10px);\"><div style=\"font-size:2rem;font-weight:800;color:#34d399;font-family:Cairo,sans-serif;\">+350</div><div style=\"color:#94a3b8;font-size:13px;font-family:Cairo,sans-serif;font-weight:600;\">فيديو HD</div></div></div><div class=\"col-4 col-md-3\"><div style=\"background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px 15px;backdrop-filter:blur(10px);\"><div style=\"font-size:2rem;font-weight:800;color:#fbbf24;font-family:Cairo,sans-serif;\">99%</div><div style=\"color:#94a3b8;font-size:13px;font-family:Cairo,sans-serif;font-weight:600;\">نسبة النجاح</div></div></div></div></div></section><section style=\"padding:90px 20px;background:#f8fafc;\"><div class=\"container\"><div class=\"text-center mb-5\"><span style=\"color:#4f46e5;font-weight:800;font-size:14px;font-family:Cairo,sans-serif;letter-spacing:1px;text-transform:uppercase;\">اختر مستواك الدراسي</span><h2 style=\"font-family:Cairo,sans-serif;font-weight:800;font-size:2.3rem;color:#0f172a;margin-top:8px;\">برامج تعليمية مخصصة لكل مرحلة</h2></div><div class=\"row g-4\"><div class=\"col-lg-4\"><a href=\"/level/1\" style=\"text-decoration:none;\"><div style=\"background:white;border-radius:24px;padding:40px 30px;border:2px solid #e2e8f0;box-shadow:0 10px 30px rgba(0,0,0,0.05);transition:0.3s;height:100%;\"><div style=\"width:70px;height:70px;background:#eef2ff;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:24px;color:#4f46e5;\">1️⃣</div><h3 style=\"font-family:Cairo,sans-serif;font-weight:800;color:#0f172a;font-size:1.5rem;margin-bottom:12px;\">السنة الأولى ثانوي</h3><p style=\"color:#64748b;font-family:Cairo,sans-serif;line-height:1.8;margin-bottom:24px;\">تأسيس متين في المجموعات العددية، الدوال المرجعية، الحساب الشعاعي والهندسة.</p><span style=\"background:#eef2ff;color:#4f46e5;padding:10px 24px;border-radius:50px;font-weight:700;font-family:Cairo,sans-serif;font-size:14px;display:inline-block;\">استعرض البرنامج ←</span></div></a></div><div class=\"col-lg-4\"><a href=\"/level/2\" style=\"text-decoration:none;\"><div style=\"background:white;border-radius:24px;padding:40px 30px;border:2px solid #e2e8f0;box-shadow:0 10px 30px rgba(0,0,0,0.05);transition:0.3s;height:100%;\"><div style=\"width:70px;height:70px;background:#ecfdf5;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:24px;color:#10b981;\">2️⃣</div><h3 style=\"font-family:Cairo,sans-serif;font-weight:800;color:#0f172a;font-size:1.5rem;margin-bottom:12px;\">السنة الثانية ثانوي</h3><p style=\"color:#64748b;font-family:Cairo,sans-serif;line-height:1.8;margin-bottom:24px;\">الاشتقاقية والنهايات، المتتاليات العددية، المرجح، الزوايا الموجهة والاحتمالات.</p><span style=\"background:#ecfdf5;color:#059669;padding:10px 24px;border-radius:50px;font-weight:700;font-family:Cairo,sans-serif;font-size:14px;display:inline-block;\">استعرض البرنامج ←</span></div></a></div><div class=\"col-lg-4\"><a href=\"/level/3\" style=\"text-decoration:none;\"><div style=\"background:linear-gradient(145deg,#1e1b4b,#312e81);border-radius:24px;padding:40px 30px;box-shadow:0 20px 40px rgba(49,46,129,0.3);position:relative;height:100%;border:2px solid #6366f1;\"><div style=\"position:absolute;top:-14px;right:24px;background:#f59e0b;color:white;padding:6px 18px;border-radius:50px;font-size:12px;font-weight:800;font-family:Cairo,sans-serif;box-shadow:0 4px 12px rgba(245,158,11,0.4);\">🏆 البكالوريا (BAC)</div><div style=\"width:70px;height:70px;background:rgba(255,255,255,0.1);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:24px;color:#fbbf24;\">🎓</div><h3 style=\"font-family:Cairo,sans-serif;font-weight:800;color:white;font-size:1.5rem;margin-bottom:12px;\">السنة الثالثة ثانوي (BAC)</h3><p style=\"color:#cbd5e1;font-family:Cairo,sans-serif;line-height:1.8;margin-bottom:24px;\">الدوال الأسية واللوغاريتمية، المتتاليات، الأعداد المركبة، الاحتمالات والهندسة في الفضاء.</p><span style=\"background:white;color:#312e81;padding:10px 24px;border-radius:50px;font-weight:800;font-family:Cairo,sans-serif;font-size:14px;display:inline-block;\">تحضير البكالوريا ←</span></div></a></div></div></div></section><section style=\"padding:90px 20px;background:white;\"><div class=\"container\"><div class=\"row align-items-center g-5\"><div class=\"col-lg-6\"><span style=\"background:#fef3c7;color:#d97706;padding:6px 18px;border-radius:50px;font-size:13px;font-weight:700;font-family:Cairo,sans-serif;\">🤖 ذكاء اصطناعي مخصص</span><h2 style=\"font-family:Cairo,sans-serif;font-weight:800;font-size:2.2rem;color:#0f172a;margin-top:16px;margin-bottom:20px;\">مساعدك الذكي في حل التمارين</h2><p style=\"color:#475569;font-family:Cairo,sans-serif;font-size:1.1rem;line-height:1.9;margin-bottom:24px;\">طرحت السؤال ولَم تفهم خطوة معينة؟ المساعد الذكي يشرح لك مبرهنات التحليل، المتتاليات والاحتمالات خطوة بخطوة بالدارجة والفصحى 24/7.</p><ul style=\"list-style:none;padding:0;margin-bottom:32px;font-family:Cairo,sans-serif;\"><li style=\"margin-bottom:12px;display:flex;align-items:center;gap:10px;color:#334155;font-weight:600;\"><i class=\"bi bi-check-circle-fill\" style=\"color:#10b981;font-size:20px;\"></i> حلول مفصلة مع شرح خطوات البرهان الرياضي</li><li style=\"margin-bottom:12px;display:flex;align-items:center;gap:10px;color:#334155;font-weight:600;\"><i class=\"bi bi-check-circle-fill\" style=\"color:#10b981;font-size:20px;\"></i> توليد كويزات سريعة تختبر مدى استيعابك للمفهوم</li><li style=\"display:flex;align-items:center;gap:10px;color:#334155;font-weight:600;\"><i class=\"bi bi-check-circle-fill\" style=\"color:#10b981;font-size:20px;\"></i> تلخيص أهم أفكار البكالوريات السابقة</li></ul><a href=\"/register\" style=\"background:#0f172a;color:white;padding:14px 36px;border-radius:50px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif;display:inline-block;\">جرب المساعد الذكي الآن</a></div><div class=\"col-lg-6\"><div style=\"background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:28px;padding:36px;box-shadow:0 24px 60px rgba(0,0,0,0.15);border:1px solid rgba(255,255,255,0.1);\"><div style=\"display:flex;align-items:center;gap:12px;margin-bottom:24px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:16px;\"><div style=\"width:40px;height:40px;border-radius:12px;background:#6366f1;display:flex;align-items:center;justify-content:center;color:white;font-size:20px;\">🤖</div><div><div style=\"color:white;font-family:Cairo,sans-serif;font-weight:700;font-size:15px;\">أستاذ الرياضيات الذكي</div><div style=\"color:#34d399;font-size:12px;font-family:Cairo,sans-serif;\">متصل الآن (Online)</div></div></div><div style=\"background:rgba(255,255,255,0.05);border-radius:16px;padding:18px;margin-bottom:14px;color:#e2e8f0;font-family:Cairo,sans-serif;font-size:14px;line-height:1.7;\">كيف أبرهن أن المستقيم y = ax + b مقارب مائل للمنحنى (Cf) بجوار +∞؟</div><div style=\"background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(79,70,229,0.1));border:1px solid rgba(99,102,241,0.3);border-radius:16px;padding:18px;color:#f1f5f9;font-family:Cairo,sans-serif;font-size:14px;line-height:1.8;\">نحسب النهاية <b>lim [f(x) - (ax + b)]</b> لما x يؤول إلى +∞؛ إذا وجدناها تساوي الصفر فإن المستقيم مقارب مائل! 📐</div></div></div></div></div></section><footer style=\"background:#0b0f19;color:#94a3b8;padding:70px 20px 30px;border-top:1px solid rgba(255,255,255,0.08);\"><div class=\"container\"><div class=\"row g-4 mb-5\"><div class=\"col-md-5\"><h4 style=\"font-family:Cairo,sans-serif;font-weight:800;color:white;margin-bottom:18px;\">🎓 منصتي للرياضيات</h4><p style=\"font-family:Cairo,sans-serif;line-height:1.9;color:#64748b;max-width:400px;\">المنصة التعليمية الرائدة في تقديم دروس الرياضيات التفاعلية لجميع المستويات الثانوية تحت إشراف الأستاذة بولقرون.</p></div><div class=\"col-md-3\"><h5 style=\"font-family:Cairo,sans-serif;font-weight:700;color:white;margin-bottom:18px;\">روابط سريعة</h5><ul style=\"list-style:none;padding:0;font-family:Cairo,sans-serif;line-height:2.2;\"><li><a href=\"/level/1\" style=\"color:#94a3b8;text-decoration:none;\">السنة الأولى ثانوي</a></li><li><a href=\"/level/2\" style=\"color:#94a3b8;text-decoration:none;\">السنة الثانية ثانوي</a></li><li><a href=\"/level/3\" style=\"color:#94a3b8;text-decoration:none;\">السنة الثالثة ثانوي BAC</a></li><li><a href=\"/payment-info\" style=\"color:#94a3b8;text-decoration:none;\">طرق الدفع CCP</a></li></ul></div><div class=\"col-md-4\"><h5 style=\"font-family:Cairo,sans-serif;font-weight:700;color:white;margin-bottom:18px;\">الدعم والإنشغالات</h5><p style=\"font-family:Cairo,sans-serif;color:#64748b;line-height:1.8;margin-bottom:16px;\">فريق الدعم الفني متواجد للإجابة على تساؤلاتكم طيلة أيام الأسبوع.</p><div style=\"display:flex;gap:12px;\"><a href=\"/payment-info\" style=\"background:#1e293b;color:white;padding:10px 20px;border-radius:10px;text-decoration:none;font-family:Cairo,sans-serif;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,0.1);\">الدفع عبر CCP</a></div></div></div><div style=\"border-top:1px solid rgba(255,255,255,0.08);padding-top:28px;text-align:center;font-family:Cairo,sans-serif;font-size:13px;color:#475569;\">© 2026 منصتي للرياضيات — جميع الحقوق محفوظة</div></div></footer>"
+    },
+    {
+        id:'t-about', name:'ℹ️ صفحة عن المنصة الشاملة', desc:'رؤية المنصة + خبرة الأساتذة + مميزات + صور توضيحية',
+        thumb:'linear-gradient(135deg,#10b981,#059669)', icon:'ℹ️',
+        html: "<section style=\"background:linear-gradient(135deg,#0f172a,#1e293b);padding:90px 20px;color:white;\"><div class=\"container text-center\" style=\"max-width:800px;\"><span style=\"background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:6px 20px;border-radius:50px;font-size:13px;font-weight:700;font-family:Cairo,sans-serif;\">ℹ️ نبذة عنا</span><h1 style=\"font-family:Cairo,sans-serif;font-weight:800;font-size:2.8rem;margin:20px 0 16px;\">رؤيتنا في تبسيط مادة الرياضيات</h1><p style=\"font-family:Cairo,sans-serif;color:#94a3b8;font-size:1.2rem;line-height:1.8;\">نحن نؤمن أن الرياضيات ليست معقدة، بل تحتاج فقط إلى أسلوب شائق ومنهجية واضحة تقرب الفكرة لعقل الطالب.</p></div></section><section style=\"padding:90px 20px;background:white;\"><div class=\"container\"><div class=\"row align-items-center g-5\"><div class=\"col-lg-6\"><h2 style=\"font-family:Cairo,sans-serif;font-weight:800;font-size:2.2rem;color:#0f172a;margin-bottom:20px;\">منصة صُممت بأيدي أساتذة خبراء</h2><p style=\"color:#475569;font-family:Cairo,sans-serif;font-size:1.1rem;line-height:1.9;margin-bottom:20px;\">انطلقت منصتي بهدف تقديم مادة علمية موثوقة ومطابقة لبرنامج وزارة التربية الوطنية الجزائرية مع التركيز الشديد على المنهجية النموذجية للإجابة في امتحان البكالوريا.</p><div class=\"row g-3 mt-2\"><div class=\"col-6\"><div style=\"background:#f8fafc;border-radius:16px;padding:20px;border:1px solid #e2e8f0;\"><div style=\"font-size:1.8rem;font-weight:800;color:#4f46e5;font-family:Cairo,sans-serif;\">+15 سنة</div><div style=\"color:#64748b;font-family:Cairo,sans-serif;font-size:13px;\">خبرة في التعليم الثانوي</div></div></div><div class=\"col-6\"><div style=\"background:#f8fafc;border-radius:16px;padding:20px;border:1px solid #e2e8f0;\"><div style=\"font-size:1.8rem;font-weight:800;color:#10b981;font-family:Cairo,sans-serif;\">100%</div><div style=\"color:#64748b;font-family:Cairo,sans-serif;font-size:13px;\">طريقة علمية مجربة</div></div></div></div></div><div class=\"col-lg-6\"><img src=\"https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop\" alt=\"تدريس\" style=\"width:100%;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,0.12);\"></div></div></div></section>"
+    },
+    {
+        id:'t-courses', name:'📚 صفحة الدورات والوحدات', desc:'بطاقات المحاور (الدوال، المتتاليات، الأعداد المركبة) + تفاصيل الدروس والتمارين',
+        thumb:'linear-gradient(135deg,#f59e0b,#d97706)', icon:'📚',
+        html: "<section style=\"background:linear-gradient(135deg,#1e1b4b,#0f172a);padding:80px 20px;color:white;text-align:center;\"><div class=\"container\"><span style=\"background:rgba(245,158,11,0.2);color:#fbbf24;padding:6px 20px;border-radius:50px;font-size:13px;font-weight:700;font-family:Cairo,sans-serif;\">📚 فهرس الدروس والمحاور</span><h1 style=\"font-family:Cairo,sans-serif;font-weight:800;font-size:2.6rem;margin:20px 0 12px;\">جميع المحاور المقررة بحلولها النموذجية</h1><p style=\"color:#cbd5e1;font-family:Cairo,sans-serif;font-size:1.1rem;max-width:600px;margin:0 auto 30px;\">دروس مفصلة فيديو + تمارين محلولة PDF + كويزات قياس المستوى</p></div></section><section style=\"padding:80px 20px;background:#f8fafc;\"><div class=\"container\"><div class=\"row g-4\"><div class=\"col-md-4\"><div style=\"background:white;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.06);border:1px solid #e2e8f0;height:100%;\"><div style=\"height:140px;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;color:white;font-size:48px;\">📈</div><div style=\"padding:24px;\"><span style=\"background:#eef2ff;color:#4f46e5;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:700;font-family:Cairo,sans-serif;\">المحور 01 • BAC</span><h4 style=\"font-family:Cairo,sans-serif;font-weight:800;margin:12px 0 8px;color:#0f172a;\">الدوال العددية والأسية واللوغاريتمية</h4><p style=\"color:#64748b;font-family:Cairo,sans-serif;font-size:14px;line-height:1.7;\">النهايات، الاستمرارية، مبرهنة القيم المتوسطة، الاشتقاقية والمناقشة البيانية.</p><div style=\"border-top:1px solid #f1f5f9;padding-top:16px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;\"><span style=\"color:#94a3b8;font-size:13px;font-family:Cairo,sans-serif;\">18 درساً وتطبيقاً</span><a href=\"/level/3\" style=\"background:#4f46e5;color:white;padding:8px 20px;border-radius:50px;text-decoration:none;font-size:13px;font-weight:700;font-family:Cairo,sans-serif;\">دخول المحور</a></div></div></div></div><div class=\"col-md-4\"><div style=\"background:white;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.06);border:1px solid #e2e8f0;height:100%;\"><div style=\"height:140px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;color:white;font-size:48px;\">🔢</div><div style=\"padding:24px;\"><span style=\"background:#ecfdf5;color:#059669;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:700;font-family:Cairo,sans-serif;\">المحور 02 • BAC</span><h4 style=\"font-family:Cairo,sans-serif;font-weight:800;margin:12px 0 8px;color:#0f172a;\">المتتاليات العددية</h4><p style=\"color:#64748b;font-family:Cairo,sans-serif;font-size:14px;line-height:1.7;\">البرهان بالتراجع، المتتاليات الحسابية والهندسية، التقارب والمتتاليات المتجاورة.</p><div style=\"border-top:1px solid #f1f5f9;padding-top:16px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;\"><span style=\"color:#94a3b8;font-size:13px;font-family:Cairo,sans-serif;\">14 درساً وتطبيقاً</span><a href=\"/level/3\" style=\"background:#10b981;color:white;padding:8px 20px;border-radius:50px;text-decoration:none;font-size:13px;font-weight:700;font-family:Cairo,sans-serif;\">دخول المحور</a></div></div></div></div><div class=\"col-md-4\"><div style=\"background:white;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.06);border:1px solid #e2e8f0;height:100%;\"><div style=\"height:140px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;color:white;font-size:48px;\">📐</div><div style=\"padding:24px;\"><span style=\"background:#fffbeb;color:#d97706;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:700;font-family:Cairo,sans-serif;\">المحور 03 • BAC</span><h4 style=\"font-family:Cairo,sans-serif;font-weight:800;margin:12px 0 8px;color:#0f172a;\">الأعداد المركبة والاحتمالات</h4><p style=\"color:#64748b;font-family:Cairo,sans-serif;font-size:14px;line-height:1.7;\">الشكل الجبري والمثلثي والأسي، التحويلات النقطية، والاحتمالات الشرطية.</p><div style=\"border-top:1px solid #f1f5f9;padding-top:16px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;\"><span style=\"color:#94a3b8;font-size:13px;font-family:Cairo,sans-serif;\">20 درساً وتطبيقاً</span><a href=\"/level/3\" style=\"background:#f59e0b;color:white;padding:8px 20px;border-radius:50px;text-decoration:none;font-size:13px;font-weight:700;font-family:Cairo,sans-serif;\">دخول المحور</a></div></div></div></div></div></div></section>"
+    },
+    {
+        id:'t-landing', name:'🎯 صفحة هبوط البكالوريا (BAC Landing)', desc:'العلامة الكاملة + بطاقات خطط أسعار CCP + شارة الأكثر مبيعاً',
+        thumb:'linear-gradient(135deg,#6366f1,#8b5cf6)', icon:'🎯',
+        html: "<section style=\"background:linear-gradient(135deg,#0b0f19 0%,#1e1b4b 100%);padding:110px 20px 90px;color:white;text-align:center;position:relative;\"><div class=\"container\" style=\"max-width:900px;\"><span style=\"background:linear-gradient(135deg,#f59e0b,#ef4444);color:white;padding:8px 24px;border-radius:50px;font-size:13px;font-weight:800;font-family:Cairo,sans-serif;box-shadow:0 8px 20px rgba(239,68,68,0.3);\">🔥 عرض خاص بمناسبة البكالوريا</span><h1 style=\"font-family:Cairo,sans-serif;font-size:clamp(2.5rem,5vw,4.2rem);font-weight:800;margin:28px 0 20px;line-height:1.2;\">احصل على <span style=\"color:#fbbf24;\">20/20 في الرياضيات</span><br>مع دورة التفوق الشاملة</h1><p style=\"font-family:Cairo,sans-serif;color:#cbd5e1;font-size:1.25rem;line-height:1.8;margin-bottom:44px;\">احصل على جميع دروس البكالوريا مسجلة بجودة عالية + ملخصات PDF حصرياً + متابعة مستمرة وتصحيح المواضيع النموذجية.</p><a href=\"/register\" style=\"background:linear-gradient(135deg,#10b981,#059669);color:white;padding:18px 48px;border-radius:50px;font-weight:800;font-size:1.15rem;text-decoration:none;font-family:Cairo,sans-serif;box-shadow:0 12px 35px rgba(16,185,129,0.4);display:inline-block;\">اشترك الآن واضمن تفوقك ←</a></div></section><section style=\"padding:90px 20px;background:#f8fafc;\"><div class=\"container\"><div class=\"text-center mb-5\"><h2 style=\"font-family:Cairo,sans-serif;font-weight:800;font-size:2.2rem;color:#0f172a;\">اختر خطة الاشتراك المناسبة لك</h2></div><div class=\"row g-4 justify-content-center\"><div class=\"col-md-5 col-lg-4\"><div style=\"background:white;border-radius:24px;padding:40px 30px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.06);border:2px solid #e2e8f0;\"><h3 style=\"font-family:Cairo,sans-serif;font-weight:800;color:#0f172a;font-size:1.4rem;\">اشتراك الفصل</h3><div style=\"font-size:2.8rem;font-weight:800;color:#4f46e5;margin:20px 0;font-family:Cairo,sans-serif;\">1500 <small style=\"font-size:1.1rem;color:#64748b;\">دج</small></div><ul style=\"list-style:none;padding:0;margin-bottom:30px;font-family:Cairo,sans-serif;text-align:right;color:#475569;line-height:2.2;\"><li style=\"display:flex;align-items:center;gap:8px;\"><i class=\"bi bi-check2 text-success\"></i> جميع دروس الفصل المختارة</li><li style=\"display:flex;align-items:center;gap:8px;\"><i class=\"bi bi-check2 text-success\"></i> ملخصات PDF جاهزة للطباعة</li><li style=\"display:flex;align-items:center;gap:8px;\"><i class=\"bi bi-check2 text-success\"></i> اختبارات قياس المستوى</li></ul><a href=\"/payment-info\" style=\"display:block;background:#4f46e5;color:white;padding:14px;border-radius:50px;font-weight:700;text-decoration:none;font-family:Cairo,sans-serif;\">اشترك عبر CCP</a></div></div><div class=\"col-md-5 col-lg-4\"><div style=\"background:linear-gradient(145deg,#1e1b4b,#312e81);border-radius:24px;padding:40px 30px;text-align:center;box-shadow:0 20px 50px rgba(49,46,129,0.35);position:relative;border:2px solid #818cf8;transform:scale(1.03);\"><div style=\"position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#f59e0b;color:white;padding:5px 20px;border-radius:50px;font-size:12px;font-weight:800;font-family:Cairo,sans-serif;\">⭐ الأكثر مبيعاً</div><h3 style=\"font-family:Cairo,sans-serif;font-weight:800;color:white;font-size:1.4rem;\">الاشتراك السنوي الشامل</h3><div style=\"font-size:2.8rem;font-weight:800;color:#34d399;margin:20px 0;font-family:Cairo,sans-serif;\">3500 <small style=\"font-size:1.1rem;color:#a7f3d0;\">دج</small></div><ul style=\"list-style:none;padding:0;margin-bottom:30px;font-family:Cairo,sans-serif;text-align:right;color:#cbd5e1;line-height:2.2;\"><li style=\"display:flex;align-items:center;gap:8px;\"><i class=\"bi bi-check2 text-warning\"></i> وصول غير محدود لكل دروس السنة</li><li style=\"display:flex;align-items:center;gap:8px;\"><i class=\"bi bi-check2 text-warning\"></i> سلاسل تمارين البكالوريا بالحلول</li><li style=\"display:flex;align-items:center;gap:8px;\"><i class=\"bi bi-check2 text-warning\"></i> المساعد الذكي لإجابة الأسئلة 24/7</li><li style=\"display:flex;align-items:center;gap:8px;\"><i class=\"bi bi-check2 text-warning\"></i> حظر المشتتات ومتابعة التقدم</li></ul><a href=\"/payment-info\" style=\"display:block;background:linear-gradient(135deg,#10b981,#059669);color:white;padding:14px;border-radius:50px;font-weight:800;text-decoration:none;font-family:Cairo,sans-serif;\">احصل على العرض الشامل</a></div></div></div></div></section>"
+    },
+    {
+        id:'t-contact', name:'📞 صفحة تواصل ومعلومات CCP', desc:'معلومات CCP والحساب + نموذج رسالة مجهزة + الدعم الفني',
+        thumb:'linear-gradient(135deg,#ef4444,#dc2626)', icon:'📞',
+        html: "<section style=\"background:linear-gradient(135deg,#0f172a,#1e293b);padding:80px 20px;color:white;text-align:center;\"><div class=\"container\"><span style=\"background:rgba(99,102,241,0.2);color:#a5b4fc;padding:6px 20px;border-radius:50px;font-size:13px;font-weight:700;font-family:Cairo,sans-serif;\">📞 خدمة العملاء والدعم</span><h1 style=\"font-family:Cairo,sans-serif;font-weight:800;font-size:2.6rem;margin:20px 0 12px;\">نحن هنا لمساعدتك في أي وقت</h1><p style=\"color:#94a3b8;font-family:Cairo,sans-serif;font-size:1.1rem;\">استفسارات التسجيل، تفعيل الاشتراكات، أو الدعم الفني</p></div></section><section style=\"padding:90px 20px;background:#f8fafc;\"><div class=\"container\"><div class=\"row g-5\"><div class=\"col-lg-5\"><div style=\"background:white;border-radius:24px;padding:36px;box-shadow:0 10px 30px rgba(0,0,0,0.05);border:1px solid #e2e8f0;\"><h3 style=\"font-family:Cairo,sans-serif;font-weight:800;color:#0f172a;margin-bottom:24px;font-size:1.4rem;\">معلومات الاتصال والدفع</h3><div style=\"display:flex;align-items:center;gap:16px;margin-bottom:24px;\"><div style=\"width:50px;height:50px;border-radius:14px;background:#eef2ff;color:#4f46e5;display:flex;align-items:center;justify-content:center;font-size:22px;\">💳</div><div><div style=\"font-family:Cairo,sans-serif;font-weight:700;color:#0f172a;\">الدفع عبر البريد CCP</div><div style=\"color:#64748b;font-family:Cairo,sans-serif;font-size:13px;\">CCP: 0023456789 / Key: 45</div></div></div><div style=\"display:flex;align-items:center;gap:16px;margin-bottom:24px;\"><div style=\"width:50px;height:50px;border-radius:14px;background:#ecfdf5;color:#10b981;display:flex;align-items:center;justify-content:center;font-size:22px;\">📱</div><div><div style=\"font-family:Cairo,sans-serif;font-weight:700;color:#0f172a;\">واتساب / هاتف</div><div style=\"color:#64748b;font-family:Cairo,sans-serif;font-size:13px;\">0550 00 11 22</div></div></div><div style=\"display:flex;align-items:center;gap:16px;\"><div style=\"width:50px;height:50px;border-radius:14px;background:#fffbeb;color:#d97706;display:flex;align-items:center;justify-content:center;font-size:22px;\">📍</div><div><div style=\"font-family:Cairo,sans-serif;font-weight:700;color:#0f172a;\">المقر الرئيسي</div><div style=\"color:#64748b;font-family:Cairo,sans-serif;font-size:13px;\">الجزائر العاصمة - الجزائر</div></div></div></div></div><div class=\"col-lg-7\"><div style=\"background:white;border-radius:24px;padding:36px;box-shadow:0 10px 30px rgba(0,0,0,0.05);border:1px solid #e2e8f0;\"><h3 style=\"font-family:Cairo,sans-serif;font-weight:800;color:#0f172a;margin-bottom:20px;font-size:1.4rem;\">أرسل لنا رسالة مباشرة</h3><form onsubmit=\"event.preventDefault();alert('تم إرسال رسالتك بنجاح!');\"><div class=\"row g-3\"><div class=\"col-md-6\"><label style=\"font-family:Cairo,sans-serif;font-weight:700;color:#334155;font-size:14px;margin-bottom:8px;display:block;\">الاسم الكامل</label><input type=\"text\" placeholder=\"أدخل اسمك\" required style=\"width:100%;padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-family:Cairo,sans-serif;outline:none;\"></div><div class=\"col-md-6\"><label style=\"font-family:Cairo,sans-serif;font-weight:700;color:#334155;font-size:14px;margin-bottom:8px;display:block;\">رقم الهاتف</label><input type=\"tel\" placeholder=\"05XXXXXXXX\" required style=\"width:100%;padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-family:Cairo,sans-serif;outline:none;\"></div><div class=\"col-12\"><label style=\"font-family:Cairo,sans-serif;font-weight:700;color:#334155;font-size:14px;margin-bottom:8px;display:block;\">نص الرسالة أو الاستفسار</label><textarea rows=\"4\" placeholder=\"اكتب استفسارك هنا...\" required style=\"width:100%;padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-family:Cairo,sans-serif;outline:none;\"></textarea></div><div class=\"col-12\"><button type=\"submit\" style=\"background:#0f172a;color:white;padding:14px 36px;border-radius:50px;font-weight:700;border:none;font-family:Cairo,sans-serif;cursor:pointer;\">إرسال الرسالة ←</button></div></div></form></div></div></div></div></section>"
+    }
+];
+
+function renderTemplatesList() {
+    const container = document.getElementById('templates-grid-container');
+    if (!container) return;
+    let html = '';
+    templates.forEach(function(t) {
+        html += '<div class="template-card" onclick="applyTemplate(\'' + t.id + '\')">';
+        html += '<div class="template-thumb" style="background:' + t.thumb + ';">' + t.icon + '</div>';
+        html += '<div class="template-info"><div class="template-name">' + t.name + '</div>';
+        html += '<div class="template-desc">' + t.desc + '</div></div></div>';
+    });
+    container.innerHTML = html;
+}
+
+function openTemplatesModal() {
+    renderTemplatesList();
+    document.getElementById('templates-modal').classList.add('open');
+}
+function closeTemplatesModal() {
+    document.getElementById('templates-modal').classList.remove('open');
+}
+
+function applyTemplate(id) {
+    const tpl = templates.find(function(t){ return t.id === id; });
+    if (!tpl) return;
+    showConfirmModal(
+        'تأكيد استبدال المحتوى 🎨',
+        'سيتم استبدال محتوى الصفحة الحالي بالقالب المختار (' + tpl.name + '). هل أنت متأكد؟',
+        function() {
+            editor.setComponents(tpl.html);
+            editor.setStyle('');
+            setDirty(true);
+            closeTemplatesModal();
+            showToast('✅ تم تطبيق القالب بنجاح!', 'success');
+        },
+        'نعم، استبدل القالب'
+    );
+}
+
+// ==========================================
+//  SEO PANEL
+// ==========================================
+function openSeoPanel() {
+    document.getElementById('seo-panel').classList.add('open');
+    document.getElementById('seo-title-inp').value = document.getElementById('seo-title-data').value || '';
+    document.getElementById('seo-desc-inp').value = document.getElementById('seo-desc-data').value || '';
+    document.getElementById('seo-kw-inp').value = document.getElementById('seo-kw-data').value || '';
+    updateSeoCounter();
+}
+function closeSeoPanel() {
+    document.getElementById('seo-panel').classList.remove('open');
+}
+function updateSeoCounter() {
+    const desc = document.getElementById('seo-desc-inp').value;
+    const len = desc.length;
+    const counter = document.getElementById('seo-desc-counter');
+    counter.textContent = len + '/160';
+    counter.style.color = len > 160 ? '#ef4444' : len > 120 ? '#f59e0b' : '#10b981';
+    const qi = document.getElementById('seo-quality');
+    const title = document.getElementById('seo-title-inp').value;
+    let score = 0;
+    if (title.length > 10) score++;
+    if (title.length < 60) score++;
+    if (len > 50 && len <= 160) score++;
+    if (document.getElementById('seo-kw-inp').value.length > 0) score++;
+    const labels = ['ضعيف','متوسط','جيد','ممتاز'];
+    const colors = ['#ef4444','#f59e0b','#6366f1','#10b981'];
+    qi.textContent = '● ' + (labels[score-1] || 'ضعيف');
+    qi.style.color = colors[score-1] || '#ef4444';
+}
+function saveSeo() {
+    const seo_title = document.getElementById('seo-title-inp').value;
+    const seo_description = document.getElementById('seo-desc-inp').value;
+    const seo_keywords = document.getElementById('seo-kw-inp').value;
+    fetch('/admin/builder/seo/<%= page.id %>', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ seo_title, seo_description, seo_keywords })
+    }).then(r=>r.json()).then(d=>{
+        if(d.success) {
+            document.getElementById('seo-title-data').value = seo_title;
+            document.getElementById('seo-desc-data').value = seo_description;
+            document.getElementById('seo-kw-data').value = seo_keywords;
+            showToast('✅ تم حفظ بيانات SEO!','success');
+            closeSeoPanel();
+        } else showToast('❌ خطأ: '+d.error,'error');
+    }).catch(()=>showToast('❌ خطأ في الاتصال','error'));
+}
+
+// ==========================================
+//  VERSION HISTORY
+// ==========================================
+function openHistoryPanel() {
+    document.getElementById('history-panel').classList.add('open');
+    loadVersions();
+}
+function closeHistoryPanel() {
+    document.getElementById('history-panel').classList.remove('open');
+}
+function loadVersions() {
+    const list = document.getElementById('versions-list');
+    list.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">جاري التحميل...</div>';
+    fetch('/admin/builder/versions/<%= page.id %>')
+    .then(r=>r.json())
+    .then(d=>{
+        if(!d.versions || d.versions.length===0) {
+            list.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:30px;"><i class="bi bi-clock-history" style="font-size:32px;display:block;margin-bottom:12px;"></i>لا توجد نسخ سابقة بعد.<br>سيتم حفظ نسخة تلقائياً عند كل حفظ.</div>';
+            return;
+        }
+        let html = '';
+        d.versions.forEach(function(v) {
+            html += '<div class="version-item" onclick="restoreVersion(' + v.id + ')">';
+            html += '<div class="version-info"><div class="version-label"><i class="bi bi-clock"></i> ' + v.label + '</div>';
+            html += '<div class="version-size">' + Math.round((v.size||0)/1024) + ' KB</div></div>';
+            html += '<button class="version-restore-btn" onclick="event.stopPropagation();restoreVersion(' + v.id + ')">';
+            html += '<i class="bi bi-arrow-counterclockwise"></i> استعادة</button></div>';
+        });
+        list.innerHTML = html;
+    }).catch(()=>{
+        list.innerHTML = '<div style="text-align:center;color:#f87171;padding:20px;">خطأ في تحميل النسخ</div>';
+    });
+}
+
+function restoreVersion(versionId) {
+    showConfirmModal(
+        'استعادة النسخة السابقة 📜',
+        'هل أنت متأكد من استعادة هذه النسخة؟ سيتم استبدال المحتوى الحالي بالمحتوى المحفوظ.',
+        function() {
+            fetch('/admin/builder/restore/<%= page.id %>/'+versionId, {method:'POST',headers:{'Content-Type':'application/json'}})
+            .then(r=>r.json())
+            .then(d=>{
+                if(d.success) {
+                    if(d.html) editor.setComponents(d.html);
+                    if(d.css) editor.setStyle(d.css);
+                    closeHistoryPanel();
+                    showToast('✅ تم استعادة النسخة بنجاح!','success');
+                    setDirty(false);
+                } else showToast('❌ '+d.error,'error');
+            }).catch(()=>showToast('❌ خطأ في الاتصال','error'));
+        },
+        'نعم، استعد النسخة'
+    );
+}
+
+// ================== MULTI-LANGUE ==================
+let currentLang = '<%= page.lang || "ar" %>';
+function toggleLangMenu() {
+    const menu = document.getElementById('lang-menu');
+    menu.style.display = menu.style.display==='block' ? 'none' : 'block';
+}
+document.addEventListener('click', e=>{
+    const btn = document.getElementById('lang-badge-btn');
+    const menu = document.getElementById('lang-menu');
+    if(menu && btn && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.style.display='none';
+    }
+});
+function setLang(lang) {
+    if(lang === currentLang) { document.getElementById('lang-menu').style.display='none'; return; }
+    const langLabel = lang==='fr' ? 'Français' : 'العربية';
+    showConfirmModal(
+        'تغيير لغة الصفحة 🌐',
+        'هل أنت متأكد من تغيير لغة هذه الصفحة إلى ' + langLabel + '؟',
+        function() {
+            fetch('/admin/builder/lang/<%= page.id %>', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ lang })
+            }).then(r=>r.json()).then(d=>{
+                if(d.success) {
+                    currentLang = lang;
+                    document.getElementById('lang-badge-btn').innerHTML = '<i class="bi bi-translate"></i> '+(lang==='fr'?'FR':'AR');
+                    showToast('✅ لغة الصفحة: ' + langLabel, 'success');
+                }
+            }).catch(()=>{});
+        },
+        'نعم، تغيير اللغة'
+    );
+    document.getElementById('lang-menu').style.display='none';
+}
+
+function translatePage() {
+    const targetLang = currentLang==='ar' ? 'fr' : 'ar';
+    showConfirmModal(
+        'إنشاء نسخة مترجمة 🌐',
+        'سيتم إنشاء نسخة جديدة من هذه الصفحة بـ (' + (targetLang==='fr'?'Français':'العربية') + ') بنفس المحتوى الحالي. هل تريد المتابعة؟',
+        function() {
+            fetch('/admin/pages/translate/<%= page.id %>', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ targetLang })
+            }).then(r=>r.json()).then(d=>{
+                if(d.success) {
+                    showToast('✅ تم إنشاء النسخة المترجمة!','success');
+                    setTimeout(()=>{ window.open('/admin/builder/'+d.newPageId,'_blank'); },1000);
+                } else showToast('❌ '+d.error,'error');
+            }).catch(()=>showToast('❌ خطأ','error'));
+        },
+        'إنشاء الترجمة'
+    );
+    document.getElementById('lang-menu').style.display='none';
+}
+
+// ================== QUICK ACTIONS ==================
+function duplicateSelected() {
+    const sel = editor.getSelected();
+    if (!sel) {
+        showToast('⚠️ حدد عنصراً أولاً لتكراره', 'info');
+        return;
+    }
+    editor.runCommand('tlb-clone');
+    setDirty(true);
+    showToast('📋 تم تكرار العنصر بنجاح', 'success');
+}
+
+function deleteSelected() {
+    const sel = editor.getSelected();
+    if (!sel) {
+        showToast('⚠️ حدد عنصراً أولاً لحذفه', 'info');
+        return;
+    }
+    editor.runCommand('tlb-delete');
+    setDirty(true);
+    showToast('🗑️ تم حذف العنصر', 'info');
+}
+
+// ================== COLOR PALETTE ==================
+let colorTarget = 'bg';
+function setColorTarget(target) {
+    colorTarget = target;
+    ['bg', 'text', 'border'].forEach(t => {
+        const btn = document.getElementById('btn-color-target-' + t);
+        if (btn) btn.classList.toggle('active', t === target);
+    });
+}
+
+function toggleColorPalette() {
+    const menu = document.getElementById('color-palette-menu');
+    if (menu) menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+}
+
+document.addEventListener('click', e => {
+    const btn = document.getElementById('color-palette-btn');
+    const menu = document.getElementById('color-palette-menu');
+    if (menu && btn && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.style.display = 'none';
+    }
+});
+
+function applyBrandColor(color) {
+    const sel = editor.getSelected();
+    if (sel) {
+        const propMap = { bg: 'background-color', text: 'color', border: 'border-color' };
+        sel.addStyle({ [propMap[colorTarget]]: color });
+        setDirty(true);
+        const targetLabels = { bg: 'كالخلفية', text: 'كلون للنص', border: 'كلون للإطار' };
+        showToast(`🎨 تم تطبيق اللون (${color}) ${targetLabels[colorTarget]}`, 'success');
+    } else {
+        navigator.clipboard && navigator.clipboard.writeText(color);
+        showToast(`📋 تم نسخ اللون ${color} للحافظة — حدد عنصراً لتطبيقه مباشرة`, 'info');
+    }
+}
+
+// ================== KATEX CANVAS RENDERING ==================
+function renderCanvasMath() {
+    try {
+        const doc = editor.Canvas.getDocument();
+        if (doc && doc.defaultView && doc.defaultView.renderMathInElement) {
+            doc.defaultView.renderMathInElement(doc.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ],
+                throwOnError: false
+            });
+        }
+    } catch(e) {}
+}
+editor.on('canvas:load', () => setTimeout(renderCanvasMath, 400));
+editor.on('component:add', () => setTimeout(renderCanvasMath, 300));
+editor.on('component:update', () => setTimeout(renderCanvasMath, 300));
+
+// ================== BLOCKS SEARCH FILTER ==================
+function setupBlocksSearch() {
+    let attempts = 0;
+    const checkInterval = setInterval(() => {
+        attempts++;
+        const blocksContainer = document.querySelector('.gjs-blocks-cs');
+        if (blocksContainer && !document.getElementById('gjs-block-filter')) {
+            clearInterval(checkInterval);
+            const searchDiv = document.createElement('div');
+            searchDiv.className = 'blocks-search-box';
+            searchDiv.innerHTML = `
+                <div class="blocks-search-inner">
+                    <i class="bi bi-search"></i>
+                    <input type="text" class="blocks-search-inp" id="gjs-block-filter" placeholder="بحث في المكونات (مثال: زر، رياضيات، hero)..." />
+                    <button type="button" class="blocks-search-clear" id="gjs-block-clear" title="مسح البحث"><i class="bi bi-x-circle-fill"></i></button>
+                </div>
+            `;
+            blocksContainer.insertBefore(searchDiv, blocksContainer.firstChild);
+
+            const inp = searchDiv.querySelector('#gjs-block-filter');
+            const clearBtn = searchDiv.querySelector('#gjs-block-clear');
+
+            inp.addEventListener('input', function() {
+                const val = this.value.trim().toLowerCase();
+                clearBtn.style.display = val ? 'flex' : 'none';
+                filterGjsBlocks(val);
+            });
+
+            clearBtn.addEventListener('click', function() {
+                inp.value = '';
+                clearBtn.style.display = 'none';
+                filterGjsBlocks('');
+                inp.focus();
+            });
+        }
+        if (attempts > 30) clearInterval(checkInterval);
+    }, 200);
+}
+
+function filterGjsBlocks(query) {
+    const categories = document.querySelectorAll('.gjs-block-category');
+    categories.forEach(cat => {
+        let hasMatch = false;
+        const blocks = cat.querySelectorAll('.gjs-block');
+        blocks.forEach(block => {
+            const text = (block.getAttribute('title') || block.innerText || '').toLowerCase();
+            const matches = !query || text.includes(query);
+            block.style.display = matches ? 'flex' : 'none';
+            if (matches) hasMatch = true;
+        });
+
+        if (query) {
+            cat.style.display = hasMatch ? 'block' : 'none';
+            if (hasMatch) {
+                cat.classList.add('gjs-open');
+                const cont = cat.querySelector('.gjs-blocks-c');
+                if (cont) cont.style.display = '';
+            }
+        } else {
+            cat.style.display = '';
+        }
+    });
+}
+
+setupBlocksSearch();
+
+setTimeout(()=>showToast('🎨 محرر الصفحة جاهز — Ctrl+S للحفظ','info',4500),900);
+</script>
+</body>
+</html>

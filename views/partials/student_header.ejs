@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - فضاء تلميذ الرياضيات</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet" integrity="sha384-PJsj/BTMqILvmcej7ulplguok8ag4xFTPryRq8xevL7eBYSmpXKcbNVuy+P0RMgq" crossorigin="anonymous">
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome & Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" integrity="sha384-Ay26V7L8bsJTsX9Sxclnvsn+hkdiwRnrjZJXqKmkIDobPgIIWBOVguEcQQLDuhfN" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/style.css?v=2.0">
+    <!-- Horizon Lumineux Theme Ultra-Premium Bleu Nuit & Indigo Profond -->
+    <link rel="stylesheet" href="/css/admin-horizon.css?v=8.0">
+    
+    <!-- PWA Web App Manifest & Mobile Meta -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="بولقرون رياضيات">
+    <link rel="apple-touch-icon" href="/images/math_visual_symbols.webp">
+    
+    <!-- KaTeX LTR & Math Direction Fix for Arabic Platform -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+    <style>
+        /* Isolation stricte LTR des formules mathématiques KaTeX en contexte RTL arabe */
+        .katex {
+            direction: ltr !important;
+            unicode-bidi: isolate !important;
+            text-align: left !important;
+            white-space: nowrap !important;
+            font-size: 1.05em;
+        }
+        .katex-html {
+            direction: ltr !important;
+            unicode-bidi: isolate !important;
+            white-space: nowrap !important;
+        }
+        .katex * {
+            white-space: nowrap !important;
+        }
+        .katex-display {
+            direction: ltr !important;
+            unicode-bidi: isolate !important;
+            text-align: center !important;
+            display: block !important;
+            margin: 0.9rem auto !important;
+            padding: 10px 18px !important;
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+        }
+        .katex-display > .katex {
+            display: inline-block !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+        }
+        .katex-display > .katex > .katex-html {
+            display: inline-block !important;
+            white-space: nowrap !important;
+        }
+    </style>
+    
+    <script>
+        (function() {
+            const theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            if (localStorage.getItem('student_sidebar_collapsed') === 'true') { 
+                document.documentElement.classList.add('sidebar-collapsed'); 
+            }
+        })();
+    </script>
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper d-flex">
+        <!-- Mobile Toggle Topbar -->
+        <div class="admin-mobile-topbar d-lg-none px-3 py-2 shadow-sm align-items-center justify-content-between text-dark">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-link text-reset p-0 me-1" id="mobileSidebarToggle" type="button" style="font-size: 1.6rem;" title="فتح القائمة">
+                    <i class="bi bi-list"></i>
+                </button>
+                <span class="fw-bold text-primary fs-5 m-0 d-inline-flex align-items-center gap-1.5">
+                    <i class="bi bi-mortarboard-fill text-primary"></i> فضاء التلميذ
+                </span>
+            </div>
+            <div></div>
+        </div>
+
+        <!-- Sidebar Backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- Sidebar: Horizon Royal Bleu Nuit & Indigo Profond -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand text-center mb-3 pb-3 position-relative">
+                <!-- Sidebar Collapse Toggle Button (Desktop & iPad) -->
+                <button id="sidebar-collapse-toggle" class="btn btn-link text-secondary p-0 position-absolute top-0 end-0 mt-1 me-1 sidebar-toggle-btn" style="font-size: 1.15rem;" title="طي / توسيع القائمة">
+                    <i class="bi bi-chevron-double-right"></i>
+                </button>
+
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="btn btn-link text-secondary p-0 position-absolute top-0 end-0 mt-1 me-4 pe-2 theme-toggle-btn" style="font-size: 1.15rem;" title="تغيير الثيم">
+                    <i class="bi bi-moon-fill"></i>
+                </button>
+
+                <!-- Notification Bell Button -->
+                <div class="dropdown position-absolute top-0 start-0 mt-1 ms-1">
+                    <a href="/student/notifications" class="btn btn-link text-secondary p-0 position-relative sidebar-toggle-btn" style="font-size: 1.15rem;" title="مركز الإشعارات">
+                        <i class="bi bi-bell-fill text-warning"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light d-none" id="notif-badge-count" style="font-size: 0.65rem;">
+                            0
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Brand Icon -->
+                <div class="horizon-brand-icon mt-2">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <h5 class="horizon-brand-title">أكاديمية بولقرون</h5>
+                <div class="d-flex justify-content-center flex-column align-items-center gap-1">
+                    <div class="horizon-brand-pill">
+                        <span class="horizon-pulse-dot" style="background: #10b981;"></span>
+                        <span>فضاء التلميذ والمتفوقين</span>
+                    </div>
+                    <% if (typeof studentUser !== 'undefined' && studentUser.name) { %>
+                        <span class="badge rounded-pill bg-white bg-opacity-10 text-white mt-1 border border-white border-opacity-10 text-truncate px-2.5 py-1" style="max-width: 200px; font-size: 0.72rem; font-weight: 600;">
+                            <i class="bi bi-person-fill text-info me-1"></i> <%= studentUser.name %>
+                        </span>
+                    <% } %>
+                </div>
+            </div>
+
+            <ul class="nav flex-column sidebar-nav gap-1">
+                <!-- Section 1: الدروس والموارد (Blue) -->
+                <div class="sidebar-horizon-category cat-blue">الدروس والموارد</div>
+
+                <li class="nav-item nav-section-blue" data-label="لوحة القيادة">
+                    <a class="nav-link <%= typeof title !== 'undefined' && (title === 'لوحة القيادة' || title === 'لوحة التحكم' || title.includes('لوحة')) ? 'active-blue' : '' %>" href="/student">
+                        <i class="bi bi-grid-1x2-fill"></i> <span>لوحة القيادة</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-blue" data-label="دوراتي">
+                    <a class="nav-link <%= typeof title !== 'undefined' && (title === 'دوراتي' || title.includes('دورات')) ? 'active-blue' : '' %>" href="/student/my-courses">
+                        <i class="bi bi-play-btn-fill"></i> <span>دوراتي</span>
+                        <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                            <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                        <% } %>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-blue" data-label="البث المباشر">
+                    <a class="nav-link <%= typeof title !== 'undefined' && (title === 'البث المباشر' || title.includes('المباشر')) ? 'active-blue' : '' %>" href="/student/lives">
+                        <i class="bi bi-broadcast-pin"></i> <span>البث المباشر</span>
+                        <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                            <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                        <% } %>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-blue" data-label="المكتبة">
+                    <a class="nav-link <%= typeof title !== 'undefined' && title.includes('المكتبة') ? 'active-blue' : '' %>" href="/library">
+                        <i class="bi bi-collection-fill"></i> <span>المكتبة</span>
+                        <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                            <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                        <% } %>
+                    </a>
+                </li>
+
+                <!-- Section 2: الذكاء الاصطناعي والاختبارات (Purple) -->
+                <div class="sidebar-horizon-category cat-purple">الذكاء الاصطناعي والتقييم</div>
+
+                <% if (typeof features === 'undefined' || features.feature_ai_companion !== false) { %>
+                    <li class="nav-item nav-section-purple" data-label="الذكاء الاصطناعي">
+                        <a class="nav-link <%= typeof title !== 'undefined' && (title === 'الذكاء الاصطناعي' || title.includes('الاصطناعي')) ? 'active-blue' : '' %>" href="/student/ai-companion">
+                            <i class="bi bi-robot"></i> <span>الذكاء الاصطناعي</span>
+                            <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                                <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                            <% } %>
+                        </a>
+                    </li>
+                <% } %>
+                <li class="nav-item nav-section-purple" data-label="الواجبات">
+                    <a class="nav-link <%= typeof title !== 'undefined' && title.includes('الواجبات') ? 'active-blue' : '' %>" href="/student/assignments">
+                        <i class="bi bi-file-earmark-check-fill"></i> <span>الواجبات</span>
+                        <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                            <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                        <% } %>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-purple" data-label="الامتحانات التجريبية">
+                    <a class="nav-link <%= typeof title !== 'undefined' && title.includes('الامتحانات') ? 'active-blue' : '' %>" href="/student/mock_exams">
+                        <i class="bi bi-mortarboard"></i> <span>الامتحانات التجريبية</span>
+                        <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                            <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                        <% } %>
+                    </a>
+                </li>
+                <% if (typeof features === 'undefined' || features.feature_flashcards !== false) { %>
+                    <li class="nav-item nav-section-purple" data-label="البطاقات التعليمية">
+                        <a class="nav-link <%= typeof title !== 'undefined' && (title.includes('البطاقات') || title.includes('Flashcards')) ? 'active-blue' : '' %>" href="/student/flashcards">
+                            <i class="bi bi-stack"></i> <span>البطاقات التعليمية</span>
+                            <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                                <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                            <% } %>
+                        </a>
+                    </li>
+                <% } %>
+                <% if (typeof features === 'undefined' || features.feature_leaderboard !== false) { %>
+                    <li class="nav-item nav-section-purple" data-label="لوحة المتصدرين">
+                        <a class="nav-link <%= typeof title !== 'undefined' && title.includes('المتصدرين') ? 'active-blue' : '' %>" href="/student/leaderboard">
+                            <i class="bi bi-trophy-fill"></i> <span>لوحة المتصدرين</span>
+                            <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                                <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                            <% } %>
+                        </a>
+                    </li>
+                <% } %>
+
+                <!-- Section: التميز البيداغوجي والمنهجية (Emerald) -->
+                <div class="sidebar-horizon-category" style="color: #10b981;">التميز البيداغوجي والمنهجية</div>
+
+                <% if (typeof features === 'undefined' || features.feature_methodology !== false) { %>
+                    <li class="nav-item nav-section-emerald" data-label="منهجية البكالوريا">
+                        <a class="nav-link <%= typeof title !== 'undefined' && title.includes('منهجية') ? 'active-blue' : '' %>" href="/student/methodology">
+                            <i class="bi bi-patch-check-fill text-success"></i> <span>منهجية البكالوريا</span>
+                            <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                                <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                            <% } %>
+                        </a>
+                    </li>
+                <% } %>
+                <% if (typeof features === 'undefined' || features.feature_guided_exercises !== false) { %>
+                    <li class="nav-item nav-section-emerald" data-label="تمارين موجهة">
+                        <a class="nav-link <%= typeof title !== 'undefined' && title.includes('موجهة') ? 'active-blue' : '' %>" href="/student/guided-exercises">
+                            <i class="bi bi-lightbulb-fill text-warning"></i> <span>تمارين بتلميحات تدريجية</span>
+                            <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                                <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                            <% } %>
+                        </a>
+                    </li>
+                <% } %>
+                <% if (typeof features === 'undefined' || features.feature_geogebra !== false) { %>
+                    <li class="nav-item nav-section-emerald" data-label="مختبر جيوجبرا">
+                        <a class="nav-link <%= typeof title !== 'undefined' && title.includes('جيوجبرا') ? 'active-blue' : '' %>" href="/student/geogebra-lab">
+                            <i class="bi bi-compass text-info"></i> <span>مختبر جيوجبرا التفاعلي</span>
+                            <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                                <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                            <% } %>
+                        </a>
+                    </li>
+                <% } %>
+                <% if (typeof features === 'undefined' || features.feature_competencies !== false) { %>
+                    <li class="nav-item nav-section-emerald" data-label="شجرة الكفاءات">
+                        <a class="nav-link <%= typeof title !== 'undefined' && title.includes('الكفاءات') ? 'active-blue' : '' %>" href="/student/competencies">
+                            <i class="bi bi-diagram-3-fill" style="color: #a855f7;"></i> <span>شجرة الكفاءات والتشخيص</span>
+                            <% if (typeof hasActiveSubscription !== 'undefined' && !hasActiveSubscription) { %>
+                                <i class="bi bi-lock-fill ms-auto text-warning-emphasis opacity-75" style="font-size: 0.72rem;" title="يتطلب اشتراكاً"></i>
+                            <% } %>
+                        </a>
+                    </li>
+                <% } %>
+
+                <!-- Section 3: الحساب والاشتراكات (Amber) -->
+                <div class="sidebar-horizon-category cat-amber">الحساب والاشتراكات</div>
+
+                <li class="nav-item nav-section-amber" data-label="حالة الاشتراكات">
+                    <a class="nav-link <%= typeof title !== 'undefined' && title.includes('اشتراك') ? 'active-blue' : '' %>" href="/student/subscription">
+                        <i class="bi bi-shield-check text-warning"></i> <span>حالة الاشتراكات</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-amber" data-label="المتجر">
+                    <a class="nav-link <%= typeof title !== 'undefined' && (title === 'المتجر' || title === 'الدفع والاشتراكات') ? 'active-blue' : '' %>" href="/store">
+                        <i class="bi bi-shop"></i> <span>المتجر</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-amber" data-label="رفع وصل الدفع">
+                    <a class="nav-link <%= typeof title !== 'undefined' && title.includes('وصل الدفع') ? 'active-blue' : '' %>" href="/student/payment">
+                        <i class="bi bi-receipt-cutoff"></i> <span>رفع وصل الدفع</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-amber" data-label="بطاقة الطالب">
+                    <a class="nav-link <%= typeof title !== 'undefined' && title.includes('بطاقة الطالب') ? 'active-blue' : '' %>" href="/student/card">
+                        <i class="bi bi-person-vcard-fill"></i> <span>بطاقة الطالب</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-amber" data-label="تسجيل الحضور">
+                    <a class="nav-link <%= typeof title !== 'undefined' && title.includes('QR Code') ? 'active-blue' : '' %>" href="/student/attendance/scan">
+                        <i class="bi bi-qr-code-scan"></i> <span>تسجيل الحضور</span>
+                    </a>
+                </li>
+                <li class="nav-item nav-section-amber" data-label="حسابي">
+                    <a class="nav-link <%= typeof title !== 'undefined' && title === 'حسابي' ? 'active-blue' : '' %>" href="/student/profile">
+                        <i class="bi bi-person-circle"></i> <span>حسابي</span>
+                    </a>
+                </li>
+
+                <hr class="my-2" style="border-color: rgba(255, 255, 255, 0.08);">
+                <li class="nav-item" data-label="الرئيسية">
+                    <a class="nav-link" href="/" target="_blank" style="color: #94a3b8 !important;">
+                        <i class="bi bi-house-door-fill" style="color: #94a3b8 !important;"></i> <span>الرئيسية</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-label="تسجيل الخروج">
+                    <a class="nav-link" href="/logout" style="color: #f87171 !important;">
+                        <i class="bi bi-box-arrow-right" style="color: #f87171 !important;"></i> <span>تسجيل الخروج</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const toggleBtn = document.getElementById('theme-toggle');
+                if (!toggleBtn) return;
+                const icon = toggleBtn.querySelector('i');
+                
+                function updateToggleIcon(theme) {
+                    if (!icon) return;
+                    if (theme === 'dark') {
+                        icon.classList.remove('bi-moon-fill');
+                        icon.classList.add('bi-sun-fill');
+                        icon.style.color = '#fbbf24';
+                    } else {
+                        icon.classList.remove('bi-sun-fill');
+                        icon.classList.add('bi-moon-fill');
+                        icon.style.color = '';
+                    }
+                }
+                
+                const currentTheme = localStorage.getItem('theme') || 'light';
+                updateToggleIcon(currentTheme);
+                
+                toggleBtn.addEventListener('click', () => {
+                    const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', nextTheme);
+                    localStorage.setItem('theme', nextTheme);
+                    updateToggleIcon(nextTheme);
+                });
+
+                // Toggle desktop & tablet collapsible sidebar
+                const collapseToggleBtn = document.getElementById('sidebar-collapse-toggle');
+                function updateCollapseToggleIcon(isCollapsed) {
+                    if (!collapseToggleBtn) return;
+                    const collapseIcon = collapseToggleBtn.querySelector('i');
+                    if (!collapseIcon) return;
+                    if (isCollapsed) {
+                        collapseIcon.classList.remove('bi-chevron-double-right');
+                        collapseIcon.classList.add('bi-chevron-double-left');
+                    } else {
+                        collapseIcon.classList.remove('bi-chevron-double-left');
+                        collapseIcon.classList.add('bi-chevron-double-right');
+                    }
+                }
+
+                const initialCollapsed = document.documentElement.classList.contains('sidebar-collapsed');
+                updateCollapseToggleIcon(initialCollapsed);
+
+                if (collapseToggleBtn) {
+                    collapseToggleBtn.addEventListener('click', () => {
+                        const isNowCollapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+                        localStorage.setItem('student_sidebar_collapsed', isNowCollapsed ? 'true' : 'false');
+                        updateCollapseToggleIcon(isNowCollapsed);
+                    });
+                }
+
+                // Toggle mobile sidebar
+                const sidebar = document.querySelector('.admin-sidebar');
+                const backdrop = document.getElementById('sidebarBackdrop');
+                const mobToggleBtn = document.getElementById('mobileSidebarToggle');
+                
+                if (mobToggleBtn && sidebar && backdrop) {
+                    mobToggleBtn.addEventListener('click', () => {
+                        sidebar.classList.add('show');
+                        backdrop.classList.add('show');
+                    });
+                    backdrop.addEventListener('click', () => {
+                        sidebar.classList.remove('show');
+                        backdrop.classList.remove('show');
+                    });
+                }
+
+                // Fetch Unread Notification Count
+                fetch('/student/api/notifications')
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data && data.unreadCount > 0) {
+                            const badge = document.getElementById('notif-badge-count');
+                            if (badge) {
+                                badge.textContent = data.unreadCount;
+                                badge.classList.remove('d-none');
+                            }
+                        }
+                    }).catch(console.error);
+
+                // Auto-ping & Update User Streak
+                fetch('/student/streak/ping', { method: 'POST' })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data && data.success && typeof data.streak !== 'undefined') {
+                            const streakElem = document.getElementById('user-streak-count');
+                            if (streakElem) streakElem.textContent = data.streak;
+                        }
+                    }).catch(console.error);
+            });
+        </script>
+
+        <!-- Main Content -->
+        <main class="admin-content flex-grow-1 p-4 p-md-5">

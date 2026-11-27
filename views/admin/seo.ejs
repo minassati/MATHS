@@ -1,0 +1,174 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    .seo-hero-banner {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(30, 27, 75, 0.22);
+    }
+    .seo-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -60px; left: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.35) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- Top Executive Header Banner -->
+    <div class="seo-hero-banner text-white px-4 py-3.5 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-search me-1"></i> Search Engine Optimization
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        Sitemap & Meta Tags Auto-Generated
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">إعدادات تهيئة محركات البحث (SEO) 🔍</h2>
+                <p class="mb-0 opacity-90 small" style="font-size: 0.88rem;">تحسين تصدر المنصة لنتائج بحث Google ومواقع التواصل الاجتماعي ومشاركات الروابط</p>
+            </div>
+        </div>
+    </div>
+
+<% if (typeof success !== 'undefined' && success) { %>
+    <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i> <%= success %>
+    </div>
+<% } %>
+<% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-danger border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i> <%= error %>
+    </div>
+<% } %>
+
+<div class="row g-4">
+    <!-- Live Search Preview -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 mb-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-3">
+                <h6 class="fw-bold m-0 text-primary text-nowrap"><i class="bi bi-eye-fill me-1"></i> معاينة النتيجة في Google</h6>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <div class="bg-white p-3 rounded-3 shadow-sm border" style="font-family: Arial, sans-serif;">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 13px;">
+                            <i class="bi bi-globe"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark" style="font-size: 0.8rem; line-height: 1.1;">التفوق في الرياضيات</div>
+                            <div class="text-success" style="font-size: 0.75rem;">www.maths-boulakroune.com</div>
+                        </div>
+                    </div>
+                    <h6 class="fw-bold text-primary mb-1 text-truncate" id="seo-preview-title" style="font-size: 1.05rem;">
+                        <%= seoSettings.site_title || 'أكاديمية الأستاذة بولقرون - المنصة التعليمية الأولى للرياضيات' %>
+                    </h6>
+                    <p class="text-secondary small mb-0 text-truncate-2" id="seo-preview-desc" style="font-size: 0.82rem; line-height: 1.4;">
+                        <%= seoSettings.site_description || 'دروس وفيديوهات وتمارين تفاعلية في مادة الرياضيات لجميع المستويات الثانوية والبكالوريا.' %>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-3">
+                <h6 class="fw-bold m-0 text-success text-nowrap"><i class="bi bi-bar-chart-line-fill me-1"></i> نصائح تحسين SEO</h6>
+            </div>
+            <div class="card-body p-3 bg-light">
+                <ul class="list-unstyled mb-0 small text-muted">
+                    <li class="mb-2"><i class="bi bi-check-lg text-success me-1"></i> <strong>العنوان:</strong> يُفضل أن يكون بين 50 إلى 60 حرفاً.</li>
+                    <li class="mb-2"><i class="bi bi-check-lg text-success me-1"></i> <strong>الوصف:</strong> يُفضل أن يكون بين 120 إلى 160 حرفاً.</li>
+                    <li class="mb-2"><i class="bi bi-check-lg text-success me-1"></i> <strong>الكلمات المفتاحية:</strong> افصل بين الكلمات بفواصل.</li>
+                    <li><i class="bi bi-check-lg text-success me-1"></i> <strong>خريطة الموقع Sitemap:</strong> يتم توليدها تلقائياً.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEO Form -->
+    <div class="col-lg-8">
+        <form action="/admin/seo" method="POST">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+            <div class="card shadow-sm border-0 rounded-4 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2"><i class="bi bi-tags-fill me-2 text-primary"></i> بيانات السيو الأساسية (Meta Tags)</h5>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">عنوان الموقع الرئيسية (Meta Title)</label>
+                    <input type="text" name="site_title" id="input-site-title" class="form-control" value="<%= seoSettings.site_title || '' %>" placeholder="مثال: أكاديمية الأستاذة بولقرون | تعلم الرياضيات بسهولة" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">وصف الموقع (Meta Description)</label>
+                    <textarea name="site_description" id="input-site-desc" class="form-control" rows="3" placeholder="أدخل وصفاً مشوقاً للمنصة يتضمن أهم المواد والخدمات..."><%= seoSettings.site_description || '' %></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">الكلمات المفتاحية (Meta Keywords)</label>
+                    <input type="text" name="site_keywords" class="form-control" value="<%= seoSettings.site_keywords || '' %>" placeholder="رياضيات, بكالوريا, دروس, تمارينات, الجزائر, ثانوي, بولقرون">
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2"><i class="bi bi-share-fill me-2 text-info"></i> التواصل الاجتماعي (OpenGraph / Facebook / X)</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">عنوان المشاركة (OG Title)</label>
+                    <input type="text" name="og_title" class="form-control" value="<%= seoSettings.og_title || '' %>" placeholder="مثال: أقوى منصة تعليمية للرياضيات في الجزائر">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">وصف المشاركة (OG Description)</label>
+                    <textarea name="og_description" class="form-control" rows="2" placeholder="الوصف الذي يظهر عند مشاركة رابط المنصة على فيسبوك وواتساب..."><%= seoSettings.og_description || '' %></textarea>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2"><i class="bi bi-code-slash me-2 text-warning"></i> تحليلات Google والأدوات</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">معرف تحليلات جوجل (Google Analytics ID)</label>
+                    <input type="text" name="google_analytics_id" class="form-control" value="<%= seoSettings.google_analytics_id || '' %>" placeholder="مثال: G-XXXXXXXXXX">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">رمز التحقق Google Search Console</label>
+                    <input type="text" name="google_site_verification" class="form-control" value="<%= seoSettings.google_site_verification || '' %>" placeholder="مثال: google-site-verification-code">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4 py-2 shadow-sm">
+                <i class="bi bi-save2-fill me-1"></i> حفظ إعدادات SEO
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const titleInput = document.getElementById('input-site-title');
+        const descInput = document.getElementById('input-site-desc');
+        const previewTitle = document.getElementById('seo-preview-title');
+        const previewDesc = document.getElementById('seo-preview-desc');
+
+        if (titleInput) {
+            titleInput.addEventListener('input', (e) => {
+                previewTitle.textContent = e.target.value || 'أكاديمية الأستاذة بولقرون - المنصة التعليمية الأولى للرياضيات';
+            });
+        }
+
+        if (descInput) {
+            descInput.addEventListener('input', (e) => {
+                previewDesc.textContent = e.target.value || 'دروس وفيديوهات وتمارين تفاعلية في مادة الرياضيات لجميع المستويات الثانوية والبكالوريا.';
+            });
+        }
+    });
+</script>
+
+<%- include('../partials/admin_footer') %>

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | فضاء الأساتذة</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --brand-primary: #1e40af;
+            --brand-accent: #2563eb;
+            --brand-accent-light: #3b82f6;
+            --brand-gold: #d97706;
+            --brand-emerald: #10b981;
+            
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-border: #334155;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-page: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-subtle: 0 2px 6px rgba(15, 23, 42, 0.04);
+            --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.8);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        .app-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .app-sidebar {
+            width: 290px;
+            background: var(--sidebar-bg);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            overflow-y: auto;
+            border-left: 1px solid var(--sidebar-border);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-decoration: none;
+            color: #ffffff;
+        }
+        .sidebar-brand-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+            flex-shrink: 0;
+        }
+        .sidebar-brand-title {
+            font-size: 1.22rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+        .sidebar-brand-sub {
+            font-size: 0.72rem;
+            color: #93c5fd;
+            font-weight: 700;
+        }
+
+        .sidebar-teacher-card {
+            margin: 16px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-teacher-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            border: 1.5px solid #60a5fa;
+        }
+        .sidebar-teacher-name {
+            font-size: 0.90rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .sidebar-teacher-sub {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .sidebar-menu-section { padding: 0 12px 14px; }
+        .sidebar-section-title {
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 7px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .title-resources { background: rgba(37, 99, 235, 0.18); color: #93c5fd; border-right: 3.5px solid #3b82f6; }
+        .title-services { background: rgba(245, 158, 11, 0.18); color: #fde047; border-right: 3.5px solid #f59e0b; }
+
+        .sidebar-nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sidebar-nav-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .sidebar-nav-item a:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+            transform: translateX(-3px);
+        }
+        .sidebar-nav-item.active a {
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+        .sidebar-item-lead {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .sidebar-item-lead i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+            color: #93c5fd;
+        }
+        .sidebar-nav-item.active .sidebar-item-lead i { color: #ffffff; }
+
+        .sidebar-footer {
+            padding: 16px 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sidebar-footer-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #94a3b8;
+            text-decoration: none;
+        }
+
+        /* MAIN */
+        .app-main {
+            margin-right: 290px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        @media (max-width: 960px) {
+            .app-sidebar { transform: translateX(100%); }
+            .app-sidebar.open { transform: translateX(0); }
+            .app-main { margin-right: 0; }
+        }
+
+        .app-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 28px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .mobile-sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.35rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        @media (max-width: 960px) { .mobile-sidebar-toggle { display: block; } }
+
+        .main-container {
+            padding: 28px;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* HERO */
+        .calculator-hero {
+            background: linear-gradient(135deg, #065f46 0%, #047857 50%, #0f766e 100%);
+            border-radius: var(--radius-xl);
+            padding: 30px 34px;
+            color: #ffffff;
+            margin-bottom: 26px;
+            box-shadow: 0 15px 35px rgba(6, 95, 70, 0.25);
+        }
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #a7f3d0;
+            margin-bottom: 10px;
+        }
+        .hero-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+        .hero-desc {
+            font-size: 0.94rem;
+            color: #d1fae5;
+            max-width: 760px;
+            line-height: 1.6;
+        }
+
+        /* TABS */
+        .calc-tabs-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .calc-tab-btn {
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .calc-tab-btn.active {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
+            border-color: #047857;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        }
+
+        /* CALC GRID */
+        .calc-wrapper {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 900px) {
+            .calc-wrapper { grid-template-columns: 1fr; }
+        }
+
+        .calc-card {
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 26px;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        .form-control, .form-select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid #cbd5e1;
+            font-size: 0.92rem;
+            outline: none;
+            transition: all 0.2s ease;
+            background: #f8fafc;
+        }
+        .form-control:focus, .form-select:focus {
+            background: #ffffff;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        /* RESULT BOX */
+        .result-box {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            border: 2px solid #a7f3d0;
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .result-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #065f46;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .result-highlight {
+            background: #ffffff;
+            border: 1.5px solid #86efac;
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            text-align: center;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+        }
+        .result-val {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #047857;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .result-unit {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #065f46;
+            margin-right: 6px;
+        }
+        .protocol-steps {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            font-size: 0.86rem;
+            color: #334155;
+            line-height: 1.6;
+        }
+        .protocol-steps ol {
+            padding-right: 20px;
+        }
+        .protocol-steps li {
+            margin-bottom: 6px;
+        }
+
+        .btn-print-sheet {
+            margin-top: 18px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 800;
+            background: #0f172a;
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-print-sheet:hover {
+            background: #1e293b;
+        }
+
+        /* PRINT STYLES - ZERO EN-TÊTE / SANS EN-TÊTE (AUCUNE MENTION D'URL OU TITRE) */
+        @page {
+            size: auto;
+            margin: 0mm !important;
+        }
+
+        @media print {
+            @page {
+                size: auto;
+                margin: 0mm !important;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                margin: 0 !important;
+                padding: 12mm 15mm !important;
+                font-family: 'Cairo', sans-serif !important;
+            }
+            .app-sidebar, 
+            .app-topbar, 
+            .calc-tabs-nav, 
+            .calculator-hero, 
+            .btn-print-sheet, 
+            .mobile-sidebar-toggle, 
+            header, 
+            aside,
+            .no-print {
+                display: none !important;
+            }
+            .app-main {
+                margin-right: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            .main-container {
+                padding: 0 !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+            .calc-wrapper {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 16px !important;
+            }
+            .calc-card, .result-box {
+                border: 1.5px solid #334155 !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .result-highlight {
+                border: 1.5px solid #0f172a !important;
+                background: #f8fafc !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div>
+                <a href="/profs" class="sidebar-brand">
+                    <div class="sidebar-brand-icon"><i class="fa-solid fa-atom"></i></div>
+                    <div>
+                        <div class="sidebar-brand-title">فضاء الأساتذة</div>
+                        <div class="sidebar-brand-sub">بنك الموارد البيداغوجية 2026</div>
+                    </div>
+                </a>
+
+                <div class="sidebar-teacher-card">
+                    <div class="sidebar-teacher-avatar"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <div>
+                        <div class="sidebar-teacher-name"><%= teacher ? teacher.name : 'الأستاذ الكريم' %></div>
+                        <div class="sidebar-teacher-sub"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> عضو نشط بالمنصة</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-resources">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>بنك الوثائق والموارد</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/dashboard">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-folder-tree"></i><span>جميع الوثائق</span></div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-services">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>أدوات وخدمات ذكية</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/generator">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-file-circle-plus" style="color: #a855f7;"></i><span>مولد الامتحانات IA</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/schematics">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-diagram-project" style="color: #3b82f6;"></i><span>مكتبة المخططات العلمية</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item active">
+                            <a href="/profs/lab-calculator">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-flask-vial" style="color: #10b981;"></i><span>حاسبة المخبر والمحاليل</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/progression">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-calendar-check" style="color: #f59e0b;"></i><span>التدرج السنوي 2026</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/gradebook">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-table-cells" style="color: #0ea5e9;"></i><span>دفتر التنقيط والعلامات</span></div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="/profs/plans" class="sidebar-footer-btn"><i class="fa-solid fa-crown" style="color: #f59e0b;"></i> باقات الاشتراك VIP</a>
+                <a href="/profs/logout" class="sidebar-footer-btn" style="color: #f87171;"><i class="fa-solid fa-right-from-bracket"></i> خروج</a>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="app-main">
+            <header class="app-topbar">
+                <button class="mobile-sidebar-toggle" onclick="document.getElementById('appSidebar').classList.toggle('open')">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div style="font-weight: 800; font-size: 1.1rem; color: #1e293b;">
+                    <i class="fa-solid fa-flask-vial" style="color: #10b981;"></i> حاسبة المخبر البيداغوجي وتحضير المحاليل المائية
+                </div>
+                <div>
+                    <a href="/profs/dashboard" class="calc-tab-btn" style="text-decoration: none;">
+                        <i class="fa-solid fa-arrow-right"></i> العودة للوحة التحكم
+                    </a>
+                </div>
+            </header>
+
+            <div class="main-container">
+                <div class="calculator-hero">
+                    <div class="hero-pill"><i class="fa-solid fa-vial-virus"></i> الأداة المعتمدة للتحضير المخبري والـ TP</div>
+                    <h1 class="hero-title">حاسبة تحضير المحاليل الكيميائية وبطاقة المخبري</h1>
+                    <p class="hero-desc">
+                        حساب فوري للكتل الواجب وزنها (الصلب)، وحجوم التمديد (السائل)، أو انطلاقاً من المحاليل التجارية المركزة (درجة النقاوة والكثافة).
+                    </p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="calc-tabs-nav">
+                    <button class="calc-tab-btn active" onclick="switchCalcMode('dissolution', this)">
+                        <i class="fa-solid fa-weight-scale"></i> 1. تحضير محلول بإذابة مادة صلبة (Dissolution)
+                    </button>
+                    <button class="calc-tab-btn" onclick="switchCalcMode('dilution', this)">
+                        <i class="fa-solid fa-droplet"></i> 2. تحضير محلول بالتمديد والتخفيف (Dilution)
+                    </button>
+                    <button class="calc-tab-btn" onclick="switchCalcMode('commercial', this)">
+                        <i class="fa-solid fa-bottle-droplet"></i> 3. محلول تجاري مركز (Acides/Bases Commerciaux)
+                    </button>
+                </div>
+
+                <!-- MODE 1: DISSOLUTION -->
+                <div id="mode_dissolution" class="calc-mode-content">
+                    <div class="calc-wrapper">
+                        <div class="calc-card">
+                            <h3 style="font-size: 1.1rem; font-weight: 900; margin-bottom: 18px; color: #1e293b;">
+                                <i class="fa-solid fa-calculator" style="color: #10b981;"></i> معطيات المحلول المراد تحضيره
+                            </h3>
+
+                            <div class="form-group">
+                                <label class="form-label">اختر المادة الكيميائية (أو أدخل الكتلة المولية يدوياً)</label>
+                                <select id="dis_chemical" class="form-select" onchange="onDisChemicalChange()">
+                                    <option value="158.04" data-name="برمنغنات البوتاسيوم KMnO4">برمنغنات البوتاسيوم KMnO₄ (M = 158.04 g/mol)</option>
+                                    <option value="40.00" data-name="هيدروكسيد الصوديوم NaOH">هيدروكسيد الصوديوم NaOH (M = 40.00 g/mol)</option>
+                                    <option value="253.8" data-name="ثنائي اليود I2">ثنائي اليود I₂ (M = 253.80 g/mol)</option>
+                                    <option value="248.18" data-name="ثيوكبريتات الصوديوم Na2S2O3, 5H2O">ثيوكبريتات الصوديوم Na₂S₂O₃, 5H₂O (M = 248.18 g/mol)</option>
+                                    <option value="249.68" data-name="كبريتات النحاس المائية CuSO4, 5H2O">كبريتات النحاس المائية CuSO₄, 5H₂O (M = 249.68 g/mol)</option>
+                                    <option value="278.01" data-name="كبريتات الحديد الثنائي FeSO4, 7H2O">كبريتات الحديد الثنائي FeSO₄, 7H₂O (M = 278.01 g/mol)</option>
+                                    <option value="58.44" data-name="كلور الصوديوم NaCl">كلور الصوديوم NaCl (M = 58.44 g/mol)</option>
+                                    <option value="176.12" data-name="حمض الأسكوربيك (فيتامين C)">حمض الأسكوربيك C₆H₈O₆ (M = 176.12 g/mol)</option>
+                                    <option value="custom">مادة أخرى (إدخال يدوي)...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="dis_custom_m_group" style="display: none;">
+                                <label class="form-label">الكتلة المولية الجزيئية M (g/mol)</label>
+                                <input type="number" step="0.01" id="dis_custom_m" class="form-control" placeholder="مثلاً: 126.07" oninput="calcDissolution()">
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                <div class="form-group">
+                                    <label class="form-label">التركيز المولي المرغوب C (mol/L)</label>
+                                    <input type="number" step="0.001" id="dis_c" class="form-control" value="0.02" oninput="calcDissolution()">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">الحجم الإجمالي V (mL)</label>
+                                    <input type="number" step="10" id="dis_v" class="form-control" value="100" oninput="calcDissolution()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Result Box -->
+                        <div class="result-box">
+                            <div>
+                                <div class="result-title">
+                                    <i class="fa-solid fa-scale-balanced"></i> النتيجة: الكتلة الواجب وزنها
+                                </div>
+
+                                <div class="result-highlight">
+                                    <div class="result-val" id="dis_result_m">0.316</div>
+                                    <span class="result-unit">غرام (g)</span>
+                                    <div style="font-size: 0.84rem; color: #047857; margin-top: 4px;" id="dis_result_mg">(316.08 mg)</div>
+                                </div>
+
+                                <div class="protocol-steps">
+                                    <strong><i class="fa-solid fa-list-check"></i> الخطوات التجريبية للتحضير:</strong>
+                                    <ol style="margin-top: 8px;">
+                                        <li>نَزِنُ بدقة بواسطة ميزان إلكتروني حساس كتلة قدرها <strong id="proto_m">0.316 g</strong> في زجاجة ساعة أو بيشر صغير.</li>
+                                        <li>نفرغ المادة في حوجلة عيارية سعتها <strong id="proto_v">100 mL</strong> باستعمال قمع زجاجي.</li>
+                                        <li>نضيف قليلاً من الماء المقطر ونرج جيداً حتى تمام الذوبان.</li>
+                                        <li>نكمل بالماء المقطر حتى خط العيار، ثم نسد الحوجلة ونرجها لتجانس المحلول.</li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                            <button class="btn-print-sheet" onclick="printLabSheet('dissolution')">
+                                <i class="fa-solid fa-print"></i> طباعة بطاقة التحضير للمخبري
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODE 2: DILUTION -->
+                <div id="mode_dilution" class="calc-mode-content" style="display: none;">
+                    <div class="calc-wrapper">
+                        <div class="calc-card">
+                            <h3 style="font-size: 1.1rem; font-weight: 900; margin-bottom: 18px; color: #1e293b;">
+                                <i class="fa-solid fa-droplet" style="color: #2563eb;"></i> قانون التمديد (C₀ × V₀ = C₁ × V₁)
+                            </h3>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                <div class="form-group">
+                                    <label class="form-label">تركيز المحلول الأم C₀ (mol/L)</label>
+                                    <input type="number" step="0.01" id="dil_c0" class="form-control" value="0.10" oninput="calcDilution()">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">تركيز المحلول المخفف C₁ (mol/L)</label>
+                                    <input type="number" step="0.001" id="dil_c1" class="form-control" value="0.01" oninput="calcDilution()">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">حجم المحلول المخفف المراد تحضيره V₁ (mL)</label>
+                                <input type="number" step="10" id="dil_v1" class="form-control" value="100" oninput="calcDilution()">
+                            </div>
+                        </div>
+
+                        <div class="result-box" style="background: #eff6ff; border-color: #bfdbfe;">
+                            <div>
+                                <div class="result-title" style="color: #1e40af;">
+                                    <i class="fa-solid fa-pipette"></i> النتيجة: حجم المحلول الأم الواجب أخذه
+                                </div>
+
+                                <div class="result-highlight" style="border-color: #93c5fd;">
+                                    <div class="result-val" id="dil_result_v0" style="color: #1d4ed8;">10.0</div>
+                                    <span class="result-unit" style="color: #1e40af;">ميليلتر (mL)</span>
+                                    <div style="font-size: 0.84rem; color: #1d4ed8; margin-top: 4px;">معامل التمديد: F = <strong id="dil_factor">10</strong></div>
+                                </div>
+
+                                <div class="protocol-steps">
+                                    <strong><i class="fa-solid fa-list-check"></i> الزجاجيات والبروتوكول التجريبي:</strong>
+                                    <ul style="margin-top: 8px; list-style-type: square; padding-right: 18px;">
+                                        <li>نأخذ بواسطة ماصة عيارية مزودة بإجاصة مص حجماً قدره <strong id="proto_dil_v0">10 mL</strong> من المحلول الأم.</li>
+                                        <li>نفرغ الحجم في حوجلة عيارية سعتها <strong id="proto_dil_v1">100 mL</strong> بها قليل من الماء المقطر.</li>
+                                        <li>نكمل بالماء المقطر حتى خط العيار ونسد الحوجلة ونرج لمجانسة المحلول.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <button class="btn-print-sheet" onclick="printLabSheet('dilution')">
+                                <i class="fa-solid fa-print"></i> طباعة بطاقة التحضير للمخبري
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODE 3: COMMERCIAL -->
+                <div id="mode_commercial" class="calc-mode-content" style="display: none;">
+                    <div class="calc-wrapper">
+                        <div class="calc-card">
+                            <h3 style="font-size: 1.1rem; font-weight: 900; margin-bottom: 18px; color: #1e293b;">
+                                <i class="fa-solid fa-flask" style="color: #d97706;"></i> المحاليل التجارية C₀ = (10 × P × d) / M
+                            </h3>
+
+                            <div class="form-group">
+                                <label class="form-label">اختر المحلول التجاري المركز</label>
+                                <select id="com_preset" class="form-select" onchange="onComPresetChange()">
+                                    <option value="hcl" data-p="37" data-d="1.19" data-m="36.46" data-name="حمض كلور الماء HCl (37%)">حمض كلور الماء HCl التجاري (P=37%, d=1.19, M=36.46 g/mol)</option>
+                                    <option value="h2so4" data-p="96" data-d="1.84" data-m="98.08" data-name="حمض الكبريت H2SO4 (96%)">حمض الكبريت H₂SO₄ التجاري (P=96%, d=1.84, M=98.08 g/mol)</option>
+                                    <option value="hno3" data-p="68" data-d="1.41" data-m="63.01" data-name="حمض الآزوت HNO3 (68%)">حمض الآزوت HNO₃ التجاري (P=68%, d=1.41, M=63.01 g/mol)</option>
+                                    <option value="nh3" data-p="28" data-d="0.90" data-m="17.03" data-name="النشادر / الأمونياك NH3 (28%)">الأمونياك NH₃ التجاري (P=28%, d=0.90, M=17.03 g/mol)</option>
+                                    <option value="ch3cooh" data-p="99.5" data-d="1.05" data-m="60.05" data-name="حمض الخل النقي (99.5%)">حمض الإيثانويك النقي CH₃COOH (P=99.5%, d=1.05, M=60.05 g/mol)</option>
+                                </select>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                                <div class="form-group">
+                                    <label class="form-label">النقاوة P (%)</label>
+                                    <input type="number" step="0.1" id="com_p" class="form-control" value="37" oninput="calcCommercial()">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">الكثافة d</label>
+                                    <input type="number" step="0.01" id="com_d" class="form-control" value="1.19" oninput="calcCommercial()">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">الكتلة M (g/mol)</label>
+                                    <input type="number" step="0.01" id="com_m" class="form-control" value="36.46" oninput="calcCommercial()">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                <div class="form-group">
+                                    <label class="form-label">التركيز المرغوب C (mol/L)</label>
+                                    <input type="number" step="0.01" id="com_target_c" class="form-control" value="0.1" oninput="calcCommercial()">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">الحجم الإجمالي V (mL)</label>
+                                    <input type="number" step="50" id="com_target_v" class="form-control" value="500" oninput="calcCommercial()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-box" style="background: #fffbeb; border-color: #fde68a;">
+                            <div>
+                                <div class="result-title" style="color: #b45309;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> النتيجة وتعليمات السلامة المخبرية
+                                </div>
+
+                                <div class="result-highlight" style="border-color: #fcd34d;">
+                                    <div style="font-size: 0.86rem; color: #b45309; font-weight: 800;">تركيز القارورة التجارية C₀:</div>
+                                    <div class="result-val" id="com_result_c0" style="color: #d97706; font-size: 1.8rem;">12.08 mol/L</div>
+                                    <hr style="margin: 10px 0; border: none; border-top: 1px dashed #fcd34d;">
+                                    <div style="font-size: 0.86rem; color: #b45309; font-weight: 800;">الحجم الواجب أخذه V₀:</div>
+                                    <div class="result-val" id="com_result_v0" style="color: #b45309;">4.14</div>
+                                    <span class="result-unit" style="color: #92400e;">mL</span>
+                                </div>
+
+                                <div class="protocol-steps" style="background: #fffbeb;">
+                                    <strong style="color: #dc2626;"><i class="fa-solid fa-shield-halved"></i> احتياطات الأمان الإلزامية:</strong>
+                                    <ul style="margin-top: 6px; padding-right: 18px; color: #92400e;">
+                                        <li>ارتداء القفازات، النظارات الواقية ومئزر القطن، والعمل تحت خزانة السحب (Hotte).</li>
+                                        <li><strong>قاعدة ذهبية:</strong> نسكب الحمض دائماً فوق الماء بحذر ولا نسكب الماء فوق الحمض أبداً.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <button class="btn-print-sheet" onclick="printLabSheet('commercial')">
+                                <i class="fa-solid fa-print"></i> طباعة بطاقة التحضير للمخبري
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- CALCULATION & PRINT LOGIC JS -->
+    <script>
+        function switchCalcMode(mode, btn) {
+            document.querySelectorAll('.calc-tabs-nav .calc-tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            document.querySelectorAll('.calc-mode-content').forEach(c => c.style.display = 'none');
+            document.getElementById('mode_' + mode).style.display = 'block';
+        }
+
+        // Dissolution
+        function onDisChemicalChange() {
+            const select = document.getElementById('dis_chemical');
+            const customGroup = document.getElementById('dis_custom_m_group');
+            if (select.value === 'custom') {
+                customGroup.style.display = 'block';
+            } else {
+                customGroup.style.display = 'none';
+            }
+            calcDissolution();
+        }
+
+        function calcDissolution() {
+            const select = document.getElementById('dis_chemical');
+            let M = parseFloat(select.value);
+            if (select.value === 'custom') {
+                M = parseFloat(document.getElementById('dis_custom_m').value) || 0;
+            }
+            const C = parseFloat(document.getElementById('dis_c').value) || 0;
+            const V_mL = parseFloat(document.getElementById('dis_v').value) || 0;
+            const V_L = V_mL / 1000;
+
+            const m_g = C * V_L * M;
+            const m_mg = m_g * 1000;
+
+            document.getElementById('dis_result_m').textContent = m_g.toFixed(3);
+            document.getElementById('dis_result_mg').textContent = `(${m_mg.toFixed(1)} mg)`;
+            document.getElementById('proto_m').textContent = `${m_g.toFixed(3)} g`;
+            document.getElementById('proto_v').textContent = `${V_mL} mL`;
+        }
+
+        // Dilution
+        function calcDilution() {
+            const C0 = parseFloat(document.getElementById('dil_c0').value) || 0;
+            const C1 = parseFloat(document.getElementById('dil_c1').value) || 0;
+            const V1 = parseFloat(document.getElementById('dil_v1').value) || 0;
+
+            if (C0 <= 0 || C1 <= 0) return;
+
+            const F = C0 / C1;
+            const V0 = V1 / F;
+
+            document.getElementById('dil_result_v0').textContent = V0.toFixed(2);
+            document.getElementById('dil_factor').textContent = F.toFixed(1);
+            document.getElementById('proto_dil_v0').textContent = `${V0.toFixed(2)} mL`;
+            document.getElementById('proto_dil_v1').textContent = `${V1} mL`;
+        }
+
+        // Commercial
+        function onComPresetChange() {
+            const select = document.getElementById('com_preset');
+            const opt = select.options[select.selectedIndex];
+            document.getElementById('com_p').value = opt.getAttribute('data-p');
+            document.getElementById('com_d').value = opt.getAttribute('data-d');
+            document.getElementById('com_m').value = opt.getAttribute('data-m');
+            calcCommercial();
+        }
+
+        function calcCommercial() {
+            const P = parseFloat(document.getElementById('com_p').value) || 0;
+            const d = parseFloat(document.getElementById('com_d').value) || 0;
+            const M = parseFloat(document.getElementById('com_m').value) || 0;
+            const target_C = parseFloat(document.getElementById('com_target_c').value) || 0;
+            const target_V = parseFloat(document.getElementById('com_target_v').value) || 0;
+
+            if (M <= 0) return;
+
+            const C0 = (10 * P * d) / M;
+            const V0 = (target_C * target_V) / C0;
+
+            document.getElementById('com_result_c0').textContent = `${C0.toFixed(2)} mol/L`;
+            document.getElementById('com_result_v0').textContent = V0.toFixed(2);
+        }
+
+        // =========================================================================
+        // FONCTION D'IMPRESSION / PDF SANS AUCUN EN-TÊTE DANS TOUTES LES SECTIONS
+        // =========================================================================
+        function printLabSheet(mode) {
+            let title = '';
+            let contentHtml = '';
+
+            if (mode === 'dissolution') {
+                const select = document.getElementById('dis_chemical');
+                let chemName = select.options[select.selectedIndex].text;
+                let M = select.value === 'custom' ? (document.getElementById('dis_custom_m').value || '0') : select.value;
+                let C = document.getElementById('dis_c').value;
+                let V = document.getElementById('dis_v').value;
+                let m_g = document.getElementById('dis_result_m').textContent;
+                let m_mg = document.getElementById('dis_result_mg').textContent;
+
+                title = 'بطاقة تحضير محلول مائي بإذابة مادة صلبة (Dissolution)';
+                contentHtml = `
+                    <div class="sheet-title">${title}</div>
+                    
+                    <table class="data-table">
+                        <tr>
+                            <td class="lbl">المادة الكيميائية:</td>
+                            <td class="val">${chemName}</td>
+                            <td class="lbl">الكتلة المولية M:</td>
+                            <td class="val">${M} g/mol</td>
+                        </tr>
+                        <tr>
+                            <td class="lbl">التركيز المولي المستهدف C:</td>
+                            <td class="val">${C} mol/L</td>
+                            <td class="lbl">الحجم الإجمالي المراد تحضيره V:</td>
+                            <td class="val">${V} mL</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td class="lbl" style="font-size:12pt;">الكتلة الواجب وزنها بدقة m:</td>
+                            <td class="val" colspan="3" style="font-size:14pt; color:#047857;"><strong>${m_g} g</strong> <span style="font-size:10pt;">${m_mg}</span></td>
+                        </tr>
+                    </table>
+
+                    <div class="box">
+                        <div class="box-title">📋 الخطوات التجريبية والبروتوكول المخبري:</div>
+                        <ol style="margin: 6pt 16pt 0 0; line-height: 1.8;">
+                            <li>نَزِنُ بدقة بواسطة ميزان إلكتروني حساس كتلة قدرها <strong>${m_g} g</strong> في زجاجة ساعة أو بيشر صغير.</li>
+                            <li>نفرغ المادة في حوجلة عيارية سعتها <strong>${V} mL</strong> باستعمال قمع زجاجي.</li>
+                            <li>نضيف قليلاً من الماء المقطر ونرج جيداً حتى تمام ذوبان البلورات الصلبة.</li>
+                            <li>نكمل بالماء المقطر حتى خط العيار، ثم نسد الحوجلة ونرجها لمجانسة المحلول وتسميته.</li>
+                        </ol>
+                    </div>
+
+                    <div class="box" style="margin-top: 12pt;">
+                        <div class="box-title">🧪 الأدوات والزجاجيات المخبرية المطلوبة:</div>
+                        <p>ميزان إلكتروني حساس (0.001g أو 0.01g)، ملعقة كيميائية، زجاجة ساعة، قمع زجاجي، حوجلة عيارية سعة ${V} mL، ماء مقطر، بيشر.</p>
+                    </div>
+                `;
+            } else if (mode === 'dilution') {
+                let C0 = document.getElementById('dil_c0').value;
+                let C1 = document.getElementById('dil_c1').value;
+                let V1 = document.getElementById('dil_v1').value;
+                let V0 = document.getElementById('dil_result_v0').textContent;
+                let F = document.getElementById('dil_factor').textContent;
+
+                title = 'بطاقة تحضير محلول مائي بالتمديد والتخفيف (Dilution)';
+                contentHtml = `
+                    <div class="sheet-title">${title}</div>
+                    
+                    <table class="data-table">
+                        <tr>
+                            <td class="lbl">تركيز المحلول الأم C₀:</td>
+                            <td class="val">${C0} mol/L</td>
+                            <td class="lbl">تركيز المحلول المخفف C₁:</td>
+                            <td class="val">${C1} mol/L</td>
+                        </tr>
+                        <tr>
+                            <td class="lbl">حجم المحلول المخفف المراد تحضيره V₁:</td>
+                            <td class="val">${V1} mL</td>
+                            <td class="lbl">معامل التمديد F = C₀ / C₁:</td>
+                            <td class="val"><strong>${F} مرات</strong></td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td class="lbl" style="font-size:12pt;">حجم المحلول الأم الواجب أخذه V₀:</td>
+                            <td class="val" colspan="3" style="font-size:14pt; color:#1d4ed8;"><strong>${V0} mL</strong></td>
+                        </tr>
+                    </table>
+
+                    <div class="box">
+                        <div class="box-title">📋 الزجاجيات والبروتوكول التجريبي للتمديد:</div>
+                        <ul style="margin: 6pt 16pt 0 0; line-height: 1.8;">
+                            <li>نأخذ بواسطة ماصة عيارية سعتها <strong>${V0} mL</strong> (أو مدرجة) مزودة بإجاصة مص حجماً قدره <strong>${V0} mL</strong> من المحلول الأم في بيشر.</li>
+                            <li>نفرغ الحجم المأخوذ في حوجلة عيارية سعتها <strong>${V1} mL</strong> تحتوي مسبقاً على قليل من الماء المقطر.</li>
+                            <li>نكمل إضافة الماء المقطر حتى الوصول إلى خط العيار بدقة.</li>
+                            <li>نسد الحوجلة ونرج بلطف لضمان التجانس التام للمحلول المخفف.</li>
+                        </ul>
+                    </div>
+
+                    <div class="box" style="margin-top: 12pt;">
+                        <div class="box-title">🧪 الأدوات والزجاجيات المخبرية المطلوبة:</div>
+                        <p>ماصة عيارية ${V0} mL مع إجاصة مص (Propipette)، بيشر، حوجلة عيارية سعة ${V1} mL، ماء مقطر، قارورة غسيل.</p>
+                    </div>
+                `;
+            } else if (mode === 'commercial') {
+                const select = document.getElementById('com_preset');
+                let chemName = select.options[select.selectedIndex].text;
+                let P = document.getElementById('com_p').value;
+                let d = document.getElementById('com_d').value;
+                let M = document.getElementById('com_m').value;
+                let target_C = document.getElementById('com_target_c').value;
+                let target_V = document.getElementById('com_target_v').value;
+                let C0 = document.getElementById('com_result_c0').textContent;
+                let V0 = document.getElementById('com_result_v0').textContent;
+
+                title = 'بطاقة تحضير محلول انطلاقاً من محلول تجاري مركز (Acides/Bases Commerciaux)';
+                contentHtml = `
+                    <div class="sheet-title">${title}</div>
+                    
+                    <table class="data-table">
+                        <tr>
+                            <td class="lbl">المحلول التجاري:</td>
+                            <td class="val" colspan="3">${chemName}</td>
+                        </tr>
+                        <tr>
+                            <td class="lbl">درجة النقاوة P:</td>
+                            <td class="val">${P} %</td>
+                            <td class="lbl">الكثافة d:</td>
+                            <td class="val">${d}</td>
+                        </tr>
+                        <tr>
+                            <td class="lbl">الكتلة المولية M:</td>
+                            <td class="val">${M} g/mol</td>
+                            <td class="lbl">التركيز المولي التجاري C₀:</td>
+                            <td class="val"><strong>${C0}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="lbl">التركيز المستهدف C:</td>
+                            <td class="val">${target_C} mol/L</td>
+                            <td class="lbl">الحجم الإجمالي المراد تحضيره V:</td>
+                            <td class="val">${target_V} mL</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td class="lbl" style="font-size:12pt;">الحجم الواجب سحبه من القارورة التجارية V₀:</td>
+                            <td class="val" colspan="3" style="font-size:14pt; color:#b45309;"><strong>${V0} mL</strong></td>
+                        </tr>
+                    </table>
+
+                    <div class="box" style="border-color: #ef4444; background: #fef2f2;">
+                        <div class="box-title" style="color: #b91c1c;">⚠️ احتياطات وقواعد السلامة المخبرية الإلزامية:</div>
+                        <ul style="margin: 6pt 16pt 0 0; line-height: 1.8; color: #991b1b;">
+                            <li><strong>إلزامية ارتداء معدات الوقاية الشخصية:</strong> قفازات كيميائية مقاومة للأحماض/القواعد، نظارات واقية، ومئزر قطني.</li>
+                            <li><strong>العمل تحت خزانة السحب الهوائي (Hotte aspirante)</strong> لتفادي استنشاق الأبخرة والغازات السامة والخانقة.</li>
+                            <li><strong>القاعدة الذهبية الصارمة:</strong> نسكب الحمض التجاري المركز دائماً بحذر وببطء شديد فوق الماء، <strong>ولا نسكب الماء فوق الحمض أبداً</strong> تجنباً لتطاير الرذاذ الحارق وحدوث تفاعل ناشر للحرارة.</li>
+                        </ul>
+                    </div>
+
+                    <div class="box" style="margin-top: 12pt;">
+                        <div class="box-title">📋 خطوات التحضير:</div>
+                        <ol style="margin: 6pt 16pt 0 0; line-height: 1.8;">
+                            <li>نضع كمية معتبرة من الماء المقطر في حوجلة عيارية سعتها <strong>${target_V} mL</strong> (حوالي نصف الحجم).</li>
+                            <li>نسحب بواسطة ماصة زجاجية مع إجاصة مص حجماً قدره <strong>${V0} mL</strong> من المحلول التجاري المركز داخل خزانة السحب.</li>
+                            <li>نفرغ الحجم بحذر شديد على جدار الحوجلة فوق الماء المقطر.</li>
+                            <li>نكمل بالماء المقطر حتى خط العيار، ثم نسد الحوجلة ونرج بلطف لتجانس المحلول وتثبيت ملصق البيانات التحذيرية.</li>
+                        </ol>
+                    </div>
+                `;
+            }
+
+            // Génération d'une impression via iframe invisible, SANS AUCUN EN-TÊTE NI URL NI TITRE
+            const oldIframe = document.getElementById('labPrintIframe');
+            if (oldIframe) oldIframe.remove();
+
+            const printIframe = document.createElement('iframe');
+            printIframe.id = 'labPrintIframe';
+            printIframe.style.position = 'fixed';
+            printIframe.style.right = '0';
+            printIframe.style.bottom = '0';
+            printIframe.style.width = '0';
+            printIframe.style.height = '0';
+            printIframe.style.border = 'none';
+            document.body.appendChild(printIframe);
+
+            const doc = printIframe.contentWindow.document;
+            doc.open();
+            doc.write(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        @page {
+            size: auto;
+            margin: 0mm !important;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+        body {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            margin: 0 !important;
+            padding: 12mm 15mm !important;
+            font-size: 11pt;
+            line-height: 1.6;
+        }
+        .sheet-title {
+            font-size: 14pt;
+            font-weight: 900;
+            text-align: center;
+            padding: 8pt;
+            background-color: #0f172a !important;
+            color: #ffffff !important;
+            border-radius: 6pt;
+            margin-bottom: 14pt;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12pt;
+        }
+        .data-table td {
+            padding: 6pt 8pt;
+            border: 1pt solid #cbd5e1;
+            font-size: 10.5pt;
+        }
+        .data-table .lbl {
+            font-weight: bold;
+            background-color: #f8fafc !important;
+            width: 25%;
+            color: #334155;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .data-table .val {
+            width: 25%;
+            color: #0f172a;
+        }
+        .highlight-row {
+            background-color: #f1f5f9 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .box {
+            border: 1.5pt solid #cbd5e1;
+            border-radius: 6pt;
+            padding: 10pt 12pt;
+            margin-bottom: 10pt;
+            background-color: #ffffff !important;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .box-title {
+            font-weight: 900;
+            font-size: 11.5pt;
+            color: #0f172a;
+            margin-bottom: 6pt;
+        }
+    </style>
+</head>
+<body>
+    ${contentHtml}
+</body>
+</html>`);
+            doc.close();
+
+            try {
+                printIframe.contentWindow.document.title = '';
+            } catch(e){}
+
+            setTimeout(() => {
+                try {
+                    printIframe.contentWindow.focus();
+                    printIframe.contentWindow.print();
+                    setTimeout(() => {
+                        if (printIframe.parentNode) printIframe.parentNode.removeChild(printIframe);
+                    }, 2000);
+                } catch(err) {
+                    window.print();
+                }
+            }, 300);
+        }
+
+        // Suppression de tout titre / mention résiduelle lors de l'impression directe
+        window.addEventListener('beforeprint', () => {
+            document._origTitle = document.title;
+            document.title = '';
+        });
+        window.addEventListener('afterprint', () => {
+            if (document._origTitle) document.title = document._origTitle;
+        });
+
+        // Initialize on page load
+        calcDissolution();
+        calcDilution();
+        calcCommercial();
+    </script>
+</body>
+</html>

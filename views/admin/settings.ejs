@@ -1,0 +1,443 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    .settings-hero-banner {
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(30, 27, 75, 0.22);
+    }
+    .settings-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -60px; left: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(71, 85, 105, 0.4) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- Top Executive Header Banner -->
+    <div class="settings-hero-banner text-white px-4 py-3.5 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-gear-fill me-1"></i> System Settings & Backup
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        نسخ احتياطي فوري لداتابيز (MySQL - maths_boulakroune_local)
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">الإعدادات العامة والنسخ الاحتياطي ⚙️</h2>
+                <p class="mb-0 opacity-90 small" style="font-size: 0.88rem;">إدارة معلومات المنصة، طرق الدفع البريدي (CCP/BaridiMob)، كلمة مرور الأدمن، وتنزيل نسخ الاحتياط</p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="/admin/settings/backup" class="btn text-white rounded-pill fw-bold px-4 py-2 shadow-sm transition-all"
+                   style="background: linear-gradient(135deg, #2563eb, #7c3aed); border: none;">
+                    <i class="bi bi-database-down me-1 text-warning"></i> تحميل النسخة الاحتياطية (MySQL Dump)
+                </a>
+            </div>
+        </div>
+    </div>
+
+<% if (typeof success !== 'undefined' && success) { %>
+    <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i> <%= success %>
+    </div>
+<% } %>
+<% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-danger border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i> <%= error %>
+    </div>
+<% } %>
+
+<div class="row g-4 mb-4">
+    <!-- Colonne 1: Formulaire des paramètres généraux et de paiement -->
+    <div class="col-lg-7">
+        <form action="/admin/settings" method="POST" id="main-settings-form">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+            <!-- Informations Générales -->
+            <div class="card shadow-sm border-0 rounded-4 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="bi bi-sliders me-2 text-primary"></i> المعلومات العامة للمنصة
+                </h5>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">اسم المنصة الرسمي</label>
+                    <input type="text" name="platform_name" class="form-control" value="<%= settingsObj.platform_name || 'أكاديمية الأستاذة بولقرون للرياضيات' %>" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark d-flex align-items-center justify-content-between">
+                        <span><i class="bi bi-google text-success me-1"></i> رابط Google Meet الدائم للبث المباشر (1-Click Live)</span>
+                        <span class="badge bg-success bg-opacity-10 text-success small border border-success border-opacity-25">يُدرج تلقائياً في كل بث</span>
+                    </label>
+                    <input type="url" name="google_meet_default_url" class="form-control" value="<%= settingsObj.google_meet_default_url || '' %>" placeholder="https://meet.google.com/xxx-yyyy-zzz">
+                    <div class="form-text small text-muted" style="font-size: 0.76rem;">
+                        احفظ رابط Google Meet الدائم هنا ليتم ملؤه تلقائياً بنقرة واحدة عند جدولة أي حصة جديدة للطلاب.
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark">البريد الإلكتروني للتواصل</label>
+                        <input type="email" name="contact_email" class="form-control" value="<%= settingsObj.contact_email || 'contact@maths-boulakroune.com' %>" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark">رقم الهاتف / واتساب</label>
+                        <input type="text" name="contact_phone" class="form-control" value="<%= settingsObj.contact_phone || '0771611312' %>">
+                    </div>
+                </div>
+            </div>
+
+            <!-- إعدادات الدفع (الحساب البريدي CCP & BaridiMob) -->
+            <div class="card shadow-sm border-0 rounded-4 p-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="bi bi-bank me-2 text-success"></i> إعدادات الدفع (الحساب البريدي CCP & BaridiMob)
+                </h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">صاحب الحساب البريدي (Nom & Prénom)</label>
+                    <input type="text" name="ccp_name" class="form-control" value="<%= settingsObj.ccp_name || 'الأستاذة بولقرون (BOULAKROUNE)' %>" required>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark">رقم الحساب البريدي CCP (مع المفتاح Clé)</label>
+                        <input type="text" name="ccp_account" class="form-control font-monospace" value="<%= settingsObj.ccp_account || '0025849120 Clé 45' %>" required>
+                        <div class="form-text small text-muted" style="font-size: 0.74rem;">مثال: 0025849120 Clé 45</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark">رقم الـ RIP للحساب (BaridiMob RIP)</label>
+                        <input type="text" name="baridimob_rip" class="form-control font-monospace" value="<%= settingsObj.baridimob_rip || '00799999002584912045' %>" required>
+                        <div class="form-text small text-muted" style="font-size: 0.74rem;">مثال: 00799999002584912045</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4 py-2.5 shadow-sm">
+                    <i class="bi bi-save2-fill me-1"></i> حفظ إعدادات المنصة والدفع
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Colonne 2: Actions de maintenance & sécurité -->
+    <div class="col-lg-5">
+        <!-- الذاكرة المؤقتة والصيانة -->
+        <div class="card shadow-sm border-0 rounded-4 p-4 bg-white mb-4">
+            <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                <i class="bi bi-lightning-charge-fill me-2 text-warning"></i> الذاكرة المؤقتة والصيانة
+            </h5>
+            <p class="text-muted small mb-3">تفريغ الكاش المؤقت لجميع الصفحات العامة لضمان ظهور التحديثات فوراً لجميع الطلاب.</p>
+            
+            <form action="/admin/settings/purge-cache" method="POST">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <button type="submit" class="btn btn-outline-warning text-dark w-100 fw-bold rounded-pill py-2 shadow-sm mb-2">
+                    <i class="bi bi-arrow-repeat me-1"></i> تفريغ الكاش (Purge Cache)
+                </button>
+            </form>
+
+            <div class="text-center mt-2">
+                <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-1.5 w-100">
+                    <i class="bi bi-check-circle-fill me-1"></i> قاعدة البيانات متصلة (MySQL Active)
+                </span>
+            </div>
+        </div>
+
+        <!-- تغيير كلمة مرور المدير -->
+        <div class="card shadow-sm border-0 rounded-4 p-4 bg-white">
+            <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                <i class="bi bi-shield-lock-fill me-2 text-danger"></i> تغيير كلمة مرور المدير (Admin Password)
+            </h5>
+
+            <form action="/admin/settings/change-password" method="POST">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">كلمة المرور الحالية</label>
+                    <input type="password" name="current_password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark">كلمة المرور الجديدة</label>
+                    <input type="password" name="new_password" class="form-control" placeholder="••••••••" required minlength="6">
+                </div>
+
+                <button type="submit" class="btn btn-danger fw-bold rounded-pill px-4 py-2 shadow-sm w-100">
+                    <i class="bi bi-key-fill me-1"></i> تحديث كلمة المرور
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Full Width Executive Card: Feature Toggles Management (التحكم في تفعيل وتعطيل الميزات) -->
+<div class="card shadow-sm border-0 rounded-4 p-4 bg-white mb-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-bottom">
+        <div>
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-1.5" style="background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.3);">
+                <i class="bi bi-toggles2 text-info"></i>
+                <span style="font-size: 0.8rem; font-weight: 800; color: #0284c7;">نظام التحكم المعياري بالمنصة (Feature Toggles)</span>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">
+                <i class="bi bi-toggle-on text-primary me-2"></i> إدارة وتفعيل الميزات والوحدات التفاعلية
+            </h5>
+            <p class="text-muted small mb-0">
+                تحكم بمرونة كاملة في الميزات المتاحة لطلاب الأكاديمية (مثل مختبر جيوجبرا، الذكاء الاصطناعي، التمارين الموجهة...). عند تعطيل أي ميزة، يتم إخفاؤها فوراً من فضاء التلميذ وحمايتها تلقائياً.
+            </p>
+        </div>
+        <div id="feature-toggle-status-toast" class="d-none">
+            <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1.5 shadow-sm">
+                <i class="bi bi-check-circle-fill"></i> تم حفظ التغيير فوراً وتحديث فضاء التلميذ!
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <% 
+            const fDefs = typeof featureDefinitions !== 'undefined' ? featureDefinitions : [];
+            const fState = typeof featuresState !== 'undefined' ? featuresState : {};
+            fDefs.forEach(function(f) {
+                const isEnabled = fState[f.key] !== false;
+        %>
+            <div class="col-md-6 col-xl-4">
+                <div class="p-3.5 rounded-4 border h-100 d-flex flex-column justify-content-between transition-all" 
+                     id="card_<%= f.key %>"
+                     style="background: <%= isEnabled ? '#ffffff' : '#f8fafc' %>; border-color: <%= isEnabled ? '#e2e8f0' : '#cbd5e1' %> !important; box-shadow: <%= isEnabled ? '0 2px 8px rgba(0,0,0,0.03)' : 'none' %>;">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-2.5">
+                            <div class="d-flex align-items-center gap-2.5">
+                                <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" 
+                                     style="width: 44px; height: 44px; background: <%= f.badgeBg %>; color: <%= f.badgeColor %>; font-size: 1.3rem;">
+                                    <i class="bi <%= f.icon %>"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0.5" style="font-size: 0.95rem;"><%= f.name %></h6>
+                                    <span class="badge rounded-pill px-2.5 py-0.5" 
+                                          id="badge_<%= f.key %>"
+                                          style="font-size: 0.70rem; font-weight: 700; <%= isEnabled ? 'background: #dcfce7; color: #15803d;' : 'background: #fee2e2; color: #b91c1c;' %>">
+                                        <%= isEnabled ? 'مفعلة وشغالة ●' : 'معطلة مؤقتاً ○' %>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="form-check form-switch m-0" style="font-size: 1.45rem;">
+                                <input class="form-check-input feature-toggle-input" 
+                                       type="checkbox" 
+                                       role="switch" 
+                                       id="switch_<%= f.key %>" 
+                                       data-key="<%= f.key %>" 
+                                       style="cursor: pointer;"
+                                       <%= isEnabled ? 'checked' : '' %>>
+                            </div>
+                        </div>
+                        <p class="text-secondary small mb-0" style="font-size: 0.82rem; line-height: 1.5;">
+                            <%= f.description %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        <% }); %>
+    </div>
+</div>
+
+<!-- Full Width Executive Card: Data Backup & Export Center -->
+<div class="card shadow-sm border-0 rounded-4 p-4 bg-white mb-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-bottom">
+        <div>
+            <h5 class="fw-bold text-dark mb-1">
+                <i class="bi bi-database-fill-gear text-purple me-2" style="color: #7c3aed;"></i> مركز النسخ الاحتياطي وتصدير البيانات (Data Backup & Export Center)
+            </h5>
+            <p class="text-muted small mb-0">قم بتحميل النسخ الاحتياطية لقاعدة البيانات وتصدير تقارير الطلاب والاشتراكات بصيغ Excel / CSV معتمدة.</p>
+        </div>
+        <a href="/admin/settings/backup" class="btn text-white fw-bold rounded-pill px-4 py-2 shadow-sm transition-all"
+           style="background: linear-gradient(135deg, #7c3aed, #4f46e5); border: none;">
+            <i class="bi bi-database-down me-1"></i> تحميل النسخة الاحتياطية لقاعدة البيانات (Full DB Dump)
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sub-section 1: Backup Students by Level -->
+        <div class="col-lg-7">
+            <div class="p-3.5 bg-light bg-opacity-75 rounded-4 border">
+                <h6 class="fw-bold text-dark mb-2">
+                    <i class="bi bi-people-fill text-primary me-1.5"></i> 1. تصدير قائمة الطلاب والاشتراكات (حسب المستوى الدراسي)
+                </h6>
+                <p class="text-muted small mb-3">تصدير ملفات CSV جاهزة للفتح الفوري في Excel تشمل كافة بيانات الطلاب وتواريخ انتهاء الاشتراكات.</p>
+                
+                <div class="d-grid gap-2">
+                    <a href="/admin/export/students?level=all" class="btn btn-white border fw-bold text-start text-primary d-flex align-items-center justify-content-between p-2.5 rounded-3 shadow-xs hover-shadow transition-all">
+                        <span><i class="bi bi-people-fill text-primary me-2"></i> جميع الطلاب والاشتراكات (الكل)</span>
+                        <span class="badge bg-primary rounded-pill px-2.5 py-1">تصدير الكل CSV</span>
+                    </a>
+                    
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <a href="/admin/export/students?level=1" class="btn btn-white border fw-semibold text-start text-dark d-flex align-items-center justify-content-between p-2 rounded-3">
+                                <span><i class="bi bi-1-circle-fill text-warning me-1.5"></i> الأولى ثانوي (1AS)</span>
+                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning rounded-pill px-2">1AS</span>
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="/admin/export/students?level=2" class="btn btn-white border fw-semibold text-start text-dark d-flex align-items-center justify-content-between p-2 rounded-3">
+                                <span><i class="bi bi-2-circle-fill text-success me-1.5"></i> الثانية ثانوي (2AS)</span>
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-2">2AS</span>
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="/admin/export/students?level=3" class="btn btn-white border fw-semibold text-start text-dark d-flex align-items-center justify-content-between p-2 rounded-3">
+                                <span><i class="bi bi-mortarboard-fill me-1.5" style="color: #6d28d9;"></i> البكالوريا (3AS)</span>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary rounded-pill px-2">3AS</span>
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="/admin/export/students?level=none" class="btn btn-white border fw-semibold text-start text-dark d-flex align-items-center justify-content-between p-2 rounded-3">
+                                <span><i class="bi bi-dash-circle-fill text-secondary me-1.5"></i> الطلاب بدون اشتراك</span>
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-2">بدون</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sub-section 2: Backup Payments & Memberships -->
+        <div class="col-lg-5">
+            <div class="p-3.5 bg-light bg-opacity-75 rounded-4 border h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h6 class="fw-bold text-dark mb-2">
+                        <i class="bi bi-receipt-cutoff text-success me-1.5"></i> 2. تصدير سجلات الدفع والاشتراكات
+                    </h6>
+                    <p class="text-muted small mb-3">تصدير السجلات المباشرة لعمليات الدفع والاشتراكات المفعلة والمنتهية.</p>
+
+                    <div class="d-grid gap-2">
+                        <a href="/admin/export/payments" class="btn btn-white border fw-semibold text-start text-dark d-flex align-items-center justify-content-between p-2.5 rounded-3">
+                            <span><i class="bi bi-bank2 text-success me-2"></i> سجل إثباتات الدفع (CCP & BaridiMob)</span>
+                            <i class="bi bi-download text-muted"></i>
+                        </a>
+
+                        <a href="/admin/export/subscriptions" class="btn btn-white border fw-semibold text-start text-dark d-flex align-items-center justify-content-between p-2.5 rounded-3">
+                            <span><i class="bi bi-card-checklist text-purple me-2" style="color: #7c3aed;"></i> سجل جميع الاشتراكات المفعلة والمنتهية</span>
+                            <i class="bi bi-download text-muted"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-2 border-top">
+                    <span class="small text-muted d-block">
+                        <i class="bi bi-info-circle me-1"></i> جميع الملفات المُصدرة تأتي بترميز UTF-8 BOM متوافق مباشرة مع Microsoft Excel.
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sub-section 3: Restore & Import Center -->
+    <div class="mt-4 pt-3.5 border-top">
+        <div class="p-4 bg-light bg-opacity-75 rounded-4 border">
+            <h6 class="fw-bold text-dark mb-1">
+                <i class="bi bi-cloud-upload-fill text-danger me-2"></i> 3. مركز استرجاع واستيراد البيانات والنسخ الاحتياطية (Restore & Import Data)
+            </h6>
+            <p class="text-muted small mb-3">استرجع بيانات الطلاب والاشتراكات من ملفات Excel / CSV المُصدرة سابقاً، أو استنسخ داتابيز الموقع بالكامل من ملف JSON.</p>
+
+            <div class="row g-3">
+                <!-- 1. Restore Full DB JSON -->
+                <div class="col-lg-6">
+                    <div class="p-3 bg-white rounded-3 border border-purple border-opacity-25 shadow-sm h-100">
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-database-up fs-5 text-purple me-2" style="color: #7c3aed;"></i>
+                            <h6 class="fw-bold text-dark mb-0">استرجاع النسخة الاحتياطية الكاملة (.json)</h6>
+                        </div>
+                        <p class="text-muted small mb-2.5" style="font-size: 0.78rem;">استرجاع قاعدة البيانات بالكامل (جميع الجداول: الطلاب، الاشتراكات، الدروس، الإعدادات) من ملف النسخ الاحتياطي JSON.</p>
+                        <form action="/admin/restore/database" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                            <div class="input-group input-group-sm">
+                                <input type="file" name="backup_file" class="form-control" accept=".json" required>
+                                <button type="submit" class="btn text-white fw-bold px-3" style="background: linear-gradient(135deg, #7c3aed, #4f46e5);">
+                                    <i class="bi bi-upload me-1"></i> استرجاع DB
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 2. Import Students & Subscriptions CSV -->
+                <div class="col-lg-6">
+                    <div class="p-3 bg-white rounded-3 border border-primary border-opacity-25 shadow-sm h-100">
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-file-earmark-person-fill fs-5 text-primary me-2"></i>
+                            <h6 class="fw-bold text-dark mb-0">استيراد واسترجاع الطلاب والاشتراكات (.csv)</h6>
+                        </div>
+                        <p class="text-muted small mb-2.5" style="font-size: 0.78rem;">رفع ملف CSV الخاص بالطلاب والاشتراكات لاسترجاع حسابات الطلاب وتفعيل اشتراكاتهم وتواريخ انتهائها تلقائياً.</p>
+                        <form action="/admin/import/students" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                            <div class="input-group input-group-sm">
+                                <input type="file" name="import_file" class="form-control" accept=".csv" required>
+                                <button type="submit" class="btn btn-primary fw-bold px-3">
+                                    <i class="bi bi-upload me-1"></i> استيراد الطلاب
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const featureSwitches = document.querySelectorAll('.feature-toggle-input');
+        const toast = document.getElementById('feature-toggle-status-toast');
+
+        featureSwitches.forEach(sw => {
+            sw.addEventListener('change', async function() {
+                const key = this.getAttribute('data-key');
+                const isChecked = this.checked;
+                const badge = document.getElementById('badge_' + key);
+                const card = document.getElementById('card_' + key);
+
+                try {
+                    const res = await fetch('/admin/settings/toggle-feature', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            feature_key: key,
+                            enabled: isChecked,
+                            _csrf: '<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>'
+                        })
+                    });
+                    const data = await res.json();
+                    if (data && data.success) {
+                        if (badge) {
+                            badge.textContent = isChecked ? 'مفعلة وشغالة ●' : 'معطلة مؤقتاً ○';
+                            badge.style.background = isChecked ? '#dcfce7' : '#fee2e2';
+                            badge.style.color = isChecked ? '#15803d' : '#b91c1c';
+                        }
+                        if (card) {
+                            card.style.background = isChecked ? '#ffffff' : '#f8fafc';
+                            card.style.borderColor = isChecked ? '#e2e8f0' : '#cbd5e1';
+                        }
+                        if (toast) {
+                            toast.classList.remove('d-none');
+                            setTimeout(() => {
+                                toast.classList.add('d-none');
+                            }, 3500);
+                        }
+                    } else {
+                        alert('تعذر تحديث حالة الميزة');
+                        this.checked = !isChecked; // Revert
+                    }
+                } catch (err) {
+                    console.error('Feature toggle error:', err);
+                    alert('حدث خطأ أثناء الاتصال بالخادم');
+                    this.checked = !isChecked;
+                }
+            });
+        });
+    });
+</script>
+
+<%- include('../partials/admin_footer') %>

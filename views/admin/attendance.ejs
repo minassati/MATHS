@@ -1,0 +1,697 @@
+<%- include('../partials/admin_header') %>
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header & Action -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                <i class="bi bi-calendar-check-fill text-indigo" style="color: #6366f1;"></i> 
+                سجل الحضور والغياب (Hybride)
+            </h3>
+            <p class="text-muted small m-0 mt-1">إدارة حضور وغياب الطلاب في الحصص الحضورية والبث المباشر مع إشعار الأولياء فوراً عبر واتساب و SMS.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/admin/attendance/badges" class="btn btn-outline-primary rounded-pill fw-bold px-3.5 shadow-sm d-flex align-items-center gap-2">
+                <i class="bi bi-printer-fill"></i>
+                <span>طباعة بطاقات الطلاب (QR)</span>
+            </a>
+            <button type="button" class="btn btn-primary rounded-pill fw-bold px-4 shadow-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#newSessionModal">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>تسجيل حصة جديدة / أخذ الحضور</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Feedback Alerts -->
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> <%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <!-- Metric Cards Overview -->
+    <div class="row g-3 mb-4">
+        <!-- Metric 1: Total Sessions -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100" style="border-right: 4px solid #6366f1 !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-bold d-block mb-1">إجمالي الحصص المسجلة</span>
+                        <h3 class="fw-bold text-dark m-0"><%= (typeof stats !== 'undefined' && stats) ? stats.totalSessions : 0 %></h3>
+                    </div>
+                    <div class="bg-indigo bg-opacity-10 text-indigo rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; color: #6366f1; background-color: rgba(99, 102, 241, 0.1);">
+                        <i class="bi bi-collection-play-fill fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric 2: In-Person vs Online -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100" style="border-right: 4px solid #10b981 !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-bold d-block mb-1">حضوري 🏫 / عن بُعد 💻</span>
+                        <h4 class="fw-bold text-dark m-0">
+                            <span class="text-success"><%= (typeof stats !== 'undefined' && stats) ? stats.inPersonSessions : 0 %></span>
+                            <span class="text-muted fs-6">/</span>
+                            <span class="text-primary"><%= (typeof stats !== 'undefined' && stats) ? stats.onlineSessions : 0 %></span>
+                        </h4>
+                    </div>
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="bi bi-diagram-3-fill fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric 3: Total Absences -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100" style="border-right: 4px solid #ef4444 !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-bold d-block mb-1">حالات الغياب المسجلة</span>
+                        <h3 class="fw-bold text-danger m-0"><%= (typeof stats !== 'undefined' && stats) ? stats.totalAbsences : 0 %></h3>
+                    </div>
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="bi bi-person-x-fill fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric 4: Pending Parent Excuses -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100" style="border-right: 4px solid #f59e0b !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-bold d-block mb-1">تبريرات الأولياء المعلقة</span>
+                        <h3 class="fw-bold text-warning m-0"><%= (typeof stats !== 'undefined' && stats) ? stats.pendingExcuses : 0 %></h3>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="bi bi-file-earmark-medical-fill fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content: Sessions Table -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white overflow-hidden">
+        <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                <i class="bi bi-list-check text-primary"></i>
+                <span>قائمة الحصص وسجلات الحضور</span>
+            </h5>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge bg-light text-secondary border px-3 py-1.5 rounded-pill small">
+                    <%= (typeof sessions !== 'undefined' && sessions) ? sessions.length : 0 %> حصة مسجلة
+                </span>
+                <!-- Barre bulk-action (cachée par défaut) -->
+                <div id="bulkActionBar" class="d-none align-items-center gap-2" style="animation: fadeSlideIn 0.25s ease;">
+                    <span class="badge bg-danger rounded-pill px-3 py-1.5 fw-bold" id="bulkCount">0 محدد</span>
+                    <button type="button" id="btnBulkDelete"
+                        class="btn btn-sm btn-danger rounded-pill px-3 fw-bold shadow-sm d-flex align-items-center gap-1">
+                        <i class="bi bi-trash3-fill"></i> حذف المحدد
+                    </button>
+                    <button type="button" id="btnClearSelection"
+                        class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                        <i class="bi bi-x-lg"></i> إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <% if (sessions && sessions.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-start">
+                        <thead class="table-light">
+                            <tr class="small text-muted text-nowrap">
+                                <th class="ps-3" style="width:44px;">
+                                    <div class="form-check mb-0 d-flex justify-content-center">
+                                        <input class="form-check-input" type="checkbox" id="checkAll"
+                                            title="تحديد الكل" style="width:1.1em;height:1.1em;cursor:pointer;">
+                                    </div>
+                                </th>
+                                <th class="ps-2">عنوان الحصة</th>
+                                <th>النوع</th>
+                                <th>المستوى</th>
+                                <th>التاريخ والتوقيت</th>
+                                <th>إحصائيات الحضور</th>
+                                <th class="text-end pe-4">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% sessions.forEach(s => { %>
+                                <tr class="session-row" data-id="<%= s.id %>">
+                                    <td class="ps-3" style="width:44px;">
+                                        <div class="form-check mb-0 d-flex justify-content-center">
+                                            <input class="form-check-input session-checkbox" type="checkbox"
+                                                value="<%= s.id %>" data-title="<%= s.title %>"
+                                                style="width:1.1em;height:1.1em;cursor:pointer;">
+                                        </div>
+                                    </td>
+                                    <td class="ps-2">
+                                        <div class="fw-bold text-dark"><%= s.title %></div>
+                                        <% if (s.location_or_link) { %>
+                                            <div class="text-muted small text-truncate" style="max-width: 250px;">
+                                                <i class="bi <%= s.session_type === 'in_person' ? 'bi-geo-alt' : 'bi-link-45deg' %> me-1"></i>
+                                                <%= s.location_or_link %>
+                                            </div>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (s.session_type === 'in_person') { %>
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5 py-1">
+                                                <i class="bi bi-building me-1"></i> حضوري 🏫
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2.5 py-1">
+                                                <i class="bi bi-broadcast me-1"></i> بث مباشر 💻
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (s.level === '1') { %>
+                                            <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: rgba(245, 158, 11, 0.12); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3);">
+                                                <i class="bi bi-mortarboard-fill me-1"></i> 1AS الأولى ثانوي
+                                            </span>
+                                        <% } else if (s.level === '2') { %>
+                                            <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3);">
+                                                <i class="bi bi-mortarboard-fill me-1"></i> 2AS الثانية ثانوي
+                                            </span>
+                                        <% } else if (s.level === '3') { %>
+                                            <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: rgba(99, 102, 241, 0.12); color: #4f46e5; border: 1px solid rgba(99, 102, 241, 0.3);">
+                                                <i class="bi bi-mortarboard-fill me-1"></i> 3AS بكالوريا
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: rgba(59, 130, 246, 0.12); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.3);">
+                                                <i class="bi bi-globe me-1"></i> جميع المستويات
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td class="small text-muted text-nowrap" dir="ltr">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        <%= new Date(s.session_date).toLocaleString('ar-DZ') %>
+                                        <div class="text-muted" style="font-size: 0.75rem;"><%= s.duration_minutes %> دقيقة</div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                            <span class="badge bg-success bg-opacity-15 text-success rounded-pill small" title="حاضر">
+                                                <i class="bi bi-check-lg"></i> <%= s.present_count || 0 %>
+                                            </span>
+                                            <span class="badge bg-danger bg-opacity-15 text-danger rounded-pill small" title="غائب">
+                                                <i class="bi bi-x-lg"></i> <%= s.absent_count || 0 %>
+                                            </span>
+                                            <% if (s.late_count > 0) { %>
+                                                <span class="badge bg-warning bg-opacity-20 text-dark rounded-pill small" title="متأخر">
+                                                    <i class="bi bi-clock"></i> <%= s.late_count %>
+                                                </span>
+                                            <% } %>
+                                            <% if (s.excused_count > 0) { %>
+                                                <span class="badge bg-info bg-opacity-15 text-info rounded-pill small" title="مبرر">
+                                                    <i class="bi bi-file-earmark-medical"></i> <%= s.excused_count %>
+                                                </span>
+                                            <% } %>
+                                            <% if (s.replay_count > 0) { %>
+                                                <span class="badge bg-primary bg-opacity-15 text-primary rounded-pill small" title="شاهد التسجيل">
+                                                    <i class="bi bi-play-circle"></i> <%= s.replay_count %>
+                                                </span>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-4 text-nowrap">
+                                        <a href="/admin/attendance/session/<%= s.id %>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm me-1">
+                                            <i class="bi bi-card-checklist me-1"></i> ورقة الحضور
+                                        </a>
+                                        <a href="/admin/attendance/session/<%= s.id %>/export" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" title="تصدير ملف Excel / CSV">
+                                            <i class="bi bi-file-earmark-spreadsheet"></i>
+                                        </a>
+                                        <button type="button"
+                                            class="btn btn-sm btn-outline-danger rounded-pill px-2.5 btn-delete-session"
+                                            title="حذف الحصة"
+                                            data-id="<%= s.id %>"
+                                            data-title="<%= s.title %>"
+                                        >
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-x text-muted opacity-50" style="font-size: 3.5rem;"></i>
+                    <h6 class="fw-bold text-dark mt-3">لم يتم تسجيل أي حصة بعد</h6>
+                    <p class="text-muted small">ابدأ بإنشاء حصة حضورية أو بث مباشر لأخذ الحضور وإشعار الأولياء فوراً.</p>
+                    <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#newSessionModal">
+                        <i class="bi bi-plus-circle me-1"></i> إضافة أول حصة الآن
+                    </button>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Parent Excuses Review Section -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden mb-4">
+        <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                <i class="bi bi-envelope-paper-heart-fill text-warning"></i>
+                <span>تبريرات الغياب الواردة من أولياء الأمور</span>
+            </h5>
+            <span class="badge bg-warning bg-opacity-15 text-dark rounded-pill px-3 py-1.5 small">
+                <%= (typeof excuses !== 'undefined' && excuses) ? excuses.filter(e => e.status === 'pending').length : 0 %> تبرير قيد المراجعة
+            </span>
+        </div>
+        <div class="card-body p-0">
+            <% if (excuses && excuses.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-start">
+                        <thead class="table-light">
+                            <tr class="small text-muted">
+                                <th class="ps-4">التلميذ</th>
+                                <th>الحصة المعنية</th>
+                                <th>سبب / نص التبرير</th>
+                                <th>تاريخ الإرسال</th>
+                                <th>الحالة</th>
+                                <th class="text-end pe-4">الإجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% excuses.forEach(exc => { %>
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark"><%= exc.student_name %></div>
+                                        <div class="text-muted small" dir="ltr"><i class="bi bi-telephone me-1"></i><%= exc.parent_phone || exc.student_phone || 'لا يوجد' %></div>
+                                    </td>
+                                    <td>
+                                        <div class="small fw-semibold text-dark"><%= exc.session_title || 'حصة سابقة' %></div>
+                                        <% if (exc.session_date) { %>
+                                            <div class="text-muted" style="font-size: 0.75rem;" dir="ltr"><%= new Date(exc.session_date).toLocaleDateString('ar-DZ') %></div>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div class="p-2 rounded bg-light border text-dark small" style="max-width: 320px; line-height: 1.4;">
+                                            <%= exc.reason %>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted text-nowrap" dir="ltr">
+                                        <%= new Date(exc.created_at).toLocaleString('ar-DZ') %>
+                                    </td>
+                                    <td>
+                                        <% if (exc.status === 'approved') { %>
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5 py-1"><i class="bi bi-check-circle-fill me-1"></i> مقبول</span>
+                                        <% } else if (exc.status === 'rejected') { %>
+                                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2.5 py-1"><i class="bi bi-x-circle-fill me-1"></i> مرفوض</span>
+                                        <% } else { %>
+                                            <span class="badge bg-warning bg-opacity-20 text-dark rounded-pill px-2.5 py-1"><i class="bi bi-hourglass-split me-1"></i> قيد المراجعة</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-end pe-4 text-nowrap">
+                                        <% if (exc.status === 'pending') { %>
+                                            <form action="/admin/attendance/excuses/<%= exc.id %>/action" method="POST" class="d-inline">
+                                                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-bold shadow-sm me-1" title="قبول التبرير واعتماد الحضور المبرر">
+                                                    <i class="bi bi-check-lg me-1"></i> قبول
+                                                </button>
+                                            </form>
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#rejectExcuseModal<%= exc.id %>">
+                                                <i class="bi bi-x-lg me-1"></i> رفض
+                                            </button>
+
+                                            <!-- Modal de refus d'excuse -->
+                                            <div class="modal fade" id="rejectExcuseModal<%= exc.id %>" tabindex="-1" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered">
+                                                    <div class="modal-content rounded-4 border-0 shadow">
+                                                        <form action="/admin/attendance/excuses/<%= exc.id %>/action" method="POST">
+                                                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                            <input type="hidden" name="action" value="reject">
+                                                            <div class="modal-header border-bottom">
+                                                                <h6 class="modal-title fw-bold text-danger">رفض تبرير الغياب - <%= exc.student_name %></h6>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body text-start">
+                                                                <label class="form-label fw-bold small text-muted">سبب الرفض أو ملاحظة لولي الأمر:</label>
+                                                                <textarea name="admin_reply" class="form-control rounded-3" rows="3" placeholder="مثال: يرجى تقديم شهادة طبية رسمية لتسجيل التبرير."></textarea>
+                                                            </div>
+                                                            <div class="modal-footer border-top">
+                                                                <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">إلغاء</button>
+                                                                <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">تأكيد الرفض</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <% } else { %>
+                                            <span class="text-muted small">تمت المعالجة</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="text-center py-4 text-muted small">
+                    <i class="bi bi-check2-all text-success fs-3 d-block mb-1"></i>
+                    لا توجد أي طلبات تبرير غياب جديدة في الوقت الحالي.
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===== Modal Confirmation Suppression Premium ===== -->
+<div class="modal fade" id="deleteSessionModal" tabindex="-1" aria-labelledby="deleteSessionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+
+            <!-- Header danger gradient -->
+            <div style="background: linear-gradient(135deg, #dc2626, #ef4444); padding: 28px 28px 20px; position: relative;">
+                <div class="d-flex justify-content-center mb-3">
+                    <div style="
+                        width: 68px; height: 68px;
+                        background: rgba(255,255,255,0.18);
+                        border-radius: 50%;
+                        display: flex; align-items: center; justify-content: center;
+                        box-shadow: 0 0 0 12px rgba(255,255,255,0.08);
+                        animation: pulse-danger 1.8s infinite;
+                    ">
+                        <i class="bi bi-trash3-fill" style="font-size: 1.8rem; color: #fff;"></i>
+                    </div>
+                </div>
+                <h5 class="modal-title fw-bold text-white text-center m-0" id="deleteSessionModalLabel">تأكيد الحذف النهائي</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"
+                    style="position: absolute; top: 16px; left: 16px;"></button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body px-4 py-4 text-center" dir="rtl">
+                <p class="text-muted mb-2" style="font-size: 0.95rem; line-height: 1.7;">
+                    هل أنت متأكد من رغبتك في حذف هذه الحصة وسجل الحضور الخاص بها <strong class="text-danger">نهائياً</strong>؟
+                </p>
+                <div class="alert alert-danger border-0 rounded-3 py-2 px-3 mt-3 mb-0 d-flex align-items-center gap-2 text-start" style="background: rgba(239,68,68,0.08); font-size: 0.85rem;">
+                    <i class="bi bi-exclamation-triangle-fill text-danger flex-shrink-0"></i>
+                    <span>لا يمكن التراجع عن هذه العملية. سيتم حذف جميع بيانات الحضور المرتبطة بها.</span>
+                </div>
+                <div class="mt-3 px-3 py-2 rounded-3 text-start" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                    <span class="text-muted small fw-bold"><i class="bi bi-calendar-event me-1"></i>الحصة المحددة:</span>
+                    <div class="fw-bold text-dark mt-1" id="deleteSessionTitle" style="font-size: 0.9rem;"></div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer border-0 px-4 pb-4 pt-0 d-flex gap-2 justify-content-center">
+                <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal" style="min-width: 120px;">
+                    <i class="bi bi-x-lg me-1"></i> إلغاء
+                </button>
+                <form id="deleteSessionForm" method="POST" class="d-inline">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm" style="min-width: 160px;">
+                        <i class="bi bi-trash3-fill me-1"></i> نعم، احذف نهائياً
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes pulse-danger {
+    0%, 100% { box-shadow: 0 0 0 12px rgba(255,255,255,0.08); }
+    50%       { box-shadow: 0 0 0 22px rgba(255,255,255,0.02); }
+}
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.session-row.is-selected {
+    background-color: rgba(239, 68, 68, 0.05) !important;
+}
+.session-row.is-selected td {
+    border-color: rgba(239, 68, 68, 0.15) !important;
+}
+</style>
+
+<!-- ===== Modal Confirmation Suppression par Lot ===== -->
+<div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-labelledby="bulkDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #7c3aed, #dc2626); padding: 28px 28px 20px; position: relative;">
+                <div class="d-flex justify-content-center mb-3">
+                    <div style="
+                        width: 68px; height: 68px;
+                        background: rgba(255,255,255,0.18);
+                        border-radius: 50%;
+                        display: flex; align-items: center; justify-content: center;
+                        box-shadow: 0 0 0 12px rgba(255,255,255,0.08);
+                        animation: pulse-danger 1.8s infinite;
+                    ">
+                        <i class="bi bi-stack" style="font-size: 1.8rem; color: #fff;"></i>
+                    </div>
+                </div>
+                <h5 class="modal-title fw-bold text-white text-center m-0" id="bulkDeleteModalLabel">حذف متعدد الحصص</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"
+                    style="position: absolute; top: 16px; left: 16px;"></button>
+            </div>
+            <!-- Body -->
+            <div class="modal-body px-4 py-4 text-center" dir="rtl">
+                <p class="text-muted mb-2" style="font-size: 0.95rem; line-height: 1.7;">
+                    سيتم حذف <strong class="text-danger" id="bulkDeleteCount">0</strong> حصة وجميع سجلات الحضور المرتبطة بها <strong class="text-danger">نهائياً</strong>.
+                </p>
+                <div class="alert alert-danger border-0 rounded-3 py-2 px-3 mt-3 mb-0 d-flex align-items-center gap-2 text-start" style="background: rgba(239,68,68,0.08); font-size: 0.85rem;">
+                    <i class="bi bi-exclamation-triangle-fill text-danger flex-shrink-0"></i>
+                    <span>لا يمكن التراجع عن هذه العملية. ستُحذف كل بيانات الحضور المرتبطة بهذه الحصص.</span>
+                </div>
+                <!-- Liste des titres sélectionnés -->
+                <div class="mt-3 px-3 py-2 rounded-3 text-start" style="background:#f8fafc; border:1px solid #e2e8f0; max-height:140px; overflow-y:auto;">
+                    <span class="text-muted small fw-bold"><i class="bi bi-list-ul me-1"></i>الحصص المحددة:</span>
+                    <ul class="mb-0 mt-1 ps-3" id="bulkDeleteList" style="font-size:0.85rem;"></ul>
+                </div>
+            </div>
+            <!-- Footer -->
+            <div class="modal-footer border-0 px-4 pb-4 pt-0 d-flex gap-2 justify-content-center">
+                <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal" style="min-width:120px;">
+                    <i class="bi bi-x-lg me-1"></i> إلغاء
+                </button>
+                <form id="bulkDeleteForm" action="/admin/attendance/session/bulk-delete" method="POST" class="d-inline">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <div id="bulkDeleteInputs"></div>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm" style="min-width:180px;">
+                        <i class="bi bi-trash3-fill me-1"></i> نعم، احذف الكل نهائياً
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: New Attendance Session -->
+<div class="modal fade" id="newSessionModal" tabindex="-1" aria-labelledby="newSessionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <form action="/admin/attendance/session/create" method="POST">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                
+                <div class="modal-header border-bottom py-3 px-4">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="newSessionModalLabel">
+                        <i class="bi bi-calendar-plus-fill text-primary"></i>
+                        <span>إنشاء حصة جديدة وتسجيل الحضور</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4 text-start">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small text-dark">عنوان الحصة <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control rounded-3" placeholder="مثال: مراجعة شاملة - الميكانيك وتطبيقات القوانين" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">نوع الحصة <span class="text-danger">*</span></label>
+                            <select name="session_type" class="form-select rounded-3" required>
+                                <option value="in_person" selected>🏫 حضوري (في القاعة)</option>
+                                <option value="online">💻 بث مباشر (عن بُعد / Zoom)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark">المستوى الدراسي <span class="text-danger">*</span></label>
+                            <select name="level" class="form-select rounded-3" required>
+                                <option value="3" selected>السنة الثالثة ثانوي (بكالوريا)</option>
+                                <option value="2">السنة الثانية ثانوي</option>
+                                <option value="1">السنة الأولى ثانوي</option>
+                                <option value="all">جميع المستويات</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold small text-dark">تاريخ وتوقيت الحصة <span class="text-danger">*</span></label>
+                            <input type="datetime-local" name="session_date" class="form-control rounded-3" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark">المدة (بالدقائق)</label>
+                            <input type="number" name="duration_minutes" class="form-control rounded-3" value="90" min="15">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-dark">المكان / القاعة أو رابط البث</label>
+                            <input type="text" name="location_or_link" class="form-control rounded-3" placeholder="مثال: القاعة 04 - مركز الامتياز، أو رابط حصة Zoom">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-dark">ملاحظات الأستاذ (اختياري)</label>
+                            <textarea name="teacher_notes" class="form-control rounded-3" rows="2" placeholder="ملاحظات حول موضوع الحصة، الواجبات المطلوبة..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-top py-3 px-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left-circle-fill"></i>
+                        <span>حفظ والانتقال لورقة الحضور</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================================================
+    // Initialisation date
+    // ======================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        const dateInput = document.querySelector('input[name="session_date"]');
+        if (dateInput && !dateInput.value) {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            dateInput.value = now.toISOString().slice(0, 16);
+        }
+
+        // ======================================================
+        // Suppression unitaire
+        // ======================================================
+        document.querySelectorAll('.btn-delete-session').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sessionId    = btn.getAttribute('data-id');
+                const sessionTitle = btn.getAttribute('data-title') || 'حصة غير محددة';
+                document.getElementById('deleteSessionForm').action =
+                    '/admin/attendance/session/delete/' + sessionId;
+                document.getElementById('deleteSessionTitle').textContent = sessionTitle;
+                new bootstrap.Modal(document.getElementById('deleteSessionModal')).show();
+            });
+        });
+
+        // ======================================================
+        // Sélection par lot
+        // ======================================================
+        const checkAll      = document.getElementById('checkAll');
+        const bulkBar       = document.getElementById('bulkActionBar');
+        const bulkCountEl   = document.getElementById('bulkCount');
+        const btnBulkDelete = document.getElementById('btnBulkDelete');
+        const btnClear      = document.getElementById('btnClearSelection');
+
+        function getChecked() {
+            return [...document.querySelectorAll('.session-checkbox:checked')];
+        }
+
+        function updateBulkBar() {
+            const checked = getChecked();
+            const n = checked.length;
+            if (n > 0) {
+                bulkBar.classList.remove('d-none');
+                bulkBar.classList.add('d-flex');
+                bulkCountEl.textContent = n + ' محدد';
+            } else {
+                bulkBar.classList.add('d-none');
+                bulkBar.classList.remove('d-flex');
+            }
+            // Highlight lignes
+            document.querySelectorAll('.session-row').forEach(row => {
+                const cb = row.querySelector('.session-checkbox');
+                if (cb && cb.checked) row.classList.add('is-selected');
+                else                  row.classList.remove('is-selected');
+            });
+            // État indéterminé du checkAll
+            if (checkAll) {
+                const all = document.querySelectorAll('.session-checkbox');
+                checkAll.indeterminate = n > 0 && n < all.length;
+                checkAll.checked = n > 0 && n === all.length;
+            }
+        }
+
+        // Checkbox "Tout sélectionner"
+        if (checkAll) {
+            checkAll.addEventListener('change', () => {
+                document.querySelectorAll('.session-checkbox').forEach(cb => {
+                    cb.checked = checkAll.checked;
+                });
+                updateBulkBar();
+            });
+        }
+
+        // Checkboxes individuelles
+        document.querySelectorAll('.session-checkbox').forEach(cb => {
+            cb.addEventListener('change', updateBulkBar);
+        });
+
+        // Bouton Annuler sélection
+        if (btnClear) {
+            btnClear.addEventListener('click', () => {
+                document.querySelectorAll('.session-checkbox').forEach(cb => cb.checked = false);
+                if (checkAll) { checkAll.checked = false; checkAll.indeterminate = false; }
+                updateBulkBar();
+            });
+        }
+
+        // Bouton Supprimer la sélection -> ouvre modal bulk
+        if (btnBulkDelete) {
+            btnBulkDelete.addEventListener('click', () => {
+                const checked = getChecked();
+                const n = checked.length;
+
+                // Remplir le compteur
+                document.getElementById('bulkDeleteCount').textContent = n;
+
+                // Remplir la liste des titres
+                const list = document.getElementById('bulkDeleteList');
+                list.innerHTML = '';
+                checked.forEach(cb => {
+                    const li = document.createElement('li');
+                    li.className = 'py-0.5 text-dark fw-semibold';
+                    li.textContent = cb.getAttribute('data-title') || 'ID ' + cb.value;
+                    list.appendChild(li);
+                });
+
+                // Remplir les hidden inputs
+                const container = document.getElementById('bulkDeleteInputs');
+                container.innerHTML = '';
+                checked.forEach(cb => {
+                    const inp = document.createElement('input');
+                    inp.type  = 'hidden';
+                    inp.name  = 'ids[]';
+                    inp.value = cb.value;
+                    container.appendChild(inp);
+                });
+
+                new bootstrap.Modal(document.getElementById('bulkDeleteModal')).show();
+            });
+        }
+    });
+</script>
+
+<%- include('../partials/admin_footer') %>

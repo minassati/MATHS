@@ -1,0 +1,1499 @@
+/**
+ * MATHS-BOULAKROUNE - HORIZON ROYAL & CERAMIC LUXURY
+ * Ultra-Premium Executive Suite (Soft Tactile + High-Contrast Jewelry Accents)
+ * Direction: Fond Nacré/Minéral, Verre Givré HD, Liserés d'Or et Saphir, Profondeur Sublime
+ */
+
+:root {
+    --horizon-font: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* Light Theme: Nacre Impériale & Verre Céramique */
+    --horizon-bg: #f3f6fa;
+    --horizon-sidebar-bg: linear-gradient(180deg, #f6f8fb 0%, #eef3f9 100%);
+    --horizon-surface: #ffffff;
+    --horizon-surface-card: #ffffff;
+    --horizon-surface-pressed: #e9eef5;
+    
+    --horizon-text-main: #0c121e;
+    --horizon-text-secondary: #334155;
+    --horizon-text-muted: #64748b;
+
+    /* Precious Gemstone Accents */
+    --horizon-sapphire: #1d4ed8;
+    --horizon-sapphire-vivid: #2563eb;
+    --horizon-sapphire-glow: rgba(37, 99, 235, 0.28);
+    --horizon-sapphire-bg: rgba(37, 99, 235, 0.08);
+
+    --horizon-emerald: #059669;
+    --horizon-emerald-vivid: #10b981;
+    --horizon-emerald-glow: rgba(16, 185, 129, 0.28);
+    --horizon-emerald-bg: rgba(16, 185, 129, 0.08);
+
+    --horizon-gold: #d97706;
+    --horizon-gold-vivid: #f59e0b;
+    --horizon-gold-glow: rgba(245, 158, 11, 0.28);
+    --horizon-gold-bg: rgba(245, 158, 11, 0.08);
+
+    --horizon-amethyst: #7c3aed;
+    --horizon-amethyst-vivid: #8b5cf6;
+    --horizon-amethyst-glow: rgba(124, 58, 237, 0.28);
+    --horizon-amethyst-bg: rgba(124, 58, 237, 0.08);
+
+    --horizon-ruby: #e11d48;
+    --horizon-ruby-glow: rgba(225, 29, 72, 0.28);
+
+    /* Atmospheric Accent Shades */
+    --horizon-sky: #0284c7;
+    --horizon-sky-soft: rgba(2, 132, 199, 0.1);
+    --horizon-mint: #059669;
+    --horizon-mint-soft: rgba(5, 150, 105, 0.1);
+    --horizon-lavender: #7c3aed;
+    --horizon-lavender-soft: rgba(124, 58, 237, 0.1);
+    --horizon-border-soft: rgba(226, 232, 240, 0.8);
+
+    /* Royal Ambient Multi-Tier Shadows */
+    --horizon-shadow-subtle: 0 2px 8px rgba(12, 18, 30, 0.04), 0 1px 2px rgba(12, 18, 30, 0.02);
+    --horizon-shadow-card: 0 10px 25px -4px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+    --horizon-shadow-hover: 0 20px 35px -6px rgba(15, 23, 42, 0.12), 0 8px 16px -4px rgba(15, 23, 42, 0.06);
+    --horizon-shadow-inset: inset 2px 2px 5px rgba(15, 23, 42, 0.06), inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+
+    --horizon-border: rgba(148, 163, 184, 0.25);
+    --horizon-border-highlight: rgba(255, 255, 255, 0.85);
+
+    --horizon-radius: 20px;
+    --horizon-radius-sm: 14px;
+    --horizon-radius-pill: 9999px;
+    --horizon-sidebar-width: 260px;
+    --horizon-sidebar-width-collapsed: 78px;
+}
+
+[data-theme="dark"] {
+    /* Dark Theme: Saphir Minéral Sombre & Nuit Royale */
+    --horizon-bg: #090d16;
+    --horizon-sidebar-bg: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+    --horizon-surface: #0f172a;
+    --horizon-surface-card: #111a2e;
+    --horizon-surface-pressed: #18233a;
+
+    --horizon-text-main: #f8fafc;
+    --horizon-text-secondary: #cbd5e1;
+    --horizon-text-muted: #94a3b8;
+
+    --horizon-sky: #38bdf8;
+    --horizon-sky-soft: rgba(56, 189, 248, 0.16);
+    --horizon-mint: #34d399;
+    --horizon-mint-soft: rgba(52, 211, 153, 0.16);
+    --horizon-lavender: #a78bfa;
+    --horizon-lavender-soft: rgba(167, 139, 250, 0.16);
+    --horizon-border-soft: rgba(255, 255, 255, 0.08);
+
+    --horizon-sapphire-bg: rgba(59, 130, 246, 0.15);
+    --horizon-emerald-bg: rgba(16, 185, 129, 0.15);
+    --horizon-gold-bg: rgba(245, 158, 11, 0.15);
+    --horizon-amethyst-bg: rgba(139, 92, 246, 0.15);
+
+    --horizon-shadow-subtle: 0 4px 14px rgba(0, 0, 0, 0.45);
+    --horizon-shadow-card: 0 14px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+    --horizon-shadow-hover: 0 24px 50px rgba(0, 0, 0, 0.75), 0 0 25px rgba(37, 99, 235, 0.2);
+    --horizon-shadow-inset: inset 2px 2px 5px rgba(0, 0, 0, 0.6), inset -2px -2px 5px rgba(255, 255, 255, 0.05);
+
+    --horizon-border: rgba(255, 255, 255, 0.08);
+    --horizon-border-highlight: rgba(255, 255, 255, 0.12);
+}
+
+/* ==========================================================================
+   GLOBAL CANVAS & BACKGROUND
+   ========================================================================== */
+body.admin-body {
+    background-color: var(--horizon-bg) !important;
+    color: var(--horizon-text-main) !important;
+    font-family: var(--horizon-font) !important;
+    letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   SIDEBAR: ROYAL COMMAND RAIL
+   ========================================================================== */
+aside.admin-sidebar {
+    background: linear-gradient(180deg, #0b1120 0%, #111a36 35%, #182245 70%, #0d1527 100%) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+    width: var(--horizon-sidebar-width) !important;
+    min-width: var(--horizon-sidebar-width) !important;
+    max-width: var(--horizon-sidebar-width) !important;
+    box-shadow: -4px 0 30px rgba(0, 0, 0, 0.35) !important;
+    padding: 1.35rem 1rem !important;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+                min-width 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+                max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+                padding 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative;
+    z-index: 1030;
+}
+
+main.admin-content {
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    min-width: 0;
+}
+
+.sidebar-brand {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding-bottom: 1.35rem !important;
+    margin-bottom: 1.35rem !important;
+}
+
+.horizon-brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #60a5fa 100%);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    margin-bottom: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.horizon-brand-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #ffffff !important;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.horizon-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.85rem;
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-radius: var(--horizon-radius-pill);
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #cbd5e1 !important;
+    margin-top: 0.45rem;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(8px);
+}
+
+.horizon-pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--horizon-emerald-vivid);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    animation: royalPulse 2s infinite;
+}
+
+@keyframes royalPulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Header buttons in brand */
+.admin-sidebar .sidebar-toggle-btn,
+.admin-sidebar .theme-toggle-btn,
+.admin-sidebar #adminNotifDropdown > button {
+    color: #94a3b8 !important;
+}
+
+.admin-sidebar .sidebar-toggle-btn:hover,
+.admin-sidebar .theme-toggle-btn:hover,
+.admin-sidebar #adminNotifDropdown > button:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Categories */
+.sidebar-horizon-category {
+    font-size: 0.85rem !important; /* Increased font size */
+    font-weight: bold !important;
+    color: #ff9800 !important; /* Changed to orange */
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 0.9rem 0.5rem 0.35rem 0.5rem !important;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sidebar-horizon-category::after {
+    content: '';
+    flex-grow: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Navigation Links */
+.admin-sidebar .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    padding: 0.65rem 0.95rem !important;
+    border-radius: var(--horizon-radius-sm) !important;
+    color: #ffffff !important; /* Changed to white */
+    font-weight: bold !important; /* Changed to bold */
+    font-size: 0.88rem !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    transform: none !important;
+}
+
+.admin-sidebar .nav-link i {
+    font-size: 1.05rem !important;
+    color: #94a3b8 !important;
+    transition: all 0.2s ease !important;
+}
+
+/* ==========================================================================
+   SECTION-SPECIFIC VIBRANT HOVER ACCENTS (LUXURY SECTION COLORS)
+   ========================================================================== */
+
+/* Category Labels with Colored Gem Indicator */
+.sidebar-horizon-category.cat-blue::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 10px rgba(59,130,246,0.8); display: inline-block; flex-shrink: 0; }
+.sidebar-horizon-category.cat-emerald::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px rgba(16,185,129,0.8); display: inline-block; flex-shrink: 0; }
+.sidebar-horizon-category.cat-purple::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #a855f7; box-shadow: 0 0 10px rgba(168,85,247,0.8); display: inline-block; flex-shrink: 0; }
+.sidebar-horizon-category.cat-amber::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 10px rgba(245,158,11,0.8); display: inline-block; flex-shrink: 0; }
+
+/* Section 1 Hover: Sapphire Cobalt (#2563eb) */
+.nav-section-blue .nav-link:hover {
+    color: #93c5fd !important;
+    background: rgba(37, 99, 235, 0.22) !important;
+    border-color: rgba(96, 165, 250, 0.4) !important;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.25) !important;
+    transform: translateX(-4px) !important;
+}
+.nav-section-blue .nav-link:hover i {
+    color: #60a5fa !important;
+    transform: scale(1.22) !important;
+    filter: drop-shadow(0 2px 8px rgba(37, 99, 235, 0.6));
+}
+
+/* Section 2 Hover: Emerald Mint (#10b981) */
+.nav-section-emerald .nav-link:hover {
+    color: #6ee7b7 !important;
+    background: rgba(16, 185, 129, 0.22) !important;
+    border-color: rgba(52, 211, 153, 0.4) !important;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25) !important;
+    transform: translateX(-4px) !important;
+}
+.nav-section-emerald .nav-link:hover i {
+    color: #34d399 !important;
+    transform: scale(1.22) !important;
+    filter: drop-shadow(0 2px 8px rgba(16, 185, 129, 0.6));
+}
+
+/* Section 3 Hover: Royal Amethyst (#7c3aed) */
+.nav-section-purple .nav-link:hover {
+    color: #d8b4fe !important;
+    background: rgba(124, 58, 237, 0.22) !important;
+    border-color: rgba(192, 132, 252, 0.4) !important;
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.25) !important;
+    transform: translateX(-4px) !important;
+}
+.nav-section-purple .nav-link:hover i {
+    color: #c084fc !important;
+    transform: scale(1.22) !important;
+    filter: drop-shadow(0 2px 8px rgba(124, 58, 237, 0.6));
+}
+
+/* Section 4 Hover: Imperial Gold (#f59e0b) */
+.nav-section-amber .nav-link:hover {
+    color: #fde68a !important;
+    background: rgba(245, 158, 11, 0.22) !important;
+    border-color: rgba(251, 191, 36, 0.4) !important;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25) !important;
+    transform: translateX(-4px) !important;
+}
+.nav-section-amber .nav-link:hover i {
+    color: #fbbf24 !important;
+    transform: scale(1.22) !important;
+    filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.6));
+}
+
+/* Active State (Radiant Sapphire / Jewel Pill) */
+.admin-sidebar .nav-link.active-blue,
+.admin-sidebar .nav-link.active-green,
+.admin-sidebar .nav-link.active-indigo,
+.admin-sidebar .nav-link.active-purple,
+.admin-sidebar .nav-link.active-amber,
+.admin-sidebar .nav-link.active-rose,
+.admin-sidebar .nav-link.active-cyan {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+.admin-sidebar .nav-link.active-blue i,
+.admin-sidebar .nav-link.active-green i,
+.admin-sidebar .nav-link.active-indigo i,
+.admin-sidebar .nav-link.active-purple i,
+.admin-sidebar .nav-link.active-amber i,
+.admin-sidebar .nav-link.active-rose i,
+.admin-sidebar .nav-link.active-cyan i {
+    color: #ffffff !important;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.admin-sidebar hr {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.admin-sidebar .nav-link.text-muted {
+    color: #94a3b8 !important;
+}
+
+.admin-sidebar .nav-link.text-muted:hover {
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   COLLAPSIBLE SIDEBAR: SLEEK COMPACT RAIL & FLOATING JEWEL LABELS
+   ========================================================================== */
+
+/* Toggle Buttons in Brand Header */
+.sidebar-toggle-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    color: var(--horizon-text-muted) !important;
+}
+
+.sidebar-toggle-btn:hover {
+    background: var(--horizon-surface-pressed) !important;
+    color: var(--horizon-sapphire-vivid) !important;
+    transform: scale(1.1);
+}
+
+.theme-toggle-btn {
+    transition: all 0.2s ease !important;
+}
+
+.theme-toggle-btn:hover {
+    transform: rotate(20deg) scale(1.1);
+}
+
+/* Collapsed Sidebar Layout */
+html.sidebar-collapsed aside.admin-sidebar {
+    width: var(--horizon-sidebar-width-collapsed) !important;
+    min-width: var(--horizon-sidebar-width-collapsed) !important;
+    max-width: var(--horizon-sidebar-width-collapsed) !important;
+    padding: 1.2rem 0.5rem !important;
+    align-items: center !important;
+}
+
+/* Collapsed Header Branding */
+html.sidebar-collapsed .sidebar-brand {
+    padding-bottom: 0.9rem !important;
+    margin-bottom: 0.9rem !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+
+html.sidebar-collapsed .sidebar-brand .horizon-brand-title,
+html.sidebar-collapsed .sidebar-brand .horizon-brand-pill {
+    display: none !important;
+}
+
+html.sidebar-collapsed .horizon-brand-icon {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 1.25rem !important;
+    margin-top: 2rem !important;
+    margin-bottom: 0.3rem !important;
+}
+
+html.sidebar-collapsed .sidebar-toggle-btn {
+    position: static !important;
+    margin: 0 auto 0.4rem auto !important;
+}
+
+html.sidebar-collapsed .theme-toggle-btn {
+    display: none !important;
+}
+
+html.sidebar-collapsed #adminNotifDropdown {
+    display: none !important;
+}
+
+/* Collapsed Category Separator (Clean Dot Line) */
+html.sidebar-collapsed .sidebar-horizon-category {
+    font-size: 0 !important;
+    padding: 0.6rem 0 !important;
+    justify-content: center !important;
+    text-indent: -9999px;
+}
+
+html.sidebar-collapsed .sidebar-horizon-category::before {
+    margin: 0 auto !important;
+}
+
+html.sidebar-collapsed .sidebar-horizon-category::after {
+    display: none !important;
+}
+
+/* Collapsed Navigation Items */
+html.sidebar-collapsed .admin-sidebar .sidebar-nav {
+    width: 100% !important;
+    align-items: center !important;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-item {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    position: relative;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-link {
+    width: 46px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    position: relative;
+    border-radius: 12px !important;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-link span:not(.badge) {
+    display: none !important;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-link i {
+    font-size: 1.25rem !important;
+    margin: 0 !important;
+}
+
+html.sidebar-collapsed .admin-sidebar .nav-link .badge {
+    position: absolute !important;
+    top: 4px !important;
+    left: 4px !important;
+    padding: 3px 5px !important;
+    font-size: 0.6rem !important;
+}
+
+/* Tooltip on hover when collapsed (RTL Flyout Label) */
+@media (min-width: 992px) {
+    html.sidebar-collapsed .admin-sidebar .nav-item:hover::after {
+        content: attr(data-label);
+        position: absolute;
+        right: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 800;
+        padding: 0.45rem 0.95rem;
+        border-radius: 8px;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 1060;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        animation: tooltipPop 0.15s ease-out forwards;
+    }
+
+    [data-theme="dark"] html.sidebar-collapsed .admin-sidebar .nav-item:hover::after {
+        background: #1e293b;
+        color: #f8fafc;
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+}
+
+@keyframes tooltipPop {
+    from { opacity: 0; transform: translateY(-50%) translateX(6px); }
+    to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+
+/* Maximized Content Space & Fluid Layout */
+html.sidebar-collapsed .admin-content {
+    max-width: calc(100vw - var(--horizon-sidebar-width-collapsed)) !important;
+}
+
+/* Ensure data tables take full expansive view */
+.admin-content .table-responsive {
+    border-radius: var(--horizon-radius-sm);
+    overflow-x: auto;
+}
+
+/* ==========================================================================
+   DASHBOARD: ROYAL HORIZON COCKPIT & JEWELRY KPIS
+   ========================================================================== */
+.horizon-hero-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1e1b4b 100%) !important;
+    border-radius: var(--horizon-radius) !important;
+    padding: 2rem 2.25rem !important;
+    margin-bottom: 1.75rem !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25), 0 0 50px rgba(37, 99, 235, 0.2) !important;
+    position: relative;
+    overflow: visible !important;
+    color: #ffffff !important;
+}
+
+.horizon-hero-card::before {
+    display: none;
+}
+
+.horizon-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.95rem;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: var(--horizon-radius-pill);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #fbbf24;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    margin-bottom: 0.85rem;
+}
+
+.horizon-action-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1.35rem !important;
+    border-radius: var(--horizon-radius-pill) !important;
+    font-size: 0.87rem !important;
+    font-weight: 800 !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #ffffff !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    text-decoration: none !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.horizon-action-pill:hover {
+    background: rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-2px) scale(1.02) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25) !important;
+    color: #ffffff !important;
+}
+
+.horizon-action-pill-primary {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4) !important;
+}
+
+.horizon-action-pill-primary:hover {
+    background: linear-gradient(135deg, #fcd34d, #f59e0b) !important;
+    color: #0f172a !important;
+    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.6) !important;
+}
+
+/* ==========================================================================
+   ULTRA-PREMIUM HIGH-JEWELRY KPI CARDS (Ambient Radiant Glass)
+   ========================================================================== */
+.horizon-kpi-card {
+    background: #ffffff !important;
+    border-radius: 22px !important;
+    padding: 1.6rem 1.45rem !important;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(15, 23, 42, 0.02) !important;
+    border: 1px solid rgba(226, 232, 240, 0.75) !important;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.horizon-kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 4.5px;
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.horizon-kpi-card::after {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    opacity: 0.6;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+/* Card Sapphire (Total Students) */
+.card-sapphire {
+    background: radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.07) 0%, #ffffff 55%) !important;
+}
+.card-sapphire::before { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+.card-sapphire::after { background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, rgba(255, 255, 255, 0) 70%); }
+.card-sapphire:hover {
+    box-shadow: 0 18px 36px -5px rgba(37, 99, 235, 0.18), 0 8px 16px -4px rgba(37, 99, 235, 0.08) !important;
+    border-color: rgba(37, 99, 235, 0.35) !important;
+}
+
+/* Card Emerald (Active Subscriptions) */
+.card-emerald {
+    background: radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.07) 0%, #ffffff 55%) !important;
+}
+.card-emerald::before { background: linear-gradient(90deg, #059669, #34d399); }
+.card-emerald::after { background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, rgba(255, 255, 255, 0) 70%); }
+.card-emerald:hover {
+    box-shadow: 0 18px 36px -5px rgba(16, 185, 129, 0.18), 0 8px 16px -4px rgba(16, 185, 129, 0.08) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+/* Card Gold (Revenue) */
+.card-gold {
+    background: radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.07) 0%, #ffffff 55%) !important;
+}
+.card-gold::before { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.card-gold::after { background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, rgba(255, 255, 255, 0) 70%); }
+.card-gold:hover {
+    box-shadow: 0 18px 36px -5px rgba(245, 158, 11, 0.18), 0 8px 16px -4px rgba(245, 158, 11, 0.08) !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+/* Card Amethyst (Courses) */
+.card-amethyst {
+    background: radial-gradient(circle at 100% 0%, rgba(124, 58, 237, 0.07) 0%, #ffffff 55%) !important;
+}
+.card-amethyst::before { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+.card-amethyst::after { background: radial-gradient(circle, rgba(124, 58, 237, 0.2) 0%, rgba(255, 255, 255, 0) 70%); }
+.card-amethyst:hover {
+    box-shadow: 0 18px 36px -5px rgba(124, 58, 237, 0.18), 0 8px 16px -4px rgba(124, 58, 237, 0.08) !important;
+    border-color: rgba(124, 58, 237, 0.35) !important;
+}
+
+.horizon-kpi-card:hover {
+    transform: translateY(-6px) !important;
+}
+
+.horizon-kpi-card:hover::after {
+    opacity: 0.9;
+    transform: scale(1.15);
+}
+
+/* 3D Radiant KPI Bubble Icons */
+.horizon-kpi-bubble {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.bubble-sapphire {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35) !important;
+}
+
+.bubble-emerald {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35) !important;
+}
+
+.bubble-gold {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35) !important;
+}
+
+.bubble-amethyst {
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35) !important;
+}
+
+.horizon-kpi-card:hover .horizon-kpi-bubble {
+    transform: scale(1.1) rotate(6deg);
+}
+
+.horizon-kpi-val {
+    font-size: 2.55rem !important;
+    font-weight: 900 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.04em !important;
+    color: #0f172a !important;
+    font-variant-numeric: tabular-nums;
+    margin: 0.35rem 0;
+}
+
+/* Surface Panels */
+.horizon-panel {
+    background: #ffffff !important;
+    border-radius: 22px !important;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(15, 23, 42, 0.02) !important;
+    border: 1px solid rgba(226, 232, 240, 0.75) !important;
+    padding: 1.6rem !important;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+
+.horizon-panel:hover {
+    box-shadow: 0 16px 32px -4px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Tactile Shortcuts */
+.horizon-shortcut-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.95rem 1.15rem;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    color: #0f172a;
+    text-decoration: none !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.horizon-shortcut-btn:hover {
+    box-shadow: 0 10px 22px -3px rgba(15, 23, 42, 0.08), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
+    background: #ffffff;
+    border-color: #cbd5e1;
+    transform: translateX(-5px);
+}
+
+.shortcut-icon-bubble {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+}
+
+.shortcut-bubble-blue {
+    background: rgba(37, 99, 235, 0.1);
+    color: #2563eb;
+}
+.shortcut-bubble-emerald {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+}
+.shortcut-bubble-ruby {
+    background: rgba(225, 29, 72, 0.1);
+    color: #e11d48;
+}
+.shortcut-bubble-amethyst {
+    background: rgba(124, 58, 237, 0.1);
+    color: #7c3aed;
+}
+
+.horizon-shortcut-btn:hover .shortcut-icon-bubble {
+    transform: scale(1.12);
+}
+
+.shortcut-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.shortcut-subtitle {
+    font-size: 0.76rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.shortcut-arrow {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #94a3b8;
+    transition: all 0.25s ease;
+    font-size: 0.9rem;
+}
+
+.horizon-shortcut-btn:hover .shortcut-arrow {
+    background: #2563eb;
+    color: #ffffff;
+    transform: translateX(-3px);
+}
+
+/* Activity Tabs Grid: Côte à côte (Side by side) */
+#adminActivityTabs.activity-tabs-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    width: 100% !important;
+}
+
+#adminActivityTabs .nav-item {
+    min-width: 0 !important;
+}
+
+#adminActivityTabs .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.45rem !important;
+    padding: 0.82rem 0.85rem !important;
+    border-radius: 16px !important;
+    font-size: 0.92rem !important;
+    font-weight: 800 !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* 1. Tab Payments (Ruby Coral Red) */
+#adminActivityTabs .tab-btn-ruby {
+    background: rgba(239, 68, 68, 0.08) !important;
+    color: #dc2626 !important;
+    border: 1.5px solid rgba(239, 68, 68, 0.22) !important;
+}
+#adminActivityTabs .tab-btn-ruby i {
+    color: #ef4444 !important;
+    font-size: 1.05rem !important;
+}
+#adminActivityTabs .tab-btn-ruby:hover:not(.active) {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(239, 68, 68, 0.45) !important;
+    transform: translateY(-2px);
+}
+#adminActivityTabs .tab-btn-ruby.active {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 8px 22px rgba(239, 68, 68, 0.36) !important;
+}
+#adminActivityTabs .tab-btn-ruby.active i {
+    color: #ffffff !important;
+}
+#adminActivityTabs .tab-badge-ruby {
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.75rem;
+}
+#adminActivityTabs .tab-btn-ruby.active .tab-badge-ruby {
+    background: #ffffff;
+    color: #dc2626;
+}
+
+/* 2. Tab New Students (Emerald Mint Green) */
+#adminActivityTabs .tab-btn-emerald {
+    background: rgba(16, 185, 129, 0.08) !important;
+    color: #059669 !important;
+    border: 1.5px solid rgba(16, 185, 129, 0.22) !important;
+}
+#adminActivityTabs .tab-btn-emerald i {
+    color: #10b981 !important;
+    font-size: 1.05rem !important;
+}
+#adminActivityTabs .tab-btn-emerald:hover:not(.active) {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(16, 185, 129, 0.45) !important;
+    transform: translateY(-2px);
+}
+#adminActivityTabs .tab-btn-emerald.active {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.36) !important;
+}
+#adminActivityTabs .tab-btn-emerald.active i {
+    color: #ffffff !important;
+}
+#adminActivityTabs .tab-badge-emerald {
+    background: #059669;
+    color: #ffffff;
+    font-size: 0.75rem;
+}
+#adminActivityTabs .tab-btn-emerald.active .tab-badge-emerald {
+    background: #ffffff;
+    color: #059669;
+}
+
+/* 3. Tab Inquiries / Comments (Sapphire Cobalt Blue) */
+#adminActivityTabs .tab-btn-sapphire {
+    background: rgba(37, 99, 235, 0.08) !important;
+    color: #1d4ed8 !important;
+    border: 1.5px solid rgba(37, 99, 235, 0.22) !important;
+}
+#adminActivityTabs .tab-btn-sapphire i {
+    color: #2563eb !important;
+    font-size: 1.05rem !important;
+}
+#adminActivityTabs .tab-btn-sapphire:hover:not(.active) {
+    background: rgba(37, 99, 235, 0.14) !important;
+    border-color: rgba(37, 99, 235, 0.45) !important;
+    transform: translateY(-2px);
+}
+#adminActivityTabs .tab-btn-sapphire.active {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.36) !important;
+}
+#adminActivityTabs .tab-btn-sapphire.active i {
+    color: #ffffff !important;
+}
+#adminActivityTabs .tab-badge-sapphire {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 0.75rem;
+}
+#adminActivityTabs .tab-btn-sapphire.active .tab-badge-sapphire {
+    background: #ffffff;
+    color: #1d4ed8;
+}
+
+/* Empty State Orb */
+.empty-state-orb {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.04) 70%);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.15);
+    animation: gentlePulse 3s infinite ease-in-out;
+}
+
+@keyframes gentlePulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.15); }
+    50% { transform: scale(1.05); box-shadow: 0 12px 28px rgba(16, 185, 129, 0.25); }
+}
+
+/* Clean Hybrid Tables */
+.horizon-table {
+    width: 100%;
+}
+
+.horizon-table th {
+    background: var(--horizon-surface-pressed) !important;
+    color: var(--horizon-text-muted) !important;
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.95rem 1.15rem !important;
+    border-bottom: 1px solid var(--horizon-border) !important;
+}
+
+.horizon-table td {
+    padding: 1.05rem 1.15rem !important;
+    border-bottom: 1px solid var(--horizon-border) !important;
+    color: var(--horizon-text-main) !important;
+    vertical-align: middle;
+}
+
+.horizon-table tr:hover td {
+    background: rgba(37, 99, 235, 0.04) !important;
+}
+
+/* --- Subtle Badge and Tactile Activity Items --- */
+.horizon-badge-subtle {
+    background: #f1f5f9 !important;
+    color: #64748b !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+.horizon-activity-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.horizon-activity-item:hover {
+    background: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* ==========================================================================
+   COMPREHENSIVE DARK THEME SUITE ([data-theme="dark"])
+   Flawless Contrast, Ceramic Obsidian Panels, Luminous Gemstone Accents
+   ========================================================================== */
+
+[data-theme="dark"] body.admin-body {
+    background-color: var(--horizon-bg) !important;
+    color: var(--horizon-text-main) !important;
+}
+
+/* Universal Page Canvas & Container Insets */
+[data-theme="dark"] .admin-dashboard-container,
+[data-theme="dark"] .admin-content,
+[data-theme="dark"] .admin-wrapper,
+[data-theme="dark"] [style*="background-color: #f8fafc"],
+[data-theme="dark"] [style*="background-color:#f8fafc"],
+[data-theme="dark"] [style*="background: #f8fafc"],
+[data-theme="dark"] [style*="background:#f8fafc"],
+[data-theme="dark"] [style*="background-color: rgb(248, 250, 252)"],
+[data-theme="dark"] [style*="background: rgb(248, 250, 252)"] {
+    background-color: var(--horizon-bg) !important;
+    color: var(--horizon-text-main) !important;
+}
+
+/* --- High-Jewelry KPI Cards in Dark Mode --- */
+[data-theme="dark"] .horizon-kpi-card {
+    background: #111a2e !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 14px 35px -5px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .card-sapphire {
+    background: radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.18) 0%, #111a2e 62%) !important;
+    border-color: rgba(59, 130, 246, 0.28) !important;
+}
+[data-theme="dark"] .card-sapphire:hover {
+    box-shadow: 0 20px 45px -5px rgba(0, 0, 0, 0.7), 0 0 25px rgba(37, 99, 235, 0.3) !important;
+    border-color: rgba(96, 165, 250, 0.5) !important;
+}
+
+[data-theme="dark"] .card-emerald {
+    background: radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.18) 0%, #111a2e 62%) !important;
+    border-color: rgba(16, 185, 129, 0.28) !important;
+}
+[data-theme="dark"] .card-emerald:hover {
+    box-shadow: 0 20px 45px -5px rgba(0, 0, 0, 0.7), 0 0 25px rgba(16, 185, 129, 0.3) !important;
+    border-color: rgba(52, 211, 153, 0.5) !important;
+}
+
+[data-theme="dark"] .card-gold {
+    background: radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.18) 0%, #111a2e 62%) !important;
+    border-color: rgba(245, 158, 11, 0.28) !important;
+}
+[data-theme="dark"] .card-gold:hover {
+    box-shadow: 0 20px 45px -5px rgba(0, 0, 0, 0.7), 0 0 25px rgba(245, 158, 11, 0.3) !important;
+    border-color: rgba(251, 191, 36, 0.5) !important;
+}
+
+[data-theme="dark"] .card-amethyst {
+    background: radial-gradient(circle at 100% 0%, rgba(139, 92, 246, 0.18) 0%, #111a2e 62%) !important;
+    border-color: rgba(139, 92, 246, 0.28) !important;
+}
+[data-theme="dark"] .card-amethyst:hover {
+    box-shadow: 0 20px 45px -5px rgba(0, 0, 0, 0.7), 0 0 25px rgba(139, 92, 246, 0.3) !important;
+    border-color: rgba(192, 132, 252, 0.5) !important;
+}
+
+[data-theme="dark"] .horizon-kpi-val {
+    color: #f8fafc !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .horizon-kpi-card .text-muted,
+[data-theme="dark"] .horizon-kpi-card span.fw-extrabold {
+    color: #94a3b8 !important;
+}
+
+/* --- Surface Panels in Dark Mode --- */
+[data-theme="dark"] .horizon-panel {
+    background: #111a2e !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 14px 35px -5px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .horizon-panel:hover {
+    box-shadow: 0 20px 42px -4px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* --- Tactile Shortcuts & Items in Dark Mode --- */
+[data-theme="dark"] .horizon-shortcut-btn {
+    background: #18233a !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
+}
+
+[data-theme="dark"] .horizon-shortcut-btn:hover {
+    background: #1f2e4a !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+    box-shadow: 0 10px 24px -2px rgba(0, 0, 0, 0.5) !important;
+    transform: translateX(-5px) !important;
+}
+
+[data-theme="dark"] .shortcut-title {
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .shortcut-subtitle {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .shortcut-arrow {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .horizon-shortcut-btn:hover .shortcut-arrow {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: transparent;
+}
+
+[data-theme="dark"] .horizon-badge-subtle {
+    background: #18233a !important;
+    color: #94a3b8 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .horizon-activity-item {
+    background: #18233a !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
+}
+[data-theme="dark"] .horizon-activity-item:hover {
+    background: #1f2e4a !important;
+}
+
+/* Activity Tabs Dark Mode Enhancement */
+[data-theme="dark"] #adminActivityTabs .tab-btn-ruby {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #f87171 !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+}
+[data-theme="dark"] #adminActivityTabs .tab-btn-ruby:hover:not(.active) {
+    background: rgba(239, 68, 68, 0.22) !important;
+    color: #fca5a5 !important;
+}
+[data-theme="dark"] #adminActivityTabs .tab-btn-ruby.active {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 8px 22px rgba(239, 68, 68, 0.5) !important;
+}
+
+[data-theme="dark"] #adminActivityTabs .tab-btn-emerald {
+    background: rgba(16, 185, 129, 0.12) !important;
+    color: #34d399 !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+}
+[data-theme="dark"] #adminActivityTabs .tab-btn-emerald:hover:not(.active) {
+    background: rgba(16, 185, 129, 0.22) !important;
+    color: #6ee7b7 !important;
+}
+[data-theme="dark"] #adminActivityTabs .tab-btn-emerald.active {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.5) !important;
+}
+
+[data-theme="dark"] #adminActivityTabs .tab-btn-sapphire {
+    background: rgba(59, 130, 246, 0.12) !important;
+    color: #60a5fa !important;
+    border-color: rgba(59, 130, 246, 0.3) !important;
+}
+[data-theme="dark"] #adminActivityTabs .tab-btn-sapphire:hover:not(.active) {
+    background: rgba(59, 130, 246, 0.22) !important;
+    color: #93c5fd !important;
+}
+[data-theme="dark"] #adminActivityTabs .tab-btn-sapphire.active {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.5) !important;
+}
+
+/* Fallback for any inline styles that force white or light borders */
+[data-theme="dark"] [style*="border-color: #f1f5f9"],
+[data-theme="dark"] [style*="border-color: #e2e8f0"],
+[data-theme="dark"] [style*="border-color:#f1f5f9"],
+[data-theme="dark"] [style*="border-color:#e2e8f0"] {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* --- Dropdown Menus in Dark Mode --- */
+[data-theme="dark"] .dropdown-menu {
+    background: #162035 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #f8fafc !important;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7) !important;
+}
+
+[data-theme="dark"] .dropdown-item {
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .dropdown-item:focus {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .dropdown-divider {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .dropdown-item.bg-light {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .dropdown-item .text-dark {
+    color: #f8fafc !important;
+}
+
+/* --- Tables in Dark Mode --- */
+[data-theme="dark"] .table {
+    color: #f8fafc !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .table > :not(caption) > * > * {
+    background-color: transparent !important;
+    color: #f8fafc !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .horizon-table th {
+    background: #0d1526 !important;
+    color: #94a3b8 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .horizon-table td {
+    color: #f8fafc !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .horizon-table tr:hover td {
+    background: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* --- Cards & Containers Fallbacks --- */
+[data-theme="dark"] .card {
+    background-color: #111a2e !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .card-header {
+    background-color: #18233a !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .card-footer {
+    background-color: #18233a !important;
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* --- Forms & Inputs in Dark Mode --- */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+    background-color: #0f172a !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
+    background-color: #0f172a !important;
+    border-color: #3b82f6 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25) !important;
+}
+
+[data-theme="dark"] .form-control::placeholder {
+    color: #64748b !important;
+}
+
+[data-theme="dark"] .input-group-text {
+    background-color: #18233a !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #94a3b8 !important;
+}
+
+/* --- Modals & Popups in Dark Mode --- */
+[data-theme="dark"] .modal-content {
+    background-color: #111a2e !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #f8fafc !important;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8) !important;
+}
+
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .swal2-popup {
+    background: #111a2e !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8) !important;
+}
+[data-theme="dark"] .swal2-title,
+[data-theme="dark"] .swal2-html-container {
+    color: #f8fafc !important;
+}
+
+/* --- Global Utilities Overrides in Dark Mode --- */
+[data-theme="dark"] .text-dark,
+[data-theme="dark"] [style*="color: #1e293b"],
+[data-theme="dark"] [style*="color:#1e293b"],
+[data-theme="dark"] [style*="color: #0f172a"],
+[data-theme="dark"] [style*="color:#0f172a"],
+[data-theme="dark"] [style*="color: #334155"],
+[data-theme="dark"] [style*="color:#334155"] {
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .bg-white {
+    background-color: #111a2e !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .bg-light {
+    background-color: #18233a !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .border {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .border-top {
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .border-bottom {
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .empty-state-orb {
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.05) 70%) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+[data-theme="dark"] .text-secondary {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .text-muted {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .btn-light {
+    background-color: #18233a !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .btn-light:hover {
+    background-color: #223252 !important;
+    color: #ffffff !important;
+}
+
+/* Badges & Pills */
+[data-theme="dark"] .badge.bg-light {
+    background-color: #18233a !important;
+    color: #94a3b8 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .badge.bg-white {
+    background-color: #18233a !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+[data-theme="dark"] .badge.bg-secondary {
+    background-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+/* List Groups & Accordions */
+[data-theme="dark"] .list-group-item {
+    background-color: #111a2e !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
+}
+[data-theme="dark"] .accordion-item {
+    background-color: #111a2e !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .accordion-button {
+    background-color: #162035 !important;
+    color: #f8fafc !important;
+}
+[data-theme="dark"] .accordion-button:not(.collapsed) {
+    background-color: #1a2744 !important;
+    color: #38bdf8 !important;
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .accordion-body {
+    background-color: #111a2e !important;
+    color: #cbd5e1 !important;
+}
+
+/* Hub Tabs in Students & Other Admin Views */
+[data-theme="dark"] .main-hub-tab-btn:not(.active) {
+    background-color: #18233a !important;
+    color: #94a3b8 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .main-hub-tab-btn:not(.active):hover {
+    background-color: #223252 !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .quick-activate-panel .qa-item:hover {
+    background: #18233a !important;
+}
+
+[data-theme="dark"] .pagination-custom .page-link {
+    background-color: #111a2e !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #cbd5e1 !important;
+}
+[data-theme="dark"] .pagination-custom .page-link:hover {
+    background-color: #18233a !important;
+    color: #ffffff !important;
+}
+[data-theme="dark"] .pagination-custom .page-item.disabled .page-link {
+    background-color: #0d1526 !important;
+    border-color: rgba(255, 255, 255, 0.05) !important;
+    color: #64748b !important;
+}

@@ -1,0 +1,906 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    .email-hero-banner {
+        background: linear-gradient(135deg, #0f172a 0%, #0369a1 50%, #1e1b4b 100%);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+    .email-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -60px; left: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(14, 165, 233, 0.35) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .stats-card-hover {
+        transition: all 0.3s ease;
+    }
+    .stats-card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important;
+    }
+
+    /* Mode Selection Tabs */
+    .mode-tab-btn {
+        border-radius: 14px !important;
+        font-weight: 700 !important;
+        padding: 12px 18px !important;
+        transition: all 0.25s ease !important;
+        border: 2px solid #e2e8f0 !important;
+        background: #f8fafc !important;
+        color: #475569 !important;
+        text-align: right;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .mode-tab-btn:hover {
+        background: #f1f5f9 !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+    }
+    .mode-tab-btn.active {
+        background: #ffffff !important;
+        border-color: #0284c7 !important;
+        color: #0284c7 !important;
+        box-shadow: 0 4px 15px rgba(2, 132, 199, 0.15) !important;
+    }
+    .mode-tab-btn .tab-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        background: rgba(2, 132, 199, 0.08);
+        color: #0284c7;
+        flex-shrink: 0;
+    }
+    .mode-tab-btn.active .tab-icon {
+        background: #0284c7;
+        color: #ffffff;
+    }
+
+    /* Template chips */
+    .template-chip {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 50px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .template-chip:hover {
+        background: #eff6ff;
+        border-color: #93c5fd;
+        color: #1d4ed8;
+        transform: translateY(-1px);
+    }
+
+    /* Student Checklist Box */
+    .student-select-list {
+        max-height: 280px;
+        overflow-y: auto;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 14px;
+        background: #ffffff;
+    }
+    .student-select-item {
+        padding: 10px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.15s ease;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .student-select-item:hover {
+        background: #f8fafc;
+    }
+    .student-select-item.selected {
+        background: #eff6ff;
+    }
+    .student-select-item:last-child {
+        border-bottom: none;
+    }
+
+    /* Live Email Preview Box */
+    .email-preview-container {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 24px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .email-preview-card {
+        max-width: 580px;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        border: 1px solid #e2e8f0;
+    }
+
+    /* ==========================================================
+       SEND EMAIL DARK MODE OVERRIDES ([data-theme="dark"])
+       ========================================================== */
+    [data-theme="dark"] .card.bg-white,
+    [data-theme="dark"] .stats-card-hover {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+    }
+    [data-theme="dark"] .stats-card-hover h4.text-dark {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .stats-card-hover h6.text-secondary {
+        color: #94a3b8 !important;
+    }
+
+    /* Main Composer Card & Header */
+    [data-theme="dark"] .card-header.bg-white {
+        background: #152238 !important;
+        border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .card-header.bg-white h5.text-dark {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .card-body {
+        background: #111a2e !important;
+        color: #f8fafc !important;
+    }
+
+    /* Mode Selection Tabs */
+    [data-theme="dark"] .mode-tab-btn {
+        background: #0f172a !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .mode-tab-btn:hover {
+        background: #18233a !important;
+        border-color: rgba(56, 189, 248, 0.3) !important;
+        color: #ffffff !important;
+    }
+    [data-theme="dark"] .mode-tab-btn.active {
+        background: #1e293b !important;
+        border-color: #38bdf8 !important;
+        color: #38bdf8 !important;
+        box-shadow: 0 4px 18px rgba(56, 189, 248, 0.2) !important;
+    }
+    [data-theme="dark"] .mode-tab-btn .tab-icon {
+        background: rgba(56, 189, 248, 0.12) !important;
+        color: #38bdf8 !important;
+    }
+    [data-theme="dark"] .mode-tab-btn.active .tab-icon {
+        background: #0284c7 !important;
+        color: #ffffff !important;
+    }
+
+    /* Recipient Panels */
+    [data-theme="dark"] .recipient-panel {
+        background: #0b1220 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .recipient-panel label.text-dark,
+    [data-theme="dark"] .recipient-panel .form-label.text-dark {
+        color: #f8fafc !important;
+    }
+
+    /* Form Controls & Inputs */
+    [data-theme="dark"] .recipient-panel .bg-white,
+    [data-theme="dark"] .form-control.bg-light,
+    [data-theme="dark"] .form-control.bg-white,
+    [data-theme="dark"] .form-select.bg-white,
+    [data-theme="dark"] .input-group-text.bg-white,
+    [data-theme="dark"] .input-group-text.bg-light {
+        background-color: #152238 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .form-control:focus,
+    [data-theme="dark"] .form-select:focus {
+        background-color: #111a2e !important;
+        border-color: #38bdf8 !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+    }
+    [data-theme="dark"] .form-control::placeholder {
+        color: #64748b !important;
+    }
+
+    /* Student Checklist */
+    [data-theme="dark"] .student-select-list {
+        background: #152238 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    [data-theme="dark"] .student-select-item {
+        border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .student-select-item:hover {
+        background: #1e2c47 !important;
+    }
+    [data-theme="dark"] .student-select-item.selected {
+        background: rgba(14, 165, 233, 0.16) !important;
+    }
+    [data-theme="dark"] .student-select-item .text-dark {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .student-select-item .text-muted {
+        color: #94a3b8 !important;
+    }
+
+    /* Template Chips */
+    [data-theme="dark"] .template-chip {
+        background: #152238 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .template-chip:hover {
+        background: #1e2c47 !important;
+        border-color: #38bdf8 !important;
+        color: #38bdf8 !important;
+    }
+    [data-theme="dark"] .template-chip.text-danger {
+        color: #f87171 !important;
+        border-color: rgba(239, 68, 68, 0.3) !important;
+    }
+    [data-theme="dark"] .template-chip.text-danger:hover {
+        background: rgba(239, 68, 68, 0.15) !important;
+        color: #fca5a5 !important;
+    }
+
+    /* Labels & Typography */
+    [data-theme="dark"] label.text-dark,
+    [data-theme="dark"] .form-label.text-dark {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .form-text.text-muted,
+    [data-theme="dark"] small.text-muted {
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] code.text-primary {
+        background: #1e293b;
+        color: #38bdf8 !important;
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+    [data-theme="dark"] .border-top {
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .email-hero-banner .btn-light {
+        background: #1e293b !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .email-hero-banner .btn-light:hover {
+        background: #334155 !important;
+        color: #ffffff !important;
+    }
+    [data-theme="dark"] .btn-outline-secondary {
+        color: #cbd5e1 !important;
+        border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    [data-theme="dark"] .btn-outline-secondary:hover {
+        background: #334155 !important;
+        color: #ffffff !important;
+    }
+
+    /* Preview Modal Dark */
+    [data-theme="dark"] #emailPreviewModal .modal-content {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    [data-theme="dark"] #emailPreviewModal .modal-body,
+    [data-theme="dark"] #emailPreviewModal .modal-footer {
+        background: #0b1220 !important;
+    }
+    [data-theme="dark"] #emailPreviewModal .email-preview-card {
+        background: #152238 !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+    }
+    [data-theme="dark"] #emailPreviewModal .email-preview-card h4 {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] #emailPreviewModal .email-preview-card p {
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] #emailPreviewModal .email-preview-card > div:first-child,
+    [data-theme="dark"] #emailPreviewModal .email-preview-card > div:last-child {
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] #emailPreviewModal .email-preview-card span {
+        background: rgba(37, 99, 235, 0.2) !important;
+        color: #93c5fd !important;
+        border-color: rgba(37, 99, 235, 0.4) !important;
+    }
+    [data-theme="dark"] #emailPreviewModal #previewTitle {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] #emailPreviewModal #previewBody {
+        background: #0b1220 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        color: #cbd5e1 !important;
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- Top Header Banner -->
+    <div class="email-hero-banner text-white px-4 py-3.5 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-info text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-envelope-paper-fill me-1"></i> مراسلة الطلاب الإلكترونية
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-shield-check me-1"></i> خادم بريد آمن
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">مراسلة الطلاب بريدياً 📧</h2>
+                <p class="mb-0 opacity-90 small" style="font-size: 0.88rem;">إرسال رسائل بريدية فورية لطالب واحد، لمجموعة طلاب محددين، أو لدفعة دراسية كاملة</p>
+            </div>
+            <div>
+                <a href="/admin/students" class="btn btn-light rounded-pill px-4 py-2 fw-bold text-dark shadow-sm">
+                    <i class="bi bi-people-fill me-1.5 text-primary"></i> قائمة الطلاب
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 stats-card-hover p-3 text-center bg-white">
+                <div class="text-primary fs-3 mb-1"><i class="bi bi-people-fill"></i></div>
+                <h6 class="text-secondary small fw-bold mb-1">إجمالي الطلاب المسجلين</h6>
+                <h4 class="fw-extrabold text-dark m-0"><%= (typeof stats !== 'undefined' && stats.total) ? stats.total : ((typeof students !== 'undefined' && students) ? students.length : 0) %></h4>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 stats-card-hover p-3 text-center bg-white" style="border-right: 4px solid #ea580c !important;">
+                <div class="text-warning fs-3 mb-1"><i class="bi bi-1-circle-fill"></i></div>
+                <h6 class="text-secondary small fw-bold mb-1">أولى ثانوي (1AS)</h6>
+                <h4 class="fw-extrabold text-dark m-0"><%= (typeof stats !== 'undefined' && stats.level1) ? stats.level1 : 0 %></h4>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 stats-card-hover p-3 text-center bg-white" style="border-right: 4px solid #059669 !important;">
+                <div class="text-success fs-3 mb-1"><i class="bi bi-2-circle-fill"></i></div>
+                <h6 class="text-secondary small fw-bold mb-1">ثانية ثانوي (2AS)</h6>
+                <h4 class="fw-extrabold text-dark m-0"><%= (typeof stats !== 'undefined' && stats.level2) ? stats.level2 : 0 %></h4>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 stats-card-hover p-3 text-center bg-white" style="border-right: 4px solid #6d28d9 !important;">
+                <div class="text-purple fs-3 mb-1"><i class="bi bi-3-circle-fill"></i></div>
+                <h6 class="text-secondary small fw-bold mb-1">بكالوريا (3AS)</h6>
+                <h4 class="fw-extrabold text-dark m-0"><%= (typeof stats !== 'undefined' && stats.level3) ? stats.level3 : 0 %></h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Composer Section -->
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-11">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <div class="card-header bg-white border-bottom p-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-bold m-0 text-dark"><i class="bi bi-pencil-square text-primary me-2"></i> إنشاء وتوجيه رسالة بريدية</h5>
+                        <small class="text-muted">اختر الوجهة المستهدفة ثم اكتب الرسالة أو استخدم قالباً جاهزاً</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" onclick="togglePreviewModal()">
+                        <i class="bi bi-eye-fill me-1"></i> معاينة شكل البريد
+                    </button>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <% if (typeof successMsg !== 'undefined' && successMsg) { %>
+                        <div class="alert alert-success border-0 shadow-sm rounded-4 p-3.5 mb-4 text-start">
+                            <h5 class="alert-heading fw-bold mb-1"><i class="bi bi-check-circle-fill me-2"></i> تم الإرسال بنجاح!</h5>
+                            <p class="m-0 small"><%= successMsg %></p>
+                        </div>
+                    <% } %>
+
+                    <% if (typeof errorMsg !== 'undefined' && errorMsg) { %>
+                        <div class="alert alert-danger border-0 shadow-sm rounded-4 p-3.5 mb-4 text-start">
+                            <h5 class="alert-heading fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-2"></i> فشل الإرسال</h5>
+                            <p class="m-0 small"><%= errorMsg %></p>
+                        </div>
+                    <% } %>
+
+                    <%
+                        const curStudentId = typeof preselectedStudentId !== 'undefined' ? preselectedStudentId : null;
+                        const curIds = typeof preselectedIds !== 'undefined' ? preselectedIds : null;
+                        const curEmail = typeof preselectedEmail !== 'undefined' ? preselectedEmail : null;
+                        const curLevel = typeof preselectedLevel !== 'undefined' ? preselectedLevel : null;
+                        const curSubject = typeof preselectedSubject !== 'undefined' ? preselectedSubject : '';
+                        const studentList = typeof students !== 'undefined' && Array.isArray(students) ? students : [];
+                        const defaultMode = curStudentId ? 'single' : (curIds ? 'multi' : (curEmail ? 'direct' : 'single'));
+                    %>
+
+                    <form action="/admin/send-email" method="POST" id="mainEmailComposerForm">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        <input type="hidden" name="sendMode" id="sendModeInput" value="<%= defaultMode %>">
+
+                        <!-- 1. MODE SELECTION -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark mb-2">🎯 تحديد نوع الوجهة والمستلمين :</label>
+                            <div class="row g-2">
+                                <div class="col-6 col-md-3">
+                                    <button type="button" class="mode-tab-btn w-100" data-mode="single" onclick="setSendMode('single')">
+                                        <div class="tab-icon"><i class="bi bi-person-fill"></i></div>
+                                        <div>
+                                            <div class="fw-bold" style="font-size: 0.88rem;">طالب واحد</div>
+                                            <small class="text-muted" style="font-size: 0.72rem;">مراسلة طالب معين</small>
+                                        </div>
+                                    </button>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <button type="button" class="mode-tab-btn w-100" data-mode="multi" onclick="setSendMode('multi')">
+                                        <div class="tab-icon"><i class="bi bi-people-fill"></i></div>
+                                        <div>
+                                            <div class="fw-bold" style="font-size: 0.88rem;">عدة طلاب محددين</div>
+                                            <small class="text-muted" style="font-size: 0.72rem;">اختيار مجموعة مخصصة</small>
+                                        </div>
+                                    </button>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <button type="button" class="mode-tab-btn w-100" data-mode="level" onclick="setSendMode('level')">
+                                        <div class="tab-icon"><i class="bi bi-mortarboard-fill"></i></div>
+                                        <div>
+                                            <div class="fw-bold" style="font-size: 0.88rem;">حسب المستوى</div>
+                                            <small class="text-muted" style="font-size: 0.72rem;">دفعة كاملة أو كل الطلاب</small>
+                                        </div>
+                                    </button>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <button type="button" class="mode-tab-btn w-100" data-mode="direct" onclick="setSendMode('direct')">
+                                        <div class="tab-icon"><i class="bi bi-envelope-at-fill"></i></div>
+                                        <div>
+                                            <div class="fw-bold" style="font-size: 0.88rem;">بريد مباشر</div>
+                                            <small class="text-muted" style="font-size: 0.72rem;">كتابة عناوين يدوياً</small>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. RECIPIENT SELECTION PANELS -->
+
+                        <!-- Mode A: Single Student Selection -->
+                        <div class="recipient-panel mb-4 p-3.5 bg-light rounded-4 border" id="panel-single">
+                            <label class="form-label fw-bold text-dark small mb-1.5"><i class="bi bi-person-check-fill text-primary me-1"></i> اختر الطالب المستهدف :</label>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-search"></i></span>
+                                <input type="text" id="singleStudentSearch" class="form-control bg-white" placeholder="ابحث بالاسم أو البريد الإلكتروني لتصفية القائمة..." oninput="filterSingleStudentDropdown()">
+                            </div>
+                            <select name="student_id" id="singleStudentSelect" class="form-select bg-white py-2 fw-semibold">
+                                <option value="">-- اختر طالباً من القائمة (<%= studentList.length %> طالب متاح) --</option>
+                                <% if (studentList.length > 0) { %>
+                                    <% studentList.forEach(function(st) { %>
+                                        <option value="<%= st.id %>" data-name="<%= st.name %>" data-email="<%= st.email %>" data-level="<%= st.level || '' %>" <%= (curStudentId && curStudentId == st.id) ? 'selected' : '' %>>
+                                            <%= st.name %> — (<%= st.email %>) <%= st.level ? `[${st.level == '1' ? '1AS' : (st.level == '2' ? '2AS' : '3AS')}]` : '' %>
+                                        </option>
+                                    <% }); %>
+                                <% } %>
+                            </select>
+                            <div class="form-text text-muted mt-1">سيتم إرسال هذا البريد إلى الطالب المختار فقط مع إضافة اسمه في التحية الشخصية.</div>
+                        </div>
+
+                        <!-- Mode B: Multi-Students Selection -->
+                        <div class="recipient-panel mb-4 p-3.5 bg-light rounded-4 border d-none" id="panel-multi">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <label class="form-label fw-bold text-dark small m-0"><i class="bi bi-check2-all text-primary me-1"></i> حدد الطلاب المطلوب مراسلتهم :</label>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-primary rounded-pill px-2.5 py-1" id="multiSelectedBadge">0 طالب محدد</span>
+                                    <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none fw-bold" onclick="toggleSelectAllMulti(true)">تحديد الكل</button>
+                                    <span class="text-muted">|</span>
+                                    <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none text-danger fw-bold" onclick="toggleSelectAllMulti(false)">إلغاء التحديد</button>
+                                </div>
+                            </div>
+
+                            <!-- Search & Level Filter inside Multi list -->
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-8">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-search"></i></span>
+                                        <input type="text" id="multiSearchInput" class="form-control bg-white" placeholder="ابحث باسم الطالب أو البريد..." oninput="filterMultiChecklist()">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <select id="multiLevelFilter" class="form-select form-select-sm bg-white" onchange="filterMultiChecklist()">
+                                        <option value="all">كل المستويات</option>
+                                        <option value="1">1AS (أولى ثانوي)</option>
+                                        <option value="2">2AS (ثانية ثانوي)</option>
+                                        <option value="3">3AS (بكالوريا)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Checklist container -->
+                            <div class="student-select-list" id="multiStudentChecklist">
+                                <% if (studentList.length > 0) { %>
+                                    <% studentList.forEach(function(st) { %>
+                                        <% const isChecked = curIds && curIds.includes(String(st.id)); %>
+                                        <label class="student-select-item <%= isChecked ? 'selected' : '' %>" data-name="<%= (st.name || '').toLowerCase() %>" data-email="<%= (st.email || '').toLowerCase() %>" data-level="<%= st.level || '' %>">
+                                            <div class="d-flex align-items-center gap-2.5">
+                                                <input type="checkbox" name="student_ids[]" value="<%= st.id %>" class="form-check-input multi-student-cb m-0" <%= isChecked ? 'checked' : '' %> onchange="onMultiCheckboxChange(this)">
+                                                <div>
+                                                    <div class="fw-bold text-dark" style="font-size: 0.84rem;"><%= st.name %></div>
+                                                    <div class="text-muted" style="font-size: 0.76rem;" dir="ltr"><%= st.email %></div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <% if (st.level == '1') { %>
+                                                    <span class="badge rounded-pill bg-warning text-dark" style="font-size: 0.7rem;">1AS</span>
+                                                <% } else if (st.level == '2') { %>
+                                                    <span class="badge rounded-pill bg-success" style="font-size: 0.7rem;">2AS</span>
+                                                <% } else if (st.level == '3') { %>
+                                                    <span class="badge rounded-pill bg-primary" style="font-size: 0.7rem;">3AS</span>
+                                                <% } %>
+                                            </div>
+                                        </label>
+                                    <% }); %>
+                                <% } else { %>
+                                    <div class="p-3 text-center text-muted small">لا يوجد طلاب متاحين.</div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <!-- Mode C: Academic Level Selection -->
+                        <div class="recipient-panel mb-4 p-3.5 bg-light rounded-4 border d-none" id="panel-level">
+                            <label class="form-label fw-bold text-dark small mb-1.5"><i class="bi bi-funnel-fill text-primary me-1"></i> اختر المستوى الدراسي المستهدف :</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-mortarboard-fill"></i></span>
+                                <select name="level" class="form-select bg-white py-2 fw-semibold" id="targetLevelSelect">
+                                    <option value="all" <%= (!curLevel || curLevel === 'all') ? 'selected' : '' %>>كل المستويات الدراسية (<%= studentList.length %> طالب)</option>
+                                    <option value="1" <%= (curLevel === '1') ? 'selected' : '' %>>السنة الأولى ثانوي (1AS)</option>
+                                    <option value="2" <%= (curLevel === '2') ? 'selected' : '' %>>السنة الثانية ثانوي (2AS)</option>
+                                    <option value="3" <%= (curLevel === '3') ? 'selected' : '' %>>البكالوريا (3AS)</option>
+                                </select>
+                            </div>
+                            <div class="form-text text-muted mt-1">سيتم إرسال هذا البريد دفعة واحدة إلى جميع الطلاب المسجلين تحت هذا المستوى.</div>
+                        </div>
+
+                        <!-- Mode D: Direct Manual Emails -->
+                        <div class="recipient-panel mb-4 p-3.5 bg-light rounded-4 border d-none" id="panel-direct">
+                            <label class="form-label fw-bold text-dark small mb-1.5"><i class="bi bi-envelope-at-fill text-primary me-1"></i> أدخل عناوين البريد الإلكتروني :</label>
+                            <textarea name="direct_emails" id="directEmailsInput" class="form-control bg-white" rows="2" placeholder="student1@example.com, student2@example.com"><%= curEmail || '' %></textarea>
+                            <div class="form-text text-muted mt-1">يمكنك إدخال بريد واحد أو عدة عناوين مفصولة بفاصلة (,) أو في أسطر جديدة.</div>
+                        </div>
+
+                        <!-- 3. TEMPLATES PICKER -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <label class="form-label fw-bold text-dark small m-0"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> قوالب رسائل جاهزة وسريعة :</label>
+                                <small class="text-muted">اضغط على أي قالب لتعبئة الحقول فوراً</small>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="template-chip" onclick="applyEmailTemplate('live_reminder')">
+                                    🎥 تذكير بحصة البث المباشر
+                                </button>
+                                <button type="button" class="template-chip" onclick="applyEmailTemplate('excellence')">
+                                    ⭐ تهنئة بالتفوق والتميز
+                                </button>
+                                <button type="button" class="template-chip" onclick="applyEmailTemplate('attendance_alert')">
+                                    ⚠️ تنبيه نقص الحضور والمتابعة
+                                </button>
+                                <button type="button" class="template-chip" onclick="applyEmailTemplate('sub_renewal')">
+                                    💳 تذكير بتجديد الاشتراك
+                                </button>
+                                <button type="button" class="template-chip" onclick="applyEmailTemplate('homework_feedback')">
+                                    📝 ملاحظات حول حلول الواجبات
+                                </button>
+                                <button type="button" class="template-chip text-danger border-danger border-opacity-25" onclick="clearComposerFields()">
+                                    🔄 مسح الحقول
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4. EMAIL FIELDS -->
+                        <div class="row g-3 mb-4">
+                            <!-- Subject -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">موضوع البريد الإلكتروني (Subject) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0 text-secondary"><i class="bi bi-tag-fill"></i></span>
+                                    <input type="text" name="subject" id="emailSubjectInput" class="form-control bg-light" required placeholder="مثال: تنبيه هام بخصوص الحصة المباشرة القادمة" value="<%= curSubject %>">
+                                </div>
+                                <div class="form-text text-muted">يظهر كعنوان رئيسي للرسالة في صندوق الوارد (Inbox).</div>
+                            </div>
+
+                            <!-- Header Title -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark small">عنوان الرسالة الداخلي (Header Title) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0 text-secondary"><i class="bi bi-type-h1"></i></span>
+                                    <input type="text" name="messageTitle" id="emailTitleInput" class="form-control bg-light" required placeholder="مثال: إشعار بخصوص حصة المراجعة الشاملة">
+                                </div>
+                                <div class="form-text text-muted">يظهر بشكل بارز في أعلى محتوى الرسالة المرسلة.</div>
+                            </div>
+
+                            <!-- Body Content -->
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label fw-bold text-dark small m-0">محتوى ونص الرسالة (Message Body) <span class="text-danger">*</span></label>
+                                    <small class="text-muted">يمكنك استخدام <code class="text-primary">%NAME%</code> ليتم استبداله باسم الطالب تلقائياً.</small>
+                                </div>
+                                <textarea name="messageBody" id="emailBodyInput" class="form-control bg-light" rows="7" required placeholder="اكتب تفاصيل ومحتوى رسالتك هنا..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 5. SUBMIT BUTTON -->
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pt-3 border-top">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" onclick="togglePreviewModal()">
+                                <i class="bi bi-eye-fill me-1"></i> معاينة شكل البريد
+                            </button>
+
+                            <button type="submit" class="btn btn-primary px-5 py-2.5 fw-bold rounded-pill shadow-sm" id="sendBroadCastEmailBtn">
+                                <i class="bi bi-send-fill me-2"></i> إرسال البريد الآن 🚀
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Email Preview -->
+<div class="modal fade" id="emailPreviewModal" tabindex="-1" aria-labelledby="emailPreviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0 py-3">
+                <h5 class="modal-title fw-bold" id="emailPreviewModalLabel"><i class="bi bi-eye-fill me-2 text-info"></i> معاينة شكل البريد المرسل</h5>
+                <button type="button" class="btn-close btn-close-white ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 bg-light" dir="rtl">
+                <div class="email-preview-card">
+                    <!-- Brand Header -->
+                    <div style="text-align: center; margin-bottom: 24px; border-bottom: 2px solid #f1f5f9; padding-bottom: 18px;">
+                        <div style="display: inline-block; width: 44px; height: 44px; line-height: 44px; background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: 12px; color: #ffffff; font-size: 22px; margin-bottom: 8px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);">
+                            📐
+                        </div>
+                        <h4 style="color: #1e293b; margin: 0; font-size: 20px; font-weight: 800;">أكاديمية الرياضيات</h4>
+                        <p style="color: #64748b; font-size: 13px; margin: 4px 0 0; font-weight: 600;">رسالة مباشرة من الأستاذة بولقرون</p>
+                    </div>
+
+                    <!-- Salutation & Title -->
+                    <div style="margin-bottom: 16px;">
+                        <span style="display: inline-block; background: #eff6ff; color: #1d4ed8; font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 50px; margin-bottom: 10px; border: 1px solid #bfdbfe;">
+                            مرحباً بك عزيزي الطالب 👋
+                        </span>
+                        <h5 id="previewTitle" style="color: #0f172a; font-size: 18px; font-weight: 800; margin: 0; line-height: 1.4;">(عنوان الرسالة الداخلي)</h5>
+                    </div>
+
+                    <!-- Message Body -->
+                    <div id="previewBody" style="font-size: 14px; line-height: 1.8; color: #334155; white-space: pre-wrap; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+(محتوى ونص الرسالة سيظهر هنا...)
+                    </div>
+
+                    <!-- Footer -->
+                    <div style="text-align: center; border-top: 1px solid #f1f5f9; padding-top: 15px;">
+                        <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">
+                            وصلتك هذه الرسالة بصفتك طالباً مسجلاً في <strong>أكاديمية الرياضيات</strong>.<br>
+                            نتمنى لك كل التوفيق والتميز الدراسي 🚀
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0 py-2">
+                <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إغلاق المعاينة</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set active send mode
+    function setSendMode(mode) {
+        document.getElementById('sendModeInput').value = mode;
+
+        // Update tab buttons
+        document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+            if (btn.getAttribute('data-mode') === mode) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        // Toggle panels
+        document.querySelectorAll('.recipient-panel').forEach(panel => {
+            panel.classList.add('d-none');
+        });
+
+        const targetPanel = document.getElementById(`panel-${mode}`);
+        if (targetPanel) {
+            targetPanel.classList.remove('d-none');
+        }
+    }
+
+    // Filter Single Student Dropdown
+    function filterSingleStudentDropdown() {
+        const query = document.getElementById('singleStudentSearch').value.toLowerCase().trim();
+        const select = document.getElementById('singleStudentSelect');
+        const options = select.querySelectorAll('option');
+
+        options.forEach((opt, idx) => {
+            if (idx === 0) return; // keep placeholder
+            const name = (opt.getAttribute('data-name') || '').toLowerCase();
+            const email = (opt.getAttribute('data-email') || '').toLowerCase();
+            if (name.includes(query) || email.includes(query)) {
+                opt.style.display = '';
+            } else {
+                opt.style.display = 'none';
+            }
+        });
+    }
+
+    // Filter Multi Checklist
+    function filterMultiChecklist() {
+        const query = document.getElementById('multiSearchInput').value.toLowerCase().trim();
+        const level = document.getElementById('multiLevelFilter').value;
+        const items = document.querySelectorAll('#multiStudentChecklist .student-select-item');
+
+        items.forEach(item => {
+            const name = item.getAttribute('data-name') || '';
+            const email = item.getAttribute('data-email') || '';
+            const itemLevel = item.getAttribute('data-level') || '';
+
+            const matchesQuery = name.includes(query) || email.includes(query);
+            const matchesLevel = (level === 'all' || itemLevel === level);
+
+            if (matchesQuery && matchesLevel) {
+                item.style.display = '';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+
+    // Update count of multi-selected
+    function updateMultiSelectedCount() {
+        const checkedCount = document.querySelectorAll('.multi-student-cb:checked').length;
+        const badge = document.getElementById('multiSelectedBadge');
+        if (badge) badge.textContent = `${checkedCount} طالب محدد`;
+    }
+
+    function onMultiCheckboxChange(cb) {
+        const label = cb.closest('.student-select-item');
+        if (cb.checked) {
+            if (label) label.classList.add('selected');
+        } else {
+            if (label) label.classList.remove('selected');
+        }
+        updateMultiSelectedCount();
+    }
+
+    function toggleSelectAllMulti(select) {
+        const visibleItems = Array.from(document.querySelectorAll('#multiStudentChecklist .student-select-item'))
+            .filter(item => item.style.display !== 'none');
+
+        visibleItems.forEach(item => {
+            const cb = item.querySelector('.multi-student-cb');
+            if (cb) {
+                cb.checked = select;
+                if (select) item.classList.add('selected');
+                else item.classList.remove('selected');
+            }
+        });
+        updateMultiSelectedCount();
+    }
+
+    // Pre-made Email Templates
+    const emailTemplates = {
+        live_reminder: {
+            subject: 'تذكير بحصة البث المباشر القادمة 🎥 - أكاديمية الرياضيات',
+            title: 'تذكير هام بموعد حصة المباشر (Zoom Live)',
+            body: `نحيطك علماً بأن حصة البث المباشر التفاعلية ستنطلق اليوم في تمام الساعة [أدخل الوقت، مثلاً: 20:00 مساءً].\n\nمحاور الحصة:\n- مراجعة وتلخيص أهم القوانين والأفكار الأساسية.\n- حل مسائل وتمارين نموذجية ومقترحة.\n- الإجابة المباشرة على جميع تساؤلاتكم.\n\nيرجى الدخول إلى المنصة قبل الموعد بـ 5 دقائق والتأكد من جاهزية الاتصال.\nننتظر تفاعلك وحضورك المتميز!`
+        },
+        excellence: {
+            subject: 'تهنئة بالتميز والنتائج المشرفة ⭐ - أكاديمية الرياضيات',
+            title: 'هنيئاً لك هذا المستوى والتألق الدراسي!',
+            body: `يسر الأستاذة بولقرون أن يتقدم إليك بخالص التهاني والتقدير على مجهوداتك المبهرة والنتائج الممتازة التي حققتها مؤخراً في التمارين والاختبارات التفاعلية.\n\nاستمر في هذا الانضباط والشغف، فطريق العلامة الكاملة 20/20 في البكالوريا يُبنى بهذا العمل الجاد والمستمر.\n\nفخورون بك وبما تقدمه، وإلى مزيد من التفوق!`
+        },
+        attendance_alert: {
+            subject: 'تنبيه بخصوص المتابعة والنشاط بالمنصة ⚠️ - أكاديمية الرياضيات',
+            title: 'ملاحظة هامة حول استمرارية المراجعة والنشاط',
+            body: `لاحظنا غيابك أو تراجع وتيرة نشاطك في المنصة خلال الأيام الأخيرة.\n\nالرياضيات تتطلب التدريب اليومي وحل التمارين بانتظام لترسيخ المفاهيم وتفادي تراكم الدروس.\n\nندعوك لتسجيل الدخول، استكمال الدروس المتبقية، وحل الكويزات لضمان عدم ضياع أي مكتسبات.\nإذا واجهتك أي صعوبة، فنحن هنا دائماً لمساعدتك وإرشادك.`
+        },
+        sub_renewal: {
+            subject: 'تذكير باقتراب انتهاء مدة الاشتراك الأكاديمي 💳',
+            title: 'تجديد الاشتراك لمواصلة التعلم دون انقطاع',
+            body: `نود تذكيرك بأن اشتراكك في باقة الرياضيات يقترب من الانتهاء.\n\nلتفادي انقطاع الوصول إلى الفيديوهات الحصرية، سلاسل التمارين المحلولة، وحصص البث المباشر، يرجى تجديد اشتراكك في أقرب وقت.\n\nيمكنك التجديد بسهولة عبر المنصة أو التواصل مع المشرف لتأكيد العملية.`
+        },
+        homework_feedback: {
+            subject: 'ملاحظات وتوجيهات حول حلول الواجبات والتمارين 📝',
+            title: 'توجيهات بيداغوجية لتحسين المنهجية وصياغة البراهين',
+            body: `تم الاطلاع على حلول الواجبات الأخيرة، وإليك أهم الملاحظات لتحسين أدائك:\n- الحرص على ذكر الشروط الرياضية قبل تطبيق النظريات.\n- تنظيم ورقة الإجابة وترتيب الخطوات الحسابية.\n- الانتباه لإشارات المشتقة ومجموعات التعريف.\n\nيرجى مراجعة الحل النموذجي المرفق في المنصة وتصحيح الأخطاء لترسيخ المفاهيم.`
+        }
+    };
+
+    function applyEmailTemplate(type) {
+        const tmpl = emailTemplates[type];
+        if (!tmpl) return;
+
+        document.getElementById('emailSubjectInput').value = tmpl.subject;
+        document.getElementById('emailTitleInput').value = tmpl.title;
+        document.getElementById('emailBodyInput').value = tmpl.body;
+    }
+
+    function clearComposerFields() {
+        document.getElementById('emailSubjectInput').value = '';
+        document.getElementById('emailTitleInput').value = '';
+        document.getElementById('emailBodyInput').value = '';
+    }
+
+    // Toggle Preview Modal
+    function togglePreviewModal() {
+        const title = document.getElementById('emailTitleInput').value.trim() || '(عنوان الرسالة الداخلي)';
+        const body = document.getElementById('emailBodyInput').value.trim() || '(محتوى ونص الرسالة سيظهر هنا...)';
+
+        document.getElementById('previewTitle').textContent = title;
+        document.getElementById('previewBody').textContent = body;
+
+        const previewModal = new bootstrap.Modal(document.getElementById('emailPreviewModal'));
+        previewModal.show();
+    }
+
+    // Form Submission confirmation
+    document.getElementById('mainEmailComposerForm').addEventListener('submit', function(e) {
+        const mode = document.getElementById('sendModeInput').value;
+
+        if (mode === 'single') {
+            const singleVal = document.getElementById('singleStudentSelect').value;
+            if (!singleVal) {
+                e.preventDefault();
+                alert('يرجى اختيار الطالب المستهدف من القائمة.');
+                return;
+            }
+        } else if (mode === 'multi') {
+            const checkedCount = document.querySelectorAll('.multi-student-cb:checked').length;
+            if (checkedCount === 0) {
+                e.preventDefault();
+                alert('يرجى تحديد طالب واحد على الأقل من القائمة.');
+                return;
+            }
+        } else if (mode === 'direct') {
+            const directVal = document.getElementById('directEmailsInput').value.trim();
+            if (!directVal) {
+                e.preventDefault();
+                alert('يرجى إدخال عنوان بريد إلكتروني واحد على الأقل.');
+                return;
+            }
+        }
+
+        const btn = document.getElementById('sendBroadCastEmailBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> جاري إرسال البريد...';
+    });
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        const initialMode = document.getElementById('sendModeInput').value || 'single';
+        setSendMode(initialMode);
+        updateMultiSelectedCount();
+    });
+</script>
+
+<%- include('../partials/admin_footer') %>
+

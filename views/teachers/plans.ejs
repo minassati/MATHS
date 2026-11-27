@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | فضاء الأساتذة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/teachers-plans.css">
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- Sidebar Backdrop (Mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- ==================================================== -->
+        <!-- 1. SIDEBAR NAVIGATION                                -->
+        <!-- ==================================================== -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div>
+                <!-- Brand Header -->
+                <a href="/profs" class="sidebar-brand">
+                    <div class="sidebar-brand-icon">
+                        <i class="fa-solid fa-atom"></i>
+                    </div>
+                    <div>
+                        <div class="sidebar-brand-title">فضاء الأساتذة</div>
+                        <div class="sidebar-brand-sub">بنك الموارد البيداغوجية 2026</div>
+                    </div>
+                </a>
+
+                <!-- Teacher Profile Card -->
+                <div class="sidebar-teacher-card">
+                    <div class="sidebar-teacher-avatar">
+                        <%= teacher.name ? teacher.name.charAt(0) : 'أ' %>
+                    </div>
+                    <div style="overflow: hidden;">
+                        <div class="sidebar-teacher-name" style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden;"><%= teacher.name %></div>
+                        <div class="sidebar-teacher-sub"><%= teacher.school_name || 'أستاذ مادة الرياضيات' %></div>
+                    </div>
+                </div>
+
+                <!-- Main Navigation -->
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-resources">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>بنك الموارد والملفات</span>
+                        <% if (!isSubActive) { %>
+                            <span style="margin-right:auto; font-size:0.70rem; color:#d97706; background:#fffbeb; padding:2px 7px; border-radius:6px; border:1px solid #fef3c7;"><i class="fa-solid fa-lock"></i> مقفل</span>
+                        <% } %>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/dashboard">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-folder-tree" style="color: #3b82f6;"></i>
+                                    <span>لوحة التحكم وبنك الملفات</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Smart Pedagogical Tools -->
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title" style="color: #a855f7;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>أدوات الأستاذ الذكية</span>
+                        <% if (!isSubActive) { %>
+                            <span style="margin-right:auto; font-size:0.70rem; color:#d97706; background:#fffbeb; padding:2px 7px; border-radius:6px; border:1px solid #fef3c7;"><i class="fa-solid fa-lock"></i> مقفل</span>
+                        <% } %>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="<%= isSubActive ? '/profs/generator' : 'javascript:void(0)' %>" onclick="<%= !isSubActive ? 'alert(\'يتطلب مولد الفروض اشتراكاً مفعلاً بعد تأكيد وصل الدفع.\')' : '' %>" style="border-right: 3px solid #7c3aed; <%= !isSubActive ? 'cursor:pointer;' : '' %>">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-file-circle-plus" style="color: #a855f7;"></i>
+                                    <span>مولد الفروض والاختبارات IA</span>
+                                </div>
+                                <% if (isSubActive) { %>
+                                    <span class="sidebar-count-pill" style="background: linear-gradient(135deg, #7c3aed, #db2777); color:#fff; font-size: 0.68rem; padding: 2px 7px;">جديد</span>
+                                <% } else { %>
+                                    <i class="fa-solid fa-lock" style="font-size:0.75rem; color:#94a3b8; margin-right:auto;"></i>
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="<%= isSubActive ? '/profs/gradebook' : 'javascript:void(0)' %>" onclick="<%= !isSubActive ? 'alert(\'يتطلب دفتر التنقيط اشتراكاً مفعلاً بعد تأكيد وصل الدفع.\')' : '' %>" style="border-right: 3px solid #3b82f6; <%= !isSubActive ? 'cursor:pointer;' : '' %>">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-table-cells" style="color: #3b82f6;"></i>
+                                    <span>دفتر التنقيط وحساب المعدلات</span>
+                                </div>
+                                <% if (!isSubActive) { %>
+                                    <i class="fa-solid fa-lock" style="font-size:0.75rem; color:#94a3b8; margin-right:auto;"></i>
+                                <% } %>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Plan Management Link -->
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-services">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>الاشتراك والخدمات</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item active">
+                            <a href="/profs/plans">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-crown" style="color: #f59e0b;"></i>
+                                    <span>باقات الاشتراك والترقية</span>
+                                </div>
+                                <span class="sidebar-count-pill" style="background: linear-gradient(135deg, #f59e0b, #d97706); color:#fff; font-size: 0.68rem; padding: 2px 7px;">VIP</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-house"></i>
+                                    <span>الصفحة الرئيسية للأساتذة</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <a href="/profs/logout" class="sidebar-footer-btn logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>تسجيل الخروج</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ==================================================== -->
+        <!-- 2. MAIN VIEWPORT & TOPBAR                            -->
+        <!-- ==================================================== -->
+        <main class="app-main">
+            <!-- Top App Bar -->
+            <header class="app-topbar">
+                <div class="topbar-right-group">
+                    <button class="mobile-sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="topbar-breadcrumb-title">
+                        لوحة تحكم الأستاذ • باقات الاشتراك والترقية
+                    </div>
+                </div>
+
+                <!-- Topbar Actions -->
+                <div class="topbar-actions">
+                    <% if (isSubActive) { %>
+                        <span class="topbar-sub-capsule sub-active-cap">
+                            <i class="fa-solid fa-shield-check"></i>
+                            <span>اشتراك فعّال: <%= sub.plan_title %></span>
+                        </span>
+                    <% } else { %>
+                        <span class="topbar-sub-capsule sub-expired-cap">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>غير مشترك</span>
+                        </span>
+                    <% } %>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="app-content">
+
+                <!-- Notifications -->
+                <% if (success) { %>
+                    <div class="alert-bar alert-success">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span><%= success === 'payment_submitted' ? '🎉 تم استلام وصل الدفع بنجاح! سيتم التحقق وتفعيل حسابك في أقرب وقت.' : success %></span>
+                    </div>
+                <% } %>
+
+                <% if (error) { %>
+                    <div class="alert-bar alert-danger">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span><%= error === 'sub_required' ? '⚠️ عذراً، هذه الميزة متاحة حصرياً للمشتركين بعد تفعيل الاشتراك. يُرجى اختيار الباقة المناسبة لتفعيل حسابك.' : error %></span>
+                    </div>
+                <% } %>
+
+                <!-- Subscription Status Hero Banner -->
+                <% if (isSubActive) { %>
+                    <div class="sub-hero-banner active">
+                        <div class="banner-flex-left">
+                            <div class="banner-icon-badge"><i class="fa-solid fa-circle-check"></i></div>
+                            <div>
+                                <div class="banner-heading">حسابك مفعل بنجاح: <%= sub.plan_title %> 🚀</div>
+                                <div class="banner-subtext">
+                                    صالح لغاية: <strong><%= new Date(sub.expires_at).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' }) %></strong> • وصول كامل لكافة الوثائق المفتوحة.
+                                </div>
+                            </div>
+                        </div>
+                        <span style="background: rgba(255,255,255,0.2); padding: 8px 18px; border-radius: 50px; font-weight: 800; font-size: 0.85rem;">
+                            <i class="fa-solid fa-award"></i> عضوية معتمدة 2026
+                        </span>
+                    </div>
+                <% } else if (sub && sub.status === 'pending') { %>
+                    <div class="sub-hero-banner pending">
+                        <div class="banner-flex-left">
+                            <div class="banner-icon-badge"><i class="fa-solid fa-hourglass-half"></i></div>
+                            <div>
+                                <div class="banner-heading">وصل التحويل قيد المراجعة والتدقيق ⏳</div>
+                                <div class="banner-subtext">
+                                    تم استلام وصل الدفع الخاص بك بنجاح، ويقوم فريق الإدارة بمطابقته وتفعيل حسابك في أقرب وقت.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <div class="sub-hero-banner expired">
+                        <div class="banner-flex-left">
+                            <div class="banner-icon-badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171;"><i class="fa-solid fa-lock"></i></div>
+                            <div>
+                                <div class="banner-heading">لا يوجد لديك اشتراك نشط حالياً 🔒</div>
+                                <div class="banner-subtext">
+                                    اختر إحدى الباقات السنوية أدناه للاستفادة من تحميل مئات الفروض والمذكرات وسلاسل التمارين بالحلول النموذجية.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+
+                <!-- ==================================================== -->
+                <!-- ANNUAL SUBSCRIPTION PLANS (استثمارك التربوي والمهني)   -->
+                <!-- ==================================================== -->
+                <div class="plans-page-card">
+                    <div class="pricing-section-header">
+                        <div class="pricing-section-pill">
+                            <i class="fa-solid fa-crown" style="color: #f59e0b;"></i>
+                            <span>استثمارك التربوي والمهني</span>
+                        </div>
+                        <h1 class="pricing-section-title">باقات الاشتراك السنوية للأساتذة</h1>
+                        <p class="pricing-section-subtitle">
+                            اختر الباقة المناسبة لمستواك التدريسي واستفد من تحميل غير محدود لكافة المذكرات، الفروض، سلاسل التمارين وملفات Word القابلة للتعديل طيلة الموسم الدراسي.
+                        </p>
+                    </div>
+
+                    <div class="dashboard-pricing-grid">
+                        <% (plans || []).forEach(plan => { 
+                            let features = [];
+                            try { features = typeof plan.features_json === 'string' ? JSON.parse(plan.features_json) : (plan.features_json || []); } catch(e) { features = []; }
+                            
+                            let themeClass = 'pack-theme-blue';
+                            let badgeClass = 'badge-blue';
+                            let icon = 'fa-solid fa-graduation-cap';
+                            let pillLabel = 'طور البكالوريا 3AS';
+
+                            if (plan.code === 'bac_pack' || plan.code === 'bac_pro' || plan.code === '3as' || plan.code === 'bac') {
+                                themeClass = 'pack-theme-blue';
+                                badgeClass = 'badge-blue';
+                                icon = 'fa-solid fa-graduation-cap';
+                                pillLabel = 'طور البكالوريا 3AS';
+                            } else if (plan.code === 'full_secondary' || plan.code === 'secondary') {
+                                themeClass = 'pack-theme-purple';
+                                badgeClass = 'badge-purple';
+                                icon = 'fa-solid fa-layer-group';
+                                pillLabel = 'الطور الثانوي الشامل (1AS + 2AS + 3AS)';
+                            } else if (plan.code === 'vip_editable' || plan.code === 'vip') {
+                                themeClass = 'pack-theme-gold';
+                                badgeClass = 'badge-gold';
+                                icon = 'fa-solid fa-crown';
+                                pillLabel = 'الباقة البلاتينية VIP';
+                            } else {
+                                themeClass = 'pack-theme-green';
+                                badgeClass = 'badge-green';
+                                icon = 'fa-solid fa-sparkles';
+                                pillLabel = 'باقة متخصصة';
+                            }
+
+                            const isCurrentActivePlan = isSubActive && sub && (sub.plan_code === plan.code || sub.plan_id === plan.id);
+                            const displayBadge = isCurrentActivePlan ? 'باقتك الحالية النشطة' : (plan.badge || (plan.code === 'bac_pack' ? 'الأكثر طلباً' : (plan.code === 'full_secondary' ? 'توفير استثنائي' : 'VIP ملفات Word مفتوحة')));
+                        %>
+                            <div class="dashboard-plan-card <%= themeClass %> <%= isCurrentActivePlan ? 'is-current-plan' : '' %>">
+                                <% if (isCurrentActivePlan) { %>
+                                    <div class="current-plan-badge">
+                                        <i class="fa-solid fa-circle-check"></i> باقتك الحالية المفعلة
+                                    </div>
+                                <% } else if (displayBadge) { %>
+                                    <div class="plan-popular-badge <%= badgeClass %>">
+                                        <i class="<%= icon %>"></i> <%= displayBadge %>
+                                    </div>
+                                <% } %>
+
+                                <div>
+                                    <div class="plan-type-pill">
+                                        <i class="<%= icon %>"></i> <span><%= pillLabel %></span>
+                                    </div>
+                                    <h2 class="plan-header-title"><%= plan.title %></h2>
+                                    <p class="plan-header-desc"><%= plan.description %></p>
+
+                                    <div class="price-tag-wrap">
+                                        <span class="price-amount"><%= Math.round(plan.price) %></span>
+                                        <span class="price-currency">دج / موسم دراسي كامل</span>
+                                    </div>
+
+                                    <ul class="features-list">
+                                        <% features.forEach(f => { %>
+                                            <li><i class="fa-solid fa-circle-check"></i> <span><%= f %></span></li>
+                                        <% }) %>
+                                    </ul>
+                                </div>
+
+                                <div>
+                                    <% if (isCurrentActivePlan) { %>
+                                        <button class="btn-plan-action current-active-btn" disabled>
+                                            <i class="fa-solid fa-circle-check"></i> باقتك مفعلة وصالحة
+                                        </button>
+                                    <% } else if (isSubActive) { %>
+                                        <a href="/profs/subscribe/<%= plan.code %>" class="btn-plan-action upgrade-plan-btn">
+                                            <i class="fa-solid fa-arrow-up-right-dots"></i> ترقية إلى هذه الباقة
+                                        </a>
+                                    <% } else { %>
+                                        <a href="/profs/subscribe/<%= plan.code %>" class="btn-plan-action">
+                                            <i class="fa-solid fa-credit-card"></i> تفعيل هذه الباقة الآن
+                                        </a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+
+                    <!-- Guarantees Bar -->
+                    <div class="pricing-guarantees-bar">
+                        <div class="guarantee-item">
+                            <div class="guarantee-icon"><i class="fa-solid fa-bolt"></i></div>
+                            <div>
+                                <div class="guarantee-title">تفعيل سريع وفوري</div>
+                                <div class="guarantee-sub">مطابقة وصل الدفع عبر بريدي موب / CCP في دقائق</div>
+                            </div>
+                        </div>
+                        <div class="guarantee-item">
+                            <div class="guarantee-icon"><i class="fa-solid fa-file-word"></i></div>
+                            <div>
+                                <div class="guarantee-title">ملفات Word و PDF مفتوحة</div>
+                                <div class="guarantee-sub">قابلة للتعديل والطباعة مع ترخيص تربوي كامل</div>
+                            </div>
+                        </div>
+                        <div class="guarantee-item">
+                            <div class="guarantee-icon"><i class="fa-solid fa-headset"></i></div>
+                            <div>
+                                <div class="guarantee-title">دعم بيداغوجي وتقني</div>
+                                <div class="guarantee-sub">مرافقة مباشرة لكافة الأساتذة المشتركين طيلة الموسم</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini FAQ -->
+                    <div class="plans-faq-wrapper">
+                        <div class="faq-title">
+                            <i class="fa-solid fa-circle-question" style="color: #2563eb;"></i>
+                            <span>أسئلة شائعة حول باقات واشتراكات الأساتذة</span>
+                        </div>
+                        <div class="faq-grid">
+                            <div class="faq-card">
+                                <div class="faq-q"><i class="fa-solid fa-chevron-left" style="color: #2563eb; font-size: 0.75rem;"></i> كيف يتم تفعيل الحساب بعد الدفع؟</div>
+                                <div class="faq-a">بعد اختيار الباقة والتحويل عبر بريدي موب أو حساب CCP، تقوم برفع صورة وصل الدفع. يقوم فريقنا بتفعيل حسابك فوراً وتصلك رسالة تأكيد.</div>
+                            </div>
+                            <div class="faq-card">
+                                <div class="faq-q"><i class="fa-solid fa-chevron-left" style="color: #2563eb; font-size: 0.75rem;"></i> ما هي الباقة التي تتيح ملفات Word؟</div>
+                                <div class="faq-a">الباقة البلاتينية VIP توفر الوصول المباشر لتحميل الملفات المفتوحة بصيغة Word (.docx) لتعديل الترويسة والأسماء وشعار المؤسسة بحرية كاملة.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('appSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar) sidebar.classList.toggle('open');
+            if (overlay) overlay.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

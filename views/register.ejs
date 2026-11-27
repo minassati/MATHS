@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - أكاديمية الأستاذة بولقرون للرياضيات</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome & Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=1.6">
+
+    <style>
+        :root {
+            --font-cairo: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+            --brand-primary: #2563eb;
+            --brand-indigo: #4f46e5;
+            --brand-emerald: #10b981;
+            --brand-violet: #7c3aed;
+        }
+
+        body {
+            font-family: var(--font-cairo);
+            background: #080c16;
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Arrière-plan dynamique avec maillage lumineux & particules mathématiques */
+        .register-bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: 
+                radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.98) 0%, #060911 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Grille géométrique subtile */
+        .register-bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        /* Symboles mathématiques flottants */
+        .floating-math-symbol {
+            position: absolute;
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.04);
+            user-select: none;
+            pointer-events: none;
+            animation: floatMath 12s infinite ease-in-out;
+        }
+        .sym-1 { top: 12%; left: 8%; font-size: 5.5rem; animation-delay: 0s; }
+        .sym-2 { top: 75%; left: 12%; font-size: 7rem; animation-delay: 3s; }
+        .sym-3 { top: 20%; right: 10%; font-size: 6rem; animation-delay: 1.5s; }
+        .sym-4 { top: 80%; right: 15%; font-size: 6.5rem; animation-delay: 4.5s; }
+        .sym-5 { top: 45%; left: 48%; font-size: 4.5rem; animation-delay: 2s; }
+
+        @keyframes floatMath {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(4deg); }
+        }
+
+        /* Conteneur Principal */
+        .auth-split-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        /* ========================================================
+           PANNEAU GAUCHE : SHOWCASE DE MARQUE & PRESTIGE
+           ======================================================== */
+        .auth-showcase-panel {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.75) 0%, rgba(6, 78, 59, 0.35) 50%, rgba(15, 23, 42, 0.85) 100%);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(32px, 5vw, 60px);
+        }
+
+        /* Brand Badge Shield */
+        .showcase-brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+        .showcase-brand-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #2563eb 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 25px -3px rgba(16, 185, 129, 0.45), inset 0 1px 1.5px rgba(255, 255, 255, 0.4);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .showcase-brand-badge:hover .showcase-brand-icon {
+            transform: scale(1.08) rotate(4deg);
+            box-shadow: 0 14px 30px -2px rgba(16, 185, 129, 0.65);
+        }
+
+        /* Titre & Accents de texte */
+        .hero-main-title {
+            font-size: clamp(2rem, 3.2vw, 3rem);
+            font-weight: 900;
+            line-height: 1.25;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            margin-bottom: 20px;
+        }
+        .hero-text-gradient {
+            background: linear-gradient(135deg, #34d399 0%, #60a5fa 50%, #fcd34d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Cartes d'Avantages / Features */
+        .showcase-features-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 30px;
+            max-width: 520px;
+        }
+        .showcase-feature-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+        }
+        .showcase-feature-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(16, 185, 129, 0.35);
+            transform: translateX(-6px);
+            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.3);
+        }
+        .showcase-feature-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* Social Proof / Compteurs */
+        .showcase-stats-wrap {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: 30px;
+        }
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .stat-number {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+        .stat-label {
+            font-size: 0.76rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* ========================================================
+           PANNEAU DROIT : FORMULAIRE EN VERRE OBSIDIAN & ÉMERAUDE
+           ======================================================== */
+        .auth-form-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(20px, 4vw, 50px);
+        }
+
+        .auth-glass-card {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border-radius: 28px;
+            padding: clamp(24px, 4vw, 38px);
+            box-shadow: 
+                0 30px 80px -15px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(255, 255, 255, 0.08),
+                inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* Bouton Retour Accueil Élégant */
+        .btn-return-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-return-home:hover {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #10b981;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Header du Formulaire */
+        .form-header-icon-box {
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.3) 0%, rgba(37, 99, 235, 0.3) 100%);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 25px -4px rgba(16, 185, 129, 0.35);
+            margin-bottom: 14px;
+        }
+
+        /* Wizard Step Bar Modernisé */
+        .wizard-steps-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .step-circle.active {
+            background: linear-gradient(135deg, #059669, #10b981) !important;
+            color: #ffffff !important;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+            border: 2px solid #6ee7b7;
+        }
+        .step-circle.inactive {
+            background: rgba(255, 255, 255, 0.05);
+            color: #64748b;
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+        }
+        .step-connector-line {
+            height: 3px;
+            width: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            transition: background 0.35s ease;
+        }
+
+        /* Champs de Saisie Modernes (Dark Glass Tactile Fields) */
+        .field-label {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .input-box-tactile {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            padding: 2px 14px;
+            transition: all 0.22s ease;
+        }
+        .input-box-tactile:focus-within {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25) !important;
+            transform: translateY(-1px);
+        }
+        .input-box-icon {
+            color: #94a3b8;
+            font-size: 1.05rem;
+            transition: color 0.2s ease;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+        .input-box-tactile:focus-within .input-box-icon {
+            color: #34d399;
+        }
+        .input-box-tactile .form-control,
+        .input-box-tactile .form-select {
+            border: none !important;
+            background: transparent !important;
+            padding: 10px 4px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #ffffff !important;
+            box-shadow: none !important;
+        }
+        .input-box-tactile .form-control::placeholder {
+            color: #64748b;
+            font-weight: 500;
+        }
+        .input-box-tactile .form-select option {
+            background: #0f172a !important;
+            color: #ffffff !important;
+            padding: 10px;
+        }
+
+        /* Bouton Afficher/Masquer Mot de passe */
+        .btn-eye-toggle {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.1rem;
+            padding: 4px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .btn-eye-toggle:hover {
+            color: #34d399;
+        }
+
+        /* Boutons d'Action */
+        .btn-register-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #2563eb 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 28px -3px rgba(16, 185, 129, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .btn-register-submit::after {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: rotate(25deg);
+            transition: all 0.6s ease;
+        }
+        .btn-register-submit:hover::after {
+            transform: rotate(25deg) translate(50%, 50%);
+        }
+        .btn-register-submit:hover {
+            transform: translateY(-2.5px);
+            box-shadow: 0 14px 36px -3px rgba(16, 185, 129, 0.65);
+            color: #ffffff;
+        }
+        .btn-register-submit:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-step-back {
+            background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 12px 20px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            transition: all 0.2s ease;
+        }
+        .btn-step-back:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        /* Carte Redirection Connexion */
+        .login-redirect-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .btn-quick-login {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .btn-quick-login:hover {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #10b981;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        }
+
+        /* Alertes */
+        .auth-alert-box {
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            line-height: 1.5;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+        .auth-alert-box.alert-danger {
+            background: rgba(220, 38, 38, 0.18) !important;
+            border: 1px solid rgba(248, 113, 113, 0.35) !important;
+            color: #fecaca !important;
+        }
+        .auth-alert-box.alert-danger i {
+            color: #f87171 !important;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        .auth-alert-box.alert-success {
+            background: rgba(16, 185, 129, 0.18) !important;
+            border: 1px solid rgba(52, 211, 153, 0.35) !important;
+            color: #a7f3d0 !important;
+        }
+        .auth-alert-box.alert-success i {
+            color: #34d399 !important;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        .auth-alert-box.alert-warning {
+            background: rgba(245, 158, 11, 0.18) !important;
+            border: 1px solid rgba(251, 191, 36, 0.35) !important;
+            color: #fef08a !important;
+        }
+        .auth-alert-box.alert-warning i {
+            color: #fbbf24 !important;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        /* SweetAlert2 Popup Dark Glass */
+        .swal2-popup {
+            font-family: var(--font-cairo) !important;
+        }
+        .premium-swal-popup {
+            background: rgba(15, 23, 42, 0.95) !important;
+            backdrop-filter: blur(25px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 24px !important;
+            padding: 2.5rem 2rem !important;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8) !important;
+            color: #f8fafc !important;
+        }
+
+        @media (max-width: 991.98px) {
+            .auth-glass-card {
+                margin: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Toile d'ambiance et symboles mathématiques -->
+<div class="register-bg-canvas">
+    <div class="register-bg-grid"></div>
+    <div class="floating-math-symbol sym-1">∫ f(x) dx</div>
+    <div class="floating-math-symbol sym-2">∑ n²</div>
+    <div class="floating-math-symbol sym-3">lim x→∞</div>
+    <div class="floating-math-symbol sym-4">√x² + y²</div>
+    <div class="floating-math-symbol sym-5">π ≈ 3.1415</div>
+</div>
+
+<div class="container-fluid p-0 auth-split-wrapper">
+    <div class="row g-0 min-vh-100">
+        
+        <!-- ========================================================
+             COLONNE GAUCHE : SHOWCASE DE MARQUE & PRESTIGE
+             ======================================================== -->
+        <div class="col-lg-6 d-none d-lg-flex auth-showcase-panel">
+            <!-- Brand Header -->
+            <a class="showcase-brand-badge" href="/">
+                <div class="showcase-brand-icon">
+                    <i class="fa-solid fa-square-root-variable"></i>
+                </div>
+                <div>
+                    <h4 class="fw-extrabold m-0 text-white" style="letter-spacing: -0.3px;">الأستاذة بولقرون</h4>
+                    <span class="small" style="color: #6ee7b7; font-weight: 700;">أكاديمية الرياضيات للتميز والتفوق</span>
+                </div>
+            </a>
+
+            <!-- Contenu Central Hero -->
+            <div class="my-auto py-4" style="max-width: 540px;">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-3" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.35);">
+                    <span style="color: #fbbf24; font-size: 0.9rem;">★</span>
+                    <span style="font-size: 0.82rem; font-weight: 800; color: #a7f3d0;">التسجيل للعام الدراسي 2026</span>
+                </div>
+
+                <h1 class="hero-main-title">
+                    ابدأ اليوم رحلتك نحو <br>
+                    <span class="hero-text-gradient">العلامة الكاملة (20/20) 🌟</span>
+                </h1>
+
+                <p style="color: #cbd5e1; font-size: 1.05rem; line-height: 1.8; font-weight: 500;">
+                    أنشئ حسابك مجاناً في دقيقة واحدة، وافتح باب الوصول الفوري لدروس الرياضيات، سلاسل التمارين الشاملة، وحصص البث المباشر مع الأستاذ.
+                </p>
+
+                <!-- Grille des Atouts -->
+                <div class="showcase-features-grid">
+                    <div class="showcase-feature-card">
+                        <div class="showcase-feature-icon" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-white fs-6">حساب تلميذ رسمي وآمن 100%</div>
+                            <div class="small" style="color: #94a3b8;">متابعة شخصية وربط تلقائي مع بوابة ولي الأمر</div>
+                        </div>
+                    </div>
+
+                    <div class="showcase-feature-card">
+                        <div class="showcase-feature-icon" style="background: rgba(37, 99, 235, 0.2); color: #60a5fa;">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-white fs-6">تغطية شاملة لجميع الشعب والأطوار</div>
+                            <div class="small" style="color: #94a3b8;">الأولى ثانوي، الثانية ثانوي، ودفعة البكالوريا 3AS</div>
+                        </div>
+                    </div>
+
+                    <div class="showcase-feature-card">
+                        <div class="showcase-feature-icon" style="background: rgba(124, 58, 237, 0.2); color: #c084fc;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-white fs-6">المصحح الذكي بالذكاء الاصطناعي (AI)</div>
+                            <div class="small" style="color: #94a3b8;">تحليل أخطائك الرياضية وتقديم حلول نموذجية فورية</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Footer -->
+                <div class="showcase-stats-wrap">
+                    <div class="stat-item">
+                        <span class="stat-number">+12,000</span>
+                        <span class="stat-label">تلميذ مسجل</span>
+                    </div>
+                    <div class="stat-item" style="border-right: 1px solid rgba(255,255,255,0.1); padding-right: 24px;">
+                        <span class="stat-number">+350</span>
+                        <span class="stat-label">درس وتمرين شامل</span>
+                    </div>
+                    <div class="stat-item" style="border-right: 1px solid rgba(255,255,255,0.1); padding-right: 24px;">
+                        <span class="stat-number">99.4%</span>
+                        <span class="stat-label">نسبة رضا التلاميذ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Quote -->
+            <div class="small" style="color: #64748b; font-weight: 600;">
+                © 2026 أكاديمية الأستاذة بولقرون للرياضيات | جميع الحقوق محفوظة
+            </div>
+        </div>
+
+        <!-- ========================================================
+             COLONNE DROITE : FORMULAIRE D'INSCRIPTION EN VERRE OBSIDIAN
+             ======================================================== -->
+        <div class="col-lg-6 auth-form-wrapper">
+            <div class="auth-glass-card">
+                <!-- Bouton Retour Accueil -->
+                <a href="/" class="btn-return-home">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>الرئيسية</span>
+                </a>
+
+                <!-- Header de la boîte -->
+                <div class="text-center pt-2 mb-3">
+                    <div class="form-header-icon-box">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <h3 class="fw-extrabold text-white mb-1" style="font-size: 1.6rem; letter-spacing: -0.3px;">إنشاء حساب جديد</h3>
+                    <p class="small mb-0" style="color: #94a3b8; font-weight: 600;">خطوتان بسيطتان للانضمام لأكاديمية الرياضيات</p>
+                </div>
+
+                <!-- Messages Flash -->
+                <% if (error) { %>
+                    <div class="auth-alert-box alert-danger">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span><%= error %></span>
+                    </div>
+                <% } %>
+
+                <!-- Wizard Steps Progress -->
+                <div class="wizard-steps-container">
+                    <div class="step-circle active" id="circle-step-1">1</div>
+                    <div class="step-connector-line" id="step-connector"></div>
+                    <div class="step-circle inactive" id="circle-step-2">2</div>
+                </div>
+
+                <form action="/register" method="POST" id="registerForm">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+                    <!-- ========================================
+                         ÉTAPE 1 : INFORMATIONS PERSONNELLES
+                         ======================================== -->
+                    <div id="step-1-container">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="field-label">الاسم (Prénom) <span class="text-danger">*</span></label>
+                                <div class="input-box-tactile">
+                                    <i class="fa-solid fa-user input-box-icon"></i>
+                                    <input type="text" name="first_name" id="reg-firstname" class="form-control" placeholder="الاسم" required pattern="^[\u0600-\u06FF\s]+$" title="يرجى كتابة الاسم باللغة العربية فقط">
+                                </div>
+                                <span class="small d-block mt-1" style="font-size: 0.72rem; color: #94a3b8;"><i class="fa-solid fa-circle-info me-1 text-emerald"></i>باللغة العربية فقط</span>
+                            </div>
+                            <div class="col-6">
+                                <label class="field-label">اللقب (Nom) <span class="text-danger">*</span></label>
+                                <div class="input-box-tactile">
+                                    <i class="fa-solid fa-user input-box-icon"></i>
+                                    <input type="text" name="last_name" id="reg-lastname" class="form-control" placeholder="اللقب" required pattern="^[\u0600-\u06FF\s]+$" title="يرجى كتابة اللقب باللغة العربية فقط">
+                                </div>
+                                <span class="small d-block mt-1" style="font-size: 0.72rem; color: #94a3b8;"><i class="fa-solid fa-circle-info me-1 text-emerald"></i>باللغة العربية فقط</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="field-label">البريد الإلكتروني <span class="text-danger">*</span></label>
+                            <div class="input-box-tactile">
+                                <i class="fa-solid fa-envelope input-box-icon"></i>
+                                <input type="email" name="email" id="reg-email" class="form-control" placeholder="name@example.com" required autocomplete="email">
+                            </div>
+                            <span class="small d-block mt-1" style="font-size: 0.72rem; color: #94a3b8;"><i class="fa-solid fa-circle-info me-1"></i> لتلقي إشعارات الحصص والنتائج.</span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="field-label">كلمة المرور <span class="text-danger">*</span></label>
+                            <div class="input-box-tactile">
+                                <i class="fa-solid fa-lock input-box-icon"></i>
+                                <input type="password" name="password" id="regPasswordInput" class="form-control" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+                                <button type="button" class="btn-eye-toggle" onclick="toggleRegPassword()" aria-label="إظهار كلمة المرور" title="إظهار / إخفاء">
+                                    <i class="fa-solid fa-eye" id="regPassToggleIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-register-submit" onclick="goToStep2()">
+                            <span>التالي: المعلومات الدراسية</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                    </div>
+
+                    <!-- ========================================
+                         ÉTAPE 2 : INFORMATIONS SCOLAIRES & WILAYA
+                         ======================================== -->
+                    <div id="step-2-container" class="d-none">
+                        <div class="mb-3">
+                            <label class="field-label">المستوى الدراسي <span class="text-danger">*</span></label>
+                            <div class="input-box-tactile">
+                                <i class="fa-solid fa-graduation-cap input-box-icon"></i>
+                                <select name="level" class="form-select" required>
+                                    <option value="1" <%= (typeof preselectedLevel !== 'undefined' && preselectedLevel === '1') ? 'selected' : '' %>>السنة الأولى ثانوي (1AS)</option>
+                                    <option value="2" <%= (typeof preselectedLevel !== 'undefined' && preselectedLevel === '2') ? 'selected' : '' %>>السنة الثانية ثانوي (2AS)</option>
+                                    <option value="3" <%= (typeof preselectedLevel !== 'undefined' && preselectedLevel === '3') ? 'selected' : '' %>>السنة الثالثة ثانوي (3AS - البكالوريا)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="field-label">رقم هاتف الولي <span class="text-danger">*</span></label>
+                            <div class="input-box-tactile">
+                                <i class="fa-solid fa-phone input-box-icon"></i>
+                                <input type="tel" name="phone" id="reg-phone" class="form-control" dir="ltr" placeholder="06XXXXXXXX" required pattern="[0-9]{9,10}">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="field-label">الولاية <span class="text-danger">*</span></label>
+                            <div class="input-box-tactile">
+                                <i class="fa-solid fa-location-dot input-box-icon"></i>
+                                <select name="wilaya" class="form-select" required>
+                                    <option value="" disabled selected>-- اختر ولايتك --</option>
+                                    <option value="أدرار">01 - أدرار</option>
+                                    <option value="الشلف">02 - الشلف</option>
+                                    <option value="الأغواط">03 - الأغواط</option>
+                                    <option value="أم البواقي">04 - أم البواقي</option>
+                                    <option value="باتنة">05 - باتنة</option>
+                                    <option value="بجاية">06 - بجاية</option>
+                                    <option value="بسكرة">07 - بسكرة</option>
+                                    <option value="بشار">08 - بشار</option>
+                                    <option value="البليدة">09 - البليدة</option>
+                                    <option value="البويرة">10 - البويرة</option>
+                                    <option value="تمنراست">11 - تمنراست</option>
+                                    <option value="تبسة">12 - تبسة</option>
+                                    <option value="تلمسان">13 - تلمسان</option>
+                                    <option value="تيارت">14 - تيارت</option>
+                                    <option value="تيزي وزو">15 - تيزي وزو</option>
+                                    <option value="الجزائر العاصمة">16 - الجزائر العاصمة</option>
+                                    <option value="الجلفة">17 - الجلفة</option>
+                                    <option value="جيجل">18 - جيجل</option>
+                                    <option value="سطيف">19 - سطيف</option>
+                                    <option value="سعيدة">20 - سعيدة</option>
+                                    <option value="سكيكدة">21 - سكيكدة</option>
+                                    <option value="سيدي بلعباس">22 - سيدي بلعباس</option>
+                                    <option value="عنابة">23 - عنابة</option>
+                                    <option value="قالمة">24 - قالمة</option>
+                                    <option value="قسنطينة">25 - قسنطينة</option>
+                                    <option value="المدية">26 - المدية</option>
+                                    <option value="مستغانم">27 - مستغانم</option>
+                                    <option value="المسيلة">28 - المسيلة</option>
+                                    <option value="معسكر">29 - معسكر</option>
+                                    <option value="ورقلة">30 - ورقلة</option>
+                                    <option value="وهران">31 - وهران</option>
+                                    <option value="البيض">32 - البيض</option>
+                                    <option value="إليزي">33 - إليزي</option>
+                                    <option value="برج بوعريريج">34 - برج بوعريريج</option>
+                                    <option value="بومرداس">35 - بومرداس</option>
+                                    <option value="الطارف">36 - الطارف</option>
+                                    <option value="تندوف">37 - تندوف</option>
+                                    <option value="تيسمسيلت">38 - تيسمسيلت</option>
+                                    <option value="الوادي">39 - الوادي</option>
+                                    <option value="خنشلة">40 - خنشلة</option>
+                                    <option value="سوق أهراس">41 - سوق أهراس</option>
+                                    <option value="تيبازة">42 - تيبازة</option>
+                                    <option value="ميلة">43 - ميلة</option>
+                                    <option value="عين الدفلى">44 - عين الدفلى</option>
+                                    <option value="النعامة">45 - النعامة</option>
+                                    <option value="عين تموشنت">46 - عين تموشنت</option>
+                                    <option value="غرداية">47 - غرداية</option>
+                                    <option value="غليزان">48 - غليزان</option>
+                                    <option value="تيميمون">49 - تيميمون</option>
+                                    <option value="برج باجي مختار">50 - برج باجي مختار</option>
+                                    <option value="أولاد جلال">51 - أولاد جلال</option>
+                                    <option value="بني عباس">52 - بني عباس</option>
+                                    <option value="عين صالح">53 - عين صالح</option>
+                                    <option value="عين قزام">54 - عين قزام</option>
+                                    <option value="تقرت">55 - تقرت</option>
+                                    <option value="جانت">56 - جانت</option>
+                                    <option value="المغير">57 - المغير</option>
+                                    <option value="المنيعة">58 - المنيعة</option>
+                                    <option value="آفلو">59 - آفلو</option>
+                                    <option value="بريكة">60 - بريكة</option>
+                                    <option value="القنطرة">61 - القنطرة</option>
+                                    <option value="بئر العاتر">62 - بئر العاتر</option>
+                                    <option value="العريشة">63 - العريشة</option>
+                                    <option value="قصر الشلالة">64 - قصر الشلالة</option>
+                                    <option value="عين وسارة">65 - عين وسارة</option>
+                                    <option value="مسعد">66 - مسعد</option>
+                                    <option value="قصر البخاري">67 - قصر البخاري</option>
+                                    <option value="بوسعادة">68 - بوسعادة</option>
+                                    <option value="الأبيض سيدي الشيخ">69 - الأبيض سيدي الشيخ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn-register-submit">
+                                <span>إتمام التسجيل 🎉</span>
+                            </button>
+                            <button type="button" class="btn-step-back" onclick="goToStep1()">
+                                <span>← السابق</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+
+                <!-- Lien Connexion -->
+                <div class="login-redirect-card">
+                    <div style="font-size: 0.86rem; font-weight: 700; color: #cbd5e1;">
+                        <span>لديك حساب بالفعل؟</span>
+                    </div>
+                    <a href="/login" class="btn-quick-login">
+                        <span>تسجيل الدخول 🔑</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- SweetAlert2 for Premium Popups -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function goToStep2() {
+        const firstname = document.getElementById('reg-firstname').value.trim();
+        const lastname = document.getElementById('reg-lastname').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const password = document.getElementById('regPasswordInput').value.trim();
+
+        const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+        if (!firstname || !lastname || !email || !password) {
+            Swal.fire({
+                title: '<span class="fw-black text-white" style="font-size: 1.5rem; letter-spacing: -0.5px;">تنبيه هام</span>',
+                html: `
+                    <div class="py-3 text-center">
+                        <div class="mx-auto mb-4 d-flex align-items-center justify-content-center" 
+                             style="width: 76px; height: 76px; border-radius: 50%; background: rgba(245, 158, 11, 0.15); border: 2px solid rgba(245, 158, 11, 0.35);">
+                            <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 2.4rem;"></i>
+                        </div>
+                        <p class="text-secondary fw-semibold mb-0" style="font-size: 1rem; line-height: 1.6; color: #cbd5e1 !important;">
+                            يرجى ملء جميع حقول الخطوة الأولى لتتمكن من المتابعة:
+                        </p>
+                        <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                            <span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-30 px-3 py-2 rounded-pill fs-6 fw-bold">الاسم (Prénom)</span>
+                            <span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-30 px-3 py-2 rounded-pill fs-6 fw-bold">اللقب (Nom)</span>
+                            <span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-30 px-3 py-2 rounded-pill fs-6 fw-bold">البريد الإلكتروني</span>
+                            <span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-30 px-3 py-2 rounded-pill fs-6 fw-bold">كلمة المرور</span>
+                        </div>
+                    </div>
+                `,
+                showConfirmButton: true,
+                confirmButtonText: 'حسناً، فهمت',
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'premium-swal-popup border-0',
+                    confirmButton: 'btn btn-register-submit rounded-pill px-5 py-3 fs-6 fw-bold w-100 mt-3 shadow-lg'
+                }
+            });
+            return;
+        }
+
+        if (!arabicRegex.test(firstname) || !arabicRegex.test(lastname)) {
+            Swal.fire({
+                title: '<span class="fw-black text-white" style="font-size: 1.5rem; letter-spacing: -0.5px;">تنبيه: الكتابة باللغة العربية</span>',
+                html: `
+                    <div class="py-3 text-center">
+                        <div class="mx-auto mb-4 d-flex align-items-center justify-content-center" 
+                             style="width: 76px; height: 76px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); border: 2px solid rgba(239, 68, 68, 0.35);">
+                            <i class="bi bi-translate text-danger" style="font-size: 2.4rem;"></i>
+                        </div>
+                        <p class="text-secondary fw-semibold mb-2" style="font-size: 1.05rem; line-height: 1.6; color: #e2e8f0 !important;">
+                            يُرجى إدخال <strong class="text-white">الاسم</strong> و <strong class="text-white">اللقب</strong> <span class="text-danger fw-bold">باللغة العربية فقط</span>.
+                        </p>
+                        <p class="small text-muted mb-0" style="color: #94a3b8 !important;">
+                            يُمنع استخدام الأحرف اللاتينية (Français / English) أو الأرقام في حقول الاسم واللقب.
+                        </p>
+                    </div>
+                `,
+                showConfirmButton: true,
+                confirmButtonText: 'حسناً، سأقوم بالتعديل',
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'premium-swal-popup border-0',
+                    confirmButton: 'btn btn-register-submit rounded-pill px-5 py-3 fs-6 fw-bold w-100 mt-3 shadow-lg'
+                }
+            });
+            return;
+        }
+
+        document.getElementById('step-1-container').classList.add('d-none');
+        document.getElementById('step-2-container').classList.remove('d-none');
+
+        document.getElementById('circle-step-2').classList.remove('inactive');
+        document.getElementById('circle-step-2').classList.add('active');
+        document.getElementById('step-connector').style.background = '#10b981';
+    }
+
+    function goToStep1() {
+        document.getElementById('step-2-container').classList.add('d-none');
+        document.getElementById('step-1-container').classList.remove('d-none');
+
+        document.getElementById('circle-step-2').classList.remove('active');
+        document.getElementById('circle-step-2').classList.add('inactive');
+        document.getElementById('step-connector').style.background = 'rgba(255, 255, 255, 0.1)';
+    }
+
+    function toggleRegPassword() {
+        const passInput = document.getElementById('regPasswordInput');
+        const icon = document.getElementById('regPassToggleIcon');
+        if (passInput) {
+            const isPass = passInput.getAttribute('type') === 'password';
+            passInput.setAttribute('type', isPass ? 'text' : 'password');
+            if (icon) {
+                if (isPass) {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

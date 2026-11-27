@@ -1,0 +1,39 @@
+# DO NOT REMOVE. PASSENGER & NODE.JS REWRITE CONFIGURATION
+DirectoryIndex app.js
+
+PassengerAppType node
+PassengerStartupFile app.js
+PassengerEnvVar NODE_OPTIONS "--max-old-space-size=450"
+SetEnv NODE_OPTIONS "--max-old-space-size=450"
+
+# LITESPEED CACHE BYPASS CONFIGURATION
+<IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0, s-maxage=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+    Header set X-LiteSpeed-Cache-Control "no-cache"
+    Header set X-LiteSpeed-Purge "*"
+</IfModule>
+
+# SÉCURITÉ : Interdire l'accès direct aux fichiers sensibles et données
+<FilesMatch "^\.env|\.git|\.sqlite|database\.sqlite|ACCES\.txt|package(-lock)?\.json$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule .* - [E=Cache-Control:no-cache]
+
+    # Bloquer immédiatement les fichiers et dossiers sensibles (HTTP 403 Forbidden)
+    RewriteRule (^|/)(\.env|\.git|database\.sqlite|ACCES\.txt|package\.json|.*\.sqlite|.*\.log) - [F,L,NC]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ app.js/$1 [QSA,L]
+</IfModule>

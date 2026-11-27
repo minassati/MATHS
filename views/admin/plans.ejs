@@ -1,0 +1,590 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    /* ========================================================
+       ULTRA-PREMIUM PLANS & PRICING DASHBOARD STYLING
+       ======================================================== */
+    :root {
+        --plan-radius: 24px;
+        --plan-transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* Top Executive Banner */
+    .plans-hero-banner {
+        background: linear-gradient(135deg, #090d16 0%, #1e1b4b 45%, #1e293b 100%);
+        border-radius: var(--plan-radius);
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+    .plans-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -80px; left: -80px;
+        width: 260px; height: 260px;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .plans-hero-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -90px; right: 10%;
+        width: 320px; height: 320px;
+        background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(0,0,0,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    /* Card Master Wrapper */
+    .plan-card-ultra {
+        border-radius: var(--plan-radius) !important;
+        position: relative;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+        transition: var(--plan-transition) !important;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    [data-theme="dark"] .plan-card-ultra {
+        background: #111827 !important;
+        border: 1px solid rgba(255, 255, 255, 0.09) !important;
+        box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .plan-card-ultra:hover {
+        transform: translateY(-8px) scale(1.012);
+        box-shadow: 0 25px 45px -10px var(--card-glow, rgba(0, 0, 0, 0.18)), 0 10px 20px -8px var(--card-glow, rgba(0, 0, 0, 0.1)) !important;
+        border-color: rgba(var(--card-rgb), 0.35) !important;
+    }
+
+    /* Ambient Accent Line at Top */
+    .plan-accent-bar {
+        height: 6px;
+        width: 100%;
+        background: var(--card-gradient);
+    }
+
+    /* Best Seller Ribbon */
+    .plan-ribbon {
+        position: absolute;
+        top: 18px;
+        left: 18px;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 4px 11px;
+        border-radius: 50px;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        z-index: 5;
+        letter-spacing: 0.2px;
+    }
+
+    /* Live Pulse Badge */
+    .plan-live-ribbon {
+        position: absolute;
+        top: 18px;
+        left: 18px;
+        background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 4px 11px;
+        border-radius: 50px;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        z-index: 5;
+    }
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background-color: #ffffff;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 0 rgba(255, 255, 255, 0.7);
+        animation: pulseAnimation 1.6s infinite cubic-bezier(0.66, 0, 0, 1);
+    }
+    @keyframes pulseAnimation {
+        0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8); }
+        70% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+    }
+
+    /* Icon Capsule */
+    .plan-icon-capsule {
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        background: var(--card-gradient);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-size: 1.55rem;
+        box-shadow: 0 10px 20px -5px var(--card-glow);
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .plan-card-ultra:hover .plan-icon-capsule {
+        transform: scale(1.14) rotate(-6deg);
+    }
+
+    /* Subtitle Tag */
+    .plan-subtitle {
+        font-size: 0.8rem;
+        color: #64748b;
+        font-weight: 600;
+    }
+    [data-theme="dark"] .plan-subtitle {
+        color: #94a3b8;
+    }
+
+    /* Price Capsule Box */
+    .price-capsule {
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 14px 16px;
+        transition: var(--plan-transition);
+        position: relative;
+    }
+    [data-theme="dark"] .price-capsule {
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    .plan-card-ultra:hover .price-capsule {
+        border-color: rgba(var(--card-rgb), 0.4);
+        background: #ffffff;
+    }
+    [data-theme="dark"] .plan-card-ultra:hover .price-capsule {
+        background: #1e293b !important;
+    }
+
+    /* Modern Price Input */
+    .price-input-ultra {
+        font-size: 1.65rem !important;
+        font-weight: 800 !important;
+        color: var(--card-color) !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        width: 100%;
+        font-family: 'Cairo', sans-serif;
+    }
+    .currency-tag {
+        background: rgba(var(--card-rgb), 0.12);
+        color: var(--card-color);
+        font-weight: 800;
+        font-size: 0.8rem;
+        padding: 5px 10px;
+        border-radius: 10px;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    /* Tier Chips (Silver / Gold / VIP) */
+    .tier-chip {
+        cursor: pointer;
+        font-size: 0.73rem;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 8px;
+        border: 1px solid rgba(0,0,0,0.08);
+        background: rgba(255, 255, 255, 0.7);
+        color: #475569;
+        transition: all 0.2s ease;
+    }
+    [data-theme="dark"] .tier-chip {
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    .tier-chip:hover {
+        background: var(--card-color);
+        color: #ffffff !important;
+        border-color: var(--card-color);
+        transform: translateY(-2px);
+    }
+
+    /* Duration Chips */
+    .duration-chip {
+        cursor: pointer;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #64748b;
+        transition: all 0.2s ease;
+    }
+    [data-theme="dark"] .duration-chip {
+        background: #1e293b;
+        color: #94a3b8;
+        border-color: #334155;
+    }
+    .duration-chip:hover, .duration-chip.active {
+        background: rgba(var(--card-rgb), 0.15);
+        color: var(--card-color);
+        border-color: rgba(var(--card-rgb), 0.35);
+    }
+
+    /* Custom Input Controls */
+    .form-control-ultra {
+        border-radius: 12px !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #f8fafc !important;
+        color: #1e293b !important;
+        font-size: 0.88rem !important;
+        padding: 9px 12px !important;
+        transition: var(--plan-transition) !important;
+        font-family: 'Cairo', sans-serif;
+    }
+    [data-theme="dark"] .form-control-ultra {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+    .form-control-ultra:focus {
+        border-color: var(--card-color) !important;
+        background: #ffffff !important;
+        box-shadow: 0 0 0 4px var(--card-glow-light) !important;
+    }
+    [data-theme="dark"] .form-control-ultra:focus {
+        background: #0f172a !important;
+    }
+
+    /* Live Notice Box */
+    .live-pricing-capsule {
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px dashed rgba(239, 68, 68, 0.4);
+        border-radius: 12px;
+        padding: 10px 14px;
+        color: #dc2626;
+        font-weight: 700;
+        font-size: 0.82rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    [data-theme="dark"] .live-pricing-capsule {
+        background: rgba(239, 68, 68, 0.15);
+        color: #fca5a5;
+    }
+
+    /* Ultra-Premium Button */
+    .btn-ultra-save {
+        background: var(--card-gradient) !important;
+        color: #ffffff !important;
+        font-weight: 800 !important;
+        font-size: 0.92rem !important;
+        padding: 11px 18px !important;
+        border-radius: 50px !important;
+        border: none !important;
+        box-shadow: 0 8px 20px -4px var(--card-glow) !important;
+        position: relative;
+        overflow: hidden;
+        transition: var(--plan-transition) !important;
+        letter-spacing: 0.2px;
+    }
+    .btn-ultra-save::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+        transition: left 0.6s ease;
+    }
+    .btn-ultra-save:hover::before {
+        left: 100%;
+    }
+    .btn-ultra-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px -3px var(--card-glow) !important;
+    }
+    .btn-ultra-save:active {
+        transform: translateY(1px);
+    }
+</style>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- Top Executive Header Banner -->
+    <div class="plans-hero-banner text-white px-4 py-4 px-md-5 py-md-4 mb-4 position-relative">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 z-3 position-relative">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1.5 shadow-sm" style="font-size: 0.8rem;">
+                        <i class="bi bi-gem me-1"></i> باقات النخبة 2026
+                    </span>
+                    <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-20 rounded-pill px-3 py-1.5" style="font-size: 0.8rem;">
+                        <i class="bi bi-shield-check me-1 text-success"></i> 4 خطط مفعلة ومحمية
+                    </span>
+                    <span class="badge bg-info bg-opacity-20 text-info border border-info border-opacity-30 rounded-pill px-3 py-1.5" style="font-size: 0.8rem;">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> مزامنة فورية مع قاعدة البيانات
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.95rem; line-height: 1.25;">
+                    إدارة الاشتراكات والأسعار 🏷️
+                </h2>
+                <p class="mb-0 text-white-50" style="font-size: 0.92rem;">
+                    تعديل أسعار المستويات الثانوية، فترات الصلاحية بالأيام، الحصص المباشرة، ومميزات باقات الطلاب بكل سهولة.
+                </p>
+            </div>
+            <div class="d-none d-lg-flex align-items-center gap-3">
+                <div class="text-end bg-white bg-opacity-10 backdrop-blur rounded-4 px-3 py-2 border border-white border-opacity-10">
+                    <div class="small text-white-50">العملة الرسمية للمنصة</div>
+                    <div class="fw-bold fs-5 text-warning">الدينار الجزائري (د.ج)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- The 4 Ultra-Premium Pricing Cards Grid -->
+    <div class="row row-cols-xl-4 row-cols-md-2 row-cols-1 g-3 align-items-stretch">
+        <% 
+        const levels = [
+            {
+                id: '1', 
+                name: 'السنة الأولى ثانوي', 
+                subtitle: 'جذع مشترك علوم وآداب',
+                icon: 'bi-1-circle-fill', 
+                color: '#f97316', 
+                rgb: '249, 115, 22',
+                gradient: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
+                glow: 'rgba(249, 115, 22, 0.35)', 
+                glowLight: 'rgba(249, 115, 22, 0.15)',
+                isFeatured: false,
+                isLive: false
+            }, 
+            {
+                id: '2', 
+                name: 'السنة الثانية ثانوي', 
+                subtitle: 'شعب علمية ورياضية وتقنية',
+                icon: 'bi-2-circle-fill', 
+                color: '#10b981', 
+                rgb: '16, 185, 129',
+                gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                glow: 'rgba(16, 185, 129, 0.35)', 
+                glowLight: 'rgba(16, 185, 129, 0.15)',
+                isFeatured: false,
+                isLive: false
+            }, 
+            {
+                id: '3', 
+                name: 'البكالوريا (3 ثانوي)', 
+                subtitle: 'دفعة التفوق والامتياز الذهبية',
+                icon: 'bi-mortarboard-fill', 
+                color: '#8b5cf6', 
+                rgb: '139, 92, 246',
+                gradient: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+                glow: 'rgba(139, 92, 246, 0.4)', 
+                glowLight: 'rgba(139, 92, 246, 0.18)',
+                isFeatured: true,
+                isLive: false
+            },
+            {
+                id: 'live', 
+                name: 'اشتراك البث المباشر', 
+                subtitle: 'حصص تفاعلية فردية ومباشرة',
+                icon: 'bi-broadcast-pin', 
+                color: '#ef4444', 
+                rgb: '239, 68, 68',
+                gradient: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+                glow: 'rgba(239, 68, 68, 0.4)', 
+                glowLight: 'rgba(239, 68, 68, 0.18)',
+                isFeatured: false,
+                isLive: true
+            }
+        ]; 
+        %>
+
+        <% levels.forEach(lvl => { %>
+            <% const existingPlan = plans.find(p => p.level === lvl.id); %>
+            <div class="col">
+                <div class="card h-100 plan-card-ultra" 
+                     style="--card-color: <%= lvl.color %>; --card-rgb: <%= lvl.rgb %>; --card-gradient: <%= lvl.gradient %>; --card-glow: <%= lvl.glow %>; --card-glow-light: <%= lvl.glowLight %>;">
+                    
+                    <!-- Accent Line -->
+                    <div class="plan-accent-bar"></div>
+
+                    <!-- Ribbons -->
+                    <% if (lvl.isFeatured) { %>
+                        <div class="plan-ribbon">
+                            <i class="bi bi-star-fill"></i> الأكثر طلباً
+                        </div>
+                    <% } else if (lvl.isLive) { %>
+                        <div class="plan-live-ribbon">
+                            <span class="pulse-dot"></span> مباشر Live
+                        </div>
+                    <% } %>
+
+                    <!-- Card Header -->
+                    <div class="p-3.5 pb-2 text-center position-relative">
+                        <div class="my-2">
+                            <div class="plan-icon-capsule">
+                                <i class="bi <%= lvl.icon %>"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.15rem;">
+                            <%= lvl.name %>
+                        </h5>
+                        <div class="plan-subtitle mt-0.5"><%= lvl.subtitle %></div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body p-3.5 pt-1 d-flex flex-column">
+                        <form action="/admin/plans/save" method="POST" class="d-flex flex-column h-100">
+                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                            <input type="hidden" name="level" value="<%= lvl.id %>">
+                            <input type="hidden" name="tier" id="tier-hidden-<%= lvl.id %>" value="<%= (existingPlan && existingPlan.tier) ? existingPlan.tier : 'gold' %>">
+                            <input type="hidden" name="max_subscribers" value="<%= existingPlan ? existingPlan.max_subscribers : 999999 %>">
+
+                            <!-- 1. Luxury Price Capsule -->
+                            <div class="price-capsule mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold small text-muted" style="font-size: 0.78rem;">
+                                        <%= lvl.isLive ? 'تسعير الحصة الواحدة' : 'سعر الاشتراك المطلوب' %>
+                                    </span>
+                                    <span class="currency-tag">
+                                        <%= lvl.isLive ? 'د.ج / حصة' : 'د.ج جزائري' %>
+                                    </span>
+                                </div>
+
+                                <div class="d-flex align-items-baseline gap-1 my-1">
+                                    <input type="number" 
+                                           name="price" 
+                                           id="price-input-<%= lvl.id %>" 
+                                           class="price-input-ultra" 
+                                           value="<%= existingPlan ? existingPlan.price : (lvl.id === 'live' ? 1000 : (lvl.id === '3' ? 3000 : (lvl.id === '2' ? 2500 : 1500))) %>" 
+                                           required 
+                                           min="0"
+                                           step="50"
+                                           placeholder="0">
+                                </div>
+
+                                <!-- Preset Quick Tier Buttons -->
+                                <div class="d-flex align-items-center justify-content-between gap-1 mt-2 pt-2 border-top border-secondary border-opacity-10">
+                                    <span class="text-muted" style="font-size: 0.7rem; font-weight: 600;">نماذج سريعة:</span>
+                                    <div class="d-flex gap-1">
+                                        <span class="tier-chip" onclick="applyPresetPrice('<%= lvl.id %>', 'silver')" title="الباقة الفضية">🥈 فضي</span>
+                                        <span class="tier-chip" onclick="applyPresetPrice('<%= lvl.id %>', 'gold')" title="الباقة الذهبية">🥇 ذهبي</span>
+                                        <span class="tier-chip" onclick="applyPresetPrice('<%= lvl.id %>', 'vip')" title="باقة النخبة VIP">👑 VIP</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Validity & Duration -->
+                            <% if (lvl.isLive) { %>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-dark small mb-1.5 d-flex align-items-center gap-1">
+                                        <i class="bi bi-clock-history text-danger"></i> نظام الصلاحية
+                                    </label>
+                                    <div class="live-pricing-capsule">
+                                        <i class="bi bi-broadcast text-danger fs-5"></i>
+                                        <div>
+                                            <div>دفع منفرد لكل حصة مباشرة</div>
+                                            <div class="small opacity-75" style="font-size: 0.72rem;">يتم تفعيل الحصة فور تأكيد وصل الدفع</div>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" name="duration_days" value="1">
+                                </div>
+                            <% } else { %>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                        <label class="form-label fw-bold text-dark small mb-0 d-flex align-items-center gap-1">
+                                            <i class="bi bi-calendar-check" style="color: <%= lvl.color %>;"></i> مدة الصلاحية
+                                        </label>
+                                        <span class="text-muted small" style="font-size: 0.72rem;">اختر نموذجاً:</span>
+                                    </div>
+
+                                    <div class="input-group input-group-sm mb-1.5">
+                                        <input type="number" 
+                                               name="duration_days" 
+                                               id="duration-input-<%= lvl.id %>" 
+                                               class="form-control form-control-ultra fw-bold" 
+                                               value="<%= (existingPlan && existingPlan.duration_days) ? existingPlan.duration_days : 365 %>" 
+                                               required 
+                                               min="1">
+                                        <span class="input-group-text bg-white border-start-0 text-muted fw-bold rounded-start-3" style="font-size: 0.8rem;">يوم</span>
+                                    </div>
+
+                                    <!-- Quick Duration Chips -->
+                                    <div class="d-flex gap-1 justify-content-between">
+                                        <span class="duration-chip flex-fill text-center" onclick="setDuration('<%= lvl.id %>', 30)">30 يوماً</span>
+                                        <span class="duration-chip flex-fill text-center" onclick="setDuration('<%= lvl.id %>', 90)">فصل (90)</span>
+                                        <span class="duration-chip flex-fill text-center" onclick="setDuration('<%= lvl.id %>', 365)">سنة (365)</span>
+                                    </div>
+                                </div>
+                            <% } %>
+
+                            <!-- 3. Description & Features Textarea -->
+                            <div class="mb-3.5 flex-grow-1">
+                                <label class="form-label fw-bold text-dark small mb-1.5 d-flex align-items-center justify-content-between">
+                                    <span class="d-flex align-items-center gap-1">
+                                        <i class="bi bi-stars" style="color: <%= lvl.color %>;"></i> وصف ومميزات الباقة
+                                    </span>
+                                </label>
+                                <textarea name="description" 
+                                          class="form-control form-control-ultra" 
+                                          rows="3" 
+                                          style="resize: none;"
+                                          placeholder="مثال: الوصول الكامل لجميع دروس وتمارين الرياضيات، التمارين النموذجية المحلولة..."><%= existingPlan ? existingPlan.description : (lvl.id === 'live' ? 'أطلب حصتك الفردية المباشرة في الرياضيات' : 'الوصول الكامل إلى جميع دروس وتمارين الرياضيات') %></textarea>
+                            </div>
+
+                            <!-- 4. Save Button -->
+                            <div class="mt-auto">
+                                <button type="submit" class="btn btn-ultra-save w-100">
+                                    <i class="bi bi-check-circle-fill me-1"></i> حفظ وتحديث الباقة
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>
+
+<script>
+    // Presets for Quick Tier Prices
+    const defaultTierPrices = {
+        '1': { silver: 1200, gold: 1500, vip: 2500 },
+        '2': { silver: 1800, gold: 2500, vip: 3500 },
+        '3': { silver: 2500, gold: 3000, vip: 4500 },
+        'live': { silver: 800, gold: 1000, vip: 1500 }
+    };
+
+    function applyPresetPrice(levelId, tier) {
+        const input = document.getElementById('price-input-' + levelId);
+        const tierHidden = document.getElementById('tier-hidden-' + levelId);
+        if (input && defaultTierPrices[levelId] && defaultTierPrices[levelId][tier]) {
+            input.value = defaultTierPrices[levelId][tier];
+            input.classList.add('animate__animated', 'animate__pulse');
+            setTimeout(() => input.classList.remove('animate__animated', 'animate__pulse'), 600);
+        }
+        if (tierHidden) {
+            tierHidden.value = tier;
+        }
+    }
+
+    function setDuration(levelId, days) {
+        const input = document.getElementById('duration-input-' + levelId);
+        if (input) {
+            input.value = days;
+            input.classList.add('animate__animated', 'animate__pulse');
+            setTimeout(() => input.classList.remove('animate__animated', 'animate__pulse'), 600);
+        }
+    }
+</script>
+
+<%- include('../partials/admin_footer') %>

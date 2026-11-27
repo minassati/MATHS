@@ -1,0 +1,1486 @@
+<%- include('../partials/admin_header') %>
+
+<%
+    const chapterList = (typeof chapters !== 'undefined' && Array.isArray(chapters)) ? chapters : [];
+    const lessonList = (typeof lessons !== 'undefined' && Array.isArray(lessons)) ? lessons : [];
+    const totalChapters = chapterList.length;
+    const totalLessons = lessonList.length;
+    const videoCount = lessonList.filter(l => l.video_url).length;
+    const pdfCount = lessonList.filter(l => l.pdf_url).length;
+    const quizCountTotal = lessonList.reduce((acc, l) => acc + (l.quizzes ? l.quizzes.length : 0), 0);
+
+    let levelLabel = 'البكالوريا (3AS)';
+    let levelBadgeColor = 'background: rgba(139, 92, 246, 0.2); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.35);';
+    if (course.level === '1' || course.level === 1) {
+        levelLabel = 'السنة الأولى ثانوي (1AS)';
+        levelBadgeColor = 'background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);';
+    } else if (course.level === '2' || course.level === 2) {
+        levelLabel = 'السنة الثانية ثانوي (2AS)';
+        levelBadgeColor = 'background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);';
+    }
+%>
+
+<style>
+    /* ==========================================================
+       LESSON & CHAPTER MANAGEMENT ULTRA-PREMIUM (HORIZON SUITE)
+       ========================================================== */
+
+    /* Hero Banner Executive */
+    .lesson-hero-banner {
+        background: linear-gradient(135deg, #090d16 0%, #0f172a 40%, #1e1b4b 80%, #312e81 100%);
+        border-radius: 26px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.35), 0 0 40px rgba(99, 102, 241, 0.12);
+    }
+    .lesson-hero-banner::before {
+        content: '';
+        position: absolute;
+        top: -70px;
+        left: -70px;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.38) 0%, rgba(99, 102, 241, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .lesson-hero-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -90px;
+        right: 15%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    /* KPI Mini Chips */
+    .hero-kpi-chip {
+        background: rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 18px;
+        padding: 9px 16px;
+        transition: all 0.25s ease;
+    }
+    .hero-kpi-chip:hover {
+        background: rgba(255, 255, 255, 0.12);
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Glass Cards Base */
+    .admin-luxury-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid rgba(226, 232, 240, 0.85);
+        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 4px 6px -2px rgba(15, 23, 42, 0.02);
+        transition: all 0.25s ease;
+    }
+
+    /* Form Controls Executive */
+    .luxury-input-group label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .luxury-input-control {
+        border-radius: 14px;
+        border: 1.5px solid #e2e8f0;
+        background-color: #f8fafc;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #0f172a;
+        transition: all 0.2s ease;
+    }
+    .luxury-input-control:focus {
+        background-color: #ffffff;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+        outline: none;
+    }
+
+    /* Resource Sub-Sections (Video / PDF / Sim) */
+    .resource-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+        transition: all 0.2s ease;
+    }
+    .resource-box:hover {
+        border-color: #cbd5e1;
+        background: #ffffff;
+    }
+    .resource-box-youtube {
+        border-right: 4px solid #ef4444;
+    }
+    .resource-box-pdf {
+        border-right: 4px solid #f97316;
+    }
+    .resource-box-sim {
+        border-right: 4px solid #06b6d4;
+    }
+
+    /* Submit Buttons */
+    .btn-radiant-primary {
+        background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 11px 20px;
+        box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.42);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-radiant-primary:hover {
+        background: linear-gradient(135deg, #4338ca 0%, #1d4ed8 100%);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 26px -6px rgba(79, 70, 229, 0.55);
+    }
+    .btn-radiant-emerald {
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 12px 20px;
+        box-shadow: 0 10px 22px -6px rgba(5, 150, 105, 0.42);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-radiant-emerald:hover {
+        background: linear-gradient(135deg, #047857 0%, #059669 100%);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 26px -6px rgba(5, 150, 105, 0.55);
+    }
+
+    /* Chapter Distinctive Theme (Royal Indigo / Violet) */
+    .label-chapter-title {
+        color: #4f46e5 !important;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .badge-chapter-tag {
+        background: #ede9fe;
+        color: #6d28d9;
+        border: 1px solid #ddd6fe;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+    .input-chapter-accent:focus {
+        border-color: #818cf8 !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+    }
+
+    /* Lesson Distinctive Theme (Emerald Green) */
+    .label-lesson-title {
+        color: #059669 !important;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .badge-lesson-tag {
+        background: #d1fae5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+    .input-lesson-accent:focus {
+        border-color: #34d399 !important;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
+    }
+
+    /* Chapter Capsule */
+    .chapter-luxury-capsule {
+        background: linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%);
+        border: 1.5px solid #ddd6fe;
+        border-radius: 14px;
+        padding: 8px 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(109, 40, 217, 0.04);
+    }
+    .chapter-luxury-capsule:hover {
+        background: #ffffff;
+        border-color: #8b5cf6;
+        box-shadow: 0 6px 14px rgba(139, 92, 246, 0.16);
+        transform: translateY(-1px);
+    }
+    .chapter-capsule-icon {
+        color: #7c3aed;
+        font-size: 1.05rem;
+    }
+    .chapter-capsule-title {
+        color: #5b21b6;
+        font-size: 0.92rem;
+        font-weight: 800;
+    }
+
+    /* Chapter Section Header in Tree */
+    .chapter-tree-header {
+        background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%) !important;
+        border: 1px solid #ddd6fe !important;
+        border-right: 5px solid #7c3aed !important;
+        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.08) !important;
+    }
+    .chapter-header-badge {
+        background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+        color: #ffffff;
+        font-size: 0.74rem;
+        font-weight: 800;
+        padding: 3px 10px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: 0 2px 6px rgba(124, 58, 237, 0.3);
+    }
+    .chapter-header-title {
+        color: #4c1d95 !important;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+    }
+    .chapter-count-badge {
+        background: #ffffff !important;
+        color: #6d28d9 !important;
+        border: 1px solid #ddd6fe !important;
+        font-weight: 800;
+        font-size: 0.78rem;
+    }
+
+    .lesson-title-text {
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 0.98rem;
+    }
+    .lesson-badge-prefix {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Lesson Card Item */
+    .lesson-item-luxury {
+        background: #ffffff;
+        border-radius: 18px;
+        border: 1.5px solid #e2e8f0;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+        transition: all 0.25s ease;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+    .lesson-item-luxury:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+        transform: translateY(-2px);
+    }
+
+    /* Drag Handle */
+    .drag-handle-tactile {
+        cursor: grab;
+        color: #94a3b8;
+        padding: 4px;
+        border-radius: 6px;
+        transition: all 0.15s ease;
+    }
+    .drag-handle-tactile:hover {
+        color: #4f46e5;
+        background: rgba(99, 102, 241, 0.08);
+    }
+    .drag-handle-tactile:active {
+        cursor: grabbing;
+    }
+    .sortable-ghost {
+        opacity: 0.35;
+        background: #e0e7ff !important;
+        border: 2px dashed #6366f1 !important;
+    }
+
+    /* Action Buttons (Frosted Circles) */
+    .btn-tactile-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+        font-size: 0.85rem;
+    }
+    .btn-tactile-preview {
+        background: #eff6ff;
+        color: #2563eb;
+        border-color: #dbeafe;
+    }
+    .btn-tactile-preview:hover {
+        background: #2563eb;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .btn-tactile-quizzes {
+        background: #ecfdf5;
+        color: #059669;
+        border-color: #a7f3d0;
+    }
+    .btn-tactile-quizzes:hover {
+        background: #059669;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+    }
+    .btn-tactile-edit {
+        background: #fffbeb;
+        color: #d97706;
+        border-color: #fef3c7;
+    }
+    .btn-tactile-edit:hover {
+        background: #f59e0b;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    .btn-tactile-delete {
+        background: #fef2f2;
+        color: #dc2626;
+        border-color: #fee2e2;
+    }
+    .btn-tactile-delete:hover {
+        background: #ef4444;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+    }
+
+    /* Preview Container */
+    .preview-container {
+        display: none;
+        margin-top: 12px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #0f172a;
+        padding: 14px;
+        border: 1px solid #1e293b;
+    }
+    .preview-container iframe, .preview-container video {
+        width: 100%;
+        max-height: 440px;
+        border-radius: 10px;
+    }
+
+    /* Floating Toast for Reorder */
+    .floating-reorder-toast {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        color: #ffffff;
+        padding: 12px 24px;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        opacity: 0;
+        transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+    }
+    .floating-reorder-toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+
+    /* ==========================================================
+       LESSON & CHAPTER DARK MODE OVERRIDES ([data-theme="dark"])
+       ========================================================== */
+    [data-theme="dark"] .admin-luxury-card {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5) !important;
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .admin-luxury-card .bg-white {
+        background: transparent !important;
+    }
+
+    [data-theme="dark"] .admin-luxury-card .border-bottom {
+        border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-theme="dark"] .admin-luxury-card h5.text-dark,
+    [data-theme="dark"] .admin-luxury-card h6.text-dark,
+    [data-theme="dark"] .admin-luxury-card span.text-dark {
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .admin-luxury-card .text-muted,
+    [data-theme="dark"] .admin-luxury-card .text-secondary {
+        color: #94a3b8 !important;
+    }
+
+    /* Form Controls */
+    [data-theme="dark"] .luxury-input-group label {
+        color: #cbd5e1 !important;
+    }
+
+    [data-theme="dark"] .luxury-input-control {
+        background-color: #0f172a !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .luxury-input-control:focus {
+        background-color: #0b1220 !important;
+        border-color: #818cf8 !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25) !important;
+    }
+
+    [data-theme="dark"] .luxury-input-control::placeholder {
+        color: #64748b !important;
+    }
+
+    /* Resource Boxes (Video, PDF, Sim) */
+    [data-theme="dark"] .resource-box {
+        background: #0f172a !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-theme="dark"] .resource-box:hover {
+        background: #141f36 !important;
+        border-color: rgba(255, 255, 255, 0.15) !important;
+    }
+
+    [data-theme="dark"] .resource-box label.text-dark {
+        color: #f8fafc !important;
+    }
+
+    /* Chapter Dark Mode Theme */
+    [data-theme="dark"] .label-chapter-title {
+        color: #a5b4fc !important;
+    }
+    [data-theme="dark"] .badge-chapter-tag {
+        background: rgba(139, 92, 246, 0.2) !important;
+        color: #c084fc !important;
+        border-color: rgba(139, 92, 246, 0.35) !important;
+    }
+    [data-theme="dark"] .label-lesson-title {
+        color: #34d399 !important;
+    }
+    [data-theme="dark"] .badge-lesson-tag {
+        background: rgba(16, 185, 129, 0.2) !important;
+        color: #6ee7b7 !important;
+        border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+
+    /* Chapter Capsules Dark Mode */
+    [data-theme="dark"] .chapter-luxury-capsule {
+        background: linear-gradient(135deg, #151b33 0%, #111a2e 100%) !important;
+        border-color: rgba(139, 92, 246, 0.3) !important;
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .chapter-luxury-capsule:hover {
+        background: #1a2240 !important;
+        border-color: #a78bfa !important;
+        box-shadow: 0 6px 16px rgba(139, 92, 246, 0.25) !important;
+    }
+    [data-theme="dark"] .chapter-capsule-icon {
+        color: #a78bfa !important;
+    }
+    [data-theme="dark"] .chapter-capsule-title {
+        color: #e0e7ff !important;
+    }
+
+    /* Chapter Section Headers in Tree Dark Mode */
+    [data-theme="dark"] .chapter-tree-header {
+        background: linear-gradient(135deg, #1a1b38 0%, #12192e 100%) !important;
+        border-color: rgba(139, 92, 246, 0.3) !important;
+        border-right: 5px solid #a78bfa !important;
+    }
+    [data-theme="dark"] .chapter-header-title {
+        color: #e0e7ff !important;
+    }
+    [data-theme="dark"] .chapter-count-badge {
+        background: #111a2e !important;
+        color: #c084fc !important;
+        border-color: rgba(139, 92, 246, 0.3) !important;
+    }
+
+    [data-theme="dark"] .lesson-title-text {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .lesson-badge-prefix {
+        background: #1e293b !important;
+        color: #94a3b8 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-theme="dark"] .admin-luxury-card .badge.bg-light {
+        background: #152238 !important;
+        color: #cbd5e1 !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* Lesson Items */
+    [data-theme="dark"] .lesson-item-luxury {
+        background: #152238 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    [data-theme="dark"] .lesson-item-luxury:hover {
+        background: #192842 !important;
+        border-color: rgba(99, 102, 241, 0.35) !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    [data-theme="dark"] .lesson-item-luxury h6.text-dark {
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .drag-handle-tactile {
+        color: #64748b !important;
+    }
+
+    [data-theme="dark"] .drag-handle-tactile:hover {
+        color: #818cf8 !important;
+        background: rgba(99, 102, 241, 0.15) !important;
+    }
+
+    /* Lesson Badges */
+    [data-theme="dark"] .lesson-item-luxury .badge[style*="#eff6ff"] {
+        background: rgba(37, 99, 235, 0.18) !important;
+        color: #93c5fd !important;
+        border-color: rgba(37, 99, 235, 0.35) !important;
+    }
+
+    [data-theme="dark"] .lesson-item-luxury .badge[style*="#fef2f2"] {
+        background: rgba(239, 68, 68, 0.18) !important;
+        color: #fca5a5 !important;
+        border-color: rgba(239, 68, 68, 0.35) !important;
+    }
+
+    [data-theme="dark"] .lesson-item-luxury .badge[style*="#ecfeff"] {
+        background: rgba(8, 145, 178, 0.18) !important;
+        color: #67e8f9 !important;
+        border-color: rgba(8, 145, 178, 0.35) !important;
+    }
+
+    [data-theme="dark"] .lesson-item-luxury .badge[style*="#ecfdf5"] {
+        background: rgba(16, 185, 129, 0.18) !important;
+        color: #6ee7b7 !important;
+        border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+
+    /* Action Buttons in Cards */
+    [data-theme="dark"] .btn-tactile-preview {
+        background: rgba(37, 99, 235, 0.15) !important;
+        color: #60a5fa !important;
+        border-color: rgba(37, 99, 235, 0.25) !important;
+    }
+    [data-theme="dark"] .btn-tactile-preview:hover {
+        background: #2563eb !important;
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .btn-tactile-quizzes {
+        background: rgba(16, 185, 129, 0.15) !important;
+        color: #34d399 !important;
+        border-color: rgba(16, 185, 129, 0.25) !important;
+    }
+    [data-theme="dark"] .btn-tactile-quizzes:hover {
+        background: #059669 !important;
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .btn-tactile-edit {
+        background: rgba(245, 158, 11, 0.15) !important;
+        color: #fbbf24 !important;
+        border-color: rgba(245, 158, 11, 0.25) !important;
+    }
+    [data-theme="dark"] .btn-tactile-edit:hover {
+        background: #f59e0b !important;
+        color: #0f172a !important;
+    }
+
+    [data-theme="dark"] .btn-tactile-delete {
+        background: rgba(239, 68, 68, 0.15) !important;
+        color: #f87171 !important;
+        border-color: rgba(239, 68, 68, 0.25) !important;
+    }
+    [data-theme="dark"] .btn-tactile-delete:hover {
+        background: #ef4444 !important;
+        color: #ffffff !important;
+    }
+
+    /* Modals in Dark Mode */
+    [data-theme="dark"] .modal-content {
+        background: #111a2e !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .modal-header.bg-light,
+    [data-theme="dark"] .modal-footer.bg-light {
+        background: #152238 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-theme="dark"] .modal-header h5.text-dark {
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .modal-header .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    /* Empty states & drop zones */
+    [data-theme="dark"] .bg-light.border-dashed {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #94a3b8 !important;
+    }
+</style>
+
+<%
+function renderLesson(lesson) { 
+    const qCount = lesson.quizzes ? lesson.quizzes.length : 0;
+%>
+    <div class="lesson-item-luxury lesson-item" data-lesson-id="<%= lesson.id %>" data-chapter-id="<%= lesson.chapter_id || '' %>">
+        <div class="p-3.5 d-flex align-items-center justify-content-between flex-wrap gap-2.5">
+            <!-- Left Info (Title & Badges) -->
+            <div class="d-flex align-items-center gap-2.5 flex-wrap">
+                <i class="bi bi-grip-vertical drag-handle-tactile fs-5" title="اسحب لإعادة الترتيب"></i>
+                <span class="lesson-badge-prefix"><i class="bi bi-file-earmark-text"></i> درس</span>
+                <h6 class="mb-0 lesson-title-text"><%= lesson.title %></h6>
+                
+                <% if (lesson.video_url) { %>
+                    <span class="badge rounded-pill fw-bold px-2.5 py-1" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; font-size: 0.74rem;">
+                        <i class="bi bi-play-circle-fill me-1"></i> فيديو
+                    </span>
+                <% } %>
+                <% if (lesson.pdf_url) { %>
+                    <span class="badge rounded-pill fw-bold px-2.5 py-1" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; font-size: 0.74rem;">
+                        <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
+                    </span>
+                <% } %>
+                <% if (lesson.simulation_url) { %>
+                    <span class="badge rounded-pill fw-bold px-2.5 py-1" style="background: #ecfeff; color: #0891b2; border: 1px solid #a5f3fc; font-size: 0.74rem;">
+                        <i class="bi bi-controller me-1"></i> محاكاة
+                    </span>
+                <% } %>
+                <% if (qCount > 0) { %>
+                    <span class="badge rounded-pill fw-bold px-2.5 py-1" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; font-size: 0.74rem;">
+                        <i class="bi bi-patch-question-fill me-1"></i> <%= qCount %> كويزات
+                    </span>
+                <% } %>
+            </div>
+            
+            <!-- Right Actions -->
+            <div class="d-flex align-items-center gap-1.5">
+                <button type="button" class="btn btn-tactile-circle btn-tactile-preview" onclick="togglePreview('<%= lesson.id %>')" title="معاينة محتوى الدرس">
+                    <i class="bi bi-eye-fill"></i>
+                </button>
+                <a href="/admin/lesson/<%= lesson.id %>/quizzes" class="btn btn-tactile-circle btn-tactile-quizzes" title="إدارة أسئلة الاختبار التفاعلي">
+                    <i class="bi bi-patch-question-fill"></i>
+                </a>
+                <button type="button" class="btn btn-tactile-circle btn-tactile-edit" data-bs-toggle="modal" data-bs-target="#editLessonModal<%= lesson.id %>" title="تعديل بيانات الدرس">
+                    <i class="bi bi-pencil-fill"></i>
+                </button>
+                <form id="deleteLessonForm<%= lesson.id %>" action="/admin/lesson/delete/<%= lesson.id %>" method="POST" class="d-inline m-0">
+                    <input type="hidden" name="course_id" value="<%= courseId %>">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <button type="button" onclick="confirmDeleteLesson(event, 'deleteLessonForm<%= lesson.id %>', this)" class="btn btn-tactile-circle btn-tactile-delete" title="حذف الدرس" data-lesson-title="<%= lesson.title %>">
+                        <i class="bi bi-trash3-fill"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Preview Container -->
+        <div class="preview-container px-3.5 pb-3.5" id="previewContainer<%= lesson.id %>">
+            <% if (lesson.video_url) { %>
+                <div class="mt-2 text-center">
+                    <% if (lesson.video_url.includes('youtube.com') || lesson.video_url.includes('youtu.be')) { 
+                        let ytEmbed = lesson.video_url;
+                        const ytMatch = lesson.video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+                        if (ytMatch && ytMatch[1]) {
+                            ytEmbed = 'https://www.youtube.com/embed/' + ytMatch[1];
+                        }
+                    %>
+                        <div class="ratio ratio-16x9">
+                            <iframe src="<%= ytEmbed %>" frameborder="0" allowfullscreen class="rounded-3 shadow"></iframe>
+                        </div>
+                    <% } else { %>
+                        <video src="<%= lesson.video_url %>" controls class="rounded-3 shadow w-100"></video>
+                    <% } %>
+                </div>
+            <% } %>
+            <% if (lesson.pdf_url) { %>
+                <div class="mt-2.5">
+                    <iframe src="<%= lesson.pdf_url %>" class="rounded-3 shadow border w-100" style="height: 400px;"></iframe>
+                </div>
+            <% } %>
+            <% if (lesson.simulation_url) { %>
+                <div class="mt-2.5">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="text-info small fw-bold"><i class="bi bi-controller me-1"></i> المختبر الافتراضي (PhET Simulation):</span>
+                    </div>
+                    <iframe src="<%= lesson.simulation_url %>" width="100%" height="400" allowfullscreen class="rounded-3 shadow border-0"></iframe>
+                </div>
+            <% } %>
+            <% if (!lesson.video_url && !lesson.pdf_url && !lesson.simulation_url) { %>
+                <div class="alert alert-dark mb-0 text-center text-muted border-0 py-3">
+                    <i class="bi bi-info-circle me-1"></i> لا يوجد محتوى وسائط مضاف لهذا الدرس حتى الآن.
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Edit Lesson Modal -->
+    <div class="modal fade" id="editLessonModal<%= lesson.id %>" tabindex="-1" aria-labelledby="editLessonModalLabel<%= lesson.id %>" aria-hidden="true" dir="rtl">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header px-4 py-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div style="width: 36px; height: 36px; border-radius: 10px; background: #e0e7ff; color: #4338ca; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-pencil-square"></i>
+                        </div>
+                        <h5 class="modal-title fw-bold text-dark m-0" id="editLessonModalLabel<%= lesson.id %>" style="font-size: 1.05rem;">
+                            تعديل الدرس: <%= lesson.title %>
+                        </h5>
+                    </div>
+                    <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="/admin/lesson/edit/<%= lesson.id %>?_csrf=<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body p-4 text-start">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        <input type="hidden" name="course_id" value="<%= courseId %>">
+                        
+                        <div class="mb-3.5 luxury-input-group">
+                            <label class="form-label">
+                                <i class="bi bi-card-heading text-primary"></i> عنوان الدرس
+                            </label>
+                            <input type="text" name="title" class="form-control luxury-input-control" value="<%= lesson.title %>" required>
+                        </div>
+
+                        <div class="mb-3.5 luxury-input-group">
+                            <label class="form-label">
+                                <i class="bi bi-folder2 text-primary"></i> الفصل التابع له
+                            </label>
+                            <select name="chapter_id" class="form-select luxury-input-control">
+                                <option value="">بدون فصل (عام)</option>
+                                <% chapterList.forEach(chap => { %>
+                                    <option value="<%= chap.id %>" <%= lesson.chapter_id == chap.id ? 'selected' : '' %>><%= chap.title %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+
+                        <!-- Video Edit -->
+                        <div class="resource-box resource-box-youtube">
+                            <label class="form-label fw-bold text-dark small mb-1.5 d-flex align-items-center gap-1.5">
+                                <i class="bi bi-youtube text-danger fs-5"></i> رابط فيديو YouTube (غير مدرج Unlisted)
+                            </label>
+                            <input type="url" name="video_url_link" class="form-control luxury-input-control mb-2" value="<%= (lesson.video_url && (lesson.video_url.includes('http://') || lesson.video_url.includes('https://'))) ? lesson.video_url : '' %>" placeholder="https://youtu.be/xxxxx">
+                            <label class="form-label small text-muted mb-1">أو استبدال برفع ملف فيديو من الحاسوب:</label>
+                            <input type="file" name="video" class="form-control luxury-input-control" accept="video/*">
+                            <% if(lesson.video_url) { %>
+                                <div class="mt-1.5 small text-success fw-bold"><i class="bi bi-check-circle-fill"></i> يوجد فيديو حالي: <%= lesson.video_url %></div>
+                            <% } %>
+                        </div>
+
+                        <!-- PDF Edit -->
+                        <div class="resource-box resource-box-pdf">
+                            <label class="form-label fw-bold text-dark small mb-1.5 d-flex align-items-center gap-1.5">
+                                <i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i> رابط ملف PDF سحابي (Google Drive / Dropbox)
+                            </label>
+                            <input type="url" name="pdf_url_link" class="form-control luxury-input-control mb-2" value="<%= (lesson.pdf_url && (lesson.pdf_url.includes('http://') || lesson.pdf_url.includes('https://'))) ? lesson.pdf_url : '' %>" placeholder="https://drive.google.com/file/d/xxxxx/view">
+                            <label class="form-label small text-muted mb-1">أو استبدال برفع ملف PDF من الحاسوب:</label>
+                            <input type="file" name="pdf" class="form-control luxury-input-control" accept="application/pdf">
+                            <% if(lesson.pdf_url) { %>
+                                <div class="mt-1.5 small text-success fw-bold"><i class="bi bi-check-circle-fill"></i> يوجد ملف PDF حالي: <%= lesson.pdf_url %></div>
+                            <% } %>
+                        </div>
+
+                        <!-- Sim Edit -->
+                        <div class="resource-box resource-box-sim mb-0">
+                            <label class="form-label fw-bold text-dark small mb-1.5 d-flex align-items-center gap-1.5">
+                                <i class="bi bi-controller text-info fs-5"></i> رابط المختبر التفاعلي (PhET Simulation)
+                            </label>
+                            <input type="url" name="simulation_url" class="form-control luxury-input-control" value="<%= lesson.simulation_url || '' %>" placeholder="https://phet.colorado.edu/sims/html/...">
+                        </div>
+                    </div>
+                    <div class="modal-footer px-4 py-3 bg-light border-top d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-radiant-primary rounded-pill px-4 py-2">
+                            <span>حفظ التعديلات</span>
+                            <i class="bi bi-check-lg"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<% } %>
+
+<div class="container-fluid p-0" dir="rtl">
+    <!-- ========================================== -->
+    <!-- 1. TOP EXECUTIVE HERO BANNER               -->
+    <!-- ========================================== -->
+    <div class="lesson-hero-banner text-white px-4 py-4 px-md-5 py-md-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-4 z-3 position-relative">
+            <!-- Left Info (Title & Badges) -->
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <span class="badge rounded-pill fw-bold px-3 py-1.5" style="<%= levelBadgeColor %> font-size: 0.78rem;">
+                        <i class="bi bi-mortarboard-fill me-1"></i> <%= levelLabel %>
+                    </span>
+                    <span class="badge rounded-pill fw-bold px-3 py-1.5" style="background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.78rem;">
+                        <i class="bi bi-sliders me-1"></i> المحرر البيداغوجي المتقدم
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1.5 text-white" style="font-size: 1.95rem; line-height: 1.25; letter-spacing: -0.5px;">
+                    <%= course.title %> 📚
+                </h2>
+                <p class="mb-0 text-white-50" style="font-size: 0.92rem; max-width: 650px;">
+                    إدارة الفصول الدراسية، رفع الدروس، تنظيم روابط الفيديو وملفات الـ PDF وتنسيق الاختبارات التفاعلية.
+                </p>
+            </div>
+
+            <!-- Right Navigation & KPI Mini Chips -->
+            <div class="d-flex flex-column align-items-md-end gap-3">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <a href="/admin/course/<%= courseId %>/stats" class="btn btn-sm text-white fw-bold px-3 py-2 rounded-pill d-inline-flex align-items-center gap-1.5" style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.4); backdrop-filter: blur(10px);">
+                        <i class="bi bi-bar-chart-fill text-info"></i> الإحصائيات
+                    </a>
+                    <a href="/admin/courses" class="btn btn-sm text-white fw-bold px-3 py-2 rounded-pill d-inline-flex align-items-center gap-1.5" style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px);">
+                        <i class="bi bi-arrow-right"></i> العودة للدورات
+                    </a>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="hero-kpi-chip d-flex align-items-center gap-2.5">
+                        <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(59, 130, 246, 0.2); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                            <i class="bi bi-folder2-open"></i>
+                        </div>
+                        <div>
+                            <div class="fw-extrabold text-white" style="font-size: 1.15rem; line-height: 1;"><%= totalChapters %></div>
+                            <div class="text-white-50" style="font-size: 0.72rem; font-weight: 600;">فصول</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-kpi-chip d-flex align-items-center gap-2.5">
+                        <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(16, 185, 129, 0.2); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                            <i class="bi bi-play-circle-fill"></i>
+                        </div>
+                        <div>
+                            <div class="fw-extrabold text-white" style="font-size: 1.15rem; line-height: 1;"><%= totalLessons %></div>
+                            <div class="text-white-50" style="font-size: 0.72rem; font-weight: 600;">دروس</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-kpi-chip d-flex align-items-center gap-2.5">
+                        <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(168, 85, 247, 0.2); color: #c084fc; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                            <i class="bi bi-patch-question-fill"></i>
+                        </div>
+                        <div>
+                            <div class="fw-extrabold text-white" style="font-size: 1.15rem; line-height: 1;"><%= quizCountTotal %></div>
+                            <div class="text-white-50" style="font-size: 0.72rem; font-weight: 600;">كويزات</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Reorder Success Toast -->
+    <div id="sortAlert" class="floating-reorder-toast">
+        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+        <span>تم حفظ ترتيب الدروس الجديد تلقائياً ✨</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. MAIN WORKSPACE ROW                      -->
+    <!-- ========================================== -->
+    <div class="row g-4">
+        <!-- ====================================== -->
+        <!-- RIGHT COLUMN: FORMS (CHAPTER & LESSON) -->
+        <!-- ====================================== -->
+        <div class="col-xl-5 col-lg-5 col-12">
+            <!-- 1. Add Chapter Form Card -->
+            <div class="admin-luxury-card mb-4 overflow-hidden">
+                <div class="p-3.5 border-bottom bg-white d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 8px 16px -4px rgba(99, 102, 241, 0.35);">
+                            <i class="bi bi-folder-plus"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold m-0 text-dark" style="font-size: 1.05rem;">إضافة فصل جديد</h5>
+                            <span class="text-muted small" style="font-size: 0.78rem;">تقسيم الدورة إلى وحدات موضوعية</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 bg-white">
+                    <form action="/admin/course/<%= courseId %>/add-chapter" method="POST">
+                        <input type="hidden" name="course_id" value="<%= courseId %>">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        
+                        <div class="mb-3 luxury-input-group">
+                            <label for="chapterTitle" class="label-chapter-title">
+                                <i class="bi bi-folder-fill fs-5" style="color: #6366f1;"></i>
+                                <span style="font-size: 0.95rem;">عنوان الفصل الدراسي</span>
+                                <span class="badge-chapter-tag">وحدة بيداغوجية</span>
+                            </label>
+                            <input type="text" id="chapterTitle" name="title" class="form-control luxury-input-control input-chapter-accent" required placeholder="مثال: الفصل الأول - الميكانيكا والطاقة" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-radiant-primary w-100">
+                            <span>إضافة الفصل البيداغوجي</span>
+                            <i class="bi bi-plus-circle"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 2. Add Lesson Form Card -->
+            <div class="admin-luxury-card mb-4 overflow-hidden">
+                <div class="p-3.5 border-bottom bg-white d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 8px 16px -4px rgba(5, 150, 105, 0.35);">
+                            <i class="bi bi-file-earmark-plus-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold m-0 text-dark" style="font-size: 1.05rem;">إضافة درس جديد</h5>
+                            <span class="text-muted small" style="font-size: 0.78rem;">نشر محتوى تفاعلي وفيديوهات ومذكرات</span>
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success fw-bold px-2.5 py-1" style="font-size: 0.74rem;">
+                        درس جديد
+                    </span>
+                </div>
+
+                <div class="p-4 bg-white">
+                    <form action="/admin/course/<%= courseId %>/add-lesson?_csrf=<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="course_id" value="<%= courseId %>">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        
+                        <!-- Title -->
+                        <div class="mb-3.5 luxury-input-group">
+                            <label for="lessonTitle" class="label-lesson-title">
+                                <i class="bi bi-file-earmark-text-fill fs-5" style="color: #10b981;"></i>
+                                <span style="font-size: 0.95rem;">عنوان الدرس</span>
+                                <span class="badge-lesson-tag">محتوى الدرس</span>
+                            </label>
+                            <input type="text" id="lessonTitle" name="title" class="form-control luxury-input-control input-lesson-accent" required placeholder="مثال: الدرس 1 - مبدأ العطالة والقوى" autocomplete="off">
+                        </div>
+
+                        <!-- Chapter Selection -->
+                        <div class="mb-3.5 luxury-input-group">
+                            <label for="lessonChapterId" class="d-flex align-items-center gap-2 fw-bold" style="color: #4f46e5; font-size: 0.88rem;">
+                                <i class="bi bi-folder2-open" style="color: #6366f1;"></i>
+                                <span>الفصل الدراسي التابع له (اختياري)</span>
+                                <span class="badge-chapter-tag">تصنيف</span>
+                            </label>
+                            <select id="lessonChapterId" name="chapter_id" class="form-select luxury-input-control input-chapter-accent">
+                                <option value="">بدون فصل (عام أو غير مصنف)</option>
+                                <% chapterList.forEach(chapter => { %>
+                                    <option value="<%= chapter.id %>">📁 <%= chapter.title %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+
+                        <!-- Video Resource Box -->
+                        <div class="resource-box resource-box-youtube">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <label class="fw-bold text-dark small m-0 d-flex align-items-center gap-1.5">
+                                    <i class="bi bi-youtube text-danger fs-5"></i> فيديو يوتيوب (Unlisted أو عام)
+                                </label>
+                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 py-0.5" style="font-size: 0.7rem;">موصى به</span>
+                            </div>
+                            <input type="url" name="video_url_link" class="form-control luxury-input-control mb-2" placeholder="https://youtu.be/xxxxx أو https://www.youtube.com/watch?v=xxxxx">
+                            <div class="form-text small text-muted mb-2.5" style="font-size: 0.75rem;">
+                                💡 ضع رابط الفيديو غير المدرج (Unlisted) لتوفير باندويث وسرعة تحميل للطلاب.
+                            </div>
+                            <label class="form-label small text-secondary fw-bold mb-1" style="font-size: 0.78rem;">أو رفع فيديو MP4 من الحاسوب:</label>
+                            <input type="file" name="video" class="form-control luxury-input-control" accept="video/*">
+                        </div>
+
+                        <!-- PDF Resource Box -->
+                        <div class="resource-box resource-box-pdf">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <label class="fw-bold text-dark small m-0 d-flex align-items-center gap-1.5">
+                                    <i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i> وثيقة PDF (ملخص / تمارين)
+                                </label>
+                                <span class="badge bg-warning bg-opacity-10 text-dark rounded-pill px-2 py-0.5" style="font-size: 0.7rem;">مذكرة</span>
+                            </div>
+                            <input type="url" name="pdf_url_link" class="form-control luxury-input-control mb-2" placeholder="https://drive.google.com/file/d/xxxxx/view أو رابط مباشر">
+                            <div class="form-text small text-muted mb-2.5" style="font-size: 0.75rem;">
+                                💡 يدعم روابط Google Drive المعاينة المباشرة داخل منصة الطالب.
+                            </div>
+                            <label class="form-label small text-secondary fw-bold mb-1" style="font-size: 0.78rem;">أو رفع ملف PDF من الحاسوب:</label>
+                            <input type="file" name="pdf" class="form-control luxury-input-control" accept="application/pdf">
+                        </div>
+
+                        <!-- Simulation Box -->
+                        <div class="resource-box resource-box-sim mb-4">
+                            <label class="fw-bold text-dark small mb-2 d-flex align-items-center gap-1.5">
+                                <i class="bi bi-controller text-info fs-5"></i> مختبر تفاعلي (PhET / Geogebra) - اختياري
+                            </label>
+                            <input type="url" name="simulation_url" class="form-control luxury-input-control mb-1" placeholder="https://phet.colorado.edu/sims/html/...">
+                            <div class="form-text small text-muted" style="font-size: 0.75rem;">
+                                يتيح للطالب إجراء تجارب فيزيائية ورياضية حية ومحاكاة مدمجة.
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-radiant-emerald w-100">
+                            <span>حفظ ونشر الدرس الجديد</span>
+                            <i class="bi bi-cloud-arrow-up-fill fs-5"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====================================== -->
+        <!-- LEFT COLUMN: CONTENT (CHAPTERS & LIST) -->
+        <!-- ====================================== -->
+        <div class="col-xl-7 col-lg-7 col-12">
+            <!-- 1. Chapters Interactive Bar -->
+            <div class="admin-luxury-card mb-4 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3.5">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div style="width: 38px; height: 38px; border-radius: 12px; background: #e0e7ff; color: #4338ca; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+                            <i class="bi bi-collection-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-extrabold m-0 text-dark" style="font-size: 1.08rem;">فصول هذه الدورة</h5>
+                            <span class="text-muted small" style="font-size: 0.78rem;">يمكنك سحب وإعادة ترتيب الفصول بحرية</span>
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill bg-light text-secondary border fw-bold px-2.5 py-1">
+                        <%= totalChapters %> فصول
+                    </span>
+                </div>
+
+                <% if (chapterList && chapterList.length > 0) { %>
+                    <div class="d-flex flex-wrap gap-2.5 sortable-chapters" id="chaptersList">
+                        <% chapterList.forEach(chapter => { %>
+                            <div class="chapter-luxury-capsule" data-chapter-id="<%= chapter.id %>">
+                                <i class="bi bi-grip-vertical drag-handle-tactile" title="اسحب لإعادة الترتيب"></i>
+                                <i class="bi bi-folder-fill chapter-capsule-icon"></i>
+                                <span class="chapter-capsule-title"><%= chapter.title %></span>
+                                
+                                <div class="d-flex align-items-center gap-1 me-1">
+                                    <!-- Edit Chapter Btn -->
+                                    <button type="button" class="btn btn-tactile-circle btn-tactile-edit" style="width: 28px; height: 28px; font-size: 0.78rem;" data-bs-toggle="modal" data-bs-target="#editChapterModal<%= chapter.id %>" title="تعديل اسم الفصل">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </button>
+
+                                    <!-- Delete Chapter Form -->
+                                    <form id="deleteChapterForm<%= chapter.id %>" action="/admin/course/<%= courseId %>/delete-chapter/<%= chapter.id %>" method="POST" class="d-inline m-0">
+                                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                        <button type="button" onclick="confirmDeleteChapter(event, 'deleteChapterForm<%= chapter.id %>', this)" class="btn btn-tactile-circle btn-tactile-delete" style="width: 28px; height: 28px; font-size: 0.78rem;" title="حذف الفصل" data-chapter-title="<%= chapter.title %>">
+                                            <i class="bi bi-trash3-fill"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Edit Chapter Modal -->
+                            <div class="modal fade" id="editChapterModal<%= chapter.id %>" tabindex="-1" aria-labelledby="editChapterModalLabel<%= chapter.id %>" aria-hidden="true" dir="rtl">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                                        <div class="modal-header px-4 py-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                                            <div class="d-flex align-items-center gap-2.5">
+                                                <div style="width: 36px; height: 36px; border-radius: 10px; background: #e0e7ff; color: #4338ca; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </div>
+                                                <h5 class="modal-title fw-bold text-dark m-0" id="editChapterModalLabel<%= chapter.id %>" style="font-size: 1.05rem;">تعديل الفصل</h5>
+                                            </div>
+                                            <button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <form action="/admin/chapter/edit/<%= chapter.id %>" method="POST">
+                                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                            <input type="hidden" name="course_id" value="<%= courseId %>">
+                                            <div class="modal-body p-4 text-start">
+                                                <div class="mb-2 luxury-input-group">
+                                                    <label class="form-label label-chapter-title">
+                                                        <i class="bi bi-folder-fill" style="color: #6366f1;"></i> عنوان الفصل الدراسي
+                                                        <span class="badge-chapter-tag">تعديل</span>
+                                                    </label>
+                                                    <input type="text" name="title" class="form-control luxury-input-control input-chapter-accent" value="<%= chapter.title %>" required>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer px-4 py-3 bg-light border-top d-flex justify-content-between">
+                                                <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                                                <button type="submit" class="btn btn-radiant-primary rounded-pill px-4 py-2">
+                                                    <span>حفظ التعديلات</span>
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } else { %>
+                    <div class="p-3 bg-light rounded-3 text-center text-muted small border">
+                        <i class="bi bi-folder-x me-1"></i> لا توجد فصول دراسية منشأة حالياً. يمكنك إضافة أول فصل عبر النموذج المقابل.
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- 2. Lessons Hierarchical Tree -->
+            <div class="admin-luxury-card p-4">
+                <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div style="width: 38px; height: 38px; border-radius: 12px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+                            <i class="bi bi-list-nested"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-extrabold m-0 text-dark" style="font-size: 1.1rem;">فهرس الدروس والمحتوى</h5>
+                            <span class="text-muted small" style="font-size: 0.78rem;">اسحب الدروس لتغيير ترتيبها أو نقلها بين الفصول مباشرة</span>
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill bg-light text-secondary border fw-bold px-3 py-1.5" style="font-size: 0.8rem;">
+                        <%= totalLessons %> درساً
+                    </span>
+                </div>
+
+                <% 
+                // Group lessons by chapter
+                const groupedLessons = {};
+                const unclassifiedLessons = [];
+                
+                if (lessonList && lessonList.length > 0) {
+                    lessonList.forEach(lesson => {
+                        if (lesson.chapter_id) {
+                            if (!groupedLessons[lesson.chapter_id]) {
+                                groupedLessons[lesson.chapter_id] = [];
+                            }
+                            groupedLessons[lesson.chapter_id].push(lesson);
+                        } else {
+                            unclassifiedLessons.push(lesson);
+                        }
+                    });
+                }
+                %>
+
+                <!-- Chapters with lessons -->
+                <% if (chapterList && chapterList.length > 0) { %>
+                    <% chapterList.forEach(chapter => { %>
+                        <% const chapLessons = groupedLessons[chapter.id] || []; %>
+                        <div class="mb-4">
+                            <!-- Chapter Section Header -->
+                            <div class="p-2.5 px-3 mb-2.5 rounded-3 d-flex align-items-center justify-content-between chapter-tree-header">
+                                <div class="d-flex align-items-center gap-2.5">
+                                    <span class="chapter-header-badge">
+                                        <i class="bi bi-folder-fill"></i> فصل دراسي
+                                    </span>
+                                    <h6 class="fw-extrabold m-0 chapter-header-title"><%= chapter.title %></h6>
+                                </div>
+                                <span class="badge rounded-pill chapter-count-badge">
+                                    <%= chapLessons.length %> دروس
+                                </span>
+                            </div>
+
+                            <!-- Drop Zone -->
+                            <div class="sortable-lessons" data-chapter-id="<%= chapter.id %>" style="min-height: 45px; border-radius: 12px; padding: 4px;">
+                                <% if (chapLessons.length > 0) { %>
+                                    <% chapLessons.forEach(lesson => { %>
+                                        <% renderLesson(lesson); %>
+                                    <% }); %>
+                                <% } else { %>
+                                    <div class="p-3 text-center text-muted small bg-light rounded-3 border border-dashed mb-2">
+                                        اسحب درساً هنا لوضعه داخل هذا الفصل
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } %>
+
+                <!-- Unclassified lessons -->
+                <% if (unclassifiedLessons.length > 0 || !chapterList || chapterList.length === 0) { %>
+                    <div class="mb-3">
+                        <div class="p-2.5 px-3 mb-2.5 rounded-3 d-flex align-items-center justify-content-between" style="background: #f8fafc; border-right: 4px solid #94a3b8;">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-journal-code text-secondary"></i>
+                                <h6 class="fw-bold m-0 text-secondary" style="font-size: 0.95rem;">دروس عامة / غير مصنفة</h6>
+                            </div>
+                            <span class="badge rounded-pill bg-white text-secondary border fw-bold px-2.5 py-1" style="font-size: 0.75rem;">
+                                <%= unclassifiedLessons.length %> دروس
+                            </span>
+                        </div>
+
+                        <div class="sortable-lessons" data-chapter-id="" style="min-height: 45px; border-radius: 12px; padding: 4px;">
+                            <% if (unclassifiedLessons.length > 0) { %>
+                                <% unclassifiedLessons.forEach(lesson => { %>
+                                    <% renderLesson(lesson); %>
+                                <% }); %>
+                            <% } else { %>
+                                <div class="p-3 text-center text-muted small bg-light rounded-3 border border-dashed mb-2">
+                                    لا توجد دروس غير مصنفة
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                <% } %>
+
+                <% if (!lessonList || lessonList.length === 0) { %>
+                    <div class="text-center py-5">
+                        <div style="width: 80px; height: 80px; border-radius: 50%; background: #f1f5f9; display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 2.2rem; margin-bottom: 16px;">
+                            <i class="bi bi-folder2-open"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-1">لا توجد دروس حالياً</h5>
+                        <p class="text-muted small">ابدأ الآن بإضافة أول درس للمقرر عبر النموذج في الجانب الأيمن.</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- JAVASCRIPT: SORTABLE & SWEETALERT              -->
+<!-- ============================================== -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function togglePreview(lessonId) {
+        const container = document.getElementById('previewContainer' + lessonId);
+        if (container.style.display === 'block') {
+            container.style.display = 'none';
+        } else {
+            container.style.display = 'block';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const courseId = '<%= courseId %>';
+        const sortToast = document.getElementById('sortAlert');
+        
+        function showToast(msg) {
+            if (sortToast) {
+                if (msg) {
+                    const span = sortToast.querySelector('span');
+                    if (span) span.textContent = msg;
+                }
+                sortToast.classList.add('show');
+                setTimeout(() => {
+                    sortToast.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize sortable for chapters
+        const chaptersList = document.getElementById('chaptersList');
+        if (chaptersList) {
+            new Sortable(chaptersList, {
+                animation: 180,
+                handle: '.drag-handle-tactile',
+                ghostClass: 'sortable-ghost',
+                onEnd: function() {
+                    const chapterItems = chaptersList.querySelectorAll('.chapter-luxury-capsule');
+                    const chaptersOrder = [];
+                    chapterItems.forEach((item, index) => {
+                        chaptersOrder.push({
+                            id: item.getAttribute('data-chapter-id'),
+                            order_index: index
+                        });
+                    });
+
+                    if (chaptersOrder.length > 0) {
+                        fetch(`/admin/course/${courseId}/reorder-chapters`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ order: chaptersOrder })
+                        })
+                        .then(res => res.json().catch(() => ({})))
+                        .then(() => {
+                            showToast('تم حفظ ترتيب الفصول الجديد بنجاح ✨');
+                        })
+                        .catch(err => console.error('Chapter reorder error:', err));
+                    }
+                }
+            });
+        }
+
+        // Initialize sortable for lessons
+        const lessonContainers = document.querySelectorAll('.sortable-lessons');
+        lessonContainers.forEach(container => {
+            new Sortable(container, {
+                group: 'shared-lessons', // allows moving lessons between chapters
+                animation: 180,
+                handle: '.drag-handle-tactile',
+                ghostClass: 'sortable-ghost',
+                onEnd: function() {
+                    saveLessonsOrder();
+                }
+            });
+        });
+
+        function saveLessonsOrder() {
+            const lessonsOrder = [];
+            document.querySelectorAll('.sortable-lessons').forEach(container => {
+                const chapterId = container.getAttribute('data-chapter-id');
+                const items = container.querySelectorAll('.lesson-item');
+                items.forEach((item, index) => {
+                    lessonsOrder.push({
+                        id: item.getAttribute('data-lesson-id'),
+                        order_index: index,
+                        chapter_id: chapterId || null
+                    });
+                });
+            });
+
+            if (lessonsOrder.length === 0) return;
+
+            fetch(`/admin/course/${courseId}/reorder-lessons`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ order: lessonsOrder })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Network response was not ok');
+                return res.json().catch(() => ({}));
+            })
+            .then(() => {
+                showToast('تم حفظ ترتيب الدروس الجديد تلقائياً ✨');
+            })
+            .catch(err => {
+                console.error('Error saving order:', err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'خطأ',
+                    text: 'حدث خطأ أثناء حفظ ترتيب الدروس'
+                });
+            });
+        }
+    });
+
+    // Delete Confirmation for Lessons
+    function confirmDeleteLesson(event, formId, button) {
+        event.preventDefault();
+        const form = document.getElementById(formId);
+        const lessonTitle = button.getAttribute('data-lesson-title') || 'هذا الدرس';
+        
+        Swal.fire({
+            title: 'حذف الدرس التعليمي',
+            html: `
+                <div class="text-center py-2">
+                    <p class="fs-6 text-dark fw-bold mb-3">هل أنت متأكد من حذف هذا الدرس وكافة اختباراته ومحتوياته؟</p>
+                    <div class="p-3 bg-light rounded-3 text-muted small border d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-journal-x text-danger fs-4"></i>
+                        <span class="fw-extrabold text-dark fs-6">${lessonTitle}</span>
+                    </div>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: '<i class="bi bi-trash3-fill me-1"></i> نعم، حذف الدرس',
+            cancelButtonText: 'إلغاء',
+            customClass: {
+                popup: 'rounded-4 border-0 shadow-lg',
+                confirmButton: 'btn btn-danger rounded-pill px-4 me-2 fw-bold shadow-sm',
+                cancelButton: 'btn btn-secondary rounded-pill px-4 fw-bold shadow-sm'
+            },
+            buttonsStyling: false,
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    }
+
+    // Delete Confirmation for Chapters
+    function confirmDeleteChapter(event, formId, button) {
+        event.preventDefault();
+        const form = document.getElementById(formId);
+        const chapterTitle = button.getAttribute('data-chapter-title') || 'هذا الفصل';
+        
+        Swal.fire({
+            title: 'حذف الفصل الدراسي',
+            html: `
+                <div class="text-center py-2">
+                    <p class="fs-6 text-dark fw-bold mb-3">هل أنت متأكد من حذف هذا الفصل بالكامل؟</p>
+                    <div class="p-3 bg-light rounded-3 text-muted small border d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-folder-x text-danger fs-4"></i>
+                        <span class="fw-extrabold text-dark fs-6">${chapterTitle}</span>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">ملاحظة: الدروس التابعة لهذا الفصل ستصبح دروساً غير مصنفة دون حذفها.</p>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: '<i class="bi bi-trash3-fill me-1"></i> نعم، حذف الفصل',
+            cancelButtonText: 'إلغاء',
+            customClass: {
+                popup: 'rounded-4 border-0 shadow-lg',
+                confirmButton: 'btn btn-danger rounded-pill px-4 me-2 fw-bold shadow-sm',
+                cancelButton: 'btn btn-secondary rounded-pill px-4 fw-bold shadow-sm'
+            },
+            buttonsStyling: false,
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    }
+</script>
+
+<%- include('../partials/admin_footer') %>

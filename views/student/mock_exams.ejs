@@ -1,0 +1,87 @@
+<%- include('../partials/student_header') %>
+
+<div class="container-fluid" dir="rtl">
+    <!-- Header Hero -->
+    <div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm text-white position-relative" 
+         style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%); border-right: 6px solid #f97316 !important;">
+        <div class="card-body p-4 p-md-5 position-relative z-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 small fw-bold mb-2">
+                        <i class="bi bi-robot me-1"></i> تصحيح بالذكاء الاصطناعي 24/7
+                    </span>
+                    <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.8rem;">
+                        الامتحانات التجريبية (بكالوريا تجريبي) 📝🎓
+                    </h2>
+                    <p class="mb-0 opacity-90 small text-white">
+                        حمّل الموضوع، أجب في ورقة خارجية، صوّرها وارفعها ليقوم الذكاء الاصطناعي بتصحيحها وتقييمك على 20 نقطة!
+                    </p>
+                </div>
+                <div>
+                    <div class="bg-white bg-opacity-10 rounded-4 p-3 text-center border border-white border-opacity-25">
+                        <div class="fs-3 fw-bold text-warning"><%= mock_exams ? mock_exams.length : 0 %></div>
+                        <div class="small text-white opacity-75">امتحان متاح</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mock Exams List -->
+    <div class="row g-4 mb-5">
+        <% if (mock_exams && mock_exams.length > 0) { %>
+            <% mock_exams.forEach(function(item) { %>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-4 bg-white position-relative d-flex flex-column justify-content-between transition-all" style="border-top: 4px solid #f97316 !important;">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <% if (item.submission_id) { %>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 small fw-bold">
+                                        <i class="bi bi-check-circle-fill me-1"></i> تم تسليمه
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 small fw-bold">
+                                        <i class="bi bi-clock-history me-1"></i> متاح للحل
+                                    </span>
+                                <% } %>
+                                <span class="badge bg-light text-dark border rounded-pill px-2.5 py-1 small"><i class="bi bi-hourglass-split me-1"></i> <%= item.duration_minutes %> دقيقة</span>
+                            </div>
+
+                            <h5 class="fw-bold text-dark mb-2"><%= item.title %></h5>
+                            <p class="text-muted small text-truncate-3 mb-3" style="line-height: 1.6;">
+                                <%= item.description %>
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                            <% if (item.submission_id) { %>
+                                <div>
+                                    <span class="small text-muted d-block">العلامة:</span>
+                                    <strong class="fs-5 text-success"><%= item.score %> / 20</strong>
+                                </div>
+                                <a href="/student/mock_exam/<%= item.id %>" class="btn btn-sm btn-success rounded-pill px-3 fw-bold text-white shadow-sm">
+                                    <i class="bi bi-search me-1"></i> عرض التصحيح
+                                </a>
+                            <% } else { %>
+                                <span class="small text-muted"><i class="bi bi-pencil me-1"></i> لم تمتحن بعد</span>
+                                <a href="/student/mock_exam/<%= item.id %>" class="btn btn-sm btn-primary rounded-pill px-3.5 fw-bold text-white shadow-sm">
+                                    <i class="bi bi-play-circle me-1"></i> ابدأ الامتحان ←
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="col-12 text-center py-5">
+                <div class="p-5 bg-light rounded-4 border border-dashed">
+                    <i class="bi bi-journal-x display-3 text-muted mb-3 d-block"></i>
+                    <h5 class="fw-bold text-secondary">لا توجد امتحانات تجريبية حالياً</h5>
+                    <p class="text-muted small">سيقوم الأستاذ بنشر مواضيع الامتحانات هنا لاحقاً.</p>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/student_footer') %>

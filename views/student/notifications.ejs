@@ -1,0 +1,110 @@
+<%- include('../partials/student_header') %>
+
+<!-- Ultra-Premium Student Notifications Hero Banner -->
+<div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm text-white position-relative" 
+     style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); border-right: 6px solid #ef4444 !important;">
+    
+    <!-- Background Glow Spheres -->
+    <div class="position-absolute" style="top: -60px; right: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(239, 68, 68, 0.4) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+    <div class="position-absolute" style="bottom: -60px; left: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+
+    <div class="card-body p-4 p-md-4 position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-danger text-white rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-bell-fill me-1"></i> Notifications Center
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        <%= notifications ? notifications.length : 0 %> إشعار
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">مركز التنبيهات والإشعارات 🔔</h2>
+                <p class="mb-0 opacity-90 small text-white" style="font-size: 0.88rem;">متابعة التحديثات حول تفعيل الاشتراكات، الدروس الجديدة، مواعيد البث المباشر والتنبيهات الهامة</p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <% if (notifications && notifications.length > 0) { %>
+                    <button id="mark-all-read-btn" class="btn btn-light rounded-pill fw-bold px-4 py-2 text-primary shadow-sm transition-all" style="font-size: 0.88rem;">
+                        <i class="bi bi-check2-all me-1"></i> تحديد الكل كـ مقروء
+                    </button>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white">
+    <div class="card-body p-0">
+        <% if (!notifications || notifications.length === 0) { %>
+            <div class="text-center py-5 p-4">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 32px;">
+                    <i class="bi bi-bell-slash-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">لا يوجد أي إشعارات حالياً</h5>
+                <p class="text-muted small mb-0">ستظهر هنا جميع التنبيهات المتعلقة بحسابك واشتراكاتك فور صدورها.</p>
+            </div>
+        <% } else { %>
+            <div class="list-group list-group-flush">
+                <% notifications.forEach(function(notif) { %>
+                    <% 
+                        let iconClass = 'bi-info-circle-fill text-primary';
+                        let bgBadge = 'bg-primary bg-opacity-10';
+                        if (notif.type === 'success') {
+                            iconClass = 'bi-check-circle-fill text-success';
+                            bgBadge = 'bg-success bg-opacity-10';
+                        } else if (notif.type === 'warning') {
+                            iconClass = 'bi-exclamation-triangle-fill text-danger';
+                            bgBadge = 'bg-danger bg-opacity-10';
+                        } else if (notif.type === 'live') {
+                            iconClass = 'bi-broadcast-pin text-purple';
+                            bgBadge = 'bg-purple bg-opacity-10';
+                        }
+                    %>
+                    <div class="list-group-item p-4 border-bottom transition-all <%= notif.is_read ? 'opacity-75' : 'bg-light bg-opacity-50' %>">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 <%= bgBadge %>" style="width: 48px; height: 48px; font-size: 22px;">
+                                <i class="bi <%= iconClass %>"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                                    <h6 class="fw-bold text-dark m-0"><%= notif.title %></h6>
+                                    <span class="text-muted small" style="font-size: 0.8rem;">
+                                        <i class="bi bi-clock me-1"></i> <%= new Date(notif.created_at).toLocaleString('ar-DZ') %>
+                                    </span>
+                                </div>
+                                <p class="text-secondary small mb-2" style="line-height: 1.6; word-break: break-word; overflow-wrap: anywhere;"><%= notif.message %></p>
+                                <% if (notif.link) { %>
+                                    <a href="<%= notif.link %>" class="btn btn-sm btn-light border rounded-pill px-3 fw-bold small text-primary">
+                                        الانتقال للصفحة <i class="bi bi-arrow-left ms-1"></i>
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const markAllBtn = document.getElementById('mark-all-read-btn');
+        if (markAllBtn) {
+            markAllBtn.addEventListener('click', async () => {
+                try {
+                    const res = await fetch('/student/api/notifications/read-all', { method: 'POST' });
+                    const data = await res.json();
+                    if (data.success) {
+                        window.location.reload();
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            });
+        }
+    });
+</script>
+
+<%- include('../partials/student_footer') %>

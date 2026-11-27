@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | فضاء الأساتذة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --brand-primary: #1e40af;
+            --brand-accent: #2563eb;
+            --brand-accent-light: #3b82f6;
+            --brand-gold: #d97706;
+            --brand-emerald: #10b981;
+            
+            /* LEVEL DEDICATED PALETTE */
+            --lvl-3as-bg: #eff6ff;
+            --lvl-3as-border: #bfdbfe;
+            --lvl-3as-text: #1d4ed8;
+            --lvl-3as-gradient: linear-gradient(135deg, #1e40af, #2563eb);
+
+            --lvl-2as-bg: #fffbeb;
+            --lvl-2as-border: #fde68a;
+            --lvl-2as-text: #b45309;
+            --lvl-2as-gradient: linear-gradient(135deg, #b45309, #f59e0b);
+
+            --lvl-1as-bg: #f0fdf4;
+            --lvl-1as-border: #bbf7d0;
+            --lvl-1as-text: #15803d;
+            --lvl-1as-gradient: linear-gradient(135deg, #15803d, #22c55e);
+
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-border: #334155;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-page: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-subtle: 0 2px 6px rgba(15, 23, 42, 0.04);
+            --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.8);
+            --shadow-elevated: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* App Shell Layout */
+        .app-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR (RTL: Right side) */
+        .app-sidebar {
+            width: 290px;
+            background: var(--sidebar-bg);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch; /* ✅ scroll natif iOS */
+            overscroll-behavior: contain;       /* ✅ bloque le scroll de la page derrière */
+            border-left: 1px solid var(--sidebar-border);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            scrollbar-width: thin;
+            scrollbar-color: #334155 transparent;
+        }
+
+        /* Brand Header in Sidebar */
+        .sidebar-brand {
+            padding: 24px 20px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-decoration: none;
+            color: #ffffff;
+        }
+        .sidebar-brand-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+            flex-shrink: 0;
+        }
+        .sidebar-brand-title {
+            font-size: 1.22rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+        .sidebar-brand-sub {
+            font-size: 0.72rem;
+            color: #93c5fd;
+            font-weight: 700;
+        }
+
+        /* Teacher Profile Card in Sidebar */
+        .sidebar-teacher-card {
+            margin: 16px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-teacher-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            border: 1.5px solid #60a5fa;
+        }
+        .sidebar-teacher-name {
+            font-size: 0.90rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+        .sidebar-teacher-sub {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        /* Sidebar Navigation Sections */
+        .sidebar-menu-section {
+            padding: 0 12px 14px;
+        }
+        .sidebar-section-title {
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 7px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.3px;
+        }
+        .title-resources {
+            background: rgba(37, 99, 235, 0.18);
+            color: #93c5fd;
+            border-right: 3.5px solid #3b82f6;
+        }
+        .title-levels {
+            background: rgba(16, 185, 129, 0.18);
+            color: #86efac;
+            border-right: 3.5px solid #10b981;
+        }
+        .title-services {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fde047;
+            border-right: 3.5px solid #f59e0b;
+        }
+
+        .sidebar-nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sidebar-nav-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            touch-action: manipulation;  /* ✅ FIX : supprime le délai 300ms tap mobile */
+            -webkit-tap-highlight-color: rgba(59, 130, 246, 0.15);
+            position: relative;
+            z-index: 1;
+        }
+        .sidebar-nav-item a:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+            transform: translateX(-3px);
+        }
+        .sidebar-nav-item.active a {
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+        .sidebar-item-lead {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .sidebar-item-lead i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+            color: #93c5fd;
+        }
+        .sidebar-nav-item.active .sidebar-item-lead i {
+            color: #ffffff;
+        }
+        .sidebar-count-pill {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* Color-Coded Level Filter Capsules in Sidebar */
+        .sidebar-level-pills {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 0 12px;
+        }
+        .sidebar-level-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .sidebar-level-btn:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+        }
+        .sidebar-level-btn.level-btn-3as.active {
+            background: rgba(37, 99, 235, 0.22);
+            color: #93c5fd;
+            border: 1.5px solid #3b82f6;
+            box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25);
+        }
+        .sidebar-level-btn.level-btn-2as.active {
+            background: rgba(217, 119, 6, 0.22);
+            color: #fcd34d;
+            border: 1.5px solid #f59e0b;
+            box-shadow: 0 2px 10px rgba(217, 119, 6, 0.25);
+        }
+        .sidebar-level-btn.level-btn-1as.active {
+            background: rgba(22, 163, 74, 0.22);
+            color: #86efac;
+            border: 1.5px solid #22c55e;
+            box-shadow: 0 2px 10px rgba(22, 163, 74, 0.25);
+        }
+        
+        .level-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dot-3as { background: #3b82f6; box-shadow: 0 0 10px #3b82f6; }
+        .dot-2as { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+        .dot-1as { background: #10b981; box-shadow: 0 0 10px #10b981; }
+
+        /* Sidebar Footer */
+        .sidebar-footer {
+            padding: 16px 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sidebar-footer-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .sidebar-footer-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+        }
+        .sidebar-footer-btn.logout:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        /* MAIN VIEWPORT */
+        .app-main {
+            margin-right: 290px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: var(--bg-page);
+        }
+
+        @media (max-width: 960px) {
+            .app-sidebar {
+                transform: translateX(100%);
+            }
+            .app-sidebar.open {
+                transform: translateX(0);
+            }
+            .app-main {
+                margin-right: 0;
+            }
+            /* ✅ FIX : l'overlay ne doit PAS être toujours visible — géré par la classe .open via JS */
+        }
+
+        .sidebar-overlay {
+            display: none;         /* ✅ caché par défaut */
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 290px;          /* ✅ FIX : ne couvre PAS la sidebar (290px à droite en RTL) */
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            pointer-events: none;
+            cursor: pointer;
+        }
+        /* S'affiche uniquement quand la sidebar est ouverte */
+        .sidebar-overlay.open {
+            display: block;
+            pointer-events: auto;
+        }
+
+        /* TOP APP BAR */
+        .app-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 28px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+
+        .topbar-right-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .mobile-sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.35rem;
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 4px;
+        }
+        @media (max-width: 960px) {
+            .mobile-sidebar-toggle { display: block; }
+        }
+
+        .topbar-breadcrumb-title {
+            font-size: 1.18rem;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        /* Topbar Search Box */
+        .topbar-search-box {
+            position: relative;
+            width: 380px;
+            max-width: 100%;
+        }
+        @media (max-width: 680px) {
+            .topbar-search-box { display: none; }
+        }
+        .topbar-search-input {
+            width: 100%;
+            padding: 10px 40px 10px 14px;
+            border-radius: 50px;
+            border: 1.5px solid var(--border-color);
+            background: #f8fafc;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s;
+        }
+        .topbar-search-input:focus {
+            border-color: var(--brand-accent);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .topbar-search-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.90rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-sub-capsule {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+        .sub-active-cap {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1.5px solid #bbf7d0;
+        }
+        .sub-expired-cap {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1.5px solid #fecaca;
+        }
+
+        /* CONTENT CONTAINER */
+        .app-content {
+            padding: 28px;
+            max-width: 1360px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        @media (max-width: 600px) {
+            .app-content { padding: 18px 14px; }
+        }
+
+        /* Subscription Status Hero Banner */
+        .sub-hero-banner {
+            border-radius: var(--radius-xl);
+            padding: 22px 28px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px;
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+        }
+        .sub-hero-banner.active {
+            background: linear-gradient(135deg, #065f46 0%, #047857 50%, #0d9488 100%);
+            color: #ffffff;
+        }
+        .sub-hero-banner.pending {
+            background: linear-gradient(135deg, #78350f 0%, #b45309 100%);
+            color: #ffffff;
+        }
+        .sub-hero-banner.expired {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff;
+            border: 1.5px solid #334155;
+        }
+
+        .banner-flex-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+        .banner-icon-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+        .banner-heading {
+            font-size: 1.25rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+        .banner-subtext {
+            font-size: 0.88rem;
+            opacity: 0.92;
+            line-height: 1.5;
+        }
+
+        /* KPI Quick Stats Row (4 Metric Cards) */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+        .kpi-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1.5px solid var(--border-color);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: var(--shadow-subtle);
+            transition: all 0.2s;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-card);
+        }
+        .kpi-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        .kpi-num {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+        .kpi-label {
+            font-size: 0.80rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        /* Search & Filter Toolbar Panel */
+        .filter-panel {
+            background: #ffffff;
+            border-radius: var(--radius-xl);
+            border: 1.5px solid var(--border-color);
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-subtle);
+        }
+        .filter-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .filter-chips-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-tag-label {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+        .filter-pill-btn {
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.83rem;
+            font-weight: 800;
+            text-decoration: none;
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1.5px solid #e2e8f0;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .filter-pill-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Level Filter Color Accents */
+        .filter-level-all.active {
+            background: #334155;
+            color: #ffffff;
+            border-color: #334155;
+            box-shadow: 0 4px 12px rgba(51, 65, 85, 0.3);
+        }
+        .filter-level-3as {
+            background: #f0f7ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+        .filter-level-3as:hover {
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+        .filter-level-3as.active {
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            border-color: #1e40af;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+
+        .filter-level-2as {
+            background: #fffdf2;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+        .filter-level-2as:hover {
+            background: #fef3c7;
+            border-color: #fcd34d;
+        }
+        .filter-level-2as.active {
+            background: linear-gradient(135deg, #b45309, #f59e0b);
+            color: #ffffff;
+            border-color: #b45309;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+        }
+
+        .filter-level-1as {
+            background: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+        .filter-level-1as:hover {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+        .filter-level-1as.active {
+            background: linear-gradient(135deg, #15803d, #22c55e);
+            color: #ffffff;
+            border-color: #15803d;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+        }
+
+        /* Type Filter Color Accents (Distinct Inactive & Active) */
+        .filter-type-all {
+            background: #f8fafc;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+        }
+        .filter-type-all.active {
+            background: #0f172a !important;
+            color: #ffffff !important;
+            border-color: #0f172a !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+        }
+
+        .filter-type-exam {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1.5px solid #93c5fd;
+        }
+        .filter-type-exam i { color: #2563eb; }
+        .filter-type-exam:hover {
+            background: #dbeafe;
+            border-color: #60a5fa;
+        }
+        .filter-type-exam.active {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%) !important;
+            color: #ffffff !important;
+            border-color: #1e3a8a !important;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
+        }
+        .filter-type-exam.active i { color: #ffffff !important; }
+
+        .filter-type-fiche {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1.5px solid #fdba74;
+        }
+        .filter-type-fiche i { color: #ea580c; }
+        .filter-type-fiche:hover {
+            background: #ffedd5;
+            border-color: #fb923c;
+        }
+        .filter-type-fiche.active {
+            background: linear-gradient(135deg, #c2410c 0%, #f97316 100%) !important;
+            color: #ffffff !important;
+            border-color: #9a3412 !important;
+            box-shadow: 0 4px 14px rgba(249, 115, 22, 0.38);
+        }
+        .filter-type-fiche.active i { color: #ffffff !important; }
+
+        .filter-type-tp {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1.5px solid #6ee7b7;
+        }
+        .filter-type-tp i { color: #059669; }
+        .filter-type-tp:hover {
+            background: #d1fae5;
+            border-color: #34d399;
+        }
+        .filter-type-tp.active {
+            background: linear-gradient(135deg, #047857 0%, #10b981 100%) !important;
+            color: #ffffff !important;
+            border-color: #065f46 !important;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.38);
+        }
+        .filter-type-tp.active i { color: #ffffff !important; }
+
+        .filter-type-serie {
+            background: #faf5ff;
+            color: #7e22ce;
+            border: 1.5px solid #d8b4fe;
+        }
+        .filter-type-serie i { color: #9333ea; }
+        .filter-type-serie:hover {
+            background: #f3e8ff;
+            border-color: #c084fc;
+        }
+        .filter-type-serie.active {
+            background: linear-gradient(135deg, #6d28d9 0%, #a855f7 100%) !important;
+            color: #ffffff !important;
+            border-color: #581c87 !important;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.38);
+        }
+        .filter-type-serie.active i { color: #ffffff !important; }
+
+        /* Documents Grid */
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 22px;
+        }
+        @media (max-width: 450px) {
+            .docs-grid { grid-template-columns: 1fr; }
+        }
+
+        .doc-item-card {
+            background: #ffffff;
+            border-radius: var(--radius-xl);
+            border: 1.5px solid var(--border-color);
+            padding: 22px;
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .doc-item-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.12);
+        }
+        .doc-item-card.card-level-3as:hover { border-color: #93c5fd; }
+        .doc-item-card.card-level-2as:hover { border-color: #fde68a; }
+        .doc-item-card.card-level-1as:hover { border-color: #bbf7d0; }
+
+        .doc-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .doc-badges-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Dedicated Level Pill on Card */
+        .doc-level-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+        .level-pill-3as {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1.5px solid #bfdbfe;
+        }
+        .level-pill-2as {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1.5px solid #fde68a;
+        }
+        .level-pill-1as {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1.5px solid #bbf7d0;
+        }
+        .level-pill-all {
+            background: #f8fafc;
+            color: #475569;
+            border: 1.5px solid #e2e8f0;
+        }
+
+        .doc-type-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 900;
+        }
+        .type-exam { background: #eff6ff; color: #1d4ed8; border: 1.5px solid #bfdbfe; }
+        .type-fiche { background: #fff7ed; color: #c2410c; border: 1.5px solid #fed7aa; }
+        .type-tp { background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; }
+        .type-serie { background: #faf5ff; color: #7e22ce; border: 1.5px solid #e9d5ff; }
+
+        .vip-gold-pill {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            color: #ffffff;
+            font-size: 0.70rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .doc-item-title {
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            line-height: 1.45;
+        }
+        .doc-item-desc {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .doc-meta-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: #64748b;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+            margin-bottom: 16px;
+        }
+        .meta-elem {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 700;
+        }
+
+        /* Action Buttons Grid */
+        .doc-action-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .btn-doc-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-action-pdf {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        .btn-action-pdf:hover {
+            background: #dc2626;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        .btn-action-word {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+        .btn-action-word:hover {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Empty Search Results State */
+        .empty-results-box {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            background: #ffffff;
+            border-radius: var(--radius-xl);
+            border: 1.5px dashed var(--border-color);
+        }
+        .empty-icon-wrap {
+            font-size: 3rem;
+            color: #94a3b8;
+            margin-bottom: 14px;
+        }
+
+        /* Toast Alert */
+        .alert-bar {
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.90rem;
+            font-weight: 800;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-bar.alert-success {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1.5px solid #bbf7d0;
+        }
+        .alert-bar.alert-danger {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1.5px solid #fecaca;
+        }
+
+        /* =============================================
+           RESPONSIVE — TABLETTE (max 960px)
+        ============================================= */
+        @media (max-width: 960px) {
+            /* Topbar */
+            .app-topbar { padding: 12px 18px; gap: 12px; }
+            .topbar-breadcrumb-title { font-size: 1rem; }
+            .topbar-sub-capsule { display: none; } /* masqué sur tablette : place insuffisante */
+
+            /* Content */
+            .app-content { padding: 22px 18px; }
+
+            /* KPI Grid : 2 par ligne sur tablette */
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+            /* Docs grid : 1 colonne sur tablette portrait */
+            .docs-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+            /* Sub banner */
+            .sub-hero-banner { padding: 18px 20px; }
+            .banner-heading { font-size: 1.1rem; }
+
+            /* Filter panel */
+            .filter-row-top { flex-direction: column; align-items: flex-start; gap: 12px; }
+        }
+
+        /* =============================================
+           RESPONSIVE — MOBILE (max 680px)
+        ============================================= */
+        @media (max-width: 680px) {
+            /* Topbar : masquer la recherche (cachée via CSS déjà) — on réduit le reste */
+            .app-topbar { padding: 10px 14px; }
+            .topbar-breadcrumb-title { font-size: 0.90rem; max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .topbar-right-group { gap: 10px; }
+
+            /* Content */
+            .app-content { padding: 16px 12px; }
+
+            /* KPI : 2 par ligne sur mobile */
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .kpi-card { padding: 14px 12px; gap: 10px; }
+            .kpi-num { font-size: 1.2rem; }
+            .kpi-label { font-size: 0.74rem; }
+            .kpi-icon-wrap { width: 40px; height: 40px; font-size: 1.1rem; }
+
+            /* Sub banner */
+            .sub-hero-banner { padding: 16px 14px; gap: 12px; }
+            .banner-flex-left { gap: 12px; }
+            .banner-icon-badge { width: 40px; height: 40px; font-size: 1.25rem; }
+            .banner-heading { font-size: 1rem; }
+            .banner-subtext { font-size: 0.80rem; }
+
+            /* Filter chips : défilement horizontal */
+            .filter-panel { padding: 16px 14px; }
+            .filter-chips-group { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+            .filter-chips-group::-webkit-scrollbar { height: 3px; }
+            .filter-chips-group::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 50px; }
+            .filter-pill-btn { flex-shrink: 0; }
+
+            /* Docs grid : 1 colonne sur mobile */
+            .docs-grid { grid-template-columns: 1fr; gap: 14px; }
+            .doc-item-card { padding: 18px 16px; }
+            .doc-item-title { font-size: 0.96rem; }
+            .doc-action-btns { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .btn-doc-action { padding: 9px 6px; font-size: 0.78rem; }
+
+            /* Meta strip : empiler sur mobile étroit */
+            .doc-meta-strip { flex-wrap: wrap; gap: 6px; }
+
+            /* Scroll-top button */
+            #scrollTopBtn { bottom: 18px; left: 14px; width: 40px; height: 40px; font-size: 0.90rem; }
+        }
+
+        /* =============================================
+           RESPONSIVE — TRÈS PETIT MOBILE (max 420px)
+        ============================================= */
+        @media (max-width: 420px) {
+            /* KPI : toujours 2 colonnes mais plus compact */
+            .kpi-card { padding: 12px 10px; gap: 8px; }
+            .kpi-num { font-size: 1.05rem; }
+            .kpi-icon-wrap { width: 34px; height: 34px; font-size: 0.95rem; border-radius: 10px; }
+
+            /* Doc card : boutons pleine largeur */
+            .doc-action-btns { grid-template-columns: 1fr; }
+            .btn-doc-action { width: 100%; }
+
+            .app-content { padding: 12px 10px; }
+        }
+
+        /* =============================================
+           LOCKED INACTIVE SECTIONS & MODAL STYLING
+        ============================================= */
+        .section-lock-badge {
+            margin-right: auto;
+            font-size: 0.70rem;
+            color: #d97706;
+            background: #fffbeb;
+            padding: 2px 7px;
+            border-radius: 6px;
+            border: 1px solid #fef3c7;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .sidebar-nav-item.item-locked a,
+        .sidebar-level-btn.item-locked {
+            cursor: pointer !important;
+            position: relative;
+        }
+        .sidebar-nav-item.item-locked a:hover,
+        .sidebar-level-btn.item-locked:hover {
+            background: #f8fafc;
+        }
+        .lock-icon-item {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-right: auto;
+            transition: all 0.2s ease;
+        }
+        .sidebar-nav-item.item-locked a:hover .lock-icon-item,
+        .sidebar-level-btn.item-locked:hover .lock-icon-item {
+            color: #d97706;
+            transform: scale(1.15);
+        }
+
+        /* Modal Styles */
+        .sub-locked-modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeInModal 0.2s ease;
+        }
+        .sub-locked-modal-backdrop.show {
+            display: flex;
+        }
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .sub-locked-modal-content {
+            background: #ffffff;
+            border-radius: 24px;
+            max-width: 480px;
+            width: 100%;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            animation: slideUpModal 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUpModal {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-lock-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            background: #fffbeb;
+            color: #d97706;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin: 0 auto 16px;
+            border: 1px solid #fef3c7;
+            box-shadow: 0 8px 16px -4px rgba(217, 119, 6, 0.15);
+        }
+        .modal-lock-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        .modal-lock-desc {
+            font-size: 0.88rem;
+            color: #64748b;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .modal-status-alert {
+            padding: 12px 14px;
+            border-radius: 14px;
+            text-align: right;
+            margin-bottom: 22px;
+        }
+        .modal-status-alert.pending-alert {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+        .modal-status-alert.inactive-alert {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+        .modal-lock-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        .btn-modal-action {
+            flex: 1;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        .btn-modal-action.primary {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .btn-modal-action.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        }
+        .btn-modal-action.secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .btn-modal-action.secondary:hover {
+            background: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- Sidebar Backdrop (Mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- ==================================================== -->
+        <!-- 1. SIDEBAR NAVIGATION                                -->
+        <!-- ==================================================== -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div>
+                <!-- Brand Header -->
+                <a href="/profs" class="sidebar-brand">
+                    <div class="sidebar-brand-icon">
+                        <i class="fa-solid fa-atom"></i>
+                    </div>
+                    <div>
+                        <div class="sidebar-brand-title">فضاء الأساتذة</div>
+                        <div class="sidebar-brand-sub">بنك الموارد البيداغوجية 2026</div>
+                    </div>
+                </a>
+
+                <!-- Teacher Profile Card -->
+                <div class="sidebar-teacher-card">
+                    <div class="sidebar-teacher-avatar">
+                        <%= teacher.name ? teacher.name.charAt(0) : 'أ' %>
+                    </div>
+                    <div style="overflow: hidden;">
+                        <div class="sidebar-teacher-name" style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden;"><%= teacher.name %></div>
+                        <div class="sidebar-teacher-sub"><%= teacher.school_name || 'أستاذ مادة الرياضيات' %></div>
+                    </div>
+                </div>
+
+                <!-- Main Navigation -->
+                <div class="sidebar-menu-section <%= !isSubActive ? 'sidebar-section-locked' : '' %>">
+                    <div class="sidebar-section-title title-resources">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>بنك الموارد والملفات</span>
+                        <% if (!isSubActive) { %>
+                            <span class="section-lock-badge" title="يتطلب اشتراكاً مفعلاً"><i class="fa-solid fa-lock"></i> مقفل</span>
+                        <% } %>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item <%= filters.type === 'all' && filters.level === 'all' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/dashboard' : 'javascript:void(0)' %>" onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'جميع الموارد والملفات\')' : '' %>">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-folder-tree"></i>
+                                    <span>جميع الموارد</span>
+                                </div>
+                                <% if (isSubActive) { %>
+                                    <span class="sidebar-count-pill"><%= documents.length %></span>
+                                <% } else { %>
+                                    <i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i>
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= filters.type === 'exam' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/dashboard?type=exam&level=' + filters.level : 'javascript:void(0)' %>" onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'فروض واختبارات\')' : '' %>">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-file-signature"></i>
+                                    <span>فروض واختبارات</span>
+                                </div>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i><% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= filters.type === 'fiche_pedagogique' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/dashboard?type=fiche_pedagogique&level=' + filters.level : 'javascript:void(0)' %>" onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'مذكرات نموذجية\')' : '' %>">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-book-bookmark"></i>
+                                    <span>مذكرات نموذجية</span>
+                                </div>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i><% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= filters.type === 'tp' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/dashboard?type=tp&level=' + filters.level : 'javascript:void(0)' %>" onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'أعمال تطبيقية TP\')' : '' %>">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-flask-vial"></i>
+                                    <span>أعمال تطبيقية (TP)</span>
+                                </div>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i><% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= filters.type === 'serie' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/dashboard?type=serie&level=' + filters.level : 'javascript:void(0)' %>" onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'سلاسل تمارين\')' : '' %>">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-list-check"></i>
+                                    <span>سلاسل تمارين</span>
+                                </div>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i><% } %>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Secondary Education Levels (Color-Coded) -->
+                <div class="sidebar-menu-section <%= !isSubActive ? 'sidebar-section-locked' : '' %>">
+                    <div class="sidebar-section-title title-levels">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>الأطوار التعليمية</span>
+                        <% if (!isSubActive) { %>
+                            <span class="section-lock-badge" title="يتطلب اشتراكاً مفعلاً"><i class="fa-solid fa-lock"></i> مقفل</span>
+                        <% } %>
+                    </div>
+                    <div class="sidebar-level-pills">
+                        <a href="<%= isSubActive ? '/profs/dashboard?level=1AS&type=' + filters.type : 'javascript:void(0)' %>" 
+                           onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'1AS - السنة الأولى\')' : '' %>"
+                           class="sidebar-level-btn level-btn-1as <%= filters.level === '1AS' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                            <div style="display: flex; align-items: center; gap: 9px;">
+                                <span class="level-dot dot-1as"></span>
+                                <span>1AS - السنة الأولى</span>
+                            </div>
+                            <% if (isSubActive) { %>
+                                <span style="font-size: 0.70rem; opacity: 0.85;">جذع مشترك</span>
+                            <% } else { %>
+                                <i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i>
+                            <% } %>
+                        </a>
+                        <a href="<%= isSubActive ? '/profs/dashboard?level=2AS&type=' + filters.type : 'javascript:void(0)' %>" 
+                           onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'2AS - السنة الثانية\')' : '' %>"
+                           class="sidebar-level-btn level-btn-2as <%= filters.level === '2AS' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                            <div style="display: flex; align-items: center; gap: 9px;">
+                                <span class="level-dot dot-2as"></span>
+                                <span>2AS - السنة الثانية</span>
+                            </div>
+                            <% if (isSubActive) { %>
+                                <span style="font-size: 0.70rem; opacity: 0.85;">ثانوي</span>
+                            <% } else { %>
+                                <i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i>
+                            <% } %>
+                        </a>
+                        <a href="<%= isSubActive ? '/profs/dashboard?level=3AS&type=' + filters.type : 'javascript:void(0)' %>" 
+                           onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'3AS - بكالوريا\')' : '' %>"
+                           class="sidebar-level-btn level-btn-3as <%= filters.level === '3AS' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                            <div style="display: flex; align-items: center; gap: 9px;">
+                                <span class="level-dot dot-3as"></span>
+                                <span>3AS - بكالوريا</span>
+                            </div>
+                            <% if (isSubActive) { %>
+                                <span style="font-size: 0.70rem; opacity: 0.85;">نهائي</span>
+                            <% } else { %>
+                                <i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i>
+                            <% } %>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Smart Pedagogical Tools -->
+                <div class="sidebar-menu-section <%= !isSubActive ? 'sidebar-section-locked' : '' %>">
+                    <div class="sidebar-section-title title-services">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>أدوات الأستاذ الذكية</span>
+                        <% if (!isSubActive) { %>
+                            <span class="section-lock-badge" title="يتطلب اشتراكاً مفعلاً"><i class="fa-solid fa-lock"></i> مقفل</span>
+                        <% } %>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/generator' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'مولد الفروض والاختبارات IA\')' : '' %>"
+                               style="border-right: 3px solid #7c3aed;">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-file-circle-plus" style="color: #a855f7;"></i>
+                                    <span>مولد الفروض والاختبارات IA</span>
+                                </div>
+                                <% if (isSubActive) { %>
+                                    <span class="sidebar-count-pill" style="background: linear-gradient(135deg, #7c3aed, #db2777); color:#fff; font-size: 0.68rem; padding: 2px 7px;">جديد</span>
+                                <% } else { %>
+                                    <i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i>
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/excellence' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'التميز والأولمبياد والبكالوريات\')' : '' %>"
+                               style="border-right: 3px solid #f59e0b;">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-trophy" style="color: #f59e0b;"></i>
+                                    <span>التميز والأولمبياد والبكالوريات</span>
+                                </div>
+                                <% if (isSubActive) { %>
+                                    <span class="sidebar-count-pill" style="background: #f59e0b; color:#fff; font-size: 0.68rem; padding: 2px 7px;">نخبة</span>
+                                <% } else { %>
+                                    <i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i>
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/memos' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'المذكرات الرسمية وشبكات التقويم\')' : '' %>"
+                               style="border-right: 3px solid #8b5cf6;">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-book-bookmark" style="color: #8b5cf6;"></i>
+                                    <span>المذكرات الرسمية وشبكات التقويم</span>
+                                </div>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i><% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/simulations' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'محاكي المنحنيات والمعايرة\')' : '' %>"
+                               style="border-right: 3px solid #ec4899;">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-chart-line" style="color: #ec4899;"></i>
+                                    <span>محاكي المنحنيات والمعايرة</span>
+                                </div>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i><% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/schematics' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'مكتبة المخططات العلمية\')' : '' %>"
+                               style="border-right: 3px solid #3b82f6;">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-diagram-project" style="color: #3b82f6;"></i>
+                                    <span>مكتبة المخططات العلمية</span>
+                                </div>
+                                <% if (isSubActive) { %>
+                                    <span class="sidebar-count-pill" style="background: #2563eb; color:#fff; font-size: 0.68rem; padding: 2px 7px;">SVG</span>
+                                <% } else { %>
+                                    <i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i>
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/lab-calculator' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'حاسبة المخبر والمحاليل\')' : '' %>"
+                               style="border-right: 3px solid #10b981;">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-flask-vial" style="color: #10b981;"></i>
+                                    <span>حاسبة المخبر والمحاليل</span>
+                                </div>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i><% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/progression' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'التدرج السنوي 2026\')' : '' %>"
+                               style="border-right: 3px solid #f59e0b;">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-calendar-check" style="color: #f59e0b;"></i>
+                                    <span>التدرج السنوي 2026</span>
+                                </div>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i><% } %>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item <%= !isSubActive ? 'item-locked' : '' %>">
+                            <a href="<%= isSubActive ? '/profs/gradebook' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'دفتر التنقيط وحساب المعدلات\')' : '' %>"
+                               style="border-right: 3px solid #0ea5e9;">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-table-cells" style="color: #0ea5e9;"></i>
+                                    <span>دفتر التنقيط وحساب المعدلات</span>
+                                </div>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock lock-icon-item" title="يتطلب اشتراكاً مفعلاً"></i><% } %>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Plan Management Link -->
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-services">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>الاشتراك والخدمات</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/plans">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-crown" style="color: #f59e0b;"></i>
+                                    <span>باقات الاشتراك والترقية</span>
+                                </div>
+                                <span class="sidebar-count-pill" style="background: linear-gradient(135deg, #f59e0b, #d97706); color:#fff; font-size: 0.68rem; padding: 2px 7px;">VIP</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/verify">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-shield-halved" style="color: #2563eb;"></i>
+                                    <span>توثيق الهوية (حماية الموارد)</span>
+                                </div>
+                                <span class="sidebar-count-pill" style="background: #ecfdf5; color:#059669; font-size: 0.68rem; padding: 2px 7px;"><i class="fa-solid fa-check"></i></span>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs">
+                                <div class="sidebar-item-lead">
+                                    <i class="fa-solid fa-house"></i>
+                                    <span>الصفحة الرئيسية للأساتذة</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <a href="/profs/logout" class="sidebar-footer-btn logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>تسجيل الخروج</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ==================================================== -->
+        <!-- 2. MAIN VIEWPORT & TOPBAR                            -->
+        <!-- ==================================================== -->
+        <main class="app-main">
+            <!-- Top App Bar -->
+            <header class="app-topbar">
+                <div class="topbar-right-group">
+                    <button class="mobile-sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="topbar-breadcrumb-title">
+                        لوحة تحكم الأستاذ
+                    </div>
+                </div>
+
+                <!-- Instant Search Field -->
+                <div class="topbar-search-box">
+                    <i class="fa-solid fa-magnifying-glass topbar-search-icon"></i>
+                    <input type="text" id="live_search_input" class="topbar-search-input" placeholder="بحث فوري في العناوين والوحدات..." oninput="filterCardsLive()">
+                </div>
+
+                <!-- Topbar Actions -->
+                <div class="topbar-actions">
+                    <% if (isSubActive) { %>
+                        <a href="/profs/plans" class="topbar-sub-capsule sub-active-cap" style="text-decoration:none;" title="تفاصيل باقتك الحالية وخيارات الترقية">
+                            <i class="fa-solid fa-shield-check"></i>
+                            <span>اشتراك فعّال: <%= sub.plan_title %></span>
+                        </a>
+                    <% } else { %>
+                        <a href="/profs/plans" class="topbar-sub-capsule sub-expired-cap" style="text-decoration:none;">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>تفعيل الاشتراك</span>
+                        </a>
+                    <% } %>
+                </div>
+            </header>
+
+            <!-- Dashboard Content Container -->
+            <div class="app-content">
+                
+                <!-- Notification Alerts -->
+                <% if (success) { %>
+                    <div class="alert-bar alert-success">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span><%= success === 'verified' ? '🎉 تم تأكيد بريدك الإلكتروني بنجاح! مرحباً بك في فضاء الأساتذة.' : success %></span>
+                    </div>
+                <% } %>
+
+                <% if (error) { %>
+                    <div class="alert-bar alert-danger">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span><%= error %></span>
+                    </div>
+                <% } %>
+
+                <!-- Subscription Status Hero Banner -->
+                <% if (isSubActive) { %>
+                    <div class="sub-hero-banner active">
+                        <div class="banner-flex-left">
+                            <div class="banner-icon-badge"><i class="fa-solid fa-circle-check"></i></div>
+                            <div>
+                                <div class="banner-heading">حسابك مفعل بنجاح: <%= sub.plan_title %> 🚀</div>
+                                <div class="banner-subtext">
+                                    صالح لغاية: <strong><%= new Date(sub.expires_at).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' }) %></strong> • وصول كامل لتحميل كافة ملفات PDF و Word المفتوحة.
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <a href="/profs/plans" style="background: rgba(255,255,255,0.25); color:#fff; padding: 8px 18px; border-radius: 50px; font-weight: 800; font-size: 0.85rem; text-decoration:none; display:inline-flex; align-items:center; gap:7px; transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.25)'">
+                                <i class="fa-solid fa-crown" style="color: #fef08a;"></i> ترقية الباقة أو تجديدها
+                            </a>
+                            <span style="background: rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 50px; font-weight: 800; font-size: 0.82rem;">
+                                <i class="fa-solid fa-award"></i> عضوية 2026
+                            </span>
+                        </div>
+                    </div>
+                <% } else if (sub && sub.status === 'pending') { %>
+                    <div class="sub-hero-banner pending">
+                        <div class="banner-flex-left">
+                            <div class="banner-icon-badge"><i class="fa-solid fa-hourglass-half"></i></div>
+                            <div>
+                                <div class="banner-heading">وصل التحويل قيد المراجعة والتدقيق ⏳</div>
+                                <div class="banner-subtext">
+                                    تم استلام وصل الدفع الخاص بك بنجاح، ويقوم فريق الإدارة بمطابقته وتفعيل حسابك في أقرب وقت.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <div class="sub-hero-banner expired">
+                        <div class="banner-flex-left">
+                            <div class="banner-icon-badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171;"><i class="fa-solid fa-lock"></i></div>
+                            <div>
+                                <div class="banner-heading">لا يوجد لديك اشتراك نشط حالياً 🔒</div>
+                                <div class="banner-subtext">
+                                    اختر باقتك المفضلة (3AS بكالوريا أو الثانوي الشامل أو VIP Word) لتحميل مئات المذكرات والفروض الجاهزة.
+                                </div>
+                            </div>
+                        </div>
+                        <a href="/profs/plans" class="btn" style="background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; padding: 10px 24px; border-radius: 50px; text-decoration: none; font-weight: 800; font-size: 0.90rem; box-shadow: 0 4px 14px rgba(37,99,235,0.4); cursor:pointer;">
+                            <i class="fa-solid fa-bolt"></i> تفعيل الاشتراك الآن
+                        </a>
+                    </div>
+                <% } %>
+
+                <!-- 4 KPI Metrics Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrap" style="background: #eff6ff; color: #2563eb;">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <div>
+                            <div class="kpi-num"><%= documents.length %></div>
+                            <div class="kpi-label">وثيقة متاحة في المنصة</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrap" style="background: #f0fdf4; color: #16a34a;">
+                            <i class="fa-solid fa-file-word"></i>
+                        </div>
+                        <div>
+                            <div class="kpi-num">Word .Docx</div>
+                            <div class="kpi-label">ملفات قابلة للتعديل</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrap" style="background: #fffbeb; color: #d97706;">
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                        </div>
+                        <div>
+                            <div class="kpi-num"><%= recentDownloads.length %></div>
+                            <div class="kpi-label">تحميلاتك الأخيرة</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrap" style="background: #faf5ff; color: #9333ea;">
+                            <i class="fa-solid fa-certificate"></i>
+                        </div>
+                        <div>
+                            <div class="kpi-num">2026/2027</div>
+                            <div class="kpi-label">تدرجات وزارية معتمدة</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter & Search Panel -->
+                <div class="filter-panel">
+                    <div class="filter-row-top">
+                        <!-- Level Pills -->
+                        <div class="filter-chips-group">
+                            <span class="filter-tag-label"><i class="fa-solid fa-graduation-cap" style="color: #2563eb;"></i> المستوى:</span>
+                            <a href="<%= isSubActive ? '/profs/dashboard?level=all&type=' + filters.type : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'تصفية حسب المستوى: الجميع\')' : '' %>"
+                               class="filter-pill-btn filter-level-all <%= filters.level === 'all' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                                <span>الجميع</span>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock" style="font-size:0.65rem; margin-right:3px; color:#94a3b8;"></i><% } %>
+                            </a>
+                            <a href="<%= isSubActive ? '/profs/dashboard?level=1AS&type=' + filters.type : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'تصفية حسب المستوى: 1AS\')' : '' %>"
+                               class="filter-pill-btn filter-level-1as <%= filters.level === '1AS' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                                <span class="level-dot dot-1as"></span>
+                                <span>1AS - الأولى</span>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock" style="font-size:0.65rem; margin-right:3px; color:#94a3b8;"></i><% } %>
+                            </a>
+                            <a href="<%= isSubActive ? '/profs/dashboard?level=2AS&type=' + filters.type : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'تصفية حسب المستوى: 2AS\')' : '' %>"
+                               class="filter-pill-btn filter-level-2as <%= filters.level === '2AS' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                                <span class="level-dot dot-2as"></span>
+                                <span>2AS - الثانية</span>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock" style="font-size:0.65rem; margin-right:3px; color:#94a3b8;"></i><% } %>
+                            </a>
+                            <a href="<%= isSubActive ? '/profs/dashboard?level=3AS&type=' + filters.type : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'تصفية حسب المستوى: 3AS\')' : '' %>"
+                               class="filter-pill-btn filter-level-3as <%= filters.level === '3AS' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                                <span class="level-dot dot-3as"></span>
+                                <span>3AS - بكالوريا</span>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock" style="font-size:0.65rem; margin-right:3px; color:#94a3b8;"></i><% } %>
+                            </a>
+                        </div>
+
+                        <!-- Type Pills (Vivid Color Themes) -->
+                        <div class="filter-chips-group">
+                            <span class="filter-tag-label"><i class="fa-solid fa-shapes" style="color: #7c3aed;"></i> النوع:</span>
+                            <a href="<%= isSubActive ? '/profs/dashboard?level=' + filters.level + '&type=all' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'تصفية حسب النوع: الكل\')' : '' %>"
+                               class="filter-pill-btn filter-type-all <%= filters.type === 'all' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                                <span>الكل</span>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock" style="font-size:0.65rem; margin-right:3px; color:#94a3b8;"></i><% } %>
+                            </a>
+                            <a href="<%= isSubActive ? '/profs/dashboard?level=' + filters.level + '&type=exam' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'تصفية حسب النوع: فروض واختبارات\')' : '' %>"
+                               class="filter-pill-btn filter-type-exam <%= filters.type === 'exam' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                                <i class="fa-solid fa-file-signature"></i>
+                                <span>فروض واختبارات</span>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock" style="font-size:0.65rem; margin-right:3px; color:#94a3b8;"></i><% } %>
+                            </a>
+                            <a href="<%= isSubActive ? '/profs/dashboard?level=' + filters.level + '&type=fiche_pedagogique' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'تصفية حسب النوع: مذكرات نموذجية\')' : '' %>"
+                               class="filter-pill-btn filter-type-fiche <%= filters.type === 'fiche_pedagogique' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                                <i class="fa-solid fa-book-bookmark"></i>
+                                <span>مذكرات نموذجية</span>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock" style="font-size:0.65rem; margin-right:3px; color:#94a3b8;"></i><% } %>
+                            </a>
+                            <a href="<%= isSubActive ? '/profs/dashboard?level=' + filters.level + '&type=tp' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'تصفية حسب النوع: أعمال مخبرية TP\')' : '' %>"
+                               class="filter-pill-btn filter-type-tp <%= filters.type === 'tp' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                                <i class="fa-solid fa-flask-vial"></i>
+                                <span>أعمال مخبرية (TP)</span>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock" style="font-size:0.65rem; margin-right:3px; color:#94a3b8;"></i><% } %>
+                            </a>
+                            <a href="<%= isSubActive ? '/profs/dashboard?level=' + filters.level + '&type=serie' : 'javascript:void(0)' %>" 
+                               onclick="<%= !isSubActive ? 'handleInactiveClick(event, \'تصفية حسب النوع: سلاسل تمارين\')' : '' %>"
+                               class="filter-pill-btn filter-type-serie <%= filters.type === 'serie' ? 'active' : '' %> <%= !isSubActive ? 'item-locked' : '' %>">
+                                <i class="fa-solid fa-list-check"></i>
+                                <span>سلاسل تمارين</span>
+                                <% if (!isSubActive) { %><i class="fa-solid fa-lock" style="font-size:0.65rem; margin-right:3px; color:#94a3b8;"></i><% } %>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents Grid -->
+                <div class="docs-grid" id="docs_container">
+                    <% if (documents.length === 0) { %>
+                        <div class="empty-results-box" id="empty_state">
+                            <div class="empty-icon-wrap"><i class="fa-solid fa-folder-open"></i></div>
+                            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px;">لا توجد وثائق مطابقة للبحث</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">يرجى تجربة فلتر آخر أو إعادة ضبط كلمات البحث.</p>
+                        </div>
+                    <% } else { %>
+                        <% documents.forEach(doc => { 
+                            let typeClass = 'type-exam';
+                            let typeLabel = 'فرض / اختبار';
+                            if (doc.doc_type === 'fiche_pedagogique') { typeClass = 'type-fiche'; typeLabel = 'مذكرة بيداغوجية'; }
+                            else if (doc.doc_type === 'tp') { typeClass = 'type-tp'; typeLabel = 'عمل مخبري (TP)'; }
+                            else if (doc.doc_type === 'serie') { typeClass = 'type-serie'; typeLabel = 'سلسلة تمارين'; }
+
+                            let levelClass = 'level-pill-3as';
+                            let cardLevelBorder = 'card-level-3as';
+                            let levelName = '3AS بكالوريا';
+                            if (doc.level === '2AS') { levelClass = 'level-pill-2as'; cardLevelBorder = 'card-level-2as'; levelName = '2AS ثانوي'; }
+                            else if (doc.level === '1AS') { levelClass = 'level-pill-1as'; cardLevelBorder = 'card-level-1as'; levelName = '1AS ثانوي'; }
+                            else if (doc.level === 'all') { levelClass = 'level-pill-all'; cardLevelBorder = ''; levelName = 'جميع المستويات'; }
+                        %>
+                            <div class="doc-item-card <%= cardLevelBorder %>" data-search="<%= (doc.title + ' ' + doc.description + ' ' + (doc.unit || '') + ' ' + doc.level).toLowerCase() %>">
+                                <div>
+                                    <div class="doc-card-top">
+                                        <div class="doc-badges-left">
+                                            <!-- Color Coded Level Pill -->
+                                            <span class="doc-level-pill <%= levelClass %>">
+                                                <i class="fa-solid fa-graduation-cap"></i> <%= levelName %>
+                                            </span>
+                                            <!-- Type Pill -->
+                                            <span class="doc-type-pill <%= typeClass %>"><%= typeLabel %></span>
+                                        </div>
+
+                                        <% if (doc.is_vip) { %>
+                                            <span class="vip-gold-pill"><i class="fa-solid fa-crown"></i> VIP Word</span>
+                                        <% } %>
+                                    </div>
+
+                                    <h3 class="doc-item-title"><%= doc.title %></h3>
+                                    <p class="doc-item-desc"><%= doc.description %></p>
+                                </div>
+
+                                <div>
+                                    <div class="doc-meta-strip">
+                                        <span class="meta-elem"><i class="fa-solid fa-square-root-variable" style="color: #6366f1;"></i> <%= doc.unit || 'منهاج الرياضيات' %></span>
+                                        <span class="meta-elem"><i class="fa-solid fa-cloud-arrow-down" style="color: #10b981;"></i> <%= doc.download_count || 0 %> تحميل</span>
+                                    </div>
+
+                                    <div class="doc-action-btns">
+                                        <% if (isSubActive) { %>
+                                            <a href="/profs/download/<%= doc.id %>/pdf" class="btn-doc-action btn-action-pdf" title="تحميل ملف PDF جاهز للطباعة">
+                                                <i class="fa-solid fa-file-pdf"></i> تحميل PDF
+                                            </a>
+
+                                            <a href="/profs/download/<%= doc.id %>/source" class="btn-doc-action btn-action-word" title="تحميل ملف Word .docx قابل للتعديل">
+                                                <i class="fa-solid fa-file-word"></i> Word .Docx
+                                            </a>
+                                        <% } else { %>
+                                            <button onclick="handleInactiveClick(event, 'تحميل ملف PDF')" class="btn-doc-action btn-action-pdf" style="cursor: pointer; opacity: 0.9;" title="يتطلب اشتراكاً مفعلاً">
+                                                <i class="fa-solid fa-lock" style="color: #d97706;"></i> تحميل PDF
+                                            </button>
+
+                                            <button onclick="handleInactiveClick(event, 'تحميل ملف Word .docx')" class="btn-doc-action btn-action-word" style="cursor: pointer; opacity: 0.9;" title="يتطلب اشتراكاً مفعلاً">
+                                                <i class="fa-solid fa-lock" style="color: #d97706;"></i> Word .Docx
+                                            </button>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Inactive Subscription Required -->
+    <div id="subLockedModal" class="sub-locked-modal-backdrop" onclick="if(event.target===this) closeSubModal()">
+        <div class="sub-locked-modal-content">
+            <div class="modal-lock-badge">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="modal-lock-title">الوصول مقفل — يتطلب اشتراكاً مفعلاً</h3>
+            <p class="modal-lock-desc" id="modalLockSectionName">
+                هذا القسم متاح حصرياً للأساتذة بعد تأكيد وتفعيل الاشتراك.
+            </p>
+
+            <% if (sub && sub.status === 'pending') { %>
+                <div class="modal-status-alert pending-alert">
+                    <div style="font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                        <i class="fa-solid fa-hourglass-half" style="color: #d97706;"></i>
+                        <span>وصل الدفع قيد المراجعة والتدقيق ⏳</span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: #78350f; line-height: 1.4;">
+                        تم استلام وصل الدفع الخاص بك بنجاح، ويقوم فريق الإدارة بمطابقته وتفعيل حسابك في أقرب وقت لفتح كافة الموارد والأدوات.
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="modal-status-alert inactive-alert">
+                    <div style="font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                        <i class="fa-solid fa-circle-exclamation" style="color: #2563eb;"></i>
+                        <span>اختر باقتك للوصول الفوري 🚀</span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: #1e3a8a; line-height: 1.4;">
+                        احصل على وصول غير محدود لكافة المذكرات الوزارية، الفروض والاختبارات بصيغة Word المفتوحة، ومولد الامتحانات بالذكاء الاصطناعي.
+                    </div>
+                </div>
+            <% } %>
+
+            <div class="modal-lock-actions">
+                <a href="/profs/plans" class="btn-modal-action primary">
+                    <i class="fa-solid fa-bolt"></i> <%= (sub && sub.status === 'pending') ? 'مراجعة تفاصيل الاشتراك' : 'تفعيل الاشتراك الآن' %>
+                </a>
+                <button onclick="closeSubModal()" class="btn-modal-action secondary">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Filter & Toggle Scripts -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('appSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar) sidebar.classList.toggle('open');
+            if (overlay) overlay.classList.toggle('open');
+        }
+
+        function handleInactiveClick(event, sectionName) {
+            if (event) event.preventDefault();
+            const modal = document.getElementById('subLockedModal');
+            const desc = document.getElementById('modalLockSectionName');
+            if (desc && sectionName) {
+                desc.innerHTML = `القسم أو المورد <strong>"${sectionName}"</strong> متاح حصرياً للأساتذة بعد تأكيد وتفعيل الاشتراك.`;
+            }
+            if (modal) {
+                modal.classList.add('show');
+            }
+        }
+
+        function closeSubModal() {
+            const modal = document.getElementById('subLockedModal');
+            if (modal) modal.classList.remove('show');
+        }
+
+        function filterCardsLive() {
+            const query = document.getElementById('live_search_input').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.doc-item-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const searchData = card.getAttribute('data-search') || '';
+                if (!query || searchData.includes(query)) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            const emptyState = document.getElementById('empty_state');
+            if (emptyState) {
+                emptyState.style.display = (visibleCount === 0) ? 'block' : 'none';
+            }
+        }
+    </script>
+
+    <!-- ===== BOUTON RETOUR EN HAUT ===== -->
+    <button id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="رجوع إلى الأعلى" title="رجوع إلى الأعلى">
+        <i class="fa-solid fa-chevron-up"></i>
+    </button>
+    <style>
+        #scrollTopBtn {
+            position: fixed;
+            bottom: 32px;
+            left: 28px;
+            z-index: 999;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+            opacity: 0;
+            transform: translateY(16px) scale(0.85);
+            transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s;
+            pointer-events: none;
+        }
+        #scrollTopBtn.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        #scrollTopBtn:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            box-shadow: 0 10px 28px rgba(37,99,235,0.45);
+            transform: translateY(-2px) scale(1.06);
+        }
+        #scrollTopBtn:active {
+            transform: scale(0.94);
+        }
+    </style>
+    <script>
+        (function() {
+            const btn = document.getElementById('scrollTopBtn');
+            if (!btn) return;
+            let ticking = false;
+            window.addEventListener('scroll', function() {
+                if (!ticking) {
+                    requestAnimationFrame(function() {
+                        btn.classList.toggle('visible', window.scrollY > 320);
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }, { passive: true });
+        })();
+    </script>
+
+</body>
+</html>

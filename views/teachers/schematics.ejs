@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | فضاء الأساتذة</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <link rel="stylesheet" href="/css/teachers-schematics.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div>
+                <a href="/profs" class="sidebar-brand">
+                    <div class="sidebar-brand-icon"><i class="fa-solid fa-atom"></i></div>
+                    <div>
+                        <div class="sidebar-brand-title">فضاء الأساتذة</div>
+                        <div class="sidebar-brand-sub">بنك الموارد البيداغوجية 2026</div>
+                    </div>
+                </a>
+
+                <div class="sidebar-teacher-card">
+                    <div class="sidebar-teacher-avatar"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <div>
+                        <div class="sidebar-teacher-name"><%= teacher ? teacher.name : 'الأستاذ الكريم' %></div>
+                        <div class="sidebar-teacher-sub"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> عضو نشط بالمنصة</div>
+                    </div>
+                </div>
+
+                <!-- Section 1: Ressources -->
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-resources">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>بنك الوثائق والموارد</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/dashboard">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-folder-tree"></i><span>جميع الوثائق</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/dashboard?level=3AS">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-graduation-cap"></i><span>طور البكالوريا 3AS</span></div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Section 2: Outils Intelligents -->
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-services">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>أدوات وخدمات ذكية</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/generator">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-file-circle-plus" style="color: #a855f7;"></i><span>مولد الامتحانات IA</span></div>
+                                <span class="sidebar-count-pill" style="background: linear-gradient(135deg, #7c3aed, #db2777);">جديد</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item active">
+                            <a href="/profs/schematics">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-diagram-project" style="color: #3b82f6;"></i><span>مكتبة المخططات العلمية</span></div>
+                                <span class="sidebar-count-pill" style="background: #2563eb;">SVG</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/lab-calculator">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-flask-vial" style="color: #10b981;"></i><span>حاسبة المخبر والمحاليل</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/progression">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-calendar-check" style="color: #f59e0b;"></i><span>التدرج السنوي 2026</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/gradebook">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-table-cells" style="color: #0ea5e9;"></i><span>دفتر التنقيط والعلامات</span></div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="/profs/plans" class="sidebar-footer-btn"><i class="fa-solid fa-crown" style="color: #f59e0b;"></i> باقات الاشتراك VIP</a>
+                <a href="/profs/logout" class="sidebar-footer-btn" style="color: #f87171;"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</a>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="app-main">
+            <header class="app-topbar">
+                <button class="mobile-sidebar-toggle" onclick="document.getElementById('appSidebar').classList.toggle('open')">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div style="font-weight: 800; font-size: 1.1rem; color: #1e293b;">
+                    <i class="fa-solid fa-diagram-project" style="color: #2563eb;"></i> مكتبة المخططات والرسومات العلمية الموجهة للأساتذة
+                </div>
+                <div>
+                    <a href="/profs/dashboard" class="filter-chip" style="text-decoration: none;">
+                        <i class="fa-solid fa-arrow-right"></i> العودة للوحة التحكم
+                    </a>
+                </div>
+            </header>
+
+            <div class="main-container">
+                <!-- Hero Header -->
+                <div class="schematics-hero">
+                    <div class="hero-pill"><i class="fa-solid fa-wand-magic-sparkles"></i> تصدير مباشر عالي الدقة (HD Vector)</div>
+                    <h1 class="hero-title">مكتبة التجارب والمخططات العلمية الجاهزة للنسخ في Word</h1>
+                    <p class="hero-desc">
+                        مخططات كهربائية وميكانيكية وتجارب كيميائية رسمية مطابقة للمنهاج الجزائري. انقر على <strong>"نسخ لبرنامج Word"</strong> للصق الرسم فوراً في موضوع الفرض أو الامتحان بدقة طباعة فائقة.
+                    </p>
+                </div>
+
+                <!-- Domain Filters -->
+                <div class="domain-filters">
+                    <div class="filter-chip active" onclick="filterSchematics('all', this)">
+                        <i class="fa-solid fa-layer-group"></i> جميع المخططات (<%= schematics.length %>)
+                    </div>
+                    <div class="filter-chip" onclick="filterSchematics('elec', this)">
+                        <i class="fa-solid fa-bolt" style="color: #2563eb;"></i> الظواهر الكهربائية (RC / RL / RLC)
+                    </div>
+                    <div class="filter-chip" onclick="filterSchematics('chimie', this)">
+                        <i class="fa-solid fa-flask" style="color: #db2777;"></i> الكيمياء والمعايرة
+                    </div>
+                    <div class="filter-chip" onclick="filterSchematics('meca', this)">
+                        <i class="fa-solid fa-satellite" style="color: #10b981;"></i> الميكانيك وحركة الكواكب
+                    </div>
+                    <div class="filter-chip" onclick="filterSchematics('nucl', this)">
+                        <i class="fa-solid fa-atom" style="color: #d97706;"></i> التحولات النووية
+                    </div>
+                </div>
+
+                <!-- Grid of Schematics -->
+                <div class="schematics-grid" id="schematicsGrid">
+                    <% schematics.forEach((s, idx) => { %>
+                        <div class="schema-card" data-domain="<%= s.domain %>" id="schema_card_<%= idx %>">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <span class="schema-badge <%= s.badgeClass %>">
+                                        <i class="fa-solid <%= s.icon %>"></i> <%= s.domainLabel %>
+                                    </span>
+                                    <span style="font-size: 0.76rem; font-weight: 800; color: #94a3b8;"><%= s.level %></span>
+                                </div>
+                                <h3 class="schema-title"><%= s.title %></h3>
+                                <p class="schema-desc"><%= s.description %></p>
+                            </div>
+
+                            <div class="schema-preview-box" id="svg_container_<%= idx %>">
+                                <%- s.svgContent %>
+                            </div>
+
+                            <div class="schema-actions">
+                                <button type="button" class="btn-schema btn-copy-word" onclick="copySchemaToClipboard(<%= idx %>, '<%= s.title %>')">
+                                    <i class="fa-solid fa-copy"></i> نسخ لـ Word
+                                </button>
+                                <button type="button" class="btn-schema btn-dl-svg" onclick="downloadSvg(<%= idx %>, '<%= s.filename %>')">
+                                    <i class="fa-solid fa-download"></i> تحميل SVG
+                                </button>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="copy-toast" id="copyToast">
+        <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1.2rem;"></i>
+        <span id="toastMessage">تم نسخ المخطط بدقة فائقة! يمكنك لصقه الآن في Word (Ctrl+V).</span>
+    </div>
+
+    <!-- SCRIPT FOR COPYING SVG TO CLIPBOARD AS HD PNG -->
+    <script>
+        function filterSchematics(domain, btn) {
+            document.querySelectorAll('.domain-filters .filter-chip').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const cards = document.querySelectorAll('.schema-card');
+            cards.forEach(card => {
+                if (domain === 'all' || card.getAttribute('data-domain') === domain) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        async function copySchemaToClipboard(idx, title) {
+            const container = document.getElementById('svg_container_' + idx);
+            const svg = container.querySelector('svg');
+            if (!svg) return;
+
+            try {
+                // Convert SVG to High-Resolution Canvas PNG (300 DPI equivalent)
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+                const URL = window.URL || window.webkitURL || window;
+                const blobURL = URL.createObjectURL(svgBlob);
+                
+                const img = new Image();
+                img.onload = async () => {
+                    const canvas = document.createElement('canvas');
+                    const scale = 3; // 3x scale for crisp Word pasting
+                    canvas.width = img.width * scale || 1200;
+                    canvas.height = img.height * scale || 800;
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    canvas.toBlob(async (blob) => {
+                        try {
+                            if (navigator.clipboard && navigator.clipboard.write) {
+                                const item = new ClipboardItem({ 'image/png': blob });
+                                await navigator.clipboard.write([item]);
+                                showPremiumCopyModal(title);
+                            } else {
+                                downloadBlob(blob, `${title}.png`);
+                                showPremiumCopyModal(title);
+                            }
+                        } catch (err) {
+                            console.warn('Clipboard write failed, downloading instead:', err);
+                            downloadBlob(blob, `${title}.png`);
+                            showPremiumCopyModal(title);
+                        }
+                    }, 'image/png');
+                };
+                img.src = blobURL;
+            } catch (err) {
+                console.error('Error copying svg:', err);
+                showPremiumCopyModal(title);
+            }
+        }
+
+        function showPremiumCopyModal(title) {
+            const modal = document.getElementById('premiumCopyModal');
+            const titleEl = document.getElementById('modalSchemaTitle');
+            if (titleEl && title) titleEl.textContent = title;
+            if (modal) modal.classList.add('active');
+        }
+
+        function closePremiumPopup(e) {
+            if (e && e.target && e.target !== document.getElementById('premiumCopyModal') && !e.target.closest('.btn-popup-close')) {
+                return;
+            }
+            const modal = document.getElementById('premiumCopyModal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function downloadSvg(idx, filename) {
+            const container = document.getElementById('svg_container_' + idx);
+            const svg = container.querySelector('svg');
+            if (!svg) return;
+
+            const svgData = new XMLSerializer().serializeToString(svg);
+            const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+            downloadBlob(blob, filename || 'schema.svg');
+            showPremiumCopyModal(filename);
+        }
+
+        function downloadBlob(blob, filename) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+
+    <!-- PREMIUM SUCCESS POPUP MODAL -->
+    <div id="premiumCopyModal" class="premium-popup-backdrop" onclick="closePremiumPopup(event)">
+        <div class="premium-popup-card">
+            <button type="button" class="popup-close-x" title="إغلاق" onclick="closePremiumPopup()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="popup-icon-glow">
+                <div class="popup-icon-inner">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+            <div class="popup-badge-vip">
+                <i class="fa-solid fa-crown text-warning"></i> تقنية النسخ الفوري عالي الدقة 300 DPI
+            </div>
+            <h3 class="popup-title">تم نسخ المخطط العلمي بنجاح!</h3>
+            <p class="popup-desc">
+                تم نسخ <strong id="modalSchemaTitle" style="color: #1e40af;">المخطط العلمي</strong> بدقة فائقة 300 DPI إلى الحافظة. يمكنك الآن لصقه مباشرة في برنامج <strong style="color: #2563eb;">Microsoft Word</strong> أو <strong style="color: #ea580c;">PowerPoint</strong>.
+            </p>
+            <div class="popup-shortcut-box">
+                <span class="shortcut-label"><i class="fa-solid fa-keyboard"></i> اختصار اللصق المباشر:</span>
+                <div class="shortcut-keys">
+                    <kbd>Ctrl</kbd> + <kbd>V</kbd>
+                </div>
+            </div>
+            <button type="button" class="btn-popup-close" onclick="closePremiumPopup()">
+                <i class="fa-solid fa-check"></i> حسناً، رائع
+            </button>
+        </div>
+    </div>
+</body>
+</html>

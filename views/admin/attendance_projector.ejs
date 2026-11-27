@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0a0f1d;
+            --card-bg: rgba(17, 24, 39, 0.85);
+            --border-glow: rgba(59, 130, 246, 0.3);
+            --accent-blue: #3b82f6;
+            --accent-emerald: #10b981;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at 50% 20%, #1e1b4b 0%, #0a0f1d 70%);
+            color: #f8fafc;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .projector-header {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .qr-card {
+            background: var(--card-bg);
+            border: 2px solid rgba(59, 130, 246, 0.4);
+            border-radius: 28px;
+            box-shadow: 0 25px 60px -15px rgba(59, 130, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            transition: all 0.3s ease;
+        }
+
+        .qr-image-wrapper {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 18px;
+            display: inline-block;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .qr-image-wrapper img {
+            width: 320px;
+            height: 320px;
+            max-width: 70vw;
+            max-height: 70vw;
+            display: block;
+            border-radius: 8px;
+            image-rendering: pixelated;
+        }
+
+        .pin-pill {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px solid #3b82f6;
+            color: #60a5fa;
+            font-size: 2.4rem;
+            font-weight: 900;
+            letter-spacing: 10px;
+            padding: 8px 30px;
+            border-radius: 50px;
+            display: inline-block;
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .timer-circle-wrap {
+            position: relative;
+            width: 54px;
+            height: 54px;
+        }
+
+        .timer-circle-svg {
+            transform: rotate(-90deg);
+        }
+
+        .timer-circle-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 5;
+        }
+
+        .timer-circle-progress {
+            fill: none;
+            stroke: #3b82f6;
+            stroke-width: 5;
+            stroke-linecap: round;
+            stroke-dasharray: 145;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #93c5fd;
+        }
+
+        .pulse-dot {
+            width: 12px;
+            height: 12px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-ring 1.8s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .student-chip {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeInSlide 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .level-badge {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            font-size: 0.85rem;
+            padding: 5px 14px;
+            border-radius: 30px;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column">
+
+    <!-- Top Toolbar -->
+    <header class="projector-header px-4 py-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-4 p-2 bg-primary bg-opacity-25 border border-primary text-primary d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                <i class="bi bi-qr-code fs-4"></i>
+            </div>
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-2.5 py-1 small">
+                        <span class="pulse-dot me-1"></span> بث الحضور المباشر
+                    </span>
+                    <span class="level-badge">
+                        <%= session.level === '1' ? 'السنة الأولى ثانوي (1AS)' : (session.level === '2' ? 'السنة الثانية ثانوي (2AS)' : (session.level === '3' ? 'السنة الثالثة ثانوي - بكالوريا' : 'جميع المستويات')) %>
+                    </span>
+                </div>
+                <h4 class="fw-bold m-0 mt-1 text-white"><%= session.title %></h4>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <!-- Fullscreen button -->
+            <button id="fullscreenBtn" onclick="toggleFullScreen()" class="btn btn-outline-light rounded-pill px-3 py-2 fw-bold d-flex align-items-center gap-2" style="background: rgba(255,255,255,0.08);">
+                <i class="bi bi-arrows-fullscreen"></i>
+                <span class="d-none d-md-inline">ملء الشاشة</span>
+            </button>
+            <a href="/admin/attendance/session/<%= session.id %>" class="btn btn-secondary rounded-pill px-3 py-2 fw-bold d-flex align-items-center gap-2">
+                <i class="bi bi-arrow-return-right"></i>
+                <span class="d-none d-md-inline">العودة لورقة الحضور</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container-fluid flex-grow-1 d-flex flex-column justify-content-center py-4 px-3 px-md-5">
+        <div class="row align-items-center g-4 justify-content-center">
+            
+            <!-- Left: QR Code Card -->
+            <div class="col-lg-6 col-xl-5 text-center">
+                <div class="qr-card p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="text-start">
+                            <span class="text-white-50 small d-block">طريقة الحضور:</span>
+                            <span class="fw-bold text-info"><i class="bi bi-camera me-1"></i> امسح الرمز بكاميرا هاتفك</span>
+                        </div>
+                        
+                        <!-- Rotating countdown -->
+                        <div class="d-flex align-items-center gap-2" title="الرمز يتجدد تلقائياً كل 30 ثانية لحماية الحضور من الغش">
+                            <div class="timer-circle-wrap">
+                                <svg class="timer-circle-svg" width="54" height="54">
+                                    <circle class="timer-circle-bg" cx="27" cy="27" r="23"></circle>
+                                    <circle id="timerProgress" class="timer-circle-progress" cx="27" cy="27" r="23"></circle>
+                                </svg>
+                                <span id="timerText" class="timer-text"><%= expiresIn %></span>
+                            </div>
+                            <span class="small text-muted d-none d-sm-inline">ثانية</span>
+                        </div>
+                    </div>
+
+                    <!-- The Dynamic QR Code -->
+                    <div class="qr-image-wrapper mb-4">
+                        <img id="projectorQrImg" src="<%= qrDataUrl %>" alt="QR Code de présence" class="img-fluid">
+                    </div>
+
+                    <!-- 4-digit Emergency PIN -->
+                    <div>
+                        <div class="text-muted small mb-2 fw-bold">أو أدخل الرمز السريع للتأكيد اليدوي:</div>
+                        <div id="pinBox" class="pin-pill"><%= pin %></div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 small text-white-50">
+                        <i class="bi bi-shield-check text-success me-1"></i>
+                        رمز مشفر وحصري للحصة الحالية • يتجدد تلقائياً كل 30 ثانية
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Real-time Attendance Live Counter & Recent List -->
+            <div class="col-lg-6 col-xl-5">
+                <div class="card border-0 rounded-4 p-4 p-md-4 text-white shadow-lg" style="background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                    
+                    <!-- Counter Header -->
+                    <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                        <div>
+                            <span class="text-uppercase text-white-50 small fw-bold">الطلاب المسجلون حالياً</span>
+                            <h2 class="display-5 fw-extrabold m-0 text-white mt-1">
+                                <span id="liveCounter" class="text-success fw-black"><%= presentCount %></span>
+                                <span class="fs-4 text-white-50 fw-normal">طالب حاضر</span>
+                            </h2>
+                        </div>
+                        <div class="rounded-circle p-3 bg-success bg-opacity-20 text-success d-flex align-items-center justify-content-center" style="width: 65px; height: 65px;">
+                            <i class="bi bi-person-check-fill fs-2"></i>
+                        </div>
+                    </div>
+
+                    <!-- Instructions for students -->
+                    <div class="p-3 rounded-3 mb-4" style="background: rgba(59, 130, 246, 0.1); border-right: 4px solid #3b82f6;">
+                        <h6 class="fw-bold text-info mb-1"><i class="bi bi-info-circle-fill me-1"></i> تعليمات للتلاميذ داخل القاعة:</h6>
+                        <ol class="small mb-0 text-white-50 pe-3" style="line-height: 1.7;">
+                            <li>افتح حسابك في المنصة على هاتفك: <strong class="text-white">student/attendance/scan</strong></li>
+                            <li>وجّه الكاميرا نحو الشاشة أو اكتب الرمز السريع أعلاه المكون من 4 أرقام.</li>
+                            <li>ستصلك رسالة تأكيد مباشرة وتُضاف نقاط التميز لحسابك!</li>
+                        </ol>
+                    </div>
+
+                    <!-- Live feed of recently checked-in students -->
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="fw-bold small text-white-50"><i class="bi bi-clock-history me-1"></i> آخر الواصلين المسجلين:</span>
+                            <span class="badge bg-secondary bg-opacity-50 text-white rounded-pill px-2.5 py-1 small">تحديث فوري</span>
+                        </div>
+
+                        <div id="recentStudentsList" class="d-flex flex-column gap-2" style="max-height: 320px; overflow-y: auto;">
+                            <% if (recentStudents && recentStudents.length > 0) { %>
+                                <% recentStudents.forEach(st => { %>
+                                    <div class="student-chip">
+                                        <div class="rounded-circle bg-primary bg-opacity-20 text-primary p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                            <i class="bi bi-person-fill"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold text-white"><%= st.name %></div>
+                                            <div class="text-white-50 small" style="font-size: 0.75rem;"><%= st.check_in_time ? `الساعة: ${st.check_in_time}` : 'منذ قليل' %></div>
+                                        </div>
+                                        <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-2 py-1 small">
+                                            <i class="bi bi-check2 me-1"></i> حاضر
+                                        </span>
+                                    </div>
+                                <% }); %>
+                            <% } else { %>
+                                <div id="emptyStudentsMsg" class="text-center py-4 text-white-50 small">
+                                    <i class="bi bi-qr-code-scan fs-3 d-block mb-2 opacity-50"></i>
+                                    في انتظار تسجيل حضور الطلاب...
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="text-center py-3 text-white-50 small projector-header border-top border-secondary border-opacity-25">
+        أكاديمية الأستاذة بولقرون للرياضيات • نظام الحضور الذكي بالرمز التفاعلي QR Code
+    </footer>
+
+    <!-- Auto-refresh script -->
+    <script>
+        const sessionId = "<%= session.id %>";
+        let countdown = parseInt("<%= expiresIn %>") || 30;
+        const totalStep = 30;
+        const radius = 23;
+        const circumference = 2 * Math.PI * radius; // ~145
+
+        const timerProgress = document.getElementById('timerProgress');
+        const timerText = document.getElementById('timerText');
+        const projectorQrImg = document.getElementById('projectorQrImg');
+        const pinBox = document.getElementById('pinBox');
+        const liveCounter = document.getElementById('liveCounter');
+        const recentStudentsList = document.getElementById('recentStudentsList');
+        const emptyStudentsMsg = document.getElementById('emptyStudentsMsg');
+
+        // Initialiser le cercle
+        timerProgress.style.strokeDasharray = `${circumference}`;
+
+        function updateCircle(secondsLeft) {
+            const offset = circumference - (secondsLeft / totalStep) * circumference;
+            timerProgress.style.strokeDashoffset = offset;
+            timerText.innerText = secondsLeft;
+
+            if (secondsLeft <= 5) {
+                timerProgress.style.stroke = '#ef4444';
+            } else if (secondsLeft <= 10) {
+                timerProgress.style.stroke = '#f59e0b';
+            } else {
+                timerProgress.style.stroke = '#3b82f6';
+            }
+        }
+
+        // Rafraîchissement automatique du token via AJAX
+        async function fetchNewToken() {
+            try {
+                const res = await fetch(`/admin/attendance/session/${sessionId}/dynamic-token`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.success) {
+                    projectorQrImg.src = data.qrDataUrl;
+                    pinBox.innerText = data.pin;
+                    countdown = data.expiresIn || 30;
+                    liveCounter.innerText = data.presentCount || 0;
+
+                    if (data.recentStudents && data.recentStudents.length > 0) {
+                        if (emptyStudentsMsg) emptyStudentsMsg.style.display = 'none';
+                        recentStudentsList.innerHTML = data.recentStudents.map(st => `
+                            <div class="student-chip">
+                                <div class="rounded-circle bg-primary bg-opacity-20 text-primary p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-white">${st.name}</div>
+                                    <div class="text-white-50 small" style="font-size: 0.75rem;">${st.check_in_time ? 'الساعة: ' + st.check_in_time : 'منذ قليل'}</div>
+                                </div>
+                                <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-2 py-1 small">
+                                    <i class="bi bi-check2 me-1"></i> حاضر
+                                </span>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (e) {
+                console.warn('Erreur rafraîchissement token:', e);
+            }
+        }
+
+        // Boucle de décompte chaque seconde
+        setInterval(() => {
+            countdown--;
+            if (countdown <= 0) {
+                countdown = 30;
+                fetchNewToken();
+            }
+            updateCircle(countdown);
+        }, 1000);
+
+        // Polling des présences toutes les 4 secondes pour garder le compteur à jour
+        setInterval(async () => {
+            try {
+                const res = await fetch(`/admin/attendance/session/${sessionId}/dynamic-token`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.success) {
+                    liveCounter.innerText = data.presentCount || 0;
+                    if (data.recentStudents && data.recentStudents.length > 0) {
+                        if (emptyStudentsMsg) emptyStudentsMsg.style.display = 'none';
+                        recentStudentsList.innerHTML = data.recentStudents.map(st => `
+                            <div class="student-chip">
+                                <div class="rounded-circle bg-primary bg-opacity-20 text-primary p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-white">${st.name}</div>
+                                    <div class="text-white-50 small" style="font-size: 0.75rem;">${st.check_in_time ? 'الساعة: ' + st.check_in_time : 'منذ قليل'}</div>
+                                </div>
+                                <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-2 py-1 small">
+                                    <i class="bi bi-check2 me-1"></i> حاضر
+                                </span>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (err) {}
+        }, 4000);
+
+        // Toggle Full Screen
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

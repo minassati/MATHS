@@ -1,0 +1,411 @@
+<%- include('../partials/student_header') %>
+
+<style>
+    /* Hover Micro-animations and Color Themes for Profile Cards */
+    .profile-card-hover {
+        transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, border-color 0.3s ease !important;
+    }
+    .profile-card-hover:hover {
+        transform: translateY(-8px) scale(1.012) !important;
+    }
+
+    /* 1. Personal Info Card (Sky Blue) */
+    .profile-card-personal {
+        border-top: 5px solid #3b82f6 !important;
+        background: linear-gradient(180deg, rgba(59, 130, 246, 0.02) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    .profile-card-personal:hover {
+        box-shadow: 0 16px 35px rgba(59, 130, 246, 0.18) !important;
+    }
+
+    /* 2. Payment & Invoices Card (Emerald Green) */
+    .profile-card-payments {
+        border-top: 5px solid #10b981 !important;
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.02) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    .profile-card-payments:hover {
+        box-shadow: 0 16px 35px rgba(16, 185, 129, 0.18) !important;
+    }
+
+    /* 3. Invite Friend Card (Royal Purple) */
+    .profile-card-invite {
+        border-top: 5px solid #8b5cf6 !important;
+        background: linear-gradient(180deg, rgba(139, 92, 246, 0.02) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    .profile-card-invite:hover {
+        box-shadow: 0 16px 35px rgba(139, 92, 246, 0.18) !important;
+    }
+
+    /* 4. My Invited Friends Card (Amber Gold) */
+    .profile-card-friends {
+        border-top: 5px solid #f59e0b !important;
+        background: linear-gradient(180deg, rgba(245, 158, 11, 0.02) 0%, rgba(255, 255, 255, 1) 100%);
+    }
+    .profile-card-friends:hover {
+        box-shadow: 0 16px 35px rgba(245, 158, 11, 0.18) !important;
+    }
+
+    /* Dark Mode specific overrides for Student Profile page */
+    [data-theme="dark"] .card {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .profile-card-personal { background: #1e293b !important; }
+    [data-theme="dark"] .profile-card-payments { background: #1e293b !important; }
+    [data-theme="dark"] .profile-card-invite { background: #1e293b !important; }
+    [data-theme="dark"] .profile-card-friends { background: #1e293b !important; }
+    [data-theme="dark"] .text-dark { color: #f8fafc !important; }
+    [data-theme="dark"] .text-muted { color: #94a3b8 !important; }
+    [data-theme="dark"] .form-control {
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    [data-theme="dark"] .form-control:focus {
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+    }
+</style>
+
+<!-- Ultra-Premium Student Profile Hero Banner -->
+<div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm text-white position-relative" 
+     style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); border-right: 6px solid #3b82f6 !important;">
+    
+    <!-- Background Glow Spheres -->
+    <div class="position-absolute" style="top: -60px; right: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(59, 130, 246, 0.4) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+    <div class="position-absolute" style="bottom: -60px; left: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(16, 185, 129, 0.3) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+
+    <div class="card-body p-4 p-md-4 position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-primary text-white rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-person-lines-fill me-1"></i> Account & Profile Settings
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        بيانات الحساب محمية ومشفرة 🔒
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">إعدادات حسابي والملف الشخصي ⚙️</h2>
+                <p class="mb-0 opacity-90 small text-white" style="font-size: 0.88rem;">تحديث المعلومات الشخصية، تغيير كلمة المرور، متابعة الفواتير ودعوة الأصدقاء للحصول على خصومات</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Card 1: Personal Info & Password Change -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 profile-card-hover profile-card-personal h-100">
+            
+            <% if (success === 'profile_updated') { %>
+                <div class="alert alert-success border-0 shadow-sm mb-4">
+                    <i class="bi bi-check-circle-fill me-2"></i> تم تحديث بياناتك الشخصية بنجاح!
+                </div>
+            <% } %>
+
+            <% if (error === 'wrong_password') { %>
+                <div class="alert alert-danger border-0 shadow-sm mb-4">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> كلمة المرور الحالية التي أدخلتها غير صحيحة.
+                </div>
+            <% } else if (error === 'server_error') { %>
+                <div class="alert alert-danger border-0 shadow-sm mb-4">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> حدث خطأ أثناء التحديث، يرجى المحاولة لاحقاً.
+                </div>
+            <% } %>
+
+            <form action="/student/profile/update" method="POST">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><h5 class="fw-bold mb-4 text-primary border-bottom pb-3">
+                    <i class="bi bi-person-vcard-fill me-2" style="color: #3b82f6;"></i> المعلومات الشخصية
+                </h5>
+                
+                <div class="mb-3 text-start">
+                    <label class="form-label fw-bold text-dark small">الاسم واللقب الكامل (غير قابل للتعديل)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-lock-fill text-secondary"></i></span>
+                        <input type="text" class="form-control text-start bg-light border-0 fw-semibold text-secondary" value="<%= typeof studentUser !== 'undefined' ? studentUser.name : '' %>" readonly disabled>
+                    </div>
+                    <span class="small text-muted d-block mt-1" style="font-size: 0.73rem;">
+                        <i class="bi bi-info-circle text-primary me-1"></i>الاسم واللقب الرسمي المسجل في المنصة. لتعديل الاسم، يرجى التواصل مع إدارة المنصة.
+                    </span>
+                </div>
+                
+                <div class="mb-4 text-start">
+                    <label class="form-label fw-bold text-dark small">البريد الإلكتروني (غير قابل للتعديل)</label>
+                    <input type="email" class="form-control text-start bg-light border-0" dir="ltr" value="<%= typeof studentUser !== 'undefined' ? studentUser.email : '' %>" readonly disabled>
+                </div>
+
+                <h5 class="fw-bold mb-3 text-warning border-bottom pb-3 mt-4 text-start">
+                    <i class="bi bi-key-fill me-2"></i> تغيير كلمة المرور
+                </h5>
+                <p class="text-muted small mb-3 text-start">اترك الحقول أدناه فارغة إذا كنت لا ترغب في تغيير كلمة المرور.</p>
+                
+                <div class="mb-3 text-start">
+                    <label class="form-label fw-bold text-dark small">كلمة المرور الحالية</label>
+                    <input type="password" name="current_password" class="form-control" placeholder="••••••••">
+                </div>
+                
+                <div class="mb-4 text-start">
+                    <label class="form-label fw-bold text-dark small">كلمة المرور الجديدة</label>
+                    <input type="password" name="new_password" class="form-control" placeholder="••••••••">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 btn-sm rounded-pill fw-bold shadow-sm">حفظ التغييرات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Card 2: Parent PIN Code (متابعة ولي الأمر) - Standalone Side-by-Side Card -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 profile-card-hover h-100 text-start" style="border-top: 5px solid #0284c7 !important; background: linear-gradient(180deg, rgba(2, 132, 199, 0.03) 0%, #ffffff 100%);">
+            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-3">
+                <h5 class="fw-bold m-0" style="color: #0284c7;">
+                    <i class="bi bi-shield-check me-2"></i> رمز متابعة ولي الأمر (Parent PIN Code)
+                </h5>
+                <span class="badge bg-info bg-opacity-10 text-info rounded-pill small fw-bold">ميزة خاصة ⚡</span>
+            </div>
+
+            <p class="text-secondary small mb-4" style="line-height: 1.6;">
+                يتيح هذا الرمز لولي أمرك الدخول المباشر ومتابعة نتائجك، نقاطك، وسلسلة مواظبتك اليومية عبر <a href="/parent/login" target="_blank" class="fw-bold text-info text-decoration-none">بوابة ولي الأمر 👨‍👩‍👧</a>.
+            </p>
+
+            <form action="/student/profile/update" method="POST">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><!-- Keep existing user details hidden -->
+                <input type="hidden" name="name" value="<%= typeof studentUser !== 'undefined' ? studentUser.name : '' %>">
+
+                <div class="p-3 bg-light rounded-4 border mb-4">
+                    <div class="mb-3">
+                        <label class="form-label text-dark small fw-bold mb-1">رقم هاتف ولي الأمر</label>
+                        <input type="text" name="parent_phone" class="form-control form-control-lg bg-white border text-start fs-6" dir="ltr" placeholder="06XXXXXXXX" value="<%= typeof studentUser !== 'undefined' && studentUser.parent_phone ? studentUser.parent_phone : '' %>">
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label text-dark small fw-bold mb-1">رمز المتابعة الخاص بك (Parent PIN Code)</label>
+                        <div class="input-group">
+                            <input type="text" id="studentParentPin" name="parent_pin" class="form-control form-control-lg text-center fw-bold text-primary fs-5 bg-white border" placeholder="1234" maxlength="6" value="<%= typeof studentUser !== 'undefined' && studentUser.parent_pin ? studentUser.parent_pin : '' %>">
+                            <button type="button" onclick="copyParentPin()" class="btn btn-primary px-3 fw-bold">
+                                <i class="bi bi-clipboard me-1"></i> نسخ الرمز
+                            </button>
+                        </div>
+                    </div>
+                    <span id="pin-copy-success" class="text-success small fw-bold d-none mt-2"><i class="bi bi-check2-circle me-1"></i> تم نسخ رمز المتابعة PIN بنجاح!</span>
+                </div>
+
+                <div class="p-3 rounded-4 mb-4" style="background: rgba(2, 132, 199, 0.06); border: 1px dashed rgba(2, 132, 199, 0.3);">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="small text-muted d-block">رابط بوابة ولي الأمر المباشر:</span>
+                            <code dir="ltr" class="fw-bold text-info">http://localhost:3000/parent/login</code>
+                        </div>
+                        <a href="/parent/login" target="_blank" class="btn btn-sm btn-outline-info rounded-pill fw-bold px-3">
+                            <i class="bi bi-box-arrow-up-right me-1"></i> تجربة البوابة
+                        </a>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-info text-white w-100 rounded-pill fw-bold shadow-sm py-2">
+                    <i class="bi bi-save me-1"></i> حفظ بيانات ولي الأمر
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 profile-card-hover profile-card-payments h-100">
+            <h5 class="fw-bold mb-4 text-dark text-start border-bottom pb-3">
+                <i class="bi bi-clock-history me-2" style="color: #10b981;"></i> سجل المدفوعات والفواتير
+            </h5>
+            
+            <% if (typeof locals.paymentHistory !== 'undefined' && locals.paymentHistory && locals.paymentHistory.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-start">
+                        <thead>
+                            <tr class="small text-muted">
+                                <th>المستوى</th>
+                                <th>المبلغ</th>
+                                <th>تاريخ المعاملة</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% locals.paymentHistory.forEach(history => { %>
+                                <tr>
+                                    <td class="fw-bold small">
+                                        <%= history.course_level === '1' ? 'السنة الأولى ثانوي' : (history.course_level === '2' ? 'السنة الثانية ثانوي' : 'السنة الثالثة ثانوي (بكالوريا)') %>
+                                    </td>
+                                    <td class="fw-bold text-success small"><%= history.amount %> د.ج</td>
+                                    <td class="small text-dark fw-bold" dir="ltr" style="font-family: inherit;">
+                                        <% 
+                                            const payDate = history.created_at ? new Date(history.created_at) : null;
+                                            const formattedPayDate = payDate && !isNaN(payDate.getTime()) 
+                                                ? payDate.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) 
+                                                : (history.created_at || 'غير محدد');
+                                        %>
+                                        <i class="bi bi-calendar3 me-1 text-muted"></i><%= formattedPayDate %>
+                                    </td>
+                                    <td>
+                                        <% if (history.status === 'pending') { %>
+                                            <span class="badge bg-warning text-dark small"><i class="bi bi-hourglass-split me-1"></i> قيد المراجعة</span>
+                                        <% } else if (history.status === 'approved') { %>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge bg-success small"><i class="bi bi-check-circle-fill me-1"></i> تم التفعيل</span>
+                                                <a href="/student/invoice/<%= history.id %>" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill fw-bold" style="font-size: 0.75rem;"><i class="bi bi-printer-fill"></i> الفاتورة</a>
+                                            </div>
+                                        <% } else { %>
+                                            <span class="badge bg-danger small"><i class="bi bi-x-circle-fill me-1"></i> مرفوض</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="text-center py-5 text-muted small">
+                    <i class="bi bi-receipt display-6 d-block mb-3 opacity-25" style="color: #10b981;"></i>
+                    لا توجد لديك مدفوعات أو فواتير سابقة.
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Referral & Invitation Row -->
+<div class="row g-4 mt-2">
+    <!-- Card 3: Send invitation form -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 profile-card-hover profile-card-invite h-100">
+            <h5 class="fw-bold mb-4 text-dark text-start border-bottom pb-3">
+                <i class="bi bi-envelope-plus me-2" style="color: #8b5cf6;"></i> دعوة صديق جديد ✉️
+            </h5>
+            
+            <% if (success === 'invitation_sent') { %>
+                <div class="alert alert-success border-0 shadow-sm mb-3">
+                    <i class="bi bi-check-circle-fill me-2"></i> تم إرسال دعوتك بنجاح!
+                </div>
+            <% } %>
+            <% if (error === 'already_invited') { %>
+                <div class="alert alert-warning border-0 shadow-sm mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> لقد قمت بدعوة هذا البريد الإلكتروني مسبقاً.
+                </div>
+            <% } %>
+            <% if (error === 'missing_email') { %>
+                <div class="alert alert-danger border-0 shadow-sm mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> يرجى إدخال بريد إلكتروني صالح.
+                </div>
+            <% } %>
+            <% if (error === 'csrf_expired') { %>
+                <div class="alert alert-warning border-0 shadow-sm mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> انتهت جلسة الأمان، يرجى إعادة المحاولة.
+                </div>
+            <% } %>
+
+            <form action="/student/invite" method="POST" class="text-start">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"><p class="text-muted small mb-3">أدخل البريد الإلكتروني لصديقك وسوف نرسل له رابط دعوة خاص للانضمام للمنصة.</p>
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-dark small">البريد الإلكتروني للصديق</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-start-0 text-muted"><i class="bi bi-envelope"></i></span>
+                        <input type="email" name="email" class="form-control" placeholder="friend@example.com" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-purple btn-sm rounded-pill fw-bold w-100 py-2 mt-2 shadow-sm text-white" style="background-color: #8b5cf6; border: none;"><i class="bi bi-send-fill me-1"></i> إرسال رابط الدعوة</button>
+            </form>
+            
+            <!-- Referral link box -->
+            <div class="mt-4 pt-3 border-top text-start">
+                <h6 class="fw-bold text-dark mb-2">رابط الإحالة المباشر الخاص بك:</h6>
+                <div class="input-group">
+                    <input type="text" id="ref-link" class="form-control text-start bg-light border-0 small" dir="ltr" readonly 
+                           value="<%= typeof baseUrl !== 'undefined' ? baseUrl : 'https://maths-boulakroune.dz' %>/register?ref=<%= typeof userId !== 'undefined' ? userId : '' %>">
+                    <button onclick="copyRefLink()" class="btn btn-outline-purple" type="button" style="color: #8b5cf6; border-color: #8b5cf6;"><i class="bi bi-clipboard"></i> نسخ</button>
+                </div>
+                <script>document.addEventListener('DOMContentLoaded',function(){var el=document.getElementById('ref-link');if(el&&window.location&&window.location.origin){el.value=window.location.origin+'/register?ref=<%= typeof userId !== "undefined" ? userId : "" %>';}});</script>
+                <span id="copy-success" class="text-success small fw-bold d-none mt-1"><i class="bi bi-check2"></i> تم النسخ للحافظة!</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Card 4: Sent invitations list -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 profile-card-hover profile-card-friends h-100">
+            <h5 class="fw-bold mb-4 text-dark text-start border-bottom pb-3">
+                <i class="bi bi-people-fill me-2" style="color: #f59e0b;"></i> أصدقائي المدعوين
+            </h5>
+            
+            <% if (typeof invitations !== 'undefined' && invitations && invitations.length > 0) { %>
+                <div class="table-responsive text-start">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="small text-muted">
+                                <th>البريد الإلكتروني</th>
+                                <th>تاريخ الدعوة</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% invitations.forEach(invite => { %>
+                                <tr>
+                                    <td class="fw-semibold small text-dark"><%= invite.recipient_email %></td>
+                                    <td class="small text-dark fw-bold" dir="ltr" style="font-family: inherit;">
+                                        <% 
+                                            const inviteDate = invite.created_at ? new Date(invite.created_at) : null;
+                                            const formattedInviteDate = inviteDate && !isNaN(inviteDate.getTime()) 
+                                                ? inviteDate.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) 
+                                                : (invite.created_at || 'غير محدد');
+                                        %>
+                                        <i class="bi bi-calendar3 me-1 text-muted"></i><%= formattedInviteDate %>
+                                    </td>
+                                    <td>
+                                        <% if (invite.status === 'pending') { %>
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary small"><i class="bi bi-hourglass-split me-1"></i> قيد الانتظار</span>
+                                        <% } else { %>
+                                            <span class="badge bg-success bg-opacity-10 text-success small"><i class="bi bi-patch-check-fill me-1"></i> انضم للمنصة 🎉</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="text-center py-5 text-muted small">
+                    <i class="bi bi-person-plus display-6 d-block mb-3 opacity-25" style="color: #f59e0b;"></i>
+                    لا توجد دعوات مرسلة حالياً. ابدأ بدعوة أصدقائك الآن!
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyRefLink() {
+        const copyText = document.getElementById("ref-link");
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(copyText.value);
+        
+        const successSpan = document.getElementById("copy-success");
+        successSpan.classList.remove("d-none");
+        setTimeout(() => successSpan.classList.add("d-none"), 2000);
+    }
+
+    function copyParentPin() {
+        const pinInput = document.getElementById("studentParentPin");
+        if (pinInput) {
+            navigator.clipboard.writeText(pinInput.value);
+            const successSpan = document.getElementById("pin-copy-success");
+            if (successSpan) {
+                successSpan.classList.remove("d-none");
+                setTimeout(() => successSpan.classList.add("d-none"), 2500);
+            }
+        }
+    }
+</script>
+
+<%- include('../partials/student_footer') %>

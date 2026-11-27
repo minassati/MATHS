@@ -1,0 +1,146 @@
+<%- include('../partials/student_header') %>
+
+<!-- Ultra-Premium Student My Courses Hero Banner -->
+<div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm text-white position-relative" 
+     style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); border-right: 6px solid #6366f1 !important;">
+    
+    <!-- Background Glow Spheres -->
+    <div class="position-absolute" style="top: -60px; right: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+    <div class="position-absolute" style="bottom: -60px; left: -60px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(16, 185, 129, 0.3) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+
+    <div class="card-body p-4 p-md-4 position-relative z-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1.5">
+                    <span class="badge bg-warning text-dark rounded-pill fw-bold px-3 py-1 small" style="font-size: 0.78rem;">
+                        <i class="bi bi-play-btn-fill me-1"></i> My Enrolled Courses
+                    </span>
+                    <span class="badge bg-success bg-opacity-20 text-white border border-success rounded-pill px-3 py-1 small" style="font-size: 0.78rem;">
+                        <%= courses ? courses.length : 0 %> دورة تعليمية متاحة
+                    </span>
+                </div>
+                <h2 class="display-6 fw-extrabold mb-1 text-white" style="font-size: 1.85rem; line-height: 1.2;">دوراتي المشترك بها 📚</h2>
+                <p class="mb-0 opacity-90 small text-white" style="font-size: 0.88rem;">متابعة الدروس التفاعلية، مشاهدة شروحات الفيديو، وتنزيل سلاسل التمارين والمستندات</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #my-courses-tabs .nav-link[data-filter="all"].active { background-color: #3b82f6 !important; color: white !important; }
+    #my-courses-tabs .nav-link[data-filter="1"].active { background-color: #f97316 !important; color: white !important; }
+    #my-courses-tabs .nav-link[data-filter="2"].active { background-color: #10b981 !important; color: white !important; }
+    #my-courses-tabs .nav-link[data-filter="3"].active { background-color: #6d28d9 !important; color: white !important; }
+
+    #my-courses-tabs .nav-link:not(.active)[data-filter="1"] { color: #f97316 !important; background-color: rgba(249, 115, 22, 0.08) !important; }
+    #my-courses-tabs .nav-link:not(.active)[data-filter="2"] { color: #10b981 !important; background-color: rgba(16, 185, 129, 0.08) !important; }
+    #my-courses-tabs .nav-link:not(.active)[data-filter="3"] { color: #6d28d9 !important; background-color: rgba(109, 40, 217, 0.08) !important; }
+</style>
+
+<!-- Tabs for filtering courses by level -->
+<div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+    <ul class="nav nav-pills gap-2 justify-content-start" id="my-courses-tabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active rounded-pill fw-bold" data-filter="all"><i class="bi bi-grid-fill me-1"></i> الكل</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link rounded-pill fw-bold" data-filter="1"><i class="bi bi-1-circle-fill me-1"></i> الأولى ثانوي</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link rounded-pill fw-bold" data-filter="2"><i class="bi bi-2-circle-fill me-1"></i> الثانية ثانوي</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link rounded-pill fw-bold" data-filter="3"><i class="bi bi-mortarboard-fill me-1"></i> البكالوريا</button>
+        </li>
+    </ul>
+</div>
+
+<div class="row g-4">
+    <% if (courses && courses.length > 0) { %>
+        <% const levelsMap = {
+            '1': { name: 'السنة الأولى ثانوي', icon: 'bi-1-circle-fill', color: '#f97316' },
+            '2': { name: 'السنة الثانية ثانوي', icon: 'bi-2-circle-fill', color: '#10b981' },
+            '3': { name: 'السنة الثالثة ثانوي (البكالوريا)', icon: 'bi-mortarboard-fill', color: '#6d28d9' }
+        }; %>
+
+        <% courses.forEach(function(course) { %>
+            <% const activeSub = activeSubs.find(s => s.level == course.level); %>
+            <div class="col-xl-3 col-lg-4 col-sm-6 course-item" data-level="<%= course.level %>">
+                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden course-card" style="border-top: 4px solid <%= levelsMap[course.level].color %> !important; transition: all 0.3s ease;">
+                    <div class="card-body text-center p-3 d-flex flex-column h-100">
+                        <!-- Level badge on card -->
+                        <div class="mb-2">
+                            <span class="badge rounded-pill px-2.5 py-1 fw-bold" style="color: <%= levelsMap[course.level].color %>; background-color: <%= levelsMap[course.level].color %>15; font-size: 0.75rem;">
+                                <i class="bi <%= levelsMap[course.level].icon %> me-1"></i> <%= levelsMap[course.level].name %>
+                            </span>
+                        </div>
+
+                        <h5 class="fw-bold text-primary mb-2 text-truncate" title="<%= course.title %>" style="font-size: 1.05rem;"><%= course.title %></h5>
+                        <p class="text-muted mb-3 text-truncate-2" style="font-size: 0.8rem; min-height: 38px; line-height: 1.4;"><%= course.description %></p>
+                        
+                        <% if (activeSub && activeSub.expires_at) { %>
+                            <div class="bg-success bg-opacity-10 text-success p-1.5 rounded mb-3" style="font-size: 0.75rem;">
+                                <span class="fw-bold"><i class="bi bi-clock-history"></i> لغاية: <%= new Date(activeSub.expires_at).toLocaleDateString('ar-DZ') %></span>
+                            </div>
+                        <% } %>
+
+                         <!-- Progress Bar -->
+                        <div class="mb-3 mt-auto">
+                            <div class="d-flex justify-content-between mb-1 small fw-bold" style="font-size: 0.75rem;">
+                                <span class="text-muted">التقدم</span>
+                                <span class="text-primary"><%= course.progressPercent %>%</span>
+                            </div>
+                            <div class="progress rounded-pill" style="height: 6px; background-color: #e9ecef;">
+                                <div class="progress-bar rounded-pill bg-primary" role="progressbar" style="width: <%= course.progressPercent %>%" aria-valuenow="<%= course.progressPercent %>" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="text-muted small mt-1 text-start" style="font-size: 0.7rem;">
+                                انجاز <%= course.completedLessons %> من <%= course.totalLessons %> دروس
+                            </div>
+                        </div>
+
+                        <% if (course.progressPercent === 100) { %>
+                            <a href="/student/course/<%= course.id %>/certificate" class="btn btn-sm btn-warning text-dark w-100 fw-bold rounded-pill shadow-sm mb-2" style="font-size: 0.8rem;"><i class="bi bi-mortarboard-fill me-1"></i> شهادة النجاح</a>
+                        <% } %>
+
+                        <a href="/student/course/<%= course.id %>" class="btn btn-sm btn-primary w-100 fw-bold rounded-pill shadow-sm py-2" style="font-size: 0.85rem;">دخول الدورة <i class="bi bi-arrow-left ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+        <% }); %>
+    <% } else { %>
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-5 bg-white">
+                <i class="bi bi-folder-x display-1 text-muted mb-3 opacity-50"></i>
+                <h4 class="fw-bold text-dark">لا يوجد لديك أي اشتراكات نشطة حالياً.</h4>
+                <p class="text-muted mb-4">يمكنك تصفح المتجر واختيار الباقة المناسبة لك للبدء في التعلم.</p>
+                <div>
+                    <a href="/store" class="btn btn-primary rounded-pill px-4 fw-bold">الذهاب إلى المتجر</a>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<script>
+    document.querySelectorAll('#my-courses-tabs button').forEach(button => {
+        button.addEventListener('click', function() {
+            // Update active state in pills
+            document.querySelectorAll('#my-courses-tabs button').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+
+            const filter = this.getAttribute('data-filter');
+            const items = document.querySelectorAll('.course-item');
+
+            items.forEach(item => {
+                const itemLevel = item.getAttribute('data-level');
+                if (filter === 'all' || itemLevel === filter) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    });
+</script>
+
+<%- include('../partials/student_footer') %>

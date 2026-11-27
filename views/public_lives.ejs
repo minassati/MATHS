@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - الأستاذة بولقرون</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+    <style>
+        :root {
+            --font-cairo: 'Cairo', sans-serif;
+            --lvl-1-color: #f97316;
+            --lvl-1-bg: #fff7ed;
+            --lvl-2-color: #10b981;
+            --lvl-2-bg: #f0fdf4;
+            --lvl-3-color: #6d28d9;
+            --lvl-3-bg: #f5f3ff;
+        }
+
+        body {
+            font-family: var(--font-cairo);
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Level Theme Color Mapping */
+        <% 
+            let primaryColor = '#6d28d9';
+            let bgLight = '#f5f3ff';
+            let badgeBg = '#ede9fe';
+            let badgeText = '#6d28d9';
+            let levelBadgeLabel = 'السنة الثالثة ثانوي (3AS - البكالوريا)';
+            let levelTag = 'BAC 2026';
+
+            if (levelId === '1') {
+                primaryColor = '#f97316';
+                bgLight = '#fff7ed';
+                badgeBg = '#ffedd5';
+                badgeText = '#c2410c';
+                levelBadgeLabel = 'السنة الأولى ثانوي (1AS)';
+                levelTag = 'جذع مشترك علوم وتكنولوجيا';
+            } else if (levelId === '2') {
+                primaryColor = '#10b981';
+                bgLight = '#f0fdf4';
+                badgeBg = '#d1fae5';
+                badgeText = '#047857';
+                levelBadgeLabel = 'السنة الثانية ثانوي (2AS)';
+                levelTag = 'علوم تجريبية - رياضيات - تقني';
+            }
+        %>
+
+        .theme-primary-text { color: <%= primaryColor %> !important; }
+        .theme-primary-bg { background-color: <%= primaryColor %> !important; }
+        .theme-border { border-color: <%= primaryColor %> !important; }
+
+        /* Level Switcher Tabs */
+        .level-switcher-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 10px;
+        }
+        .level-tab-btn {
+            border-radius: 14px;
+            font-weight: 700;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #64748b;
+        }
+        .level-tab-btn:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .level-tab-btn.active-lvl-1 {
+            background-color: #ffedd5;
+            color: #c2410c;
+            border: 2px solid #f97316;
+        }
+        .level-tab-btn.active-lvl-2 {
+            background-color: #d1fae5;
+            color: #047857;
+            border: 2px solid #10b981;
+        }
+        .level-tab-btn.active-lvl-3 {
+            background-color: #ede9fe;
+            color: #6d28d9;
+            border: 2px solid #6d28d9;
+        }
+
+        /* Live Player Container */
+        .live-stage-card {
+            background: #0f172a;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .player-wrapper {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .player-wrapper iframe, .player-wrapper video {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .live-badge-pulse {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(220, 38, 38, 0.95);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.6);
+            animation: pulse-red 2s infinite;
+            z-index: 10;
+        }
+        @keyframes pulse-red {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        /* Live Chat Box - High Contrast & Crisp Typography */
+        .chat-sidebar {
+            background: #0f172a;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 520px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.35);
+        }
+        .chat-header {
+            padding: 18px 22px;
+            background: #1e293b;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            color: #ffffff !important;
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            padding: 18px;
+            overflow-y: auto;
+            max-height: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: #090d16;
+        }
+        .chat-msg {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 12px 16px;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        }
+        .chat-msg-text {
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            margin-top: 4px;
+        }
+        .chat-msg .sender {
+            font-weight: 800;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chat-msg .sender-name {
+            color: #38bdf8 !important;
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+        .chat-msg .sender-teacher {
+            color: #a78bfa !important;
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+        .chat-msg .time-stamp {
+            color: #cbd5e1 !important;
+            font-size: 0.8rem;
+            font-family: monospace;
+            font-weight: 700;
+        }
+        .chat-input-area {
+            padding: 14px 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            background: #1e293b;
+        }
+        .chat-input-field {
+            background: #0f172a !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.25) !important;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 12px 16px;
+        }
+        .chat-input-field::placeholder {
+            color: #cbd5e1 !important;
+            font-weight: 500;
+        }
+        .chat-input-field:focus {
+            border-color: <%= primaryColor %> !important;
+            box-shadow: 0 0 0 3px <%= primaryColor %>40 !important;
+        }
+
+        /* Schedule Timetable */
+        .schedule-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .schedule-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+
+        /* Replay Card */
+        .replay-card {
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        .replay-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .replay-thumb {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: #0f172a;
+            overflow: hidden;
+        }
+        .replay-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+            transition: transform 0.5s ease;
+        }
+        .replay-card:hover .replay-thumb img {
+            transform: scale(1.08);
+        }
+        .play-overlay-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 54px;
+            height: 54px;
+            background: rgba(255, 255, 255, 0.95);
+            color: <%= primaryColor %>;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        .replay-card:hover .play-overlay-btn {
+            background: <%= primaryColor %>;
+            color: #ffffff;
+            transform: translate(-50%, -50%) scale(1.15);
+        }
+
+        /* Subscription Activation Buttons - Ultra High Contrast Hover */
+        .btn-custom-theme {
+            background-color: <%= primaryColor %> !important;
+            color: #ffffff !important;
+            border-radius: 14px;
+            font-weight: 800;
+            padding: 12px 24px;
+            border: none !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none !important;
+        }
+        .btn-custom-theme:hover,
+        .btn-custom-theme:focus,
+        .btn-custom-theme:active {
+            background-color: <%= primaryColor %> !important;
+            color: #ffffff !important;
+            filter: brightness(1.18) !important;
+            transform: translateY(-3px) !important;
+            box-shadow: 0 12px 28px <%= primaryColor %>60 !important;
+            text-decoration: none !important;
+        }
+
+        .btn-warning-custom {
+            background-color: #f59e0b !important;
+            color: #0f172a !important;
+            border: none !important;
+            font-weight: 800;
+            transition: all 0.3s ease !important;
+        }
+        .btn-warning-custom:hover,
+        .btn-warning-custom:focus {
+            background-color: #d97706 !important;
+            color: #ffffff !important;
+            transform: translateY(-3px) !important;
+            box-shadow: 0 12px 28px rgba(217, 119, 6, 0.5) !important;
+            text-decoration: none !important;
+        }
+
+        .btn-lock-sub {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            border: none !important;
+            font-weight: 800;
+            transition: all 0.3s ease !important;
+        }
+        .btn-lock-sub:hover,
+        .btn-lock-sub:focus {
+            background-color: #dc2626 !important;
+            color: #ffffff !important;
+            transform: translateY(-3px) !important;
+            box-shadow: 0 12px 28px rgba(220, 38, 38, 0.5) !important;
+            text-decoration: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <%- include('partials/public_header') %>
+
+    <!-- Header Section & Level Navigation -->
+    <section class="pt-5 mt-4 pb-3" style="background: linear-gradient(180deg, <%= bgLight %> 0%, #f8fafc 100%);">
+        <div class="container">
+            
+            <!-- Level Switcher Navigation Bar -->
+            <div class="level-switcher-card mb-4">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <a href="/lives/1" class="level-tab-btn <%= levelId === '1' ? 'active-lvl-1' : '' %>">
+                            <i class="bi bi-1-circle-fill text-warning fs-5"></i>
+                            <span>السنة الأولى ثانوي (1AS)</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/lives/2" class="level-tab-btn <%= levelId === '2' ? 'active-lvl-2' : '' %>">
+                            <i class="bi bi-2-circle-fill text-success fs-5"></i>
+                            <span>السنة الثانية ثانوي (2AS)</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/lives/3" class="level-tab-btn <%= levelId === '3' ? 'active-lvl-3' : '' %>">
+                            <i class="bi bi-mortarboard-fill text-primary fs-5"></i>
+                            <span>السنة الثالثة ثانوي (3AS - بكالوريا)</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Title Banner -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 rounded-4 bg-white shadow-sm border border-light">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge px-3 py-2 rounded-pill fw-bold" style="background-color: <%= badgeBg %>; color: <%= badgeText %>;">
+                            <i class="bi bi-broadcast me-1"></i> <%= levelBadgeLabel %>
+                        </span>
+                        <span class="badge bg-dark rounded-pill fw-bold px-3 py-2"><%= levelTag %></span>
+                    </div>
+                    <h1 class="fw-extrabold text-dark fs-3 mb-1">قناة البث المباشر التفاعلي (Zoom Live)</h1>
+                    <p class="text-secondary small mb-0">تابع حصص المراجعة والتطبيقات التفاعلية مباشرة مع الأستاذ عبر زووم بجودة عالية وبدون تقطيع.</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <% if (hasSubscribed) { %>
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill fw-bold">
+                            <i class="bi bi-check-circle-fill me-1"></i> اشتراكك مفعل لهذا المستوى
+                        </span>
+                    <% } else { %>
+                        <a href="/payment-info?level=<%= levelId %>" class="btn btn-custom-theme shadow-sm">
+                            <i class="bi bi-star-fill me-1"></i> تفعيل اشتراك <%= levelId === '3' ? 'البكالوريا' : 'هذا المستوى' %>
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Live Stage Section (Player + Real-Time Chat) -->
+    <section class="py-4">
+        <div class="container">
+            <% const activeLive = lives.find(l => new Date(l.scheduled_at).getTime() <= Date.now() || l.is_active === 1) || (lives.length > 0 ? lives[0] : null); %>
+            
+            <div class="row g-4">
+                <!-- Live Video Player Stage -->
+                <div class="col-lg-8">
+                    <div class="live-stage-card">
+                        <div class="player-wrapper" id="zoom-player-container">
+                            <div class="live-badge-pulse">
+                                <i class="bi bi-record-circle-fill"></i>
+                                <span>بث مباشر الآن</span>
+                            </div>
+
+                            <% if (activeLive && activeLive.replay_url) { %>
+                                <iframe src="<%= activeLive.replay_url %>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            <% } else { %>
+                                <!-- Interactive In-Page Embedded Live Stream Screen -->
+                                <div class="text-center text-white p-4" id="zoom-welcome-screen">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 90px; height: 90px; background: <%= primaryColor %>30; color: <%= primaryColor %>;">
+                                        <i class="bi bi-broadcast display-4"></i>
+                                    </div>
+                                    <h4 class="fw-bold text-white mb-2"><%= activeLive ? activeLive.title : 'لا يوجد بث مباشر نشط حالياً' %></h4>
+                                    <p class="text-slate-400 small mx-auto mb-4" style="max-width: 520px;">
+                                        <%= activeLive ? (activeLive.description || 'الحصة المباشرة جارية الآن. اضغط على الزر أدناه لمتابعة البث مباشرة داخل الصفحة.') : 'يرجى مراجعة جدول المواعيد أدناه للالتحاق بالحصة المباشرة القادمة.' %>
+                                    </p>
+
+                                    <% if (activeLive) { %>
+                                        <% if (hasSubscribed) { %>
+                                            <div class="d-flex flex-wrap align-items-center justify-content-center gap-3">
+                                                <button onclick="launchZoomSession('<%= activeLive.live_url || '' %>', '<%= activeLive.meeting_id || '' %>', '<%= activeLive.meeting_passcode || '' %>', '<%= activeLive.title %>')" class="btn btn-custom-theme btn-lg px-4 shadow rounded-pill">
+                                                    <i class="bi bi-camera-video-fill me-2"></i> الانضمام للبث المباشر (Zoom)
+                                                </button>
+                                                <% if (activeLive.live_url) { %>
+                                                    <a href="<%= activeLive.live_url %>" target="_blank" class="btn btn-outline-light btn-lg px-3 rounded-pill text-slate-300">
+                                                        <i class="bi bi-box-arrow-up-right me-1"></i> فتح في تطبيق Zoom
+                                                    </a>
+                                                <% } %>
+                                            </div>
+                                        <% } else { %>
+                                            <a href="/payment-info?level=<%= levelId %>" class="btn btn-warning-custom btn-lg px-4 rounded-pill shadow">
+                                                <i class="bi bi-lock-fill me-2"></i> فتح رابط البث المباشر عبر الاشتراك
+                                            </a>
+                                        <% } %>
+                                    <% } %>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Live Details Header -->
+                        <div class="p-4 text-white border-top border-slate-800 d-flex flex-wrap align-items-center justify-content-between gap-3 bg-slate-900">
+                            <div>
+                                <h5 class="fw-bold text-white mb-1">
+                                    <i class="bi bi-tv me-2" style="color: <%= primaryColor %>;"></i>
+                                    <%= activeLive ? activeLive.title : 'حصة دعم تفاعلية' %>
+                                </h5>
+                                <div class="d-flex align-items-center gap-3 text-slate-400 small">
+                                    <span><i class="bi bi-person-badge text-info me-1"></i> <%= activeLive && activeLive.teacher_name ? activeLive.teacher_name : 'الأستاذة بولقرون' %></span>
+                                    <span><i class="bi bi-journal-bookmark text-warning me-1"></i> <%= activeLive && activeLive.subject ? activeLive.subject : 'الرياضيات' %></span>
+                                </div>
+                            </div>
+                            
+                            <% if (activeLive && activeLive.materials_url) { %>
+                                <a href="<%= activeLive.materials_url %>" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold">
+                                    <i class="bi bi-file-earmark-pdf text-danger me-1"></i> تحميل مطبوعة الحصة (PDF)
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time Interactive Live Chat Box -->
+                <div class="col-lg-4">
+                    <div class="chat-sidebar shadow-lg">
+                        <div class="chat-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-chat-square-text-fill text-sky-400"></i>
+                                <span>دردشة الحصة المباشرة</span>
+                            </div>
+                        </div>
+
+                        <div class="chat-messages" id="chatBox">
+                            <!-- الدردشة فارغة وجاهزة لاستقبال رسائل ومشاركات التلاميذ في الوقت الفعلي -->
+                        </div>
+
+                        <div class="chat-input-area">
+                            <form id="chatForm" onsubmit="sendChatMessage(event)">
+                                <div class="input-group">
+                                    <input type="text" id="chatInput" class="form-control chat-input-field rounded-start-3" placeholder="اكتب سؤالك أو مشاركتك هنا..." required>
+                                    <button class="btn text-white rounded-end-3 px-4 fw-bold" style="background-color: <%= primaryColor %>;" type="submit">
+                                        <i class="bi bi-send-fill me-1"></i> إرسال
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weekly Live Schedule Section -->
+    <section class="py-5 bg-white border-top border-bottom border-light">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h3 class="fw-extrabold text-dark mb-1">
+                        <i class="bi bi-calendar-week me-2" style="color: <%= primaryColor %>;"></i>
+                        جدول حصص البث المباشر القادمة
+                    </h3>
+                    <p class="text-muted small mb-0">المواعيد المقررة لبث حصص المراجعة والتطبيقات التفاعلية لمستوى <%= levelName %></p>
+                </div>
+                <span class="badge rounded-pill fs-6 px-3 py-2" style="background-color: <%= badgeBg %>; color: <%= badgeText %>;">
+                    <%= lives.length %> حصص مجدولة
+                </span>
+            </div>
+
+            <div class="row g-4">
+                <% if (lives && lives.length > 0) { %>
+                    <% lives.forEach(function(live) { %>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="schedule-card p-4 h-100 d-flex flex-column" style="border-top: 4px solid <%= primaryColor %> !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <span class="badge rounded-pill fw-bold" style="background-color: <%= badgeBg %>; color: <%= badgeText %>;">
+                                        <i class="bi bi-book-half me-1"></i> <%= live.subject || 'الرياضيات' %>
+                                    </span>
+                                    <span class="badge bg-danger rounded-pill pulse-badge px-2 py-1">Zoom In-Page</span>
+                                </div>
+
+                                <h5 class="fw-bold text-dark mb-2"><%= live.title %></h5>
+                                <p class="text-secondary small flex-grow-1"><%= live.description || 'لا يوجد وصف تفصيلي مضاف لهذه الحصة.' %></p>
+
+                                <div class="p-3 rounded-3 mb-3 bg-light border border-light">
+                                    <div class="d-flex align-items-center text-secondary small mb-2">
+                                        <i class="bi bi-calendar-event text-primary me-2 ms-1"></i>
+                                        <span><strong>التاريخ:</strong> <%= new Date(live.scheduled_at).toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+                                    </div>
+                                    <div class="d-flex align-items-center text-secondary small mb-2">
+                                        <i class="bi bi-clock text-primary me-2 ms-1"></i>
+                                        <span><strong>التوقيت:</strong> <%= new Date(live.scheduled_at).toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' }) %></span>
+                                    </div>
+                                    <div class="d-flex align-items-center text-secondary small">
+                                        <i class="bi bi-person-circle text-primary me-2 ms-1"></i>
+                                        <span><strong>الأستاذ:</strong> <%= live.teacher_name || 'الأستاذ قابوش صابر' %></span>
+                                    </div>
+                                </div>
+
+                                <% if (hasSubscribed) { %>
+                                    <button onclick="launchZoomSession('<%= live.live_url || '' %>', '<%= live.meeting_id || '' %>', '<%= live.meeting_passcode || '' %>', '<%= live.title %>')" class="btn w-100 fw-bold py-2 rounded-pill text-white mt-auto" style="background-color: <%= primaryColor %>;">
+                                        <i class="bi bi-camera-video-fill me-1"></i> الانضمام للبث عبر Zoom
+                                    </button>
+                                <% } else { %>
+                                    <a href="/payment-info?level=<%= levelId %>" class="btn btn-lock-sub w-100 py-2 rounded-pill mt-auto">
+                                        <i class="bi bi-lock-fill me-1"></i> متاح للمشتركين فقط (اشترك الآن)
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-calendar-x display-4 text-muted opacity-50 mb-3 d-block"></i>
+                        <h5 class="fw-bold text-dark">لا توجد حصص بث مباشر مجدولة حالياً لهذا المستوى.</h5>
+                        <p class="text-muted">يتم إضافة مواعيد البث المباشر دورياً من طرف الأساتذة.</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Smooth Zoom Session Launcher
+        function launchZoomSession(liveUrl, meetingId, passcode, title) {
+            const container = document.getElementById('zoom-player-container');
+            const cleanId = (meetingId || '').replace(/\s+/g, '');
+            const pass = passcode || '';
+            
+            // Priority to configured live URL, or construct standard Zoom join link
+            let finalUrl = liveUrl;
+            if (!finalUrl || finalUrl.trim() === '') {
+                if (cleanId) {
+                    finalUrl = `https://zoom.us/j/${cleanId}` + (pass ? `?pwd=${pass}` : '');
+                } else {
+                    finalUrl = 'https://zoom.us/join';
+                }
+            }
+
+            // Open Zoom in dedicated tab/window
+            window.open(finalUrl, '_blank');
+
+            // Update interactive screen in page
+            if (container) {
+                container.innerHTML = `
+                    <div class="text-center text-white p-4">
+                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; background: rgba(34, 197, 94, 0.2); color: #22c55e;">
+                            <i class="bi bi-check-circle-fill display-5"></i>
+                        </div>
+                        <h4 class="fw-bold text-white mb-2">تم فتح جلسة البث المباشر</h4>
+                        <p class="text-slate-300 small mx-auto mb-4" style="max-width: 480px;">
+                            تم توجيهك إلى غرفة البث على تطبيق/موقع Zoom. إذا لم تفتح النافذة تلقائياً، اضغط على الزر أدناه:
+                        </p>
+                        <div class="d-flex flex-wrap align-items-center justify-content-center gap-3">
+                            <a href="${finalUrl}" target="_blank" class="btn btn-success btn-lg px-4 rounded-pill fw-bold shadow">
+                                <i class="bi bi-box-arrow-up-right me-2"></i> فتح رابط Zoom مباشرة
+                            </a>
+                            <button onclick="location.reload()" class="btn btn-outline-light rounded-pill px-3">
+                                <i class="bi bi-arrow-clockwise me-1"></i> إعادة تحميل الصفحة
+                            </button>
+                        </div>
+                        ${cleanId ? `
+                            <div class="mt-4 p-3 rounded-3 bg-dark bg-opacity-50 d-inline-block text-start border border-slate-700">
+                                <div class="small text-slate-400">معلومات الدخول اليدوي:</div>
+                                <div class="small text-white"><strong>رقم الغرفة (ID):</strong> <code>${cleanId}</code></div>
+                                ${pass ? `<div class="small text-white"><strong>كلمة السر:</strong> <code>${pass}</code></div>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        // Real-Time Chat Simulation
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const chatBox = document.getElementById('chatBox');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const timeStr = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+            
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'chat-msg';
+            msgDiv.style.borderRight = '4px solid #38bdf8';
+            msgDiv.innerHTML = `
+                <div class="sender">
+                    <span class="sender-name"><i class="bi bi-person-fill me-1"></i> أنت (تلميذ)</span>
+                    <span class="time-stamp">${timeStr}</span>
+                </div>
+                <div class="chat-msg-text">${escapeHtml(text)}</div>
+            `;
+
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            input.value = '';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.innerText = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

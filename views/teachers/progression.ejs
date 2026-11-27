@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | فضاء الأساتذة</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --brand-primary: #1e40af;
+            --brand-accent: #2563eb;
+            --brand-accent-light: #3b82f6;
+            --brand-gold: #d97706;
+            --brand-emerald: #10b981;
+            
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-border: #334155;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-page: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-subtle: 0 2px 6px rgba(15, 23, 42, 0.04);
+            --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.8);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        .app-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .app-sidebar {
+            width: 290px;
+            background: var(--sidebar-bg);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            overflow-y: auto;
+            border-left: 1px solid var(--sidebar-border);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-decoration: none;
+            color: #ffffff;
+        }
+        .sidebar-brand-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+            flex-shrink: 0;
+        }
+        .sidebar-brand-title {
+            font-size: 1.22rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+        .sidebar-brand-sub {
+            font-size: 0.72rem;
+            color: #93c5fd;
+            font-weight: 700;
+        }
+
+        .sidebar-teacher-card {
+            margin: 16px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-teacher-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            border: 1.5px solid #60a5fa;
+        }
+        .sidebar-teacher-name {
+            font-size: 0.90rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .sidebar-teacher-sub {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .sidebar-menu-section { padding: 0 12px 14px; }
+        .sidebar-section-title {
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 7px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .title-resources { background: rgba(37, 99, 235, 0.18); color: #93c5fd; border-right: 3.5px solid #3b82f6; }
+        .title-services { background: rgba(245, 158, 11, 0.18); color: #fde047; border-right: 3.5px solid #f59e0b; }
+
+        .sidebar-nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sidebar-nav-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .sidebar-nav-item a:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+            transform: translateX(-3px);
+        }
+        .sidebar-nav-item.active a {
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+        .sidebar-item-lead {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .sidebar-item-lead i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+            color: #93c5fd;
+        }
+        .sidebar-nav-item.active .sidebar-item-lead i { color: #ffffff; }
+
+        .sidebar-footer {
+            padding: 16px 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sidebar-footer-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #94a3b8;
+            text-decoration: none;
+        }
+
+        /* MAIN */
+        .app-main {
+            margin-right: 290px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        @media (max-width: 960px) {
+            .app-sidebar { transform: translateX(100%); }
+            .app-sidebar.open { transform: translateX(0); }
+            .app-main { margin-right: 0; }
+        }
+
+        .app-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 28px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .mobile-sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.35rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        @media (max-width: 960px) { .mobile-sidebar-toggle { display: block; } }
+
+        .main-container {
+            padding: 28px;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* HERO */
+        .prog-hero {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4338ca 100%);
+            border-radius: var(--radius-xl);
+            padding: 30px 34px;
+            color: #ffffff;
+            margin-bottom: 26px;
+            box-shadow: 0 15px 35px rgba(30, 27, 75, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #fde047;
+            margin-bottom: 10px;
+        }
+        .hero-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+        .hero-desc {
+            font-size: 0.94rem;
+            color: #cbd5e1;
+            max-width: 650px;
+            line-height: 1.6;
+        }
+
+        .global-prog-stat {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 18px 24px;
+            text-align: center;
+            min-width: 190px;
+        }
+        .global-prog-val {
+            font-size: 2.3rem;
+            font-weight: 900;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #4ade80;
+        }
+        .global-prog-label {
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        /* LEVEL TABS */
+        .level-tabs-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .level-tab-btn {
+            padding: 10px 22px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .level-tab-btn.active {
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+
+        /* UNIT CARD */
+        .unit-card {
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-subtle);
+            transition: all 0.2s ease;
+        }
+        .unit-card:hover {
+            box-shadow: var(--shadow-card);
+            border-color: #93c5fd;
+        }
+
+        .unit-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .unit-badge {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 900;
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+        .unit-title {
+            font-size: 1.22rem;
+            font-weight: 900;
+            color: #1e293b;
+        }
+        .unit-progress-bar-wrap {
+            width: 100%;
+            height: 8px;
+            background: #f1f5f9;
+            border-radius: 50px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .unit-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            border-radius: 50px;
+            transition: width 0.4s ease;
+        }
+
+        /* CHECKLIST */
+        .lesson-checklist {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 12px;
+        }
+        .lesson-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .lesson-item:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+        .lesson-item.completed {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .lesson-item input[type="checkbox"] {
+            width: 19px;
+            height: 19px;
+            accent-color: #10b981;
+            cursor: pointer;
+        }
+        .lesson-name {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #334155;
+            flex: 1;
+        }
+        .lesson-item.completed .lesson-name {
+            color: #15803d;
+            text-decoration: line-through;
+        }
+
+        .btn-print-prog {
+            background: #0f172a;
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 0.90rem;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-print-prog:hover {
+            background: #1e293b;
+        }
+
+        /* PRINT - ZERO EN-TÊTE */
+        @page {
+            size: auto;
+            margin: 0mm !important;
+        }
+
+        @media print {
+            @page {
+                size: auto;
+                margin: 0mm !important;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                margin: 0 !important;
+                padding: 12mm 15mm !important;
+            }
+            .app-sidebar, .app-topbar, .level-tabs-nav, .prog-hero, .btn-print-prog, header, aside, .no-print { display: none !important; }
+            .app-main { margin-right: 0 !important; margin: 0 !important; width: 100% !important; }
+            .unit-card { break-inside: avoid; border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div>
+                <a href="/profs" class="sidebar-brand">
+                    <div class="sidebar-brand-icon"><i class="fa-solid fa-atom"></i></div>
+                    <div>
+                        <div class="sidebar-brand-title">فضاء الأساتذة</div>
+                        <div class="sidebar-brand-sub">بنك الموارد البيداغوجية 2026</div>
+                    </div>
+                </a>
+
+                <div class="sidebar-teacher-card">
+                    <div class="sidebar-teacher-avatar"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <div>
+                        <div class="sidebar-teacher-name"><%= teacher ? teacher.name : 'الأستاذ الكريم' %></div>
+                        <div class="sidebar-teacher-sub"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> عضو نشط بالمنصة</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-resources">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>بنك الوثائق والموارد</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/dashboard">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-folder-tree"></i><span>جميع الوثائق</span></div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-menu-section">
+                    <div class="sidebar-section-title title-services">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>أدوات وخدمات ذكية</span>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/generator">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-file-circle-plus" style="color: #a855f7;"></i><span>مولد الامتحانات IA</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/schematics">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-diagram-project" style="color: #3b82f6;"></i><span>مكتبة المخططات العلمية</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/lab-calculator">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-flask-vial" style="color: #10b981;"></i><span>حاسبة المخبر والمحاليل</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item active">
+                            <a href="/profs/progression">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-calendar-check" style="color: #f59e0b;"></i><span>التدرج السنوي 2026</span></div>
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a href="/profs/gradebook">
+                                <div class="sidebar-item-lead"><i class="fa-solid fa-table-cells" style="color: #0ea5e9;"></i><span>دفتر التنقيط والعلامات</span></div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="/profs/plans" class="sidebar-footer-btn"><i class="fa-solid fa-crown" style="color: #f59e0b;"></i> باقات الاشتراك VIP</a>
+                <a href="/profs/logout" class="sidebar-footer-btn" style="color: #f87171;"><i class="fa-solid fa-right-from-bracket"></i> خروج</a>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="app-main">
+            <header class="app-topbar">
+                <button class="mobile-sidebar-toggle" onclick="document.getElementById('appSidebar').classList.toggle('open')">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div style="font-weight: 800; font-size: 1.1rem; color: #1e293b;">
+                    <i class="fa-solid fa-calendar-check" style="color: #f59e0b;"></i> مخطط التدرج السنوي لبناء التعلمات (المنهاج الرسمي 2026/2027)
+                </div>
+                <div>
+                    <button class="btn-print-prog" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> طباعة تقرير التدرج
+                    </button>
+                </div>
+            </header>
+
+            <div class="main-container">
+                <div class="prog-hero">
+                    <div>
+                        <div class="hero-pill"><i class="fa-solid fa-clipboard-check"></i> المفتشية العامة للبيداغوجيا — وزارة التربية الوطنية</div>
+                        <h1 class="hero-title">متابعة التدرج السنوي لبرنامج الرياضيات</h1>
+                        <p class="hero-desc">
+                            سجل تقدمك الأسبوعي في إنجاز وحدات المنهاج، وتحقق فوراً من نسبة استكمال المقرر الدراسي لكل مستوى تمهيداً لتقارير التفتيش والامتحانات الفصلية.
+                        </p>
+                    </div>
+
+                    <div class="global-prog-stat">
+                        <div class="global-prog-val" id="global_progress_percent">0%</div>
+                        <div class="global-prog-label">نسبة إنجاز المنهاج الوطني</div>
+                    </div>
+                </div>
+
+                <!-- Level Tabs -->
+                <div class="level-tabs-nav">
+                    <button class="level-tab-btn active" onclick="switchLevelProg('3AS', this)">
+                        <i class="fa-solid fa-graduation-cap"></i> طور البكالوريا (3AS علوم تجريبية / رياضيات)
+                    </button>
+                    <button class="level-tab-btn" onclick="switchLevelProg('2AS', this)">
+                        <i class="fa-solid fa-layer-group"></i> السنة الثانية ثانوي (2AS)
+                    </button>
+                    <button class="level-tab-btn" onclick="switchLevelProg('1AS', this)">
+                        <i class="fa-solid fa-seedling"></i> السنة الأولى ثانوي (1AS ج م ع ت)
+                    </button>
+                </div>
+
+                <!-- UNITS LIST -->
+                <div id="prog_content">
+                    <% unitsData.forEach((unit, uIdx) => { %>
+                        <div class="unit-card prog-unit-box" data-level="<%= unit.level %>">
+                            <div class="unit-header">
+                                <div>
+                                    <span class="unit-badge"><%= unit.level %> — <%= unit.term %></span>
+                                    <h3 class="unit-title" style="margin-top: 6px;"><%= unit.code %>: <%= unit.title %></h3>
+                                </div>
+                                <div style="text-align: left;">
+                                    <span style="font-size: 0.85rem; font-weight: 800; color: #047857;" id="unit_pct_<%= uIdx %>">0% منجز</span>
+                                </div>
+                            </div>
+
+                            <div class="unit-progress-bar-wrap">
+                                <div class="unit-progress-bar" id="unit_bar_<%= uIdx %>" style="width: 0%;"></div>
+                            </div>
+
+                            <ul class="lesson-checklist">
+                                <% unit.lessons.forEach((lesson, lIdx) => { %>
+                                    <li class="lesson-item" onclick="toggleLessonCheck('<%= unit.level %>_<%= uIdx %>_<%= lIdx %>', this)">
+                                        <input type="checkbox" id="chk_<%= unit.level %>_<%= uIdx %>_<%= lIdx %>" onchange="updateAllProgress()">
+                                        <span class="lesson-name"><%= lesson %></span>
+                                    </li>
+                                <% }) %>
+                            </ul>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- PROGRESS SCRIPT WITH LOCALSTORAGE PERSISTENCE -->
+    <script>
+        const STORAGE_KEY = 'minassati_teacher_progression_v1';
+        let checkedState = {};
+
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) checkedState = JSON.parse(saved);
+        } catch(e) {}
+
+        function switchLevelProg(level, btn) {
+            document.querySelectorAll('.level-tabs-nav .level-tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            document.querySelectorAll('.prog-unit-box').forEach(box => {
+                if (box.getAttribute('data-level') === level) {
+                    box.style.display = 'block';
+                } else {
+                    box.style.display = 'none';
+                }
+            });
+            updateAllProgress();
+        }
+
+        function toggleLessonCheck(id, itemEl) {
+            const chk = document.getElementById('chk_' + id);
+            if (!chk) return;
+            chk.checked = !chk.checked;
+            if (chk.checked) {
+                itemEl.classList.add('completed');
+                checkedState[id] = true;
+            } else {
+                itemEl.classList.remove('completed');
+                delete checkedState[id];
+            }
+            saveState();
+            updateAllProgress();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
+            } catch(e) {}
+        }
+
+        function updateAllProgress() {
+            const visibleBoxes = document.querySelectorAll('.prog-unit-box:not([style*="display: none"])');
+            let totalLessons = 0;
+            let totalChecked = 0;
+
+            document.querySelectorAll('.prog-unit-box').forEach((box, uIdx) => {
+                const checkboxes = box.querySelectorAll('input[type="checkbox"]');
+                const checked = box.querySelectorAll('input[type="checkbox"]:checked');
+                const pct = checkboxes.length > 0 ? Math.round((checked.length / checkboxes.length) * 100) : 0;
+
+                const bar = document.getElementById('unit_bar_' + uIdx);
+                const txt = document.getElementById('unit_pct_' + uIdx);
+                if (bar) bar.style.width = pct + '%';
+                if (txt) txt.textContent = pct + '% منجز';
+
+                if (box.style.display !== 'none') {
+                    totalLessons += checkboxes.length;
+                    totalChecked += checked.length;
+                }
+            });
+
+            const globalPct = totalLessons > 0 ? Math.round((totalChecked / totalLessons) * 100) : 0;
+            const globalEl = document.getElementById('global_progress_percent');
+            if (globalEl) globalEl.textContent = globalPct + '%';
+        }
+
+        // Restore checkboxes
+        window.addEventListener('DOMContentLoaded', () => {
+            Object.keys(checkedState).forEach(id => {
+                const chk = document.getElementById('chk_' + id);
+                if (chk) {
+                    chk.checked = true;
+                    const li = chk.closest('.lesson-item');
+                    if (li) li.classList.add('completed');
+                }
+            });
+            switchLevelProg('3AS', document.querySelector('.level-tab-btn.active'));
+        });
+
+        window.addEventListener('beforeprint', () => {
+            document._origTitle = document.title;
+            document.title = ' ';
+        });
+        window.addEventListener('afterprint', () => {
+            if (document._origTitle) document.title = document._origTitle;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,554 @@
+/**
+ * MATHS-BOULAKROUNE - Admin "Sigma Studio" Theme
+ * High-End Mathematical Neo-Glass & Executive Command System
+ * Direction Artistique: Précision Mathématique, Néo-Verre & Clarté Opérationnelle
+ */
+
+/* ==========================================================================
+   1. VARIABLES & DESIGN TOKENS
+   ========================================================================== */
+:root {
+    --sigma-font: 'Cairo', system-ui, -apple-system, sans-serif;
+    
+    /* Light Theme Palette */
+    --sigma-bg: #f8fafc;
+    --sigma-bg-subtle: #f1f5f9;
+    --sigma-surface: #ffffff;
+    --sigma-surface-glass: rgba(255, 255, 255, 0.85);
+    --sigma-border: rgba(148, 163, 184, 0.22);
+    --sigma-border-focus: rgba(37, 99, 235, 0.45);
+    
+    --sigma-text-main: #0f172a;
+    --sigma-text-muted: #64748b;
+    --sigma-text-subtle: #94a3b8;
+
+    /* Mathematical Accents */
+    --sigma-sapphire: #2563eb;
+    --sigma-sapphire-glow: rgba(37, 99, 235, 0.25);
+    --sigma-emerald: #10b981;
+    --sigma-emerald-glow: rgba(16, 185, 129, 0.25);
+    --sigma-gold: #f59e0b;
+    --sigma-gold-glow: rgba(245, 158, 11, 0.25);
+    --sigma-rose: #f43f5e;
+    --sigma-rose-glow: rgba(244, 63, 94, 0.25);
+    --sigma-violet: #7c3aed;
+    --sigma-violet-glow: rgba(124, 58, 237, 0.25);
+
+    /* Shadows */
+    --sigma-shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+    --sigma-shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    --sigma-shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.1), 0 10px 15px -5px rgba(15, 23, 42, 0.05);
+    --sigma-shadow-glow: 0 0 25px rgba(37, 99, 235, 0.18);
+    
+    --sigma-sidebar-width: 255px;
+    --sigma-radius-card: 20px;
+    --sigma-radius-sm: 10px;
+    --sigma-radius-pill: 9999px;
+}
+
+[data-theme="dark"] {
+    /* Dark Theme Palette (Obsidian & Deep Canvas) */
+    --sigma-bg: #090d16;
+    --sigma-bg-subtle: #0f172a;
+    --sigma-surface: #111827;
+    --sigma-surface-glass: rgba(17, 24, 39, 0.85);
+    --sigma-border: rgba(255, 255, 255, 0.08);
+    --sigma-border-focus: rgba(96, 165, 250, 0.5);
+    
+    --sigma-text-main: #f8fafc;
+    --sigma-text-muted: #94a3b8;
+    --sigma-text-subtle: #64748b;
+
+    --sigma-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --sigma-shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+    --sigma-shadow-lg: 0 24px 45px rgba(0, 0, 0, 0.6);
+    --sigma-shadow-glow: 0 0 35px rgba(59, 130, 246, 0.25);
+}
+
+/* ==========================================================================
+   2. GLOBAL ADMIN BASE & MATHEMATICAL GRID BACKDROP
+   ========================================================================== */
+.admin-body {
+    font-family: var(--sigma-font) !important;
+    background-color: var(--sigma-bg) !important;
+    color: var(--sigma-text-main) !important;
+    position: relative;
+    min-height: 100vh;
+}
+
+/* Subtle Mathematical Coordinate Grid Pattern */
+.admin-body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.04;
+    background-image: 
+        radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0),
+        linear-gradient(to right, currentColor 1px, transparent 1px),
+        linear-gradient(to bottom, currentColor 1px, transparent 1px);
+    background-size: 28px 28px, 112px 112px, 112px 112px;
+}
+
+[data-theme="dark"] .admin-body::before {
+    opacity: 0.07;
+}
+
+.admin-wrapper {
+    position: relative;
+    z-index: 1;
+}
+
+.admin-content {
+    background: transparent !important;
+    min-height: 100vh;
+}
+
+/* ==========================================================================
+   3. MODERN SIDEBAR "COMMAND RAIL"
+   ========================================================================== */
+.admin-sidebar {
+    width: var(--sigma-sidebar-width) !important;
+    min-width: var(--sigma-sidebar-width) !important;
+    background: var(--sigma-surface-glass) !important;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-left: 1px solid var(--sigma-border) !important;
+    box-shadow: var(--sigma-shadow-md) !important;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 0.85rem !important;
+    z-index: 1045;
+}
+
+/* Sidebar Brand / Identity */
+.admin-sidebar .sidebar-brand {
+    border-bottom: 1px solid var(--sigma-border) !important;
+    padding-bottom: 1.25rem !important;
+    margin-bottom: 1.25rem !important;
+}
+
+.sigma-brand-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+    color: #ffffff;
+    font-size: 1.55rem;
+    box-shadow: 0 8px 20px rgba(49, 46, 129, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    margin-bottom: 0.75rem;
+}
+
+.sigma-brand-badge::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #6366f1, transparent, #38bdf8);
+    z-index: -1;
+    opacity: 0.6;
+}
+
+.sigma-brand-title {
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+    color: var(--sigma-text-main);
+    margin: 0;
+}
+
+.sigma-brand-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.65rem;
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    color: var(--sigma-sapphire);
+    border-radius: var(--sigma-radius-pill);
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-top: 0.35rem;
+}
+
+.sigma-pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--sigma-emerald);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: sigmaPulse 2s infinite;
+}
+
+@keyframes sigmaPulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Sidebar Section Headers */
+.sidebar-category-blue,
+.sidebar-category-emerald,
+.sidebar-category-purple,
+.sidebar-category-amber {
+    background: rgba(148, 163, 184, 0.08) !important;
+    border: 1px solid var(--sigma-border) !important;
+    border-right: 3px solid var(--sigma-sapphire) !important;
+    color: var(--sigma-text-muted) !important;
+    border-radius: 8px !important;
+    padding: 0.4rem 0.65rem !important;
+    font-size: 0.73rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0.85rem 0.25rem 0.35rem 0.25rem !important;
+    box-shadow: none !important;
+}
+
+.sidebar-category-emerald { border-right-color: var(--sigma-emerald) !important; }
+.sidebar-category-purple  { border-right-color: var(--sigma-violet) !important; }
+.sidebar-category-amber   { border-right-color: var(--sigma-gold) !important; }
+
+/* Sidebar Navigation Items */
+.admin-sidebar .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem !important;
+    border-radius: var(--sigma-radius-sm) !important;
+    color: var(--sigma-text-muted) !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    border: 1px solid transparent !important;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative;
+}
+
+.admin-sidebar .nav-link:hover {
+    color: var(--sigma-text-main) !important;
+    background: rgba(148, 163, 184, 0.12) !important;
+    border-color: var(--sigma-border) !important;
+    transform: translateX(-3px) !important;
+}
+
+.admin-sidebar .nav-link i {
+    font-size: 1.05rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    transition: transform 0.2s ease;
+}
+
+.admin-sidebar .nav-link:hover i {
+    transform: scale(1.15);
+}
+
+/* Active Navigation Item (Luminous Pill Indicator) */
+.admin-sidebar .nav-link.active-blue,
+.admin-sidebar .nav-link.active-green,
+.admin-sidebar .nav-link.active-indigo,
+.admin-sidebar .nav-link.active-purple,
+.admin-sidebar .nav-link.active-amber,
+.admin-sidebar .nav-link.active-rose,
+.admin-sidebar .nav-link.active-cyan {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(99, 102, 241, 0.08)) !important;
+    color: var(--sigma-sapphire) !important;
+    border: 1px solid rgba(37, 99, 235, 0.28) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.1) !important;
+}
+
+.admin-sidebar .nav-link.active-blue::before,
+.admin-sidebar .nav-link.active-green::before,
+.admin-sidebar .nav-link.active-indigo::before,
+.admin-sidebar .nav-link.active-purple::before,
+.admin-sidebar .nav-link.active-amber::before,
+.admin-sidebar .nav-link.active-rose::before,
+.admin-sidebar .nav-link.active-cyan::before {
+    content: '';
+    position: absolute;
+    right: -0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 18px;
+    border-radius: 4px 0 0 4px;
+    background: var(--sigma-sapphire);
+    box-shadow: 0 0 10px var(--sigma-sapphire);
+}
+
+/* Custom Scrollbar for Sidebar */
+.admin-sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+.admin-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+}
+
+/* ==========================================================================
+   4. EXECUTIVE HERO COCKPIT
+   ========================================================================== */
+.admin-hero-banner {
+    background: linear-gradient(135deg, #090d16 0%, #172554 50%, #1e1b4b 100%) !important;
+    border-radius: var(--sigma-radius-card) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: var(--sigma-shadow-lg), 0 0 40px rgba(30, 58, 138, 0.25) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Mathematical Geometric Accent Grid inside Hero */
+.admin-hero-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.08;
+    background-image: radial-gradient(circle at 2px 2px, #ffffff 1px, transparent 0);
+    background-size: 24px 24px;
+}
+
+.sigma-hero-glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.9rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--sigma-radius-pill);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.sigma-hero-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.25rem !important;
+    border-radius: var(--sigma-radius-pill) !important;
+    font-weight: 700 !important;
+    font-size: 0.86rem !important;
+    backdrop-filter: blur(10px);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.sigma-hero-action-btn:hover {
+    transform: translateY(-2px) scale(1.02) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* ==========================================================================
+   5. RE-ENGINEERED KPI METRIC CARDS (NEO-GLASS)
+   ========================================================================== */
+.admin-stat-card {
+    background: var(--sigma-surface) !important;
+    border: 1px solid var(--sigma-border) !important;
+    border-radius: var(--sigma-radius-card) !important;
+    box-shadow: var(--sigma-shadow-sm) !important;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.admin-stat-card:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: var(--sigma-shadow-lg) !important;
+    border-color: var(--sigma-border-focus) !important;
+}
+
+/* Subtle accent ambient light behind cards */
+.stat-card-students {
+    border-top: 3px solid var(--sigma-sapphire) !important;
+}
+.stat-card-subs {
+    border-top: 3px solid var(--sigma-emerald) !important;
+}
+.stat-card-revenue {
+    border-top: 3px solid var(--sigma-gold) !important;
+}
+.stat-card-courses {
+    border-top: 3px solid var(--sigma-violet) !important;
+}
+
+.sigma-kpi-value {
+    font-weight: 900;
+    font-size: 2.2rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--sigma-text-main);
+    font-variant-numeric: tabular-nums;
+}
+
+.sigma-kpi-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    transition: transform 0.3s ease;
+}
+
+.admin-stat-card:hover .sigma-kpi-icon-box {
+    transform: scale(1.12) rotate(4deg);
+}
+
+.icon-box-sapphire { background: rgba(37, 99, 235, 0.12); color: var(--sigma-sapphire); }
+.icon-box-emerald  { background: rgba(16, 185, 129, 0.12); color: var(--sigma-emerald); }
+.icon-box-gold     { background: rgba(245, 158, 11, 0.12); color: var(--sigma-gold); }
+.icon-box-violet   { background: rgba(124, 58, 237, 0.12); color: var(--sigma-violet); }
+
+/* ==========================================================================
+   6. CARDS, TABLES & SEGMENTED TABS
+   ========================================================================== */
+.card-hover-effect {
+    background: var(--sigma-surface) !important;
+    border: 1px solid var(--sigma-border) !important;
+    border-radius: var(--sigma-radius-card) !important;
+    box-shadow: var(--sigma-shadow-sm) !important;
+    transition: all 0.3s ease !important;
+}
+
+.card-hover-effect:hover {
+    box-shadow: var(--sigma-shadow-md) !important;
+    border-color: var(--sigma-border-focus) !important;
+}
+
+/* Modern Segmented Control for Activity Tabs */
+#adminActivityTabs {
+    background: var(--sigma-bg-subtle) !important;
+    padding: 0.35rem !important;
+    border-radius: var(--sigma-radius-pill) !important;
+    border: 1px solid var(--sigma-border) !important;
+    display: inline-flex !important;
+    gap: 0.25rem !important;
+}
+
+#adminActivityTabs .nav-link {
+    border-radius: var(--sigma-radius-pill) !important;
+    padding: 0.45rem 1.15rem !important;
+    font-weight: 700 !important;
+    font-size: 0.84rem !important;
+    color: var(--sigma-text-muted) !important;
+    border: none !important;
+    background: transparent !important;
+    transition: all 0.2s ease !important;
+}
+
+#adminActivityTabs .nav-link.active {
+    background: var(--sigma-surface) !important;
+    color: var(--sigma-text-main) !important;
+    box-shadow: var(--sigma-shadow-sm) !important;
+}
+
+[data-theme="dark"] #adminActivityTabs .nav-link.active {
+    background: #1f2937 !important;
+    color: #ffffff !important;
+}
+
+/* Clean Modernized Tables */
+.table {
+    color: var(--sigma-text-main) !important;
+}
+
+.table thead th {
+    background: var(--sigma-bg-subtle) !important;
+    color: var(--sigma-text-muted) !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--sigma-border) !important;
+    padding: 0.85rem 1rem !important;
+}
+
+.table tbody td {
+    padding: 0.95rem 1rem !important;
+    border-bottom: 1px solid var(--sigma-border) !important;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover td {
+    background-color: rgba(37, 99, 235, 0.04) !important;
+}
+
+/* Shortcuts Re-engineered */
+.shortcut-btn {
+    border-radius: var(--sigma-radius-sm) !important;
+    padding: 0.75rem 1rem !important;
+    font-weight: 700 !important;
+    border: 1px solid var(--sigma-border) !important;
+    background: var(--sigma-bg-subtle) !important;
+    color: var(--sigma-text-main) !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.shortcut-btn:hover {
+    background: var(--sigma-surface) !important;
+    border-color: var(--sigma-sapphire) !important;
+    color: var(--sigma-sapphire) !important;
+    transform: translateX(-4px) !important;
+    box-shadow: var(--sigma-shadow-sm) !important;
+}
+
+/* Dropdown Menu Glass Elevation */
+.dropdown-menu {
+    background: var(--sigma-surface) !important;
+    border: 1px solid var(--sigma-border) !important;
+    box-shadow: var(--sigma-shadow-lg) !important;
+    border-radius: 16px !important;
+}
+
+[data-theme="dark"] .dropdown-menu {
+    background: #111827 !important;
+}
+
+/* ==========================================================================
+   7. DARK THEME SPECIFIC REFINEMENTS
+   ========================================================================== */
+[data-theme="dark"] .bg-light {
+    background-color: rgba(30, 41, 59, 0.5) !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .text-dark {
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .list-group-item.bg-light {
+    background-color: rgba(30, 41, 59, 0.5) !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .border-bottom,
+[data-theme="dark"] .border-top {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .table thead th {
+    background-color: rgba(15, 23, 42, 0.8) !important;
+    color: #94a3b8 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .table tbody td {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+

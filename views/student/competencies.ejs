@@ -1,0 +1,216 @@
+<%- include('../partials/student_header') %>
+
+<style>
+    .competency-hero-card {
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #431407 100%);
+        border-radius: 24px;
+        color: #ffffff;
+        padding: 30px 26px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.35);
+    }
+    .comp-item-card {
+        background: #ffffff;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        padding: 20px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .comp-item-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+    }
+    .btn-status-pill {
+        border-radius: 50px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 6px 14px;
+        border: 1.5px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: #f1f5f9;
+        color: #64748b;
+    }
+    .btn-status-pill:hover {
+        background: #e2e8f0;
+    }
+    .btn-status-pill.active-mastered {
+        background: #dcfce7 !important;
+        border-color: #86efac !important;
+        color: #15803d !important;
+    }
+    .btn-status-pill.active-progress {
+        background: #fef3c7 !important;
+        border-color: #fde68a !important;
+        color: #b45309 !important;
+    }
+    .btn-status-pill.active-weak {
+        background: #fee2e2 !important;
+        border-color: #fca5a5 !important;
+        color: #b91c1c !important;
+    }
+</style>
+
+<div class="container-fluid px-3 px-lg-4 py-3">
+
+    <!-- Hero Header -->
+    <div class="competency-hero-card mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(249, 115, 22, 0.2); border: 1px solid rgba(249, 115, 22, 0.35);">
+                    <i class="fa-solid fa-chart-pie text-warning"></i>
+                    <span style="font-size: 0.8rem; font-weight: 800; color: #fdba74;">التشخيص الذاتي ورادار الكفاءات الرياضية</span>
+                </div>
+                <h2 class="fw-black text-white mb-2" style="font-size: 1.7rem;">شجرة الكفاءات الرياضية ورادار التحضير 🎯</h2>
+                <p class="text-light opacity-75 mb-0" style="max-width: 720px; font-size: 0.95rem; line-height: 1.7;">
+                    قيّم مستوى تمكنك من <strong>الكفاءات الأساسية المستهدفة رسمياً في المنهاج الوزاري</strong>. حدد نقاط قوتك لتعزيزها، واكتشف المفاهيم التي تحتاج فيها لمعالجة ودعم فوري قبل حلول مواعيد الفروض والامتحانات.
+                </p>
+            </div>
+            <!-- Niveau Filter -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <% if (typeof isPrivileged !== 'undefined' && isPrivileged) { %>
+                    <div class="d-flex align-items-center gap-1.5 p-1 rounded-pill" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.15);">
+                        <a href="/student/competencies?level=3" class="btn btn-sm <%= currentLevel === '3' ? 'btn-warning text-dark fw-bold shadow-sm' : 'btn-link text-white text-decoration-none' %> rounded-pill px-3 py-1.5">
+                            بكالوريا (3AS)
+                        </a>
+                        <a href="/student/competencies?level=2" class="btn btn-sm <%= currentLevel === '2' ? 'btn-warning text-dark fw-bold shadow-sm' : 'btn-link text-white text-decoration-none' %> rounded-pill px-3 py-1.5">
+                            ثانية ثانوي (2AS)
+                        </a>
+                        <a href="/student/competencies?level=1" class="btn btn-sm <%= currentLevel === '1' ? 'btn-warning text-dark fw-bold shadow-sm' : 'btn-link text-white text-decoration-none' %> rounded-pill px-3 py-1.5">
+                            أولى ثانوي (1AS)
+                        </a>
+                    </div>
+                <% } else { %>
+                    <div class="d-inline-flex align-items-center gap-2.5 px-3.5 py-2 rounded-pill shadow-sm" style="background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(8px);">
+                        <i class="fa-solid fa-graduation-cap text-warning fs-5"></i>
+                        <span class="text-white fw-bold" style="font-size: 0.95rem;">
+                            <% if (currentLevel === '3') { %>
+                                المستوى المستهدف : <span class="text-warning">بكالوريا (3AS) 🎓</span>
+                            <% } else if (currentLevel === '2') { %>
+                                المستوى المستهدف : <span class="text-warning">ثانية ثانوي (2AS) 📘</span>
+                            <% } else { %>
+                                المستوى المستهدف : <span class="text-warning">أولى ثانوي (1AS) 📗</span>
+                            <% } %>
+                        </span>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau de Bord des Métriques de Maîtrise -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-4 text-center text-lg-start">
+                <span class="text-muted small fw-bold d-block mb-1">معدل الجاهزية والتمكن الإجمالي :</span>
+                <div class="d-flex align-items-center justify-content-center justify-content-lg-start gap-2">
+                    <span class="fs-1 fw-black text-primary font-monospace" id="metric-percentage"><%= masteryPercentage %>%</span>
+                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 fw-bold">
+                        <%= masteryPercentage >= 75 ? 'جاهزية ممتازة ⭐' : (masteryPercentage >= 50 ? 'في الطريق الصحيح 👍' : 'بحاجة لتكثيف التمارين 📚') %>
+                    </span>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="progress rounded-pill mb-3" style="height: 14px; background: #f1f5f9;">
+                    <div class="progress-bar bg-success rounded-pill" role="progressbar" id="progress-bar-fill" style="width: <%= masteryPercentage %>%;"></div>
+                </div>
+                <div class="d-flex align-items-center justify-content-around flex-wrap gap-2 text-center">
+                    <div>
+                        <span class="d-block fs-5 fw-bold text-success font-monospace" id="metric-mastered"><%= masteredCount %></span>
+                        <span class="text-muted small" style="font-size: 0.78rem;">🟢 كفاءات مكتسبة</span>
+                    </div>
+                    <div>
+                        <span class="d-block fs-5 fw-bold text-warning font-monospace" id="metric-progress"><%= inProgressCount %></span>
+                        <span class="text-muted small" style="font-size: 0.78rem;">🟡 قيد التثبيت</span>
+                    </div>
+                    <div>
+                        <span class="d-block fs-5 fw-bold text-danger font-monospace" id="metric-weak"><%= notMasteredCount %></span>
+                        <span class="text-muted small" style="font-size: 0.78rem;">🔴 بحاجة لمعالجة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des Compétences Détaillées -->
+    <div class="d-flex flex-column gap-3 mb-4">
+        <% competencies.forEach((c, idx) => { %>
+            <% const currentStatus = userStatusMap[c.key] || 'in_progress'; %>
+            <div class="comp-item-card" id="comp-row-<%= c.key %>">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1 font-monospace" style="font-size: 0.72rem;">كفاءة <%= idx + 1 %></span>
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.72rem;"><%= c.theme %></span>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-0" style="font-size: 0.95rem; line-height: 1.6;"><%= c.title %></h6>
+                    </div>
+                    <div class="col-lg-4 text-center text-lg-end">
+                        <div class="d-inline-flex align-items-center gap-1.5 p-1 bg-light rounded-pill border">
+                            <button type="button" class="btn-status-pill <%= currentStatus === 'mastered' ? 'active-mastered' : '' %>" 
+                                    id="btn-mast-<%= c.key %>" onclick="updateCompetency('<%= c.key %>', '<%= currentLevel %>', 'mastered')">
+                                🟢 مكتسبة
+                            </button>
+                            <button type="button" class="btn-status-pill <%= currentStatus === 'in_progress' ? 'active-progress' : '' %>" 
+                                    id="btn-prog-<%= c.key %>" onclick="updateCompetency('<%= c.key %>', '<%= currentLevel %>', 'in_progress')">
+                                🟡 قيد التدريب
+                            </button>
+                            <button type="button" class="btn-status-pill <%= currentStatus === 'not_mastered' ? 'active-weak' : '' %>" 
+                                    id="btn-weak-<%= c.key %>" onclick="updateCompetency('<%= c.key %>', '<%= currentLevel %>', 'not_mastered')">
+                                🔴 بحاجة لمعالجة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+
+</div>
+
+<script>
+    async function updateCompetency(compKey, level, newStatus) {
+        try {
+            const res = await fetch('/student/competencies/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ competency_key: compKey, level: level, status: newStatus })
+            });
+            const data = await res.json();
+            if (data.success) {
+                // Mettre à jour l'état visuel des boutons de la ligne
+                const btnMast = document.getElementById(`btn-mast-${compKey}`);
+                const btnProg = document.getElementById(`btn-prog-${compKey}`);
+                const btnWeak = document.getElementById(`btn-weak-${compKey}`);
+
+                btnMast.classList.remove('active-mastered');
+                btnProg.classList.remove('active-progress');
+                btnWeak.classList.remove('active-weak');
+
+                if (newStatus === 'mastered') btnMast.classList.add('active-mastered');
+                else if (newStatus === 'in_progress') btnProg.classList.add('active-progress');
+                else if (newStatus === 'not_mastered') btnWeak.classList.add('active-weak');
+
+                // Recalculer les totaux sur la page
+                const allMastered = document.querySelectorAll('.active-mastered').length;
+                const allProgress = document.querySelectorAll('.active-progress').length;
+                const allWeak = document.querySelectorAll('.active-weak').length;
+                const total = allMastered + allProgress + allWeak;
+                const pct = total > 0 ? Math.round((allMastered / total) * 100) : 0;
+
+                document.getElementById('metric-mastered').textContent = allMastered;
+                document.getElementById('metric-progress').textContent = allProgress;
+                document.getElementById('metric-weak').textContent = allWeak;
+                document.getElementById('metric-percentage').textContent = pct + '%';
+                document.getElementById('progress-bar-fill').style.width = pct + '%';
+            }
+        } catch (e) {
+            console.error('Error updating competency:', e);
+        }
+    }
+</script>
+
+<%- include('../partials/student_footer') %>

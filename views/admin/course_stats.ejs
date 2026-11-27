@@ -1,0 +1,223 @@
+<%- include('../partials/admin_header') %>
+
+<style>
+    .progress-sm {
+        height: 0.5rem;
+    }
+    .stat-card {
+        transition: transform 0.2s ease-in-out;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    .level-badge-1 { background-color: #f97316; color: white; }
+    .level-badge-2 { background-color: #10b981; color: white; }
+    .level-badge-3 { background-color: #6d28d9; color: white; }
+    
+    .table-responsive {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+    .table thead th {
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+        color: #495057;
+    }
+</style>
+
+<% 
+    let totalCompletions = 0;
+    let totalQuestions = 0;
+    
+    lessons.forEach(lesson => {
+        totalCompletions += progressMap[lesson.id] || 0;
+        totalQuestions += quizCountMap[lesson.id] || 0;
+    });
+    
+    let totalPossibleCompletions = lessons.length * totalSubscribers;
+    let averageProgress = totalPossibleCompletions > 0 ? Math.round((totalCompletions / totalPossibleCompletions) * 100) : 0;
+    
+    let levelClass = '';
+    let levelName = '';
+    if(course.level == 1) { levelClass = 'level-badge-1'; levelName = 'السنة الأولى'; }
+    else if(course.level == 2) { levelClass = 'level-badge-2'; levelName = 'السنة الثانية'; }
+    else if(course.level == 3) { levelClass = 'level-badge-3'; levelName = 'السنة الثالثة'; }
+    else { levelClass = 'bg-secondary'; levelName = 'مستوى غير محدد'; }
+%>
+
+<div class="container-fluid px-4 py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="/admin/courses" class="btn btn-outline-secondary rounded-pill mb-3">
+                <i class="bi bi-arrow-right me-2"></i> عودة للكورسات
+            </a>
+            <h1 class="h3 mb-2 text-gray-800 fw-bold">إحصائيات الدورة: <%= course.title %></h1>
+            <span class="badge rounded-pill <%= levelClass %> px-3 py-2"><%= levelName %></span>
+        </div>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row g-4 mb-5">
+        <!-- 1. إجمالي الدروس (Indigo) -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card rounded-4 shadow-sm border-0 stat-card h-100" style="border-top: 4px solid #6366f1 !important;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2 fw-semibold small">إجمالي الدروس</p>
+                            <h2 class="mb-0 fw-bold" style="color: #6366f1;"><%= lessons.length %></h2>
+                        </div>
+                        <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: #e0e7ff; color: #6366f1;">
+                            <i class="bi bi-journal-bookmark-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 2. المشتركين النشطين (Emerald) -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card rounded-4 shadow-sm border-0 stat-card h-100" style="border-top: 4px solid #10b981 !important;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2 fw-semibold small">المشتركين النشطين</p>
+                            <h2 class="mb-0 fw-bold" style="color: #10b981;"><%= totalSubscribers %></h2>
+                        </div>
+                        <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: #d1fae5; color: #10b981;">
+                            <i class="bi bi-people-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. متوسط التقدم (Amber/Orange) -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card rounded-4 shadow-sm border-0 stat-card h-100" style="border-top: 4px solid #f59e0b !important;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2 fw-semibold small">متوسط التقدم</p>
+                            <h2 class="mb-0 fw-bold" style="color: #f59e0b;"><%= averageProgress %>%</h2>
+                        </div>
+                        <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: #fef3c7; color: #f59e0b;">
+                            <i class="bi bi-graph-up-arrow fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="progress progress-sm mt-3" style="background-color: #fef3c7;">
+                        <div class="progress-bar rounded-pill" role="progressbar" style="width: <%= averageProgress %>%; background-color: #f59e0b;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. إجمالي أسئلة الكويز (Fuchsia/Purple) -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card rounded-4 shadow-sm border-0 stat-card h-100" style="border-top: 4px solid #d946ef !important;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2 fw-semibold small">إجمالي أسئلة الكويز</p>
+                            <h2 class="mb-0 fw-bold" style="color: #d946ef;"><%= totalQuestions %></h2>
+                        </div>
+                        <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: #fae8ff; color: #d946ef;">
+                            <i class="bi bi-patch-question-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lessons Table -->
+    <div class="card rounded-4 shadow-sm border-0">
+        <div class="card-header bg-white border-bottom py-3">
+            <h5 class="mb-0 fw-bold text-primary">تفاصيل تقدم الدروس</h5>
+        </div>
+        <div class="card-body p-0">
+            <% if (lessons && lessons.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="px-4 py-3">#</th>
+                                <th class="py-3">عنوان الدرس</th>
+                                <th class="py-3" style="width: 25%;">الإنجاز</th>
+                                <th class="py-3 text-center">معدل الكويز</th>
+                                <th class="py-3 text-center">التعليقات</th>
+                                <th class="py-3 text-center">المحتوى</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% lessons.forEach((lesson, index) => { 
+                                let completed = progressMap[lesson.id] || 0;
+                                let percent = totalSubscribers > 0 ? Math.round((completed / totalSubscribers) * 100) : 0;
+                                let progressColor = percent > 75 ? 'bg-success' : (percent > 40 ? 'bg-info' : 'bg-warning');
+                                
+                                let quizStats = quizMap[lesson.id] || { avg_score: 0, attempt_count: 0 };
+                                let quizColor = quizStats.avg_score >= 80 ? 'success' : (quizStats.avg_score >= 50 ? 'warning' : 'danger');
+                                
+                                let comments = commentMap[lesson.id] || 0;
+                            %>
+                                <tr>
+                                    <td class="px-4 fw-bold text-muted"><%= index + 1 %></td>
+                                    <td class="fw-semibold"><%= lesson.title %></td>
+                                    <td>
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <small class="text-muted"><%= completed %> من <%= totalSubscribers %> طالب</small>
+                                            <small class="fw-bold"><%= percent %>%</small>
+                                        </div>
+                                        <div class="progress progress-sm">
+                                            <div class="progress-bar <%= progressColor %>" role="progressbar" style="width: <%= percent %>%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <% if (quizCountMap[lesson.id] > 0) { %>
+                                            <span class="badge bg-<%= quizColor %>-subtle text-<%= quizColor %> rounded-pill px-3 py-2 border border-<%= quizColor %>">
+                                                <%= Math.round(quizStats.avg_score) %>%
+                                            </span>
+                                            <div class="text-muted small mt-1"><%= quizStats.attempt_count %> محاولة</div>
+                                        <% } else { %>
+                                            <span class="text-muted small">لا يوجد كويز</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-dark rounded-circle p-2 shadow-sm">
+                                            <%= comments %>
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <% if (lesson.video_url) { %>
+                                            <i class="bi bi-play-circle-fill text-danger fs-5 me-1" title="فيديو"></i>
+                                        <% } %>
+                                        <% if (lesson.pdf_url) { %>
+                                            <i class="bi bi-file-earmark-pdf-fill text-primary fs-5" title="ملف PDF"></i>
+                                        <% } %>
+                                        <% if (!lesson.video_url && !lesson.pdf_url) { %>
+                                            <span class="text-muted small">لا يوجد محتوى</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="text-center py-5">
+                    <div class="bg-light rounded-circle d-inline-flex p-4 mb-3">
+                        <i class="bi bi-journal-x text-muted" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="text-muted fw-bold">لا توجد دروس حالياً في هذه الدورة</h5>
+                    <p class="text-muted mb-4">قم بإضافة دروس جديدة لتظهر الإحصائيات هنا</p>
+                    <a href="/admin/course/<%= course.id %>/add-lesson" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-plus-lg me-2"></i> إضافة درس جديد
+                    </a>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+</div>
+<%- include('../partials/admin_footer') %>
